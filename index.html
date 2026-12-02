@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHELTER - 地下シェルターサバイバル</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0d0b;
+      --panel-bg: #131713;
+      --border-color: #293229;
+      --accent-amber: #f59e0b;
+      --accent-red: #dc2626;
+      --accent-green: #22c55e;
+      --text-main: #e2e8f0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.12) 0%, transparent 60%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 1px, transparent 1px, transparent 3px);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'Share Tech Mono', 'DotGothic16', monospace;
+    }
+
+    .font-retro {
+      font-family: 'DotGothic16', sans-serif;
+    }
+
+    /* CRT Scanline & Vignette effect */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(0,0,0,0) 65%, rgba(0,0,0,0.68) 100%);
+      z-index: 50;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f120f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334133;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b5e4b;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Master Volume Range Slider */
+    input[type="range"].master-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #1c1917;
+      border-radius: 999px;
+      border: 1px solid #44403c;
+      outline: none;
+    }
+    input[type="range"].master-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fef3c7;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+    input[type="range"].master-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fef3c7;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+
+    @keyframes pulse-danger {
+      0%, 100% { box-shadow: 0 0 12px rgba(220, 38, 38, 0.3); }
+      50% { box-shadow: 0 0 24px rgba(220, 38, 38, 0.75); }
+    }
+
+    .danger-glow {
+      animation: pulse-danger 2s infinite;
+    }
+
+    @keyframes flash-screen {
+      0% { background-color: rgba(220, 38, 38, 0.55); }
+      100% { background-color: transparent; }
+    }
+
+    .screen-flash {
+      animation: flash-screen 0.6s ease-out;
+    }
+
+    @keyframes door-shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -1px); }
+      80% { transform: translate(2px, 1px); }
+    }
+
+    .shake-impact {
+      animation: door-shake 0.35s ease-out;
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fade-in-up 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-black">
+  <div class="crt-overlay"></div>
+
+  <!-- External Audio Elements (Loads ./bgm.mp3 and ./door.mp3 if placed in same directory) -->
+  <audio id="external-bgm" src="./bgm.mp3" loop preload="auto"></audio>
+  <audio id="external-door" src="./door.mp3" preload="auto"></audio>
+
+  <!-- Main App Container -->
+  <div id="app" class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:py-6 relative z-10">
+    
+    <!-- Header Banner -->
+    <header class="relative flex items-center justify-between gap-2 border-b border-stone-800 pb-2.5 mb-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping shrink-0"></div>
+        <h1 class="text-lg sm:text-2xl font-black tracking-widest text-amber-500 font-retro truncate">
+          SHELTER <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">// 地下シェルター生存記録</span>
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0 text-xs font-mono-tech text-stone-400">
+        <!-- Master Volume Popover Trigger Button -->
+        <button id="btn-volume-panel" onclick="toggleVolumePanel(event)" aria-label="音量設定"
+          class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-400 border border-stone-700 transition flex items-center gap-1 text-xs font-bold cursor-pointer">
+          <span id="audio-icon">🔊</span>
+          <span id="audio-vol-label">70%</span>
+        </button>
+
+        <span id="header-status-badge" class="hidden sm:inline-block px-2 py-1 rounded bg-stone-900 border border-stone-700 text-amber-400">
+          PHASE: 避難準備
+        </span>
+        <button onclick="resetToTitle()" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-600 transition text-xs font-bold cursor-pointer">
+          リセット
+        </button>
+      </div>
+
+      <!-- Unified Master Volume Popover Panel -->
+      <div id="volume-panel" onclick="event.stopPropagation()"
+        class="hidden absolute right-0 top-12 z-40 w-72 sm:w-80 bg-stone-950/95 backdrop-blur-md border-2 border-stone-700 rounded-2xl p-4 shadow-2xl space-y-3.5 animate-fade-in">
+        <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+          <span class="text-xs font-black text-amber-400 tracking-wider">🎚️ サウンド・音量設定</span>
+          <button onclick="closeVolumePanel()" class="text-stone-400 hover:text-white text-xs px-2 py-1 rounded bg-stone-900 border border-stone-700 cursor-pointer">
+            閉じる ✕
+          </button>
+        </div>
+
+        <!-- Unified Master Volume Slider (BGM + SE combined) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-stone-200">マスター音量（BGM・SE共通）</span>
+            <span id="slider-percent-text" class="font-mono-tech font-bold text-amber-400">70%</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="btn-mute-inline" onclick="toggleMute()"
+              class="min-h-[38px] min-w-[44px] px-2.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-base flex items-center justify-center cursor-pointer"
+              title="ミュート切替">
+              <span id="panel-mute-icon">🔊</span>
+            </button>
+            <input id="master-volume-slider" type="range" min="0" max="100" value="70"
+              oninput="setMasterVolume(this.value)"
+              class="master-slider flex-1">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         PHASE 1: ITEM DRAFT (100 ITEMS -> PICK 10)
+    ====================================================================== -->
+    <section id="phase-draft" class="space-y-3">
+      <!-- Intro & Selected Counter Bar -->
+      <div class="bg-stone-900/95 border border-stone-700 rounded-xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 text-red-500 font-bold text-[11px] uppercase tracking-wider mb-0.5">
+              <span>⚠️ 核警報発令中 // 残り時間わずか</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-white leading-snug">物資を１０個持って避難せよ</h2>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="randomSelect10()" class="min-h-[44px] px-3 py-2 rounded-lg bg-stone-800 active:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 transition cursor-pointer">
+              🎲 ランダム10個
+            </button>
+          </div>
+        </div>
+        <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">
+          食料・水だけでなく、<span class="text-amber-400 font-bold">ライター・鍋・ガスマスク・武器</span>等の組み合わせで生存ルートが分岐します。
+        </p>
+
+        <!-- Selected Chips Preview -->
+        <div class="mt-2.5 pt-2.5 border-t border-stone-800">
+          <div class="text-[11px] text-stone-400 mb-1.5 flex justify-between items-center">
+            <span>選択中 (<span id="selected-count-inline" class="text-amber-400 font-bold">0</span>/10) ※タップで解除:</span>
+            <button onclick="clearSelection()" class="text-red-400 active:underline text-xs py-1 px-2 cursor-pointer">すべて外す</button>
+          </div>
+          <div id="selected-chips" class="flex flex-wrap gap-1.5 min-h-[34px]">
+            <span class="text-xs text-stone-600 italic py-1">まだ何も選ばれていません...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Controls -->
+      <div class="bg-stone-900/80 p-2.5 rounded-xl border border-stone-800 space-y-2">
+        <div id="category-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <!-- Populated by JS -->
+        </div>
+        <div class="relative">
+          <input type="text" id="item-search" oninput="renderItemGrid()" placeholder="🔍 アイテム名・効果で検索..."
+            class="w-full min-h-[42px] bg-black/70 border border-stone-700 rounded-lg px-3 py-2 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <!-- 100 Items Grid -->
+      <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Sticky Bottom Bar for Draft Action (Thumb-friendly) -->
+      <div class="fixed bottom-0 inset-x-0 z-30 bg-stone-950/95 backdrop-blur-md border-t border-stone-800 px-3 py-2.5 shadow-2xl">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="bg-black border border-stone-700 rounded-lg px-3 py-1.5 text-center">
+              <span class="text-[10px] text-stone-400 block leading-none">荷物</span>
+              <span class="text-lg font-black font-mono-tech leading-tight">
+                <span id="selected-count" class="text-amber-400">0</span><span class="text-stone-500 text-xs">/10</span>
+              </span>
+            </div>
+            <div class="text-[11px] text-stone-400 leading-tight hidden sm:block">
+              10個選択で<br>シェルターへ避難可能
+            </div>
+          </div>
+
+          <button id="btn-start-survival" onclick="startSurvival()" disabled
+            class="flex-1 sm:flex-initial min-h-[48px] px-6 py-3 rounded-xl bg-red-700 hover:bg-red-600 active:bg-red-500 disabled:bg-stone-800 disabled:text-stone-600 disabled:border-stone-700 border border-red-500 text-sm sm:text-base font-black text-white shadow-lg transition cursor-pointer disabled:cursor-not-allowed">
+            シェルターへ避難する (0/10) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PHASE 2: SHELTER SURVIVAL (PROMINENT DAY COUNTER + STICKY HUD)
+    ====================================================================== -->
+    <section id="phase-survival" class="hidden space-y-3">
+      
+      <!-- Sticky Top Status Dashboard -->
+      <div class="sticky top-0 z-30 bg-stone-950/95 backdrop-blur-md border border-stone-700 rounded-xl p-2.5 sm:p-3 shadow-2xl">
+        <!-- Prominent Day Counter & Wall Tally -->
+        <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-950/70 via-stone-900 to-stone-900 border border-amber-500/40 rounded-lg px-3 py-2 mb-2.5">
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="text-base sm:text-xl font-black text-amber-400 tracking-wide">
+              避難生活 <span id="stat-day-jp" class="text-2xl sm:text-3xl text-white font-mono-tech underline decoration-amber-500 decoration-2 underline-offset-4">1</span> 日目
+            </span>
+            <span class="px-2 py-0.5 rounded bg-black/80 border border-amber-500/50 text-amber-300 font-mono-tech font-bold text-xs">
+              DAY <span id="stat-day-en">01</span>
+            </span>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="wall-tally" class="font-mono-tech text-xs sm:text-sm tracking-widest text-stone-400 font-bold" title="10日ごとの壁刻み記録">
+              -
+            </div>
+            <div class="text-[10px] font-mono-tech text-stone-500">毎日 食料-12 / 水-15</div>
+          </div>
+        </div>
+
+        <!-- 4 Compact Gauges Grid -->
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+          <!-- Food -->
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-1.5 sm:p-2">
+            <div class="flex justify-between items-center text-[10px] sm:text-xs mb-1">
+              <span class="font-bold text-amber-400">🍖満腹</span>
+              <span id="val-food" class="font-mono-tech font-bold text-white">70</span>
+            </div>
+            <div class="w-full bg-black rounded-full h-2 overflow-hidden">
+              <div id="bar-food" class="bg-amber-500 h-full transition-all duration-300" style="width: 70%"></div>
+            </div>
+          </div>
+
+          <!-- Water -->
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-1.5 sm:p-2">
+            <div class="flex justify-between items-center text-[10px] sm:text-xs mb-1">
+              <span class="font-bold text-sky-400">💧水分</span>
+              <span id="val-water" class="font-mono-tech font-bold text-white">70</span>
+            </div>
+            <div class="w-full bg-black rounded-full h-2 overflow-hidden">
+              <div id="bar-water" class="bg-sky-500 h-full transition-all duration-300" style="width: 70%"></div>
+            </div>
+          </div>
+
+          <!-- HP -->
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-1.5 sm:p-2">
+            <div class="flex justify-between items-center text-[10px] sm:text-xs mb-1">
+              <span class="font-bold text-emerald-400">❤️体力</span>
+              <span id="val-hp" class="font-mono-tech font-bold text-white">100</span>
+            </div>
+            <div class="w-full bg-black rounded-full h-2 overflow-hidden">
+              <div id="bar-hp" class="bg-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Sanity -->
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-1.5 sm:p-2">
+            <div class="flex justify-between items-center text-[10px] sm:text-xs mb-1">
+              <span class="font-bold text-purple-400">🧠正気</span>
+              <span id="val-sanity" class="font-mono-tech font-bold text-white">85</span>
+            </div>
+            <div class="w-full bg-black rounded-full h-2 overflow-hidden">
+              <div id="bar-sanity" class="bg-purple-500 h-full transition-all duration-300" style="width: 85%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Sub-Navigation Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 bg-stone-900/90 p-1.5 rounded-xl border border-stone-800">
+        <button id="tab-btn-event" onclick="switchSurvivalTab('event')"
+          class="min-h-[44px] rounded-lg text-xs sm:text-sm font-black transition bg-amber-500 text-black shadow cursor-pointer">
+          📋 今日の出来事
+        </button>
+        <button id="tab-btn-bag" onclick="switchSurvivalTab('bag')"
+          class="min-h-[44px] rounded-lg text-xs sm:text-sm font-bold transition bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
+          🎒 物資 (<span id="inventory-count">10</span>)
+        </button>
+        <button id="tab-btn-log" onclick="switchSurvivalTab('log')"
+          class="min-h-[44px] rounded-lg text-xs sm:text-sm font-bold transition bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
+          📖 日誌ログ
+        </button>
+      </div>
+
+      <!-- TAB 1: TODAY'S EVENTS CONSOLE -->
+      <div id="panel-event" class="space-y-3">
+        <div id="event-box" class="bg-stone-900 border-2 border-stone-700 rounded-2xl p-4 sm:p-5 shadow-2xl relative overflow-hidden">
+          <div class="flex items-center justify-between border-b border-stone-800 pb-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-amber-400">📋 今日の出来事</span>
+              <span id="event-tag" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-950 text-amber-300 border border-amber-700/50">
+                発生イベント
+              </span>
+            </div>
+            <span id="event-day-label" class="text-xs font-mono-tech font-bold text-stone-300">1日目 (DAY 01)</span>
+          </div>
+
+          <h3 id="event-title" class="text-base sm:text-xl font-black text-white mb-2 leading-snug">
+            シェルターの重い扉が閉まった
+          </h3>
+          <p id="event-desc" class="text-sm text-stone-300 leading-relaxed whitespace-pre-line mb-4">
+            外の世界は閃光と轟音に包まれた。
+          </p>
+
+          <!-- Result Feedback Box (Hidden until choice made) -->
+          <div id="event-result-box" class="hidden mb-4 p-3.5 rounded-xl bg-black/85 border border-stone-600 animate-fade-in">
+            <div id="event-result-title" class="font-bold text-xs sm:text-sm mb-1.5 text-amber-400">結果</div>
+            <p id="event-result-text" class="text-sm text-stone-200 leading-relaxed"></p>
+            <div id="event-result-deltas" class="flex flex-wrap gap-1.5 mt-2.5 text-xs font-mono-tech"></div>
+          </div>
+
+          <!-- Choices Container -->
+          <div id="event-choices" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Next Day Button -->
+          <div id="next-day-container" class="hidden mt-4 pt-3 border-t border-stone-800">
+            <button onclick="advanceDay()" class="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm sm:text-base tracking-wide shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+              <span id="next-day-btn-label">2日目へ進む（食料・水を消費）</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BACKPACK & USABLE ITEMS -->
+      <div id="panel-bag" class="hidden bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+          <h3 class="text-sm font-bold text-amber-400">🎒 シェルター内の所持品</h3>
+          <span class="text-[11px] text-stone-400">消費アイテムはいつでも使用可</span>
+        </div>
+        <div id="shelter-inventory" class="space-y-2">
+          <!-- Inventory items populated here -->
+        </div>
+      </div>
+
+      <!-- TAB 3: SURVIVAL JOURNAL LOG -->
+      <div id="panel-log" class="hidden bg-stone-950/95 border border-stone-800 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400">📖 サバイバル日誌ログ</h4>
+          <span class="text-[10px] text-stone-600 font-mono-tech">AUTO-RECORDING</span>
+        </div>
+        <div id="journal-log" class="space-y-2 max-h-[60vh] overflow-y-auto text-xs text-stone-300 font-mono-tech pr-1">
+          <!-- Logs appended here -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         PHASE 3: GAME OVER / RESULT SCREEN
+    ====================================================================== -->
+    <section id="phase-gameover" class="hidden max-w-2xl mx-auto">
+      <div class="bg-stone-900 border-2 border-red-800 rounded-2xl p-5 sm:p-8 shadow-2xl text-center space-y-4 danger-glow">
+        <div id="gameover-badge" class="inline-block px-3 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-bold tracking-widest uppercase">
+          SIGNAL LOST // 生存反応消失
+        </div>
+
+        <h2 id="gameover-heading" class="text-xl sm:text-3xl font-black text-white font-retro leading-snug">
+          あなたは地下シェルターで力尽きた
+        </h2>
+
+        <div class="bg-black/70 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400 uppercase tracking-wider">SHELTER 生存記録</div>
+          <div class="text-4xl sm:text-5xl font-black font-mono-tech text-amber-500 my-1">
+            <span id="result-days">0</span> <span class="text-lg text-stone-300">日間生存</span>
+          </div>
+          <div id="result-tally" class="font-mono-tech text-sm tracking-widest text-stone-400 my-1"></div>
+          <div id="result-rank" class="text-xs font-bold text-amber-300 mt-1">ランク: 新米避難民</div>
+        </div>
+
+        <div class="bg-red-950/30 border border-red-900/60 rounded-xl p-4 text-left">
+          <div class="text-xs font-bold text-red-400 mb-1">【死因・最期の記録】</div>
+          <p id="result-cause" class="text-sm text-stone-200 font-medium leading-relaxed">
+            食料が尽き、飢餓により意識を失った。
+          </p>
+        </div>
+
+        <!-- Items carried summary -->
+        <div class="text-left">
+          <div class="text-xs font-bold text-stone-400 mb-2">持ち込んだアイテム一覧:</div>
+          <div id="result-items" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Journal Digest -->
+        <div class="text-left">
+          <div class="text-xs font-bold text-stone-400 mb-1">サバイバル日誌ダイジェスト:</div>
+          <div id="result-log" class="bg-black/60 border border-stone-800 rounded-lg p-3 max-h-40 overflow-y-auto text-xs font-mono-tech text-stone-400 space-y-1"></div>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="resetToTitle()" class="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-base shadow-xl transition cursor-pointer">
+            🔄 別のアイテム構成で再挑戦する
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toast-msg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-stone-800 border border-amber-500/80 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. AUDIO ENGINE (UNIFIED MASTER VOLUME + EXTERNAL ./bgm.mp3 & ./door.mp3)
+    // =========================================================================
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      masterVolume: 0.7, // 0.0 to 1.0 (shared by BGM and SE)
+      bgmStarted: false,
+      bgmLoaded: false,
+      doorLoaded: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        this.applyVolumes();
+        if (!this.bgmStarted && !this.muted && this.masterVolume > 0) {
+          this.startBgm();
+        }
+      },
+
+      setupFileListeners() {
+        const bgmEl = document.getElementById('external-bgm');
+        const doorEl = document.getElementById('external-door');
+
+        if (bgmEl) {
+          bgmEl.addEventListener('canplaythrough', () => {
+            this.bgmLoaded = true;
+          });
+          bgmEl.addEventListener('error', () => {
+            this.bgmLoaded = false;
+          });
+        }
+
+        if (doorEl) {
+          doorEl.addEventListener('canplaythrough', () => {
+            this.doorLoaded = true;
+          });
+          doorEl.addEventListener('error', () => {
+            this.doorLoaded = false;
+          });
+        }
+      },
+
+      setMasterVolume(percent) {
+        const val = Math.max(0, Math.min(100, Number(percent)));
+        this.masterVolume = val / 100;
+        if (val > 0 && this.muted) {
+          this.muted = false;
+        }
+        this.applyVolumes();
+        this.updateVolumeUI();
+
+        if (!this.muted && this.masterVolume > 0) {
+          this.init();
+          const bgmEl = document.getElementById('external-bgm');
+          if (bgmEl && bgmEl.paused && this.bgmLoaded) {
+            bgmEl.play().catch(() => {});
+          }
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        const bgmEl = document.getElementById('external-bgm');
+
+        if (this.muted) {
+          if (bgmEl) bgmEl.pause();
+        } else {
+          if (this.masterVolume === 0) {
+            this.masterVolume = 0.5;
+            const slider = document.getElementById('master-volume-slider');
+            if (slider) slider.value = 50;
+          }
+          this.init();
+          if (bgmEl && this.bgmLoaded) {
+            bgmEl.play().catch(() => {});
+          }
+        }
+        this.applyVolumes();
+        this.updateVolumeUI();
+      },
+
+      applyVolumes() {
+        const effective = this.muted ? 0 : this.masterVolume;
+        const bgmEl = document.getElementById('external-bgm');
+        const doorEl = document.getElementById('external-door');
+        // Keep BGM slightly balanced under SE while sharing the single master slider
+        if (bgmEl) bgmEl.volume = Math.min(1, effective * 0.65);
+        if (doorEl) doorEl.volume = Math.min(1, effective);
+      },
+
+      updateVolumeUI() {
+        const pct = this.muted ? 0 : Math.round(this.masterVolume * 100);
+        const icon = pct === 0 ? '🔇' : pct < 45 ? '🔉' : '🔊';
+
+        const headerIcon = document.getElementById('audio-icon');
+        const headerLabel = document.getElementById('audio-vol-label');
+        const panelIcon = document.getElementById('panel-mute-icon');
+        const sliderText = document.getElementById('slider-percent-text');
+        const slider = document.getElementById('master-volume-slider');
+
+        if (headerIcon) headerIcon.textContent = icon;
+        if (headerLabel) headerLabel.textContent = this.muted ? 'MUTE' : `${pct}%`;
+        if (panelIcon) panelIcon.textContent = icon;
+        if (sliderText) sliderText.textContent = this.muted ? 'MUTE (0%)' : `${pct}%`;
+        if (slider && !this.muted) slider.value = pct;
+      },
+
+      startBgm() {
+        if (this.bgmStarted) return;
+        this.bgmStarted = true;
+        const bgmEl = document.getElementById('external-bgm');
+        if (bgmEl) {
+          this.applyVolumes();
+          const p = bgmEl.play();
+          if (p !== undefined) {
+            p.then(() => {
+              this.bgmLoaded = true;
+            }).catch(() => {
+              // ./bgm.mp3 absent or blocked -> stay silent (no synthetic drone)
+              this.bgmStarted = false;
+            });
+          }
+        }
+      },
+
+      playClick(high = true) {
+        this.init();
+        if (!this.ctx || this.muted || this.masterVolume <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(high ? 680 : 420, now);
+        osc.frequency.exponentialRampToValueAtTime(high ? 920 : 280, now + 0.06);
+        gain.gain.setValueAtTime(0.2 * this.masterVolume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      },
+
+      // External ./door.mp3 only (no synthetic door fallback)
+      playDoorSlam() {
+        this.init();
+        if (this.muted || this.masterVolume <= 0) return;
+        const doorEl = document.getElementById('external-door');
+        if (doorEl) {
+          doorEl.currentTime = 0;
+          this.applyVolumes();
+          const p = doorEl.play();
+          if (p !== undefined) {
+            p.catch(() => {});
+          }
+        }
+      },
+
+      playSuccess() {
+        this.init();
+        if (!this.ctx || this.muted || this.masterVolume <= 0) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.18 * this.masterVolume, now + idx * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.26);
+        });
+      },
+
+      playConsume() {
+        this.init();
+        if (!this.ctx || this.muted || this.masterVolume <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(350, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
+        gain.gain.setValueAtTime(0.18 * this.masterVolume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      },
+
+      playNextDay() {
+        this.init();
+        if (!this.ctx || this.muted || this.masterVolume <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(293.66, now + 0.12);
+        gain.gain.setValueAtTime(0.18 * this.masterVolume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      },
+
+      playDeath() {
+        this.init();
+        if (!this.ctx || this.muted || this.masterVolume <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(110, now);
+        osc1.frequency.exponentialRampToValueAtTime(28, now + 0.9);
+        gain1.gain.setValueAtTime(0.38 * this.masterVolume, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 1.05);
+
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(880, now + 0.2);
+        gain2.gain.setValueAtTime(0.12 * this.masterVolume, now + 0.2);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+        osc2.start(now + 0.2);
+        osc2.stop(now + 1.45);
+      }
+    };
+
+    function toggleVolumePanel(e) {
+      if (e) e.stopPropagation();
+      SoundEngine.init();
+      const panel = document.getElementById('volume-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function closeVolumePanel() {
+      const panel = document.getElementById('volume-panel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function setMasterVolume(val) {
+      SoundEngine.setMasterVolume(val);
+    }
+
+    function toggleMute() {
+      SoundEngine.toggleMute();
+    }
+
+    document.addEventListener('click', () => {
+      closeVolumePanel();
+    });
+
+    // =========================================================================
+    // 1. MASTER DATA: 100 UNIQUE ITEMS FOR DRAFT PHASE
+    // =========================================================================
+    const ITEMS_DB = [
+      // --- 食料・水 (20個) ---
+      { id: 'canned_beef', name: '牛肉の缶詰', icon: '🥫', cat: '食料・水', usable: true, effect: { food: 28 }, desc: '高カロリーな保存食。満腹度+28' },
+      { id: 'canned_beans', name: '豆のトマト煮缶', icon: '🥫', cat: '食料・水', usable: true, effect: { food: 22, water: 5 }, desc: '満腹度+22、わずかに水分+5' },
+      { id: 'canned_peach', name: '白桃のシロップ缶', icon: '🍑', cat: '食料・水', usable: true, effect: { food: 15, water: 12, sanity: 8 }, desc: '甘みで心も癒やす。食料+15/水+12/正気+8' },
+      { id: 'hardtack', name: '軍用乾パン', icon: '🍘', cat: '食料・水', usable: true, effect: { food: 25, water: -5 }, desc: '腹持ち抜群だが口が渇く。食料+25/水-5' },
+      { id: 'ration_bar', name: '高栄養カロリーバー', icon: '🍫', cat: '食料・水', usable: true, effect: { food: 24, sanity: 3 }, desc: 'コンパクトな非常食。食料+24/正気+3' },
+      { id: 'jerky', name: 'ビーフジャーキー', icon: '🥩', cat: '食料・水', usable: true, effect: { food: 20, water: -4 }, desc: '塩分強めの保存肉。食料+20/水-4' },
+      { id: 'instant_ramen', name: '袋麺パック', icon: '🍜', cat: '食料・水', usable: true, effect: { food: 12 }, desc: 'そのままかじると食料+12。お湯と火があればご馳走に' },
+      { id: 'rice_pack', name: '無洗米（2kg）', icon: '🌾', cat: '食料・水', usable: false, desc: 'そのままでは食べられない。水と火と鍋があれば大量の食料になる' },
+      { id: 'honey_jar', name: '純粋ハチミツ', icon: '🍯', cat: '食料・水', usable: true, effect: { food: 18, hp: 5, sanity: 6 }, desc: '腐らない万能栄養食。食料+18/HP+5/正気+6' },
+      { id: 'protein_powder', name: 'プロテイン大袋', icon: '🥤', cat: '食料・水', usable: true, effect: { food: 20, hp: 5, water: -6 }, desc: '筋肉は裏切らない。食料+20/HP+5/水-6' },
+      { id: 'water_2l', name: '天然水（2L）', icon: '💧', cat: '食料・水', usable: true, effect: { water: 32 }, desc: '命の源。水分+32' },
+      { id: 'water_500', name: 'ミネラルウォーター', icon: '🧴', cat: '食料・水', usable: true, effect: { water: 20 }, desc: '飲みやすいペットボトル水。水分+20' },
+      { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '食料・水', usable: true, effect: { water: 24, hp: 6 }, desc: '電解質を補給。水分+24/HP+6' },
+      { id: 'vegetable_juice', name: '濃厚野菜ジュース', icon: '🍅', cat: '食料・水', usable: true, effect: { water: 16, food: 10, hp: 4 }, desc: 'ビタミン補給。水分+16/食料+10/HP+4' },
+      { id: 'whiskey', name: '高級ウイスキー', icon: '🥃', cat: '食料・水', usable: true, effect: { sanity: 22, water: -8, hp: -3 }, desc: '正気度+22。消毒や取引イベントでも活躍' },
+      { id: 'coffee_beans', name: 'コーヒー豆の缶', icon: '☕', cat: '食料・水', usable: true, effect: { sanity: 14 }, desc: '香りで正気を保つ。火と水があればさらに効果UP' },
+      { id: 'salt_bag', name: '岩塩の袋', icon: '🧂', cat: '食料・水', usable: false, desc: '調理の質を高め、生肉の保存やナメクジ撃退にも使える' },
+      { id: 'sugar_bag', name: '角砂糖の箱', icon: '🧊', cat: '食料・水', usable: true, effect: { food: 10, sanity: 10 }, desc: '脳のエネルギー。食料+10/正気+10' },
+      { id: 'canned_surstromming', name: 'シュールストレミング', icon: '🐟', cat: '食料・水', usable: true, effect: { food: 30, sanity: -18 }, desc: '世界一臭い缶詰。食料+30だが閉鎖空間で開けると正気度-18' },
+      { id: 'mystery_seeds', name: '野菜の種の詰め合わせ', icon: '🌱', cat: '食料・水', usable: false, desc: '水と光があればシェルター内で水耕栽培イベントが発生するかも' },
+
+      // --- 火・調理・サバイバル道具 (20個) ---
+      { id: 'lighter', name: 'オイルライター', icon: '🔥', cat: '火・調理・道具', usable: false, tags: ['fire'], desc: '【重要】火を起こせる。生肉・野草・謎の食材を調理して安全に食べられる！' },
+      { id: 'matches', name: '防水マッチ箱', icon: '🥢', cat: '火・調理・道具', usable: false, tags: ['fire'], desc: '【重要】火を起こせる。湿気に強く調理イベントで大活躍' },
+      { id: 'solid_fuel', name: '固形燃料セット', icon: '🕯️', cat: '火・調理・道具', usable: false, tags: ['fire'], desc: '煙を出さずに火を使える。調理や暖房イベントで生存率UP' },
+      { id: 'camping_pot', name: 'アルミクッカー（鍋）', icon: '🍲', cat: '火・調理・道具', usable: false, tags: ['cook', 'boil'], desc: '泥水や雨水を煮沸して飲料水にでき、調理の食料回復量も増加' },
+      { id: 'water_filter', name: '携帯用浄水器', icon: '🚰', cat: '火・調理・道具', usable: false, tags: ['purify'], desc: '汚水・雨水・配管の水を安全な飲料水に変換できる超優秀アイテム' },
+      { id: 'purify_tabs', name: '浄水タブレット', icon: '💊', cat: '火・調理・道具', usable: false, tags: ['purify'], desc: '怪しい水を飲める水に変える。水不足イベントの救世主' },
+      { id: 'can_opener', name: '万能缶切り', icon: '🥫', cat: '火・調理・道具', usable: false, desc: '固く閉じた謎の缶詰やドラム缶を安全にこじ開けられる' },
+      { id: 'swiss_knife', name: '十徳ナイフ', icon: '🔪', cat: '火・調理・道具', usable: false, tags: ['blade', 'tool'], desc: '解体・工作・護身までこなす万能ツール' },
+      { id: 'duct_tape', name: '強力ダクトテープ', icon: '🧻', cat: '火・調理・道具', usable: false, tags: ['repair'], desc: '換気扇の故障、水漏れ、ケガの応急処置まで何でも直せる' },
+      { id: 'rope', name: 'クライミングロープ', icon: '🪢', cat: '火・調理・道具', usable: false, tags: ['explore'], desc: '地上探索での転落事故を防ぎ、物資回収率を高める' },
+      { id: 'flashlight', name: 'LED懐中電灯', icon: '🔦', cat: '火・調理・道具', usable: false, tags: ['light'], desc: '停電イベントでの発狂を防ぎ、暗所の探索死亡率を大幅に下げる' },
+      { id: 'hand_crank_radio', name: '手回し充電ラジオ', icon: '📻', cat: '火・調理・道具', usable: false, tags: ['radio'], desc: '外部の生存者や救助隊の通信を傍受できる重要アイテム' },
+      { id: 'batteries', name: '単三乾電池パック', icon: '🔋', cat: '火・調理・道具', usable: false, desc: '電子機器の予備電源。機器故障イベントを回避' },
+      { id: 'wire_trap', name: '針金と罠セット', icon: '🪤', cat: '火・調理・道具', usable: false, tags: ['hunt'], desc: 'シェルターに侵入するネズミや小動物を捕獲して食料源にできる' },
+      { id: 'fishing_kit', name: 'コンパクト釣りセット', icon: '🎣', cat: '火・調理・道具', usable: false, tags: ['hunt'], desc: '水辺の探索イベントで魚を釣り上げ大量の食料を獲得可能' },
+      { id: 'magnifying_glass', name: '虫眼鏡', icon: '🔍', cat: '火・調理・道具', usable: false, tags: ['fire'], desc: '晴れた日の地上探索で火を起こしたり、小さな文字を解読できる' },
+      { id: 'sleeping_bag', name: '極寒用寝袋', icon: '🛌', cat: '火・調理・道具', usable: false, tags: ['warm'], desc: '寒波・暖房停止イベントでの凍死リスクを完全に防ぐ' },
+      { id: 'plastic_sheet', name: 'ブルーシート', icon: '🟦', cat: '火・調理・道具', usable: false, tags: ['purify'], desc: '結露や雨水を効率よく集めて水分を確保できる' },
+      { id: 'compass_map', name: '周辺地形図とコンパス', icon: '🧭', cat: '火・調理・道具', usable: false, tags: ['explore'], desc: '地上探索で迷子にならず、安全なルートで帰還できる' },
+      { id: 'toolbox', name: '小型工具セット', icon: '🧰', cat: '火・調理・道具', usable: false, tags: ['repair'], desc: 'シェルターの設備修理や扉の補強イベントで大活躍' },
+
+      // --- 医療・防護 (20個) ---
+      { id: 'medkit', name: '救急医療キット', icon: '🩹', cat: '医療・防護', usable: true, effect: { hp: 35 }, desc: '重傷も治療できる本格セット。体力+35' },
+      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', usable: true, effect: { hp: 25 }, desc: '食中毒や感染症からの生還に不可欠。体力+25' },
+      { id: 'iodine_pills', name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', usable: true, effect: { hp: 15 }, desc: '放射線被曝のダメージを軽減する。地上探索の命綱' },
+      { id: 'painkillers', name: '強力鎮痛剤', icon: '💉', cat: '医療・防護', usable: true, effect: { hp: 15, sanity: 10 }, desc: '痛みと不安を和らげる。HP+15/正気+10' },
+      { id: 'bandages', name: '滅菌包帯セット', icon: '🤕', cat: '医療・防護', usable: true, effect: { hp: 18 }, desc: '出血を止める基本医療品。体力+18' },
+      { id: 'disinfectant', name: '消毒用エタノール', icon: '🧴', cat: '医療・防護', usable: true, effect: { hp: 12 }, desc: '傷口の化膿を防ぐ。簡易的な燃料にもなる' },
+      { id: 'gas_mask', name: '軍用ガスマスク', icon: '😷', cat: '医療・防護', usable: false, tags: ['hazmat'], desc: '【重要】有毒ガス・死の灰・胞子イベントでの死亡率を激減させる' },
+      { id: 'hazmat_poncho', name: '防護レインコート', icon: '🧥', cat: '医療・防護', usable: false, tags: ['hazmat'], desc: '放射線雨や汚染物質から身を守り、地上探索の生還率UP' },
+      { id: 'kevlar_vest', name: '防刃・防弾ベスト', icon: '🦺', cat: '医療・防護', usable: false, tags: ['armor'], desc: '暴徒の襲撃や襲撃イベントでの即死を回避する' },
+      { id: 'work_gloves', name: '厚手の革手袋', icon: '🧤', cat: '医療・防護', usable: false, tags: ['explore'], desc: '瓦礫撤去や有刺鉄線の突破時のケガを防ぐ' },
+      { id: 'safety_goggles', name: '防塵ゴーグル', icon: '🥽', cat: '医療・防護', usable: false, tags: ['hazmat'], desc: '砂嵐や煙の中で視界を確保し安全に帰還できる' },
+      { id: 'vitamins', name: 'マルチビタミン剤', icon: '🍋', cat: '医療・防護', usable: true, effect: { hp: 14, sanity: 6 }, desc: '日光不足の地下生活を支える。HP+14/正気+6' },
+      { id: 'antidepressants', name: '精神安定剤', icon: '🧘', cat: '医療・防護', usable: true, effect: { sanity: 30 }, desc: 'パニックや幻覚を抑える。正気度+30' },
+      { id: 'thermometer', name: '体温計と医療書', icon: '🩺', cat: '医療・防護', usable: false, desc: '病気の早期発見や怪我の適切な処置が可能になる' },
+      { id: 'insect_spray', name: '強力殺虫スプレー', icon: '🦟', cat: '医療・防護', usable: false, desc: '変異した巨大虫や害虫の大量発生イベントを撃退できる' },
+      { id: 'soap_towel', name: '石鹸と清潔なタオル', icon: '🧼', cat: '医療・防護', usable: true, effect: { sanity: 12, hp: 5 }, desc: '体を拭いてリフレッシュ。正気+12/HP+5' },
+      { id: 'earplugs', name: '遮音イヤーマフ', icon: '🎧', cat: '医療・防護', usable: false, desc: '扉の向こうの不気味な音や幻聴による正気度減少を防ぐ' },
+      { id: 'sun_lamp', name: '携帯型太陽光ライト', icon: '☀️', cat: '医療・防護', usable: false, desc: '地下の鬱症状を和らげ、植物の育成にも役立つ' },
+      { id: 'splint', name: '医療用添え木', icon: '🦴', cat: '医療・防護', usable: true, effect: { hp: 20 }, desc: '骨折などの大怪我から回復できる。体力+20' },
+      { id: 'herbal_tea', name: '薬草ブレンド茶', icon: '🍵', cat: '医療・防護', usable: true, effect: { water: 15, hp: 10, sanity: 10 }, desc: '心身を落ち着かせる。水+15/HP+10/正気+10' },
+
+      // --- 武器・探索・防衛 (20個) ---
+      { id: 'crowbar', name: '鉄製バール', icon: '🦯', cat: '武器・探索', usable: false, tags: ['weapon', 'explore'], desc: '【重要】施錠された扉や木箱をこじ開け、武器にもなる最強の探索道具' },
+      { id: 'shotgun', name: '散弾銃（弾2発）', icon: '🔫', cat: '武器・探索', usable: false, tags: ['gun', 'weapon'], desc: '圧倒的抑止力。略奪者や凶暴な変異生物を確実に撃退する' },
+      { id: 'machete', name: 'サバイバル鉈（ナタ）', icon: '🗡️', cat: '武器・探索', usable: false, tags: ['blade', 'weapon'], desc: '接近戦の武器になり、ツタや木の伐採にも使える' },
+      { id: 'baseball_bat', name: '金属バット', icon: '⚾', cat: '武器・探索', usable: false, tags: ['weapon'], desc: '扱いやすい護身用武器。暴徒との遭遇時に生存率UP' },
+      { id: 'axe', name: '手斧（ハチェット）', icon: '🪓', cat: '武器・探索', usable: false, tags: ['blade', 'weapon'], desc: '扉の破壊、薪割り、護身と幅広く使える' },
+      { id: 'pepper_spray', name: '催涙スプレー', icon: '💨', cat: '武器・探索', usable: false, tags: ['weapon'], desc: '相手を殺さずに撃退できるため正気度を保ちやすい' },
+      { id: 'stun_gun', name: '高圧スタンガン', icon: '⚡', cat: '武器・探索', usable: false, tags: ['weapon'], desc: '近距離の侵入者を無力化できる' },
+      { id: 'binoculars', name: '軍用双眼鏡', icon: '🔭', cat: '武器・探索', usable: false, tags: ['explore'], desc: '地上に出る前に周囲の危険を察知し、待ち伏せを回避する' },
+      { id: 'walkie_talkie', name: 'トランシーバー', icon: '📡', cat: '武器・探索', usable: false, tags: ['radio'], desc: '近隣の生存者と連絡を取り、物々交換や協力イベントが発生' },
+      { id: 'lockpick', name: 'ピッキングツール', icon: '🗝️', cat: '武器・探索', usable: false, tags: ['explore'], desc: '音を立てずに鍵を開け、隠された物資庫へ侵入できる' },
+      { id: 'geiger_counter', name: 'ガイガーカウンター', icon: '📟', cat: '武器・探索', usable: false, tags: ['hazmat'], desc: '放射線量を測定し、高汚染エリアへの立ち入りを防ぐ' },
+      { id: 'flare_gun', name: '信号拳銃', icon: '🧨', cat: '武器・探索', usable: false, tags: ['fire', 'radio'], desc: '救助ヘリへの合図や、怪物への目くらましに使える' },
+      { id: 'slingshot', name: '精密スリングショット', icon: '🪃', cat: '武器・探索', usable: false, tags: ['hunt'], desc: '小石で小動物を狩ったり、遠くのスイッチを撃てる' },
+      { id: 'bear_trap', name: 'トラバサミ', icon: '⚙️', cat: '武器・探索', usable: false, tags: ['weapon'], desc: 'シェルター入口に仕掛け、夜間の侵入者を撃退する' },
+      { id: 'shield_lid', name: '強化ポリカ盾', icon: '🛡️', cat: '武器・探索', usable: false, tags: ['armor'], desc: '投石や銃撃、瓦礫の落下から身を守る' },
+      { id: 'smoke_bomb', name: '発煙筒', icon: '🌫️', cat: '武器・探索', usable: false, tags: ['explore'], desc: '地上探索で敵に囲まれた際、煙幕を張って安全に逃走できる' },
+      { id: 'metal_detector', name: '小型金属探知機', icon: '🧲', cat: '武器・探索', usable: false, tags: ['explore'], desc: '瓦礫の下に埋まった缶詰や貴重品を発見できる' },
+      { id: 'whistle', name: 'レスキューホイッスル', icon: '📣', cat: '武器・探索', usable: false, desc: '瓦礫に閉じ込められた際、救助隊に自分の位置を知らせる' },
+      { id: 'door_wedge', name: '鋼鉄製ドアストッパー', icon: '📐', cat: '武器・探索', usable: false, desc: 'シェルターの扉を内側から固定し、無理やりこじ開けられるのを防ぐ' },
+      { id: 'night_vision', name: '暗視スコープ', icon: '🕶️', cat: '武器・探索', usable: false, tags: ['light', 'explore'], desc: '光を出さずに暗闇を見通せるため、夜間の探索が安全になる' },
+
+      // --- メンタル・謎のガラクタ (20個) ---
+      { id: 'playing_cards', name: 'トランプ一式', icon: '🃏', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 15 }, desc: '一人遊びや訪問者との賭け事で正気度を回復。正気+15' },
+      { id: 'teddy_bear', name: '古びたテディベア', icon: '🧸', cat: 'メンタル・雑貨', usable: false, desc: '孤独な地下生活で心の支えになり、一部の悲劇イベントを緩和' },
+      { id: 'acoustic_guitar', name: 'アコースティックギター', icon: '🎸', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 20 }, desc: '音楽を奏でて心を保つ。正気+20。音楽好きの訪問者と仲良くなれる' },
+      { id: 'survival_book', name: 'サバイバル百科事典', icon: '📚', cat: 'メンタル・雑貨', usable: false, desc: '毒キノコの見分け方や応急処置の知識で誤食・事故を防ぐ' },
+      { id: 'diary_pen', name: '革表紙の日記帳と万年筆', icon: '✒️', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 14 }, desc: '思考を整理し狂気を遠ざける。正気+14' },
+      { id: 'silver_spoon', name: '純銀のスプーン', icon: '🥄', cat: 'メンタル・雑貨', usable: false, desc: '【謎の雑貨】毒物に反応して変色するほか、貴金属好きの商人が高値で欲しがる' },
+      { id: 'vinyl_record', name: '古いレコード盤', icon: '💿', cat: 'メンタル・雑貨', usable: false, desc: '【謎の雑貨】プレイヤーはないが、特定のイベントで意外な武器や取引材料に' },
+      { id: 'rubber_duck', name: '黄色いアヒル人形', icon: '🦆', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 12 }, desc: '話しかけると少し落ち着く。正気+12。幸運を呼ぶという噂も' },
+      { id: 'chess_set', name: 'マグネット式チェス', icon: '♟️', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 16 }, desc: '一人二役で頭脳を鍛える。知的な訪問者とのイベント分岐あり' },
+      { id: 'harmonica', name: 'ブルースハープ', icon: '🎶', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 14 }, desc: '荒野の旅人の気分になれる。正気+14' },
+      { id: 'mirror', name: '手鏡', icon: '🪞', cat: 'メンタル・雑貨', usable: false, desc: '角の向こうを覗き見たり、光反射で合図を送ったりできる' },
+      { id: 'gold_watch', name: '壊れた懐中時計', icon: '⏱️', cat: 'メンタル・雑貨', usable: false, desc: '時間は分からないが、物々交換イベントで高い価値を持つ' },
+      { id: 'manga_set', name: '名作漫画全巻セット', icon: '📖', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 22 }, desc: '現実逃避に最適。正気+22。焚き付けにするのは最後の手段' },
+      { id: 'cat_photo', name: '実家の猫の写真', icon: '🐈', cat: 'メンタル・雑貨', usable: false, desc: '見るたびに「生き延びなければ」という強い意志が湧く' },
+      { id: 'lucky_dice', name: 'カジノのダイス', icon: '🎲', cat: 'メンタル・雑貨', usable: false, desc: 'ギャンブル系イベントや運試し判定で幸運を引き寄せるかも？' },
+      { id: 'perfume', name: '高級香水ボトル', icon: '🌸', cat: 'メンタル・雑貨', usable: false, desc: '悪臭のするシェルターを誤魔化すほか、アルコール成分が役立つことも' },
+      { id: 'umbrella', name: '頑丈な長傘', icon: '☂️', cat: 'メンタル・雑貨', usable: false, desc: '酸性雨を防いだり、遠くの物を引き寄せたりと意外と便利' },
+      { id: 'Rubik_cube', name: 'ルービックキューブ', icon: '🧊', cat: 'メンタル・雑貨', usable: true, effect: { sanity: 15 }, desc: '6面揃えるまで死ねない。正気+15' },
+      { id: 'tin_foil', name: 'アルミホイル一巻き', icon: '🪩', cat: 'メンタル・雑貨', usable: false, desc: '電波の受信感度を高めたり、調理の蒸し焼きに使ったりできる' },
+      { id: 'mysterious_key', name: '古びた真鍮の鍵', icon: '🔑', cat: 'メンタル・雑貨', usable: false, desc: '【謎の雑貨】どこかの扉を開ける鍵。運命のイベントで奇跡を起こすかも' }
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE
+    // =========================================================================
+    let state = {
+      phase: 'draft', // 'draft' | 'survival' | 'gameover'
+      survivalTab: 'event', // 'event' | 'bag' | 'log'
+      selectedIds: [],
+      activeCategory: 'すべて',
+      day: 1,
+      stats: {
+        food: 70,
+        water: 70,
+        hp: 100,
+        sanity: 85
+      },
+      inventory: [],
+      currentEvent: null,
+      eventResolved: false,
+      usedEventIds: [],
+      logs: [],
+      deathCause: ''
+    };
+
+    // =========================================================================
+    // 3. EVENT POOL (EVERY EVENT HAS A SAFE 0%-DEATH FALLBACK OPTION)
+    // =========================================================================
+    const EVENTS_POOL = [
+      {
+        id: 'raw_meat_find',
+        tag: '食料調達・調理',
+        title: '地下通路の奥で「新鮮な生肉」を発見！',
+        desc: 'シェルター奥の通気ダクト付近に、何かの動物の生肉が落ちている。まだ腐敗はしていないようだが、寄生虫や細菌の危険がある。どうする？',
+        choices: [
+          {
+            label: '🔥 ライター/火でしっかり焼いて食べる',
+            reqAny: ['lighter', 'matches', 'solid_fuel'],
+            riskText: '🛡️ 安全・満腹度大幅UP (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '火を起こし、表面が焦げるまでじっくり焼き上げた！香ばしい肉汁が体に染み渡り、最高のスタミナ源になった。',
+              deltas: { food: 35, sanity: 8 }
+            })
+          },
+          {
+            label: '🍲 鍋と火で煮込みスープにする',
+            reqAll: ['camping_pot'],
+            reqAny: ['lighter', 'matches', 'solid_fuel'],
+            riskText: '✨ 最高効率・食料＆水分＆HP回復 (死亡率 0%)',
+            riskColor: 'text-amber-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '鍋でじっくり煮込んだ特製ミートスープが完成！栄養満点で体の芯まで温まった。',
+              deltas: { food: 40, water: 15, hp: 10, sanity: 12 }
+            })
+          },
+          {
+            label: '🥩 空腹に耐えきれず、生のままかぶりつく',
+            riskText: '💀 危険（急性食中毒 死亡率 45%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.45,
+            deathMsg: '生肉をそのまま食べたことで激しい腹痛と高熱に見舞われ、急性食中毒により絶命した。',
+            onSuccess: () => ({
+              text: '血生臭さに吐き気を催しながらも飲み込んだ。なんとか胃袋は耐えたが、体調を少し崩した…。',
+              deltas: { food: 22, hp: -18, sanity: -10 }
+            })
+          },
+          {
+            label: '🚫 何もしない（危険すぎるので廃棄する）',
+            riskText: '🛡️ 安全（死亡率 0%・様子を見る）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '腹の虫を押し殺し、生肉には手を出さず遠くへ廃棄した。賢明な判断だ。',
+              deltas: { sanity: -2 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'dirty_water_leak',
+        tag: '水分確保',
+        title: '天井の配管から水が滴り落ちている',
+        desc: '壁の亀裂から茶色く濁った水がポタポタと溜まり始めている。喉の渇きは限界に近いが、重金属や細菌が混じっているかもしれない。',
+        choices: [
+          {
+            label: '🚰 浄水器 / 浄水タブレットで濾過して飲む',
+            reqAny: ['water_filter', 'purify_tabs'],
+            riskText: '🛡️ 安全・水分大幅回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '濁った水が見る見るうちに透き通った飲料水へ変わった！冷たくて美味しい水だ。',
+              deltas: { water: 38, sanity: 6 }
+            })
+          },
+          {
+            label: '🍲 鍋と火で煮沸消毒してから飲む',
+            reqAll: ['camping_pot'],
+            reqAny: ['lighter', 'matches', 'solid_fuel'],
+            riskText: '🛡️ 安全・水分回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '鍋に溜めた水をグラグラと沸騰させて殺菌した。少し鉄の味はするが問題なく飲める！',
+              deltas: { water: 30, sanity: 4 }
+            })
+          },
+          {
+            label: '🥄 純銀のスプーンで毒見してから上澄みを飲む',
+            reqAll: ['silver_spoon'],
+            riskText: '⚠️ 注意（毒反応チェック済 死亡率 10%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.10,
+            deathMsg: '銀のスプーンに反応しない未知の細菌に感染し、激しい下痢と脱水症状で死亡した。',
+            onSuccess: () => ({
+              text: '銀のスプーンは変色しなかった！慎重に上澄みだけをすくって喉を潤した。',
+              deltas: { water: 22, hp: -5 }
+            })
+          },
+          {
+            label: '🤢 濁った水をそのままガブ飲みする',
+            riskText: '💀 危険（汚染水 死亡率 40%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.40,
+            deathMsg: '汚染された配管水をそのまま飲んだ結果、重度のコレラ様症状を起こし悶え死んだ。',
+            onSuccess: () => ({
+              text: '泥の味が口いっぱいに広がった。激しい腹痛に襲われたが、なんとか水分だけは吸収できた。',
+              deltas: { water: 25, hp: -22, sanity: -8 }
+            })
+          },
+          {
+            label: '🚫 何もしない（飲まずに見過ごす）',
+            riskText: '🛡️ 安全（死亡率 0%・様子を見る）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '得体の知れない水には手を出さなかった。喉は乾くが命には代えられない。',
+              deltas: { sanity: -2 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'surface_scavenge_supermarket',
+        tag: '地上探索・危険',
+        title: '地上の廃墟スーパーへ物資調達に行くか？',
+        desc: '放射線アラームの数値が一時的に下がっている。地上へ出れば食料と水を大量に持ち帰れるチャンスだが、外には暴徒や有毒な灰が待ち受けている。',
+        choices: [
+          {
+            label: '😷 ガスマスク＋武器を装備して完全武装で探索',
+            reqAny: ['gas_mask', 'hazmat_poncho', 'geiger_counter'],
+            reqAny2: ['crowbar', 'shotgun', 'machete', 'baseball_bat', 'axe'],
+            riskText: '⚠️ 注意（生還率92%・大量物資 死亡率 8%）',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.08,
+            deathMsg: '完全武装で地上へ出たが、突然の建物倒壊に巻き込まれ瓦礫の下敷きになって死亡した。',
+            onSuccess: () => {
+              addRandomSupply();
+              return {
+                text: '防護装備と武器のおかげで暴徒を退け、棚の奥に残っていた缶詰と水をごっそり回収して生還した！',
+                deltas: { food: 32, water: 32, sanity: 5 }
+              };
+            }
+          },
+          {
+            label: '🦯 バールか武器だけ持って強行探索する',
+            reqAny: ['crowbar', 'shotgun', 'machete', 'baseball_bat', 'axe', 'smoke_bomb'],
+            riskText: '⚠️ 注意（被曝・襲撃リスク 死亡率 28%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.28,
+            deathMsg: '地上探索中に武装した略奪者グループと鉢合わせし、銃撃を受けて帰らぬ人となった。',
+            onSuccess: () => ({
+              text: '死の灰を吸い込みながらも、武器で鍵をこじ開けて食料と水を持ち帰った！少し被曝したようだ。',
+              deltas: { food: 28, water: 25, hp: -14 }
+            })
+          },
+          {
+            label: '🏃 丸腰で気合だけで地上へダッシュする',
+            riskText: '💀 危険（高濃度被曝 死亡率 55%）',
+            riskColor: 'text-red-500',
+            deathChance: 0.55,
+            deathMsg: '丸腰で地上へ飛び出したが、高濃度放射線エリアに迷い込み、血を吐いて倒れた。',
+            onSuccess: () => ({
+              text: '奇跡的に誰にも見つからず食料を掴んで逃げ帰った！肺が焼けるように痛むが生きている！',
+              deltas: { food: 24, water: 20, hp: -25, sanity: -10 }
+            })
+          },
+          {
+            label: '🛡️ 何もしない（シェルターに留まり休む）',
+            riskText: '🛡️ 安全（死亡率 0%・体力+5）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '外の危険を冒すべきではないと判断し、シェルター内でゆっくり体を休めた。',
+              deltas: { hp: 5 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'rat_infestation',
+        tag: '害獣・食料チャンス',
+        title: '通気口から丸々と太ったネズミが侵入！',
+        desc: '暗がりからカサカサと音がする。よく見ると、かなり大きなネズミが床の隅をウロウロしている。まだこちらには気づいていないようだ。',
+        choices: [
+          {
+            label: '🪤 罠 / 武器で仕留めて火で焼く',
+            reqAny: ['wire_trap', 'slingshot', 'machete', 'swiss_knife', 'crowbar', 'baseball_bat'],
+            reqAny2: ['lighter', 'matches', 'solid_fuel'],
+            riskText: '🛡️ 安全・タンパク質確保 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '見事にネズミを仕留め、皮を剥いで丸焼きにした！見た目はともかく貴重なタンパク質だ。',
+              deltas: { food: 24, sanity: -2 }
+            })
+          },
+          {
+            label: '🎶 ギター / ハーモニカを鳴らして追い払う',
+            reqAny: ['acoustic_guitar', 'harmonica', 'whistle'],
+            riskText: '🛡️ 安全・メンタル回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '大きな音を鳴らすと、ネズミは驚いて通気口へ逃げ帰った！気分も少し晴れた。',
+              deltas: { sanity: 10 }
+            })
+          },
+          {
+            label: '🥊 素手で飛びかかって捕まえようとする',
+            riskText: '⚠️ 注意（感染症リスク 死亡率 25%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.25,
+            deathMsg: 'ネズミに指を深く噛まれ、そこから致死性の感染症（ペスト様症状）を発症して死亡した。',
+            onSuccess: () => ({
+              text: '激しく噛みつかれ血が出たが、なんとか追い払った。傷口がズキズキ痛む…。',
+              deltas: { hp: -16, sanity: -8 }
+            })
+          },
+          {
+            label: '🤫 何もしない（刺激せず通り過ぎるのを待つ）',
+            riskText: '🛡️ 安全（死亡率 0%・少し食料をかじられる）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '刺激しないよう息を潜めて見守った。ネズミは床のパンくずを少し食べてから通気口へ戻っていった。',
+              deltas: { food: -4, sanity: -3 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'knock_on_door',
+        tag: '訪問者・選択',
+        title: '深夜、シェルターの重厚な扉を叩く音',
+        desc: '「頼む、開けてくれ！外は地獄だ！食料を少し分けてくれるだけでいい…！」と男の掠れた声が聞こえる。嘘か本当か分からない。',
+        choices: [
+          {
+            label: '🔫 銃 / 武器を構えて警戒しながら扉を開ける',
+            reqAny: ['shotgun', 'crowbar', 'machete', 'axe', 'stun_gun'],
+            riskText: '⚠️ 注意（取引または撃退 死亡率 5%）',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.05,
+            deathMsg: '扉を開けた瞬間、待ち構えていた狙撃手に撃ち抜かれて死亡した。',
+            onSuccess: () => ({
+              text: '武器を突きつけて威嚇すると、男は震えながら「これと水を交換してくれ！」と缶詰を差し出してきた。安全な取引が成立した。',
+              deltas: { food: 22, water: -12, sanity: 5 }
+            })
+          },
+          {
+            label: '🥃 娯楽品や雑貨を隙間から渡して帰ってもらう',
+            reqAny: ['whiskey', 'gold_watch', 'playing_cards', 'vinyl_record'],
+            riskText: '🛡️ 安全・平和的解決 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '扉の隙間から品を差し出すと、男は涙を流して感謝し、お返しに乾パンを置いて立ち去った。',
+              deltas: { food: 18, sanity: 12 }
+            })
+          },
+          {
+            label: '🚪 無防備に扉を開けて迎え入れる',
+            riskText: '💀 危険（強盗襲撃リスク 死亡率 50%）',
+            riskColor: 'text-red-500',
+            deathChance: 0.50,
+            deathMsg: '善意で扉を開けた瞬間、隠れていた3人の略奪者に押し入られ、物資を奪われた挙句に殺害された。',
+            onSuccess: () => ({
+              text: '男は本当にただの衰弱した避難民だった。お礼にと彼が持っていたペットボトルの水を譲ってくれた。',
+              deltas: { water: 25, food: -10, sanity: 15 }
+            })
+          },
+          {
+            label: '🤫 何もしない（息を潜めて完全に無視する）',
+            riskText: '🛡️ 安全（死亡率 0%・正気度-8）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: 'ドアを叩く音はやがて遠ざかり、外は再び静寂に包まれた。少しの罪悪感が残った。',
+              deltas: { sanity: -8 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'mystery_mushrooms',
+        tag: '食料・毒物',
+        title: '湿った壁の隅に「蛍光色のキノコ」が群生',
+        desc: 'シェルターの結露した壁から、青白く光る不気味なキノコが生えている。食べられそうにも見えるが、猛毒かもしれない。',
+        choices: [
+          {
+            label: '📚 サバイバル百科事典で鑑定して調理する',
+            reqAll: ['survival_book'],
+            reqAny: ['lighter', 'matches', 'solid_fuel'],
+            riskText: '🛡️ 安全・食料＆正気回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '図鑑で調べたところ、これは食用可能な発光キノコだった！火を通して美味しくいただいた。',
+              deltas: { food: 26, sanity: 8 }
+            })
+          },
+          {
+            label: '🔥 火 / 消毒液で燃やして処分する',
+            reqAny: ['lighter', 'matches', 'disinfectant'],
+            riskText: '🛡️ 安全・胞子被害防止 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '胞子が広がる前に綺麗に焼き払った。シェルターの空気が清潔に保たれた。',
+              deltas: { sanity: 4 }
+            })
+          },
+          {
+            label: '🍄 腹が減っているのでそのまま食べてみる',
+            riskText: '💀 危険（猛毒キノコ 死亡率 50%）',
+            riskColor: 'text-red-500',
+            deathChance: 0.50,
+            deathMsg: '猛毒のキノコを食べてしまい、極彩色の幻覚を見ながら呼吸停止に陥った。',
+            onSuccess: () => ({
+              text: '不思議な味がした。しばらく視界が歪んで笑いが止まらなかったが、命に別状はなかったようだ。',
+              deltas: { food: 18, sanity: -15 }
+            })
+          },
+          {
+            label: '🚫 何もしない（触らず距離を置いて様子を見る）',
+            riskText: '🛡️ 安全（死亡率 0%・様子を見る）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: 'キノコには一切近づかず放置した。数日で勝手に枯れていったが、少しカビ臭さが残った。',
+              deltas: { sanity: -4 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'power_outage_darkness',
+        tag: '設備トラブル',
+        title: '緊急灯が消え、完全な暗闇に包まれた！',
+        desc: 'ブレーカーが落ちたのか、シェルター内が漆黒の闇になった。閉所恐怖症と孤独感が一気に襲いかかってくる。',
+        choices: [
+          {
+            label: '🔦 懐中電灯 / 太陽光ライトで照らして修理',
+            reqAny: ['flashlight', 'sun_lamp', 'night_vision'],
+            riskText: '🛡️ 安全・即時復旧 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: 'ライトで手元を照らし、落ち着いて配電盤のスイッチを入れ直した。明かりが戻ってホッとした！',
+              deltas: { sanity: 8 }
+            })
+          },
+          {
+            label: '🧰 工具セット / ダクトテープで手探り修理',
+            reqAny: ['toolbox', 'duct_tape', 'batteries'],
+            riskText: '⚠️ 注意（感電リスク 死亡率 10%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.10,
+            deathMsg: '暗闇の中でむき出しの配線を触ってしまい、高圧電流に感電して死亡した。',
+            onSuccess: () => ({
+              text: '火花が散ってヒヤッとしたが、なんとか予備回路を繋いで明かりを復旧させた！',
+              deltas: { hp: -5, sanity: 4 }
+            })
+          },
+          {
+            label: '⚡ 素手で配電盤の配線をいじって直そうとする',
+            riskText: '💀 危険（感電死リスク 死亡率 30%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.30,
+            deathMsg: '暗闇の中で剥き出しの電源コードに触れてしまい、感電ショックで絶命した。',
+            onSuccess: () => ({
+              text: 'バチッと痺れて指先を火傷したが、運良くブレーカーが上がった！',
+              deltas: { hp: -15, sanity: -5 }
+            })
+          },
+          {
+            label: '🧘 何もしない（目を閉じて自動復旧をじっと待つ）',
+            riskText: '🛡️ 安全（死亡率 0%・正気度-12）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '暗闇の中で深呼吸を繰り返して耐え忍んだ。数時間後、予備電源が自動的に立ち上がり明かりが戻った。',
+              deltas: { sanity: -12 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'radio_broadcast',
+        tag: '通信・希望',
+        title: 'ノイズ混じりの緊急無線が受信できるかも？',
+        desc: '厚いコンクリート壁の向こうから、かすかに電波の気配がする。外部の生存者や救助隊の情報を得られるかもしれない。',
+        choices: [
+          {
+            label: '📻 ラジオ / トランシーバーで交信を試みる',
+            reqAny: ['hand_crank_radio', 'walkie_talkie', 'tin_foil'],
+            riskText: '🛡️ 安全・士気大幅UP (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '「こちら第4避難区画、生存者を確認！」という通信を傍受！まだ人類は滅びていないと知り、希望が湧いた。',
+              deltas: { sanity: 22 }
+            })
+          },
+          {
+            label: '🧨 信号拳銃を地上へ撃ち上げて存在を知らせる',
+            reqAll: ['flare_gun'],
+            riskText: '⚠️ 注意（襲撃 25% / 救援物資 75%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.25,
+            deathMsg: '信号弾の光を見て集まってきたのは救助隊ではなく、飢えた武装集団だった…。',
+            onSuccess: () => ({
+              text: '信号弾を見た友好的な偵察部隊が、シェルターの前に救援物資を投下してくれた！',
+              deltas: { food: 35, water: 35, sanity: 15 }
+            })
+          },
+          {
+            label: '🤫 何もしない（位置を知られないよう静かにする）',
+            riskText: '🛡️ 安全（死亡率 0%）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '不用意に存在を知らせるのは危険と判断し、静かに過ごした。',
+              deltas: { sanity: -3 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'locked_supply_crate',
+        tag: '発見・物資',
+        title: 'シェルターの床下から「施錠された軍用木箱」を発見',
+        desc: 'ほこりを被った重い木箱を見つけた。中には前任者の備蓄品が眠っているようだが、頑丈な南京錠がかかっている。',
+        choices: [
+          {
+            label: '🦯 バール / 斧 / ピッキング / 鍵で開ける',
+            reqAny: ['crowbar', 'axe', 'lockpick', 'mysterious_key'],
+            riskText: '🛡️ 安全・お宝ゲット (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => {
+              addRandomSupply();
+              return {
+                text: 'ガキン！と錠前が外れた！中には保存食とボトル水、さらに使える道具が入っていた！',
+                deltas: { food: 25, water: 25, sanity: 12 }
+              };
+            }
+          },
+          {
+            label: '🔫 散弾銃で南京錠を撃ち抜く',
+            reqAll: ['shotgun'],
+            riskText: '⚠️ 注意（跳弾リスク 死亡率 15%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.15,
+            deathMsg: '狭いシェルター内で発砲した弾丸が跳弾し、自分の胸を貫通して死亡した。',
+            onSuccess: () => ({
+              text: '耳鳴りがするほどの轟音とともに錠前が吹き飛んだ！中の食料と水を手に入れた。',
+              deltas: { food: 25, water: 25, hp: -5 }
+            })
+          },
+          {
+            label: '💪 素手で力任せに叩き壊そうとする',
+            riskText: '⚠️ 注意（破傷風リスク 死亡率 20%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.20,
+            deathMsg: '錆びた釘で手を深く切り裂き、破傷風にかかって全身痙攣の末に死亡した。',
+            onSuccess: () => ({
+              text: '拳が血だらけになったが箱はびくともしなかった。無駄に体力を消耗した…。',
+              deltas: { hp: -14, sanity: -6 }
+            })
+          },
+          {
+            label: '🚫 何もしない（無理に開けずそのままにする）',
+            riskText: '🛡️ 安全（死亡率 0%）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '道具がない状態で怪我をするリスクを避け、木箱はそっとしておくことにした。',
+              deltas: {}
+            })
+          }
+        ]
+      },
+      {
+        id: 'toxic_gas_vent',
+        tag: '緊急事態',
+        title: '換気ダクトから黄色い煙が逆流してきた！',
+        desc: '地上での爆発の影響か、換気口から刺激臭を伴う黄色い煙が流れ込んできた！放っておくと危険だが、どう対処する？',
+        choices: [
+          {
+            label: '😷 ガスマスクを装着してダクトを完全閉鎖',
+            reqAll: ['gas_mask'],
+            riskText: '🛡️ 安全・完全防御 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '軍用ガスマスクが有毒ガスを完全にシャットアウト！落ち着いて換気弁を閉鎖した。',
+              deltas: { sanity: 5 }
+            })
+          },
+          {
+            label: '🧻 ダクトテープとシートで通気口を密閉する',
+            reqAny: ['duct_tape', 'plastic_sheet', 'toolbox'],
+            riskText: '🛡️ 安全・応急密閉成功 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '息を止めて一気にダクトを封印した！少し喉がイガイガするが被害を最小限に食い止めた。',
+              deltas: { hp: -5 }
+            })
+          },
+          {
+            label: '🏃 煙の噴き出し口に素手で布を詰め込もうとする',
+            riskText: '💀 危険（高濃度ガス吸引 死亡率 35%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.35,
+            deathMsg: '噴き出し口に顔を近づけた瞬間に有毒ガスを大量に吸い込み、肺水腫で窒息死した。',
+            onSuccess: () => ({
+              text: '激しく咳き込みながらもなんとか布を詰め込んだ！肺が焼けるように痛む…。',
+              deltas: { hp: -22, sanity: -10 }
+            })
+          },
+          {
+            label: '🧎 何もしない（低い姿勢で床に伏せて煙が抜けるのを待つ）',
+            riskText: '🛡️ 安全（死亡率 0%・軽度の喉の痛み）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '刺激臭のある煙は空気より軽かったため、床に伏せてやり過ごすことで直撃を避けられた。',
+              deltas: { hp: -8, sanity: -5 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'freezing_cold_wave',
+        tag: '環境変化',
+        title: '核の冬到来 — シェルター内が急激に冷え込む',
+        desc: '地上が厚い灰の雲に覆われ、気温が急激に低下している。吐く息が白く、指先が冷たくなってきた。',
+        choices: [
+          {
+            label: '🛌 極寒用寝袋に入る / 火を焚いて暖を取る',
+            reqAny: ['sleeping_bag', 'lighter', 'matches', 'solid_fuel'],
+            riskText: '🛡️ 安全・HP＆正気回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '温もりを確保してぐっすり眠ることができた。体力が回復した！',
+              deltas: { hp: 10, sanity: 8 }
+            })
+          },
+          {
+            label: '🥃 ウイスキーを飲んで体を内側から温める',
+            reqAll: ['whiskey'],
+            riskText: '🛡️ 安全・ポカポカ温まる (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '強い酒が胃袋を熱くし、凍える夜を乗り切った。',
+              deltas: { sanity: 10, water: -8 }
+            })
+          },
+          {
+            label: '🔥 配電盤の火花で無理やり紙を燃やそうとする',
+            riskText: '💀 危険（一酸化炭素中毒 死亡率 30%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.30,
+            deathMsg: '密閉されたシェルター内でプラスチックやゴミを燃やしたため、一酸化炭素中毒で死亡した。',
+            onSuccess: () => ({
+              text: '煙が充満して咳き込んだが、なんとか少しだけ暖を取ることができた。',
+              deltas: { hp: -12, sanity: -8 }
+            })
+          },
+          {
+            label: '🧥 何もしない（毛布にくるまってじっと朝を待つ）',
+            riskText: '🛡️ 安全（死亡率 0%・空腹と体力を少し消耗）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '歯の根が合わないほど震えたが、体力を温存してじっと耐え抜き、朝には寒波が過ぎ去った。',
+              deltas: { food: -8, hp: -8 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'wandering_merchant',
+        tag: '遭遇・取引',
+        title: '防護服を着た「謎の行商人」がやってきた',
+        desc: '「やあ生存者さん。ガラクタや貴重品があれば、新鮮な水や缶詰と交換してやるよ」と怪しげな男が取引を持ちかけてきた。',
+        choices: [
+          {
+            label: '💿 懐中時計・レコード・銀のスプーン等を売る',
+            reqAny: ['gold_watch', 'vinyl_record', 'silver_spoon', 'perfume', 'mysterious_key'],
+            riskText: '🛡️ 安全・豪華物資と交換 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '「おお、これは素晴らしいお宝だ！」商人は大喜びで最高級の缶詰と水を大量に渡してくれた！',
+              deltas: { food: 35, water: 35, sanity: 10 }
+            })
+          },
+          {
+            label: '🎲 ダイスで運試しギャンブルを挑む',
+            reqAll: ['lucky_dice'],
+            riskText: '🛡️ 安全（死亡率 0%・勝率75%で物資獲得）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.0,
+            onSuccess: () => {
+              if (Math.random() < 0.75) {
+                return {
+                  text: 'ピンゾロを出して商人に大勝利！約束通りたっぷりの物資を巻き上げた！',
+                  deltas: { food: 30, water: 30, sanity: 15 }
+                };
+              } else {
+                return {
+                  text: '惜しくもダイス勝負に負けてしまった…。手持ちの食料を少し奪われた。',
+                  deltas: { food: -15, sanity: -8 }
+                };
+              }
+            }
+          },
+          {
+            label: '🔫 武器で脅して物資を奪い取ろうとする',
+            reqAny: ['shotgun', 'crowbar', 'machete'],
+            riskText: '💀 危険（護衛の反撃 死亡率 45%）',
+            riskColor: 'text-red-500',
+            deathChance: 0.45,
+            deathMsg: '商人に武器を向けた瞬間、物陰に潜んでいたボディガードに蜂の巣にされた。',
+            onSuccess: () => ({
+              text: '商人は悲鳴を上げて荷物を放り出し逃げ去った！罪悪感はあるが物資は手に入った。',
+              deltas: { food: 30, water: 25, sanity: -18 }
+            })
+          },
+          {
+            label: '👋 何もしない（丁重にお断りして見送る）',
+            riskText: '🛡️ 安全（死亡率 0%・変化なし）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '怪しい取引には乗らず、静かに扉を閉めた。',
+              deltas: {}
+            })
+          }
+        ]
+      },
+      {
+        id: 'hallucination_madness',
+        tag: '精神危機',
+        title: '壁のシミが人の顔に見えて囁きかけてくる',
+        desc: '何日も太陽を見ていないせいか、頭の中で誰かの笑い声が響く。「もう外に出よう」「全部終わらせよう」と声が誘う…。',
+        choices: [
+          {
+            label: '🧸 テディベア / 猫の写真 / ゲームで正気を取り戻す',
+            reqAny: ['teddy_bear', 'cat_photo', 'Rubik_cube', 'chess_set', 'manga_set', 'diary_pen'],
+            riskText: '🛡️ 安全・正気度大幅回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '大切な思い出の品に触れ、深呼吸をした。幻聴が消え、自分が生き残るべき理由を思い出した。',
+              deltas: { sanity: 25 }
+            })
+          },
+          {
+            label: '🎧 遮音イヤーマフをつけて目を閉じる',
+            reqAll: ['earplugs'],
+            riskText: '🛡️ 安全・幻聴遮断 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: 'イヤーマフで外の不気味な音を完全に遮断し、心を落ち着かせた。',
+              deltas: { sanity: 18 }
+            })
+          },
+          {
+            label: '🪞 壁を思い切り殴って痛みで目を覚まそうとする',
+            riskText: '⚠️ 注意（錯乱事故死 死亡率 25%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.25,
+            deathMsg: '錯乱状態でコンクリートの壁に頭を打ち付け続け、そのまま帰らぬ人となった。',
+            onSuccess: () => ({
+              text: '拳から血が出た痛みでなんとか意識を現実に引き戻した。',
+              deltas: { hp: -12, sanity: 5 }
+            })
+          },
+          {
+            label: '🛌 何もしない（布団を被って幻聴が過ぎるのを待つ）',
+            riskText: '🛡️ 安全（死亡率 0%・正気度-10）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '幻覚に反応せず、ただ目を閉じて時間が過ぎるのを待った。嫌な汗をかいたが正気は保った。',
+              deltas: { sanity: -10 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'acid_rain_surface',
+        tag: '地上探索・雨',
+        title: '地上は激しい「黒い雨」が降っている',
+        desc: '強酸性の放射能雨だが、うまく集めて浄化できれば水不足を一気に解消できる大チャンスだ。',
+        choices: [
+          {
+            label: '🟦 ブルーシート＋傘＋浄水器で完璧に水を集める',
+            reqAny: ['plastic_sheet', 'umbrella', 'camping_pot'],
+            reqAny2: ['water_filter', 'purify_tabs'],
+            riskText: '🛡️ 安全・水分MAX級回復 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '集めた黒い雨水を浄化し、透き通った飲み水を大量に確保した！当分水には困らない！',
+              deltas: { water: 45, sanity: 10 }
+            })
+          },
+          {
+            label: '🧥 防護レインコートを着て雨を受ける',
+            reqAny: ['hazmat_poncho', 'umbrella'],
+            riskText: '⚠️ 注意（軽度被曝 死亡率 12%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.12,
+            deathMsg: '防護服の隙間から強酸性の雨が染み込み、全身の皮膚が爛れて死亡した。',
+            onSuccess: () => ({
+              text: '雨を浴びながらもなんとか飲み水を集めた。肌が少しヒリヒリするが大きな収穫だ。',
+              deltas: { water: 28, hp: -8 }
+            })
+          },
+          {
+            label: '👅 外に出て口を開け、直接雨を飲む',
+            riskText: '💀 危険（強酸性放射能雨 死亡率 65%）',
+            riskColor: 'text-red-500',
+            deathChance: 0.65,
+            deathMsg: '強酸性の放射能雨を直接飲んだため、食道と胃が焼けただれて絶命した。',
+            onSuccess: () => ({
+              text: '喉が焼けるような激痛が走ったが、奇跡的に生き延びた！二度とやるべきではない。',
+              deltas: { water: 15, hp: -35, sanity: -15 }
+            })
+          },
+          {
+            label: '🛡️ 何もしない（シェルターの中で雨が止むのを待つ）',
+            riskText: '🛡️ 安全（死亡率 0%）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '金属の扉を叩く不気味な雨音を聞きながら、静かにやり過ごした。',
+              deltas: { sanity: -2 }
+            })
+          }
+        ]
+      },
+      {
+        id: 'mutant_insect_swarm',
+        tag: '襲撃・害虫',
+        title: '排水溝から「巨大な変異ムカデ」が現れた！',
+        desc: '放射線の影響で異常発達した腕ほどもあるムカデが、排水溝の網の隙間から姿を現した。まだ網を抜けきっていないようだ。',
+        choices: [
+          {
+            label: '🦟 殺虫スプレー / 火炎で撃退する',
+            reqAny: ['insect_spray', 'lighter', 'matches', 'disinfectant'],
+            riskText: '🛡️ 安全・完全駆除 (死亡率 0%)',
+            riskColor: 'text-emerald-400',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '薬剤と炎のコンビネーションでムカデを完全に撃退した！もう出てこないだろう。',
+              deltas: { sanity: 8 }
+            })
+          },
+          {
+            label: '🥾 バール / バット / ナイフで叩き潰す',
+            reqAny: ['crowbar', 'baseball_bat', 'machete', 'axe', 'swiss_knife'],
+            riskText: '⚠️ 注意（毒噛みリスク 死亡率 15%）',
+            riskColor: 'text-amber-400',
+            deathChance: 0.15,
+            deathMsg: '反撃で足を深く噛まれ、強力な神経毒が全身に回って心臓が停止した。',
+            onSuccess: () => ({
+              text: '激しい格闘の末に叩き潰した！少し噛まれて腫れているが命に別状はない。',
+              deltas: { hp: -12, sanity: -6 }
+            })
+          },
+          {
+            label: '🦶 素足や靴で思い切り踏み潰そうとする',
+            riskText: '💀 危険（神経毒死 死亡率 35%）',
+            riskColor: 'text-red-400',
+            deathChance: 0.35,
+            deathMsg: '無数の巨大ムカデに全身を噛まれ、神経毒による呼吸麻痺で死亡した。',
+            onSuccess: () => ({
+              text: '足を噛まれながらもなんとか排水溝へ押し戻した…。冷や汗が止まらない。',
+              deltas: { hp: -22, sanity: -15 }
+            })
+          },
+          {
+            label: '🪣 何もしない（上からバケツや重い箱を被せて放置）',
+            riskText: '🛡️ 安全（死亡率 0%・気持ち悪さで正気-8）',
+            riskColor: 'text-stone-300',
+            deathChance: 0.0,
+            onSuccess: () => ({
+              text: '直接戦うのは危険と判断し、近くの空き箱を被せて重しを乗せた。翌朝には排水溝へ戻っていた。',
+              deltas: { sanity: -8 }
+            })
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. INITIALIZATION & DRAFT PHASE LOGIC
+    // =========================================================================
+    function init() {
+      SoundEngine.setupFileListeners();
+      SoundEngine.updateVolumeUI();
+      renderCategoryTabs();
+      renderItemGrid();
+      updateDraftUI();
+    }
+
+    function renderCategoryTabs() {
+      const categories = ['すべて', '食料・水', '火・調理・道具', '医療・防護', '武器・探索', 'メンタル・雑貨'];
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = categories.map(cat => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat}')"
+            class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+              isActive 
+                ? 'bg-amber-500 text-black shadow' 
+                : 'bg-stone-800 text-stone-300 active:bg-stone-700'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      SoundEngine.playClick(true);
+      state.activeCategory = cat;
+      renderCategoryTabs();
+      renderItemGrid();
+    }
+
+    function renderItemGrid() {
+      const query = document.getElementById('item-search').value.trim().toLowerCase();
+      const grid = document.getElementById('items-grid');
+
+      const filtered = ITEMS_DB.filter(item => {
+        const matchCat = state.activeCategory === 'すべて' || item.cat === state.activeCategory;
+        const matchQuery = !query || 
+          item.name.toLowerCase().includes(query) || 
+          item.desc.toLowerCase().includes(query) ||
+          item.cat.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      grid.innerHTML = filtered.map(item => {
+        const isSelected = state.selectedIds.includes(item.id);
+        return `
+          <div onclick="toggleItem('${item.id}')"
+            class="min-h-[76px] p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 active:scale-[0.99] ${
+              isSelected 
+                ? 'bg-amber-950/60 border-amber-500 shadow-md shadow-amber-900/20' 
+                : 'bg-stone-900/90 border-stone-800 hover:border-stone-600'
+            }">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="text-2xl shrink-0 mt-0.5">${item.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-sm text-white leading-tight">${item.name}</span>
+                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-stone-800 text-stone-400">${item.cat}</span>
+                </div>
+                <p class="text-xs text-stone-400 mt-1 leading-snug">${item.desc}</p>
+              </div>
+            </div>
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black shrink-0 ${
+              isSelected ? 'bg-amber-500 text-black' : 'bg-stone-800 text-stone-400'
+            }">
+              ${isSelected ? '✓' : '+'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleItem(id) {
+      const idx = state.selectedIds.indexOf(id);
+      if (idx > -1) {
+        state.selectedIds.splice(idx, 1);
+        SoundEngine.playClick(false);
+      } else {
+        if (state.selectedIds.length >= 10) {
+          SoundEngine.playClick(false);
+          showToast('⚠️ バックパックがいっぱいです！（最大10個）');
+          return;
+        }
+        state.selectedIds.push(id);
+        SoundEngine.playClick(true);
+      }
+      updateDraftUI();
+      renderItemGrid();
+    }
+
+    function clearSelection() {
+      SoundEngine.playClick(false);
+      state.selectedIds = [];
+      updateDraftUI();
+      renderItemGrid();
+    }
+
+    function randomSelect10() {
+      SoundEngine.playClick(true);
+      const shuffled = [...ITEMS_DB].sort(() => Math.random() - 0.5);
+      state.selectedIds = shuffled.slice(0, 10).map(i => i.id);
+      updateDraftUI();
+      renderItemGrid();
+      showToast('🎲 ランダムに10個の物資を詰め込みました！');
+    }
+
+    function updateDraftUI() {
+      const count = state.selectedIds.length;
+      document.getElementById('selected-count').textContent = count;
+      const inlineEl = document.getElementById('selected-count-inline');
+      if (inlineEl) inlineEl.textContent = count;
+      const startBtn = document.getElementById('btn-start-survival');
+      startBtn.disabled = count !== 10;
+      startBtn.textContent = `シェルターへ避難する (${count}/10) ➔`;
+
+      const chipsContainer = document.getElementById('selected-chips');
+      if (count === 0) {
+        chipsContainer.innerHTML = '<span class="text-xs text-stone-600 italic py-1">まだ何も選ばれていません...</span>';
+        return;
+      }
+
+      chipsContainer.innerHTML = state.selectedIds.map(id => {
+        const item = ITEMS_DB.find(i => i.id === id);
+        return `
+          <button onclick="toggleItem('${id}')"
+            class="min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/60 text-amber-200 text-xs active:bg-red-900/60 transition cursor-pointer">
+            <span>${item.icon}</span>
+            <span>${item.name}</span>
+            <span class="text-amber-400 ml-0.5 font-bold">×</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. SURVIVAL PHASE CORE LOGIC & MOBILE TAB SWITCHER
+    // =========================================================================
+    function switchSurvivalTab(tab) {
+      SoundEngine.playClick(true);
+      state.survivalTab = tab;
+      const panels = {
+        event: document.getElementById('panel-event'),
+        bag: document.getElementById('panel-bag'),
+        log: document.getElementById('panel-log')
+      };
+      const btns = {
+        event: document.getElementById('tab-btn-event'),
+        bag: document.getElementById('tab-btn-bag'),
+        log: document.getElementById('tab-btn-log')
+      };
+
+      Object.keys(panels).forEach(k => {
+        if (k === tab) {
+          panels[k].classList.remove('hidden');
+          btns[k].className = 'min-h-[44px] rounded-lg text-xs sm:text-sm font-black transition bg-amber-500 text-black shadow cursor-pointer';
+        } else {
+          panels[k].classList.add('hidden');
+          btns[k].className = 'min-h-[44px] rounded-lg text-xs sm:text-sm font-bold transition bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer';
+        }
+      });
+    }
+
+    function startSurvival() {
+      if (state.selectedIds.length !== 10) return;
+
+      SoundEngine.playDoorSlam();
+      const appEl = document.getElementById('app');
+      if (appEl) {
+        appEl.classList.add('shake-impact');
+        setTimeout(() => appEl.classList.remove('shake-impact'), 400);
+      }
+
+      state.inventory = state.selectedIds.map(id => {
+        const base = ITEMS_DB.find(i => i.id === id);
+        return { ...base, uid: Math.random().toString(36).slice(2) };
+      });
+
+      state.phase = 'survival';
+      state.day = 1;
+      state.stats = { food: 70, water: 70, hp: 100, sanity: 85 };
+      state.usedEventIds = [];
+      state.logs = [];
+
+      document.getElementById('phase-draft').classList.add('hidden');
+      document.getElementById('phase-gameover').classList.add('hidden');
+      document.getElementById('phase-survival').classList.remove('hidden');
+      const badge = document.getElementById('header-status-badge');
+      if (badge) badge.textContent = 'PHASE: SHELTER滞在';
+
+      switchSurvivalTab('event');
+      addLog('【1日目】重い鉄扉を閉ざし、地下シェルターでのサバイバルが始まった。');
+      updateStatusUI();
+      renderInventory();
+      triggerDailyEvent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Tally marks recorded every 10 days
+    function buildWallTally(day) {
+      const tens = Math.floor(day / 10);
+      if (tens <= 0) return '10日ごとに刻み記録';
+      const groups = [];
+      const fullBlocks = Math.floor(tens / 5);
+      const rem = tens % 5;
+      for (let i = 0; i < fullBlocks; i++) {
+        groups.push('卌');
+      }
+      if (rem > 0) {
+        groups.push('|'.repeat(rem));
+      }
+      return `${groups.join(' ')} (${tens * 10}日突破)`;
+    }
+
+    function updateStatusUI() {
+      const { food, water, hp, sanity } = state.stats;
+      document.getElementById('stat-day-jp').textContent = state.day;
+      document.getElementById('stat-day-en').textContent = String(state.day).padStart(2, '0');
+      document.getElementById('wall-tally').textContent = buildWallTally(state.day);
+
+      document.getElementById('val-food').textContent = `${food}`;
+      document.getElementById('bar-food').style.width = `${food}%`;
+
+      document.getElementById('val-water').textContent = `${water}`;
+      document.getElementById('bar-water').style.width = `${water}%`;
+
+      document.getElementById('val-hp').textContent = `${hp}`;
+      document.getElementById('bar-hp').style.width = `${hp}%`;
+
+      document.getElementById('val-sanity').textContent = `${sanity}`;
+      document.getElementById('bar-sanity').style.width = `${sanity}%`;
+    }
+
+    function renderInventory() {
+      const container = document.getElementById('shelter-inventory');
+      document.getElementById('inventory-count').textContent = `${state.inventory.length}`;
+
+      if (state.inventory.length === 0) {
+        container.innerHTML = '<div class="text-xs text-stone-500 text-center py-6 border border-dashed border-stone-800 rounded-lg">シェルター内に残っている物資はありません</div>';
+        return;
+      }
+
+      container.innerHTML = state.inventory.map(item => `
+        <div class="p-3 rounded-xl bg-black/60 border border-stone-800 flex items-center justify-between gap-2.5">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="text-xl shrink-0">${item.icon}</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-stone-200 truncate">${item.name}</div>
+              <div class="text-[11px] text-stone-400 leading-snug mt-0.5">${item.desc}</div>
+            </div>
+          </div>
+          ${item.usable ? `
+            <button onclick="useInventoryItem('${item.uid}')"
+              class="min-h-[42px] px-3 py-2 rounded-lg bg-sky-800 hover:bg-sky-700 active:bg-sky-600 border border-sky-500/60 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+              使用する
+            </button>
+          ` : `
+            <span class="px-2 py-1 rounded bg-stone-900 text-stone-500 text-[10px] shrink-0 border border-stone-800">
+              装備中
+            </span>
+          `}
+        </div>
+      `).join('');
+    }
+
+    function useInventoryItem(uid) {
+      if (state.phase !== 'survival') return;
+      const idx = state.inventory.findIndex(i => i.uid === uid);
+      if (idx === -1) return;
+
+      const item = state.inventory[idx];
+      if (!item.usable || !item.effect) return;
+
+      SoundEngine.playConsume();
+      applyDeltas(item.effect);
+      state.inventory.splice(idx, 1);
+
+      addLog(`【${state.day}日目】「${item.name}」を使用した。`);
+      showToast(`${item.icon} ${item.name}を使用しました！`);
+      updateStatusUI();
+      renderInventory();
+    }
+
+    function addRandomSupply() {
+      const supplies = ['canned_beef', 'water_2l', 'medkit', 'ration_bar', 'sports_drink', 'bandages'];
+      const pickId = supplies[Math.floor(Math.random() * supplies.length)];
+      const base = ITEMS_DB.find(i => i.id === pickId);
+      if (base) {
+        state.inventory.push({ ...base, uid: Math.random().toString(36).slice(2) });
+        renderInventory();
+      }
+    }
+
+    function hasItemById(id) {
+      return state.inventory.some(i => i.id === id);
+    }
+
+    function checkChoiceRequirements(choice) {
+      if (choice.reqAll) {
+        for (const id of choice.reqAll) {
+          if (!hasItemById(id)) return false;
+        }
+      }
+      if (choice.reqAny) {
+        const ok = choice.reqAny.some(id => hasItemById(id));
+        if (!ok) return false;
+      }
+      if (choice.reqAny2) {
+        const ok2 = choice.reqAny2.some(id => hasItemById(id));
+        if (!ok2) return false;
+      }
+      return true;
+    }
+
+    function triggerDailyEvent() {
+      state.eventResolved = false;
+      document.getElementById('event-result-box').classList.add('hidden');
+      document.getElementById('next-day-container').classList.add('hidden');
+
+      let candidates = EVENTS_POOL.filter(e => !state.usedEventIds.includes(e.id));
+      if (candidates.length === 0) {
+        state.usedEventIds = [];
+        candidates = [...EVENTS_POOL];
+      }
+      const ev = candidates[Math.floor(Math.random() * candidates.length)];
+      state.currentEvent = ev;
+      state.usedEventIds.push(ev.id);
+
+      document.getElementById('event-tag').textContent = ev.tag;
+      document.getElementById('event-day-label').textContent = `${state.day}日目 (DAY ${String(state.day).padStart(2, '0')})`;
+      document.getElementById('event-title').textContent = ev.title;
+      document.getElementById('event-desc').textContent = ev.desc;
+      document.getElementById('next-day-btn-label').textContent = `${state.day + 1}日目へ進む（食料・水を消費）`;
+
+      const choicesContainer = document.getElementById('event-choices');
+      choicesContainer.innerHTML = ev.choices.map((ch, idx) => {
+        const unlocked = checkChoiceRequirements(ch);
+        if (!unlocked) {
+          return `
+            <div class="min-h-[48px] p-3 rounded-xl bg-stone-950/60 border border-stone-800/80 opacity-55 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div class="text-xs sm:text-sm font-bold text-stone-500 line-through">${ch.label}</div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-stone-500 border border-stone-800 self-start sm:self-auto shrink-0">
+                🔒 対応アイテム未所持
+              </span>
+            </div>
+          `;
+        }
+        return `
+          <button onclick="resolveChoice(${idx})"
+            class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-stone-800/95 active:bg-stone-700 hover:bg-stone-700 border border-stone-600 hover:border-amber-400 transition flex flex-col gap-1.5 group cursor-pointer">
+            <span class="text-sm font-bold text-white group-hover:text-amber-300 transition leading-snug">${ch.label}</span>
+            <span class="text-[11px] font-mono-tech font-bold ${ch.riskColor} bg-black/50 px-2.5 py-0.5 rounded border border-stone-700 self-start">
+              ${ch.riskText}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function resolveChoice(choiceIdx) {
+      if (state.eventResolved) return;
+      const ev = state.currentEvent;
+      const choice = ev.choices[choiceIdx];
+      if (!choice || !checkChoiceRequirements(choice)) return;
+
+      state.eventResolved = true;
+      document.getElementById('event-choices').innerHTML = '';
+
+      const roll = Math.random();
+      if (choice.deathChance > 0 && roll < choice.deathChance) {
+        SoundEngine.playDeath();
+        document.body.classList.add('screen-flash');
+        setTimeout(() => document.body.classList.remove('screen-flash'), 600);
+
+        const cause = `${state.day}日目：${choice.deathMsg}`;
+        addLog(`【${state.day}日目・死亡】${choice.deathMsg}`);
+        triggerGameOver(cause);
+        return;
+      }
+
+      SoundEngine.playSuccess();
+      const outcome = choice.onSuccess();
+      applyDeltas(outcome.deltas || {});
+      updateStatusUI();
+
+      const resBox = document.getElementById('event-result-box');
+      resBox.classList.remove('hidden');
+      document.getElementById('event-result-title').textContent = `▶ 選択結果: ${choice.label}`;
+      document.getElementById('event-result-text').textContent = outcome.text;
+
+      const deltaContainer = document.getElementById('event-result-deltas');
+      const labels = { food: '🍖満腹度', water: '💧水分', hp: '❤️体力', sanity: '🧠正気度' };
+      deltaContainer.innerHTML = Object.entries(outcome.deltas || {}).map(([k, v]) => {
+        if (v === 0) return '';
+        const positive = v > 0;
+        return `
+          <span class="px-2 py-0.5 rounded border ${
+            positive 
+              ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300' 
+              : 'bg-red-950/70 border-red-700 text-red-300'
+          }">
+            ${labels[k]} ${positive ? '+' + v : v}
+          </span>
+        `;
+      }).join('');
+
+      addLog(`【${state.day}日目】${ev.title} → ${outcome.text}`);
+
+      if (checkStatDeath()) return;
+
+      document.getElementById('next-day-container').classList.remove('hidden');
+    }
+
+    function advanceDay() {
+      if (state.phase !== 'survival') return;
+
+      const foodCost = 12;
+      const waterCost = 15;
+      let hpPenalty = 0;
+
+      state.stats.food = Math.max(0, state.stats.food - foodCost);
+      state.stats.water = Math.max(0, state.stats.water - waterCost);
+
+      if (state.stats.food === 0) hpPenalty += 22;
+      if (state.stats.water === 0) hpPenalty += 28;
+
+      let sanityDelta = -3;
+      if (hasItemById('sun_lamp') || hasItemById('cat_photo')) {
+        sanityDelta = 0;
+      }
+
+      state.stats.hp = Math.max(0, state.stats.hp - hpPenalty);
+      state.stats.sanity = Math.max(0, Math.min(100, state.stats.sanity + sanityDelta));
+
+      updateStatusUI();
+
+      if (state.stats.hp <= 0) {
+        SoundEngine.playDeath();
+        let reason = `${state.day}日目：`;
+        if (state.stats.water === 0 && state.stats.food === 0) {
+          reason += '食料も水も完全に尽き、極度の飢餓と脱水症状により力尽きた。';
+        } else if (state.stats.water === 0) {
+          reason += '飲み水が底を突き、深刻な脱水症状による多臓器不全で死亡した。';
+        } else {
+          reason += '食料が尽き、骨と皮になるまで衰弱して餓死した。';
+        }
+        addLog(`【${state.day}日目・死亡】${reason}`);
+        triggerGameOver(reason);
+        return;
+      }
+
+      if (state.stats.sanity <= 0) {
+        SoundEngine.playDeath();
+        const reason = `${state.day}日目：極限の閉鎖空間と恐怖に心が耐えきれず発狂し、自らシェルターの扉を開けて放射能の荒野へ飛び出した。`;
+        addLog(`【${state.day}日目・発狂死】${reason}`);
+        triggerGameOver(reason);
+        return;
+      }
+
+      SoundEngine.playNextDay();
+      state.day += 1;
+      updateStatusUI();
+      triggerDailyEvent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyDeltas(deltas) {
+      if (deltas.food) state.stats.food = clamp(state.stats.food + deltas.food, 0, 100);
+      if (deltas.water) state.stats.water = clamp(state.stats.water + deltas.water, 0, 100);
+      if (deltas.hp) state.stats.hp = clamp(state.stats.hp + deltas.hp, 0, 100);
+      if (deltas.sanity) state.stats.sanity = clamp(state.stats.sanity + deltas.sanity, 0, 100);
+    }
+
+    function checkStatDeath() {
+      if (state.stats.hp <= 0) {
+        SoundEngine.playDeath();
+        const reason = `${state.day}日目：度重なる負傷と体調悪化により体力が限界を迎え、シェルターの床で息を引き取った。`;
+        addLog(`【${state.day}日目・死亡】${reason}`);
+        triggerGameOver(reason);
+        return true;
+      }
+      if (state.stats.sanity <= 0) {
+        SoundEngine.playDeath();
+        const reason = `${state.day}日目：正気を完全に失い、幻覚に導かれるままシェルターの空気弁を破壊して窒息死した。`;
+        addLog(`【${state.day}日目・発狂死】${reason}`);
+        triggerGameOver(reason);
+        return true;
+      }
+      return false;
+    }
+
+    function triggerGameOver(cause) {
+      state.phase = 'gameover';
+      state.deathCause = cause;
+
+      document.getElementById('phase-survival').classList.add('hidden');
+      document.getElementById('phase-gameover').classList.remove('hidden');
+      const badge = document.getElementById('header-status-badge');
+      if (badge) badge.textContent = 'PHASE: 記録終了';
+
+      document.getElementById('result-days').textContent = state.day;
+      document.getElementById('result-tally').textContent = buildWallTally(state.day);
+      document.getElementById('result-cause').textContent = cause;
+
+      let rank = 'D（即死の一般市民）';
+      if (state.day >= 25) rank = 'S（伝説のシェルターマスター）';
+      else if (state.day >= 15) rank = 'A（熟練のサバイバー）';
+      else if (state.day >= 10) rank = 'B（しぶとい生存者）';
+      else if (state.day >= 5) rank = 'C（駆け出し避難民）';
+      document.getElementById('result-rank').textContent = `生存評価ランク: ${rank}`;
+
+      document.getElementById('result-items').innerHTML = state.selectedIds.map(id => {
+        const item = ITEMS_DB.find(i => i.id === id);
+        return `<span class="px-2 py-1 rounded bg-stone-800 border border-stone-700 text-xs text-stone-300">${item.icon} ${item.name}</span>`;
+      }).join('');
+
+      document.getElementById('result-log').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+    }
+
+    function resetToTitle() {
+      SoundEngine.playClick(false);
+      state.phase = 'draft';
+      document.getElementById('phase-survival').classList.add('hidden');
+      document.getElementById('phase-gameover').classList.add('hidden');
+      document.getElementById('phase-draft').classList.remove('hidden');
+      const badge = document.getElementById('header-status-badge');
+      if (badge) badge.textContent = 'PHASE: 避難準備';
+      updateDraftUI();
+      renderItemGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function addLog(text) {
+      state.logs.unshift(text);
+      const logBox = document.getElementById('journal-log');
+      if (logBox) {
+        logBox.innerHTML = state.logs.map(l => `<div class="border-b border-stone-900 pb-1">${l}</div>`).join('');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
