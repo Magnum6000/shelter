@@ -162,6 +162,7 @@
   <audio id="audio-heal" src="./heal.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-coin" src="./coin.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-click" src="./click.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-equip" src="./equip.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -811,6 +812,10 @@
         } else if (kind === 'heal') {
           this.playTone(440, 554.37, 0.14, 'sine', g * 0.75, 0);
           this.playTone(554.37, 659.25, 0.22, 'sine', g * 0.8, 0.12);
+        } else if (kind === 'equip') {
+          // equip.mp3 が読めないときの代わり
+          this.playTone(520, 880, 0.07, 'triangle', g * 0.8, 0);
+          this.playTone(880, 1240, 0.09, 'triangle', g * 0.7, 0.07);
         } else if (kind === 'click') {
           // click.mp3 が読めないときの代わり（従来のピッという音）
           this.playClickTone();
@@ -841,7 +846,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -861,7 +866,8 @@
         document.addEventListener('click', (e) => {
           this.unlockAndStartBgm();
           const btn = e.target.closest('button');
-          if (btn && !btn.disabled) {
+          // data-se="none" のボタン（装備する など）は専用の音を鳴らすのでクリック音は出さない
+          if (btn && !btn.disabled && btn.dataset.se !== 'none') {
             this.playClickSE();
           }
         }, true);
@@ -942,7 +948,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -988,6 +994,7 @@
       playDrink() { this.playClip('audio-drink', 'drink', 1.15); },
       playHeal() { this.playClip('audio-heal', 'heal', 1.15); },
       playCoin() { this.playClip('audio-coin', 'coin', 1.15); },
+      playEquip() { this.playClip('audio-equip', 'equip', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -4070,6 +4077,7 @@
       const it = getItemDef(inv.id);
       if (!it || !it.equipSlot) return;
       ensureEquipmentState()[it.equipSlot] = uid;
+      AudioCtrl.playEquip();
       refreshAllSurvivalUI();
       renderEquipTab();
       showToast(`「${it.name}」を${EQUIP_SLOTS.find(s => s.id === it.equipSlot).label}に装備した`);
@@ -4691,7 +4699,7 @@
               const cnt = state.inventory.filter(x => x.id === inv.id).length;
               const st = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
               return `
-                <button type="button" onclick="equipItem('${inv.uid}')"
+                <button type="button" data-se="none" onclick="equipItem('${inv.uid}')"
                   class="w-full min-h-[50px] text-left p-2.5 rounded-xl border ${st ? st.border : 'border-stone-700'} bg-stone-800/90 hover:bg-stone-700 flex items-center gap-2.5 cursor-pointer transition">
                   <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(it, 'w-6 h-6')}</span>
                   <span class="min-w-0 flex-1">
