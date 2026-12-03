@@ -4050,8 +4050,8 @@
     const DAY_100_RESCUE_EVENT = {
       id: 'day_100_rescue',
       cat: '運命の100日目 // 救助隊到着',
-      title: '【100日目】地上に政府救助隊の大型輸送車両が到着！',
-      desc: '重厚な鉄扉のスピーカーから力強い声が響く！\n「こちら国家災害救助隊！シェルター内の生存者を確認した！放射線レベルは安全圏まで低下している。今すぐ扉を開けて地上の復興拠点へ脱出するか、それともここに残り続けるか選択せよ！」',
+      title: '【100日目】上空に政府救助隊のヘリコプターが飛来！',
+      desc: '頭上からローター音が響き、鉄扉のスピーカーから力強い声が届く！\n「こちら国家災害救助隊！シェルター内の生存者を確認した！放射線レベルは安全圏まで低下している。今すぐ扉を開けて地上の復興拠点へ脱出するか、それともここに残り続けるか選択せよ！」',
       choices: [
         {
           label: '🚁 救助隊と共に地上へ脱出する（100日生還クリア・希望のエンディングへ）',
@@ -6122,11 +6122,9 @@
       } else {
         // すでにシェルターにいる仲間・ペットの加入イベントは発生させない
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits));
-        let pool = EVENTS_100.filter(e => isEligible(e) && !state.usedEventIds.includes(e.id));
-        if (pool.length === 0) {
-          state.usedEventIds = [];
-          pool = EVENTS_100.filter(isEligible);
-        }
+        // 一巡制は廃止：毎日すべてのイベントからランダムに抽選（同じイベントの再発生あり、ただし前日と同じイベントは除く）
+        const lastEventId = state.usedEventIds[state.usedEventIds.length - 1];
+        const pool = EVENTS_100.filter(e => isEligible(e) && e.id !== lastEventId);
 
         const weightedPool = [];
         pool.forEach(item => {
@@ -6564,7 +6562,7 @@
       detailLabel.className = 'text-xs font-bold text-emerald-400 mb-1';
       detailLabel.textContent = '【生還記録・エピローグ】';
       document.getElementById('result-detail-text').textContent =
-        '政府災害救助隊の大型輸送車両に保護され、復興拠点へと無事に送り届けられた。100日間のサバイバル記録は、今後の人類復興の貴重な指針として語り継がれることだろう。';
+        '政府災害救助隊の救助ヘリに保護され、復興拠点へと無事に送り届けられた。100日間のサバイバル記録は、今後の人類復興の貴重な指針として語り継がれることだろう。';
 
       addLog('【100日目・クリア】政府救助隊と共に地上へ脱出し、見事生還を果たした！');
       renderResultScreenCommon();
