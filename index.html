@@ -122,6 +122,26 @@
     .animate-coin-win { animation: coin-flip-win 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .animate-coin-lose { animation: coin-flip-lose 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
+    /* 闇の賭博師: フォーチュンホイール */
+    .wheel-stage { position: relative; width: 216px; height: 216px; }
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      transform: rotate(0deg);
+      transition: transform 4.2s cubic-bezier(0.12, 0.8, 0.18, 1);
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.75));
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      width: 30px;
+      height: 34px;
+      transform: translateX(-50%);
+      z-index: 2;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.8));
+    }
+
     /* 絵文字を置き換えたSVGアイコン */
     .emoji-svg {
       display: inline-block;
@@ -140,6 +160,7 @@
   <audio id="audio-eat" src="./eat.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-drink" src="./drink.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-heal" src="./heal.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-coin" src="./coin.mp3" preload="none" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:py-6">
     <!-- Header -->
@@ -385,7 +406,12 @@
 
               <!-- 3D Coin -->
               <div class="flex flex-col items-center justify-center py-2 space-y-3">
-                <div class="coin-stage">
+                <!-- Fortune Wheel (バリエーション) -->
+                <div id="gambler-wheel-stage" class="wheel-stage hidden">
+                  <svg class="wheel-pointer" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 33L2 6a13 13 0 0 1 26 0z" fill="#facc15" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="3.5" fill="#78350f"/></svg>
+                  <svg id="gambler-wheel" class="wheel-disc" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+                </div>
+                <div id="gambler-coin-stage" class="coin-stage">
                   <div id="gambler-coin" class="coin-3d">
                     <div class="coin-face coin-front">
                       <svg viewBox="0 0 24 24" fill="none" class="w-9 h-9" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="#451a03"/><path d="M12 3v2.8M12 18.2V21M3 12h2.8M18.2 12H21M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -433,7 +459,7 @@
               <!-- Pot & Double-or-Nothing -->
               <div id="gambler-pot-area" class="hidden space-y-2.5">
                 <div class="bg-black/75 border border-amber-500/50 rounded-xl p-3 space-y-1.5">
-                  <div class="text-xs font-black text-amber-300">現在の賭け場（勝てば2倍 / 負ければ全没収）:</div>
+                  <div id="gambler-pot-label" class="text-xs font-black text-amber-300">現在の賭け場（勝てば2倍 / 負ければ全没収）:</div>
                   <div id="gambler-pot-chips" class="flex flex-wrap gap-1.5"></div>
                 </div>
                 <div id="gambler-double-controls" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -766,6 +792,10 @@
         } else if (kind === 'heal') {
           this.playTone(440, 554.37, 0.14, 'sine', g * 0.75, 0);
           this.playTone(554.37, 659.25, 0.22, 'sine', g * 0.8, 0.12);
+        } else if (kind === 'coin') {
+          for (let i = 0; i < 8; i++) {
+            this.playTone(980 + (i % 2) * 320, 1420, 0.055, 'sine', 0.26, i * 0.15);
+          }
         } else {
           this.playTone(520, 340, 0.08, 'triangle', g * 0.6, 0);
         }
@@ -789,7 +819,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -885,7 +915,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -930,6 +960,7 @@
       playEat() { this.playClip('audio-eat', 'eat', 1.15); },
       playDrink() { this.playClip('audio-drink', 'drink', 1.15); },
       playHeal() { this.playClip('audio-heal', 'heal', 1.15); },
+      playCoin() { this.playClip('audio-coin', 'coin', 1.15); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -1859,6 +1890,9 @@
         id: 'rare_dark_gambler', cat: '特別イベント', rare: true, isGamblerEvent: true,
         title: '闇の賭博師が「ダブル・オア・ナッシング」を持ちかけてきた',
         desc: 'シルクハットを目深に被った謎の男が鉄扉の前に立ち、古びた銀貨を指先で弄んでいる。\n「退屈しのぎに一勝負どうだい？好きな物資を好きなだけ賭けな。表が出れば2倍にして返そう。裏が出れば……賭けた品はすべていただく。勝ったらさらに倍プッシュも大歓迎だ」',
+        // 50%でこちらのバリエーション（フォーチュンホイール）になる
+        wheelTitle: '闇の賭博師が「フォーチュンホイール」を持ち込んできた',
+        wheelDesc: 'シルクハットの男が、色とりどりに塗り分けられた大きな円盤を鉄扉の前に据え付けた。\n「今日はこいつで遊ぼうじゃないか。好きな物資を好きなだけ賭けて、ホイールを回しな。止まった目の倍率で返してやる。ただし「0」に止まったら……賭けた品はすべていただく」',
         choices: []
       },
       {
@@ -5185,13 +5219,95 @@
       coin.style.transform = 'rotateY(0deg)';
     }
 
-    function startGamblerEvent() {
-      gamble = { stake: {}, pot: null, wins: 0, flipping: false };
+    // --- フォーチュンホイール ---
+    // 円周360°を倍率ごとに配分: 0倍=180°(50%) / 2倍=144°(40%) / 5倍=25.2°(7%) / 10倍=10.8°(3%)
+    const GAMBLER_WHEEL_SEGMENTS = [
+      { mult: 0, deg: 36 }, { mult: 2, deg: 36 }, { mult: 0, deg: 36 }, { mult: 2, deg: 36 },
+      { mult: 0, deg: 36 }, { mult: 5, deg: 25.2 }, { mult: 10, deg: 10.8 }, { mult: 0, deg: 36 },
+      { mult: 2, deg: 36 }, { mult: 0, deg: 36 }, { mult: 2, deg: 36 }
+    ];
+    const GAMBLER_WHEEL_STYLE = {
+      0: { fill: '#1c1917', stroke: '#57534e', text: '#f87171', label: '0' },
+      2: { fill: '#6d28d9', stroke: '#a78bfa', text: '#f5f3ff', label: '×2' },
+      5: { fill: '#d97706', stroke: '#fcd34d', text: '#1c1917', label: '×5' },
+      10: { fill: '#facc15', stroke: '#fef9c3', text: '#1c1917', label: '×10' }
+    };
+    let gamblerWheelRotation = 0;
+
+    function buildGamblerWheelSvg() {
+      const R = 92;
+      const pt = (deg, r) => {
+        const rad = deg * Math.PI / 180;
+        return `${(Math.sin(rad) * r).toFixed(3)} ${(-Math.cos(rad) * r).toFixed(3)}`;
+      };
+      let start = 0;
+      let html = `<circle r="98" fill="#0c0a09" stroke="#a16207" stroke-width="3"/>`;
+      GAMBLER_WHEEL_SEGMENTS.forEach(seg => {
+        const s = GAMBLER_WHEEL_STYLE[seg.mult];
+        const end = start + seg.deg;
+        const mid = start + seg.deg / 2;
+        html += `<path d="M0 0 L${pt(start, R)} A${R} ${R} 0 0 1 ${pt(end, R)} Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.2"/>`;
+        const fs = seg.mult === 10 ? 10 : seg.mult === 5 ? 13 : 15;
+        html += `<text transform="rotate(${mid}) translate(0 -62) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" fill="${s.text}" font-family="'Noto Sans JP', sans-serif">${s.label}</text>`;
+        start = end;
+      });
+      for (let a = 0; a < 360; a += 15) {
+        html += `<circle cx="${pt(a, 95).split(' ')[0]}" cy="${pt(a, 95).split(' ')[1]}" r="1.6" fill="#fde68a"/>`;
+      }
+      html += `<circle r="17" fill="#292524" stroke="#facc15" stroke-width="2.5"/><circle r="6" fill="#facc15"/>`;
+      document.getElementById('gambler-wheel').innerHTML = html;
+    }
+
+    function resetGamblerWheel() {
+      const wheel = document.getElementById('gambler-wheel');
+      wheel.style.transition = 'none';
+      gamblerWheelRotation = 0;
+      wheel.style.transform = 'rotate(0deg)';
+      void wheel.offsetWidth;
+      wheel.style.transition = '';
+    }
+
+    // 均等な乱数で円周上の位置を選ぶ = 各マスの角度がそのまま当選確率になる
+    function pickGamblerWheelResult() {
+      const r = Math.random() * 360;
+      let start = 0;
+      for (const seg of GAMBLER_WHEEL_SEGMENTS) {
+        if (r < start + seg.deg) {
+          // マスの境目ぎりぎりに止まって見えないよう、演出上の停止位置はマスの内側に寄せる
+          const frac = (r - start) / seg.deg;
+          return { mult: seg.mult, angle: start + seg.deg * (0.12 + 0.76 * frac) };
+        }
+        start += seg.deg;
+      }
+      const last = GAMBLER_WHEEL_SEGMENTS[GAMBLER_WHEEL_SEGMENTS.length - 1];
+      return { mult: last.mult, angle: 360 - last.deg / 2 };
+    }
+
+    function playWheelSpinSound() {
+      const ticks = 30;
+      for (let i = 0; i < ticks; i++) {
+        const t = 4.0 * Math.pow(i / ticks, 1.9);
+        AudioCtrl.playTone(1500, 1100, 0.03, 'square', 0.12, t);
+      }
+    }
+
+    function startGamblerEvent(mode = 'coin') {
+      gamble = { stake: {}, pot: null, wins: 0, flipping: false, mode };
       document.getElementById('event-choices-list').classList.add('hidden');
       document.getElementById('gambler-panel').classList.remove('hidden');
-      resetGamblerCoin();
-      document.getElementById('gambler-status-text').textContent =
-        '「表（太陽）」なら賭けた物資がすべて2倍！「裏（髑髏）」ならすべて没収だ…';
+      const isWheel = mode === 'wheel';
+      document.getElementById('gambler-coin-stage').classList.toggle('hidden', isWheel);
+      document.getElementById('gambler-wheel-stage').classList.toggle('hidden', !isWheel);
+      if (isWheel) {
+        buildGamblerWheelSvg();
+        resetGamblerWheel();
+        document.getElementById('gambler-status-text').textContent =
+          'ホイールが止まった目の倍率で賭けた物資が増える！「0」に止まればすべて没収だ…';
+      } else {
+        resetGamblerCoin();
+        document.getElementById('gambler-status-text').textContent =
+          '「表（太陽）」なら賭けた物資がすべて2倍！「裏（髑髏）」ならすべて没収だ…';
+      }
       renderGamblerPanel();
     }
 
@@ -5223,11 +5339,16 @@
       const doubleCtrls = document.getElementById('gambler-double-controls');
       const badge = document.getElementById('gambler-round-badge');
       const potCount = document.getElementById('gambler-pot-count');
+      const isWheel = gamble.mode === 'wheel';
+      const gameName = isWheel ? '闇のフォーチュンホイール' : '闇のコインフリップ';
+      document.getElementById('gambler-pot-label').textContent = isWheel
+        ? '現在の賭け場（止まった目の倍率で返還 / 「0」なら全没収）:'
+        : '現在の賭け場（勝てば2倍 / 負ければ全没収）:';
 
       if (!gamble.pot) {
         stakeSel.classList.toggle('hidden', gamble.flipping);
         potArea.classList.add('hidden');
-        badge.textContent = '闇のコインフリップ // 賭ける物資を選択';
+        badge.textContent = `${gameName} // 賭ける物資を選択`;
         potCount.textContent = `賭け数: ${sumCounts(gamble.stake)}個`;
 
         const { counts, order } = getOwnedItemCounts();
@@ -5270,7 +5391,7 @@
       } else {
         stakeSel.classList.add('hidden');
         potArea.classList.remove('hidden');
-        badge.textContent = gamble.wins > 0 ? `闇のコインフリップ // ${gamble.wins}連勝中！` : '闇のコインフリップ // 勝負中';
+        badge.textContent = gamble.wins > 0 ? `${gameName} // ${gamble.wins}連勝中！` : `${gameName} // 勝負中`;
         potCount.textContent = `賭け場: ${sumCounts(gamble.pot)}個`;
         document.getElementById('gambler-pot-chips').innerHTML = Object.entries(gamble.pot).map(([id, n]) => {
           const it = getItemDef(id);
@@ -5281,14 +5402,17 @@
     }
 
     function playCoinSpinSound() {
-      for (let i = 0; i < 8; i++) {
-        AudioCtrl.playTone(980 + (i % 2) * 320, 1420, 0.055, 'sine', 0.26, i * 0.15);
-      }
+      // ./coin.mp3 を再生（読み込めない環境では合成音で代用）
+      AudioCtrl.playCoin();
     }
 
     // 1回目: 賭けた物資を賭け場へ移してコインを弾く / 2回目以降: 賭け場のままダブル・オア・ナッシング
     function executeGamblerFlip() {
       if (!gamble || gamble.flipping || state.eventResolved) return;
+      if (gamble.mode === 'wheel') {
+        executeGamblerWheelSpin();
+        return;
+      }
 
       if (!gamble.pot) {
         renderGamblerPanel(); // 所持数に合わせて賭け数を補正
@@ -5354,11 +5478,70 @@
       });
     }
 
+    // フォーチュンホイール: 賭けた物資を賭け場へ移して1回だけ回す
+    function executeGamblerWheelSpin() {
+      if (!gamble || gamble.flipping || state.eventResolved || gamble.pot) return;
+      renderGamblerPanel(); // 所持数に合わせて賭け数を補正
+      if (sumCounts(gamble.stake) === 0) return;
+      Object.entries(gamble.stake).forEach(([id, n]) => consumeById(id, n));
+      gamble.pot = { ...gamble.stake };
+      gamble.stake = {};
+      gamble.flipping = true;
+      refreshAllSurvivalUI();
+
+      const result = pickGamblerWheelResult();
+      const wheel = document.getElementById('gambler-wheel');
+      const base = Math.ceil(gamblerWheelRotation / 360) * 360 + 360 * 6;
+      gamblerWheelRotation = base + (360 - result.angle);
+      wheel.style.transform = `rotate(${gamblerWheelRotation}deg)`;
+      playWheelSpinSound();
+
+      document.getElementById('gambler-status-text').textContent = '運命のホイールが唸りを上げて回っている……！';
+      renderGamblerPanel();
+
+      setTimeout(() => {
+        if (!gamble) return;
+        const pot = gamble.pot;
+        gamble.flipping = false;
+        if (result.mult === 0) {
+          AudioCtrl.playFallbackSe('door', 0.8);
+          document.getElementById('gambler-status-text').textContent = '「0」に止まった……！賭けた物資はすべて没収された。';
+          const lost = describeItemCounts(pot);
+          gamble = null;
+          setTimeout(() => {
+            finalizeEventOutcome({
+              text: `ホイールは無情にも「0」で停止。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
+              deltas: { sanity: -8 }
+            });
+          }, 900);
+        } else {
+          const m = result.mult;
+          const payout = {};
+          Object.entries(pot).forEach(([id, n]) => { payout[id] = n * m; });
+          AudioCtrl.playRare();
+          document.getElementById('gambler-status-text').textContent = `「×${m}」に止まった！賭けた物資が${m}倍になって返ってくる！`;
+          gamble = null;
+          setTimeout(() => {
+            Object.entries(payout).forEach(([id, n]) => {
+              for (let i = 0; i < n; i++) grantItem(id);
+            });
+            finalizeEventOutcome({
+              text: `ホイールは「×${m}」で停止！賭けた物資が${m}倍になり（${describeItemCounts(payout)}）すべて持ち帰った！賭博師は感心したように口笛を吹き、闇に消えた。`,
+              deltas: { sanity: 5 }
+            });
+          }, 900);
+        }
+      }, 4400);
+    }
+
     function declineGamble() {
       if (!gamble || gamble.pot || gamble.flipping) return;
+      const isWheel = gamble.mode === 'wheel';
       gamble = null;
       finalizeEventOutcome({
-        text: '「賭けない？つまらない奴だ」賭博師は銀貨を弾きながら闇の中へ消えていった。',
+        text: isWheel
+          ? '「回さない？つまらない奴だ」賭博師はホイールを担いで闇の中へ消えていった。'
+          : '「賭けない？つまらない奴だ」賭博師は銀貨を弾きながら闇の中へ消えていった。',
         deltas: {}
       });
     }
@@ -5471,8 +5654,14 @@
       }
 
       if (ev.isGamblerEvent) {
+        // 50%でコインフリップ / 50%でフォーチュンホイール
+        const mode = Math.random() < 0.5 ? 'coin' : 'wheel';
+        if (mode === 'wheel') {
+          document.getElementById('event-title').textContent = ev.wheelTitle;
+          document.getElementById('event-desc').textContent = ev.wheelDesc;
+        }
         AudioCtrl.playRare();
-        startGamblerEvent();
+        startGamblerEvent(mode);
         return;
       }
 
