@@ -161,8 +161,9 @@
   <audio id="audio-drink" src="./drink.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-heal" src="./heal.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-coin" src="./coin.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-click" src="./click.mp3" preload="auto" crossorigin="anonymous"></audio>
 
-  <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:py-6">
+  <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
     <header id="main-header" class="hidden relative flex items-center justify-between gap-2 border-b border-stone-800 pb-2.5 mb-3">
       <div class="flex items-center gap-2 min-w-0">
@@ -250,6 +251,10 @@
           </div>
           <div class="w-full bg-stone-900 rounded-full h-2 overflow-hidden">
             <div id="draft-bar" class="bg-amber-500 h-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between items-center text-xs mt-1.5 gap-2 flex-wrap">
+            <span id="draft-armament" class="font-black text-stone-300">武装レベル：ティア1（素手）</span>
+            <span class="text-[10px] text-stone-500">持ち込んだ一番強い武器を手に装備して避難開始</span>
           </div>
         </div>
 
@@ -357,8 +362,8 @@
         <div id="hud-badges-row" class="hidden flex flex-wrap gap-1.5 pt-0.5"></div>
       </div>
 
-      <!-- 5 Navigation Tabs -->
-      <div class="grid grid-cols-5 gap-1 bg-stone-900/95 p-1.5 rounded-2xl border border-stone-800">
+      <!-- 6 Navigation Tabs -->
+      <div class="grid grid-cols-6 gap-1 bg-stone-900/95 p-1.5 rounded-2xl border border-stone-800">
         <button id="nav-event" onclick="switchTab('event')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-black bg-amber-500 text-black shadow cursor-pointer">
           📋 今日
         </button>
@@ -367,6 +372,9 @@
         </button>
         <button id="nav-bag" onclick="switchTab('bag')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
           🎒 物資(<span id="bag-count-badge">0</span>)
+        </button>
+        <button id="nav-equip" onclick="switchTab('equip')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
+          🛡️ 装備
         </button>
         <button id="nav-craft" onclick="switchTab('craft')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
           🔨 作成
@@ -562,6 +570,17 @@
         </div>
         <div id="bag-cat-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
         <div id="bag-items-list" class="space-y-2"></div>
+      </div>
+
+      <!-- TAB: EQUIPMENT (頭・体・手) -->
+      <div id="tab-equip" class="hidden bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-stone-800 pb-2 gap-2 flex-wrap">
+          <h3 class="text-sm font-black text-amber-400">🛡️ 装備（頭・体・手）</h3>
+          <span id="equip-armament-label" class="text-[11px] font-bold text-amber-300"></span>
+        </div>
+        <p class="text-[11px] text-stone-400 leading-relaxed">枠をタップして装備するアイテムを選びます。武装レベルは手に持った武器で決まり、戦闘や探索で壊れるのも手の武器です（頭・体の装備は壊れません）。</p>
+        <div id="equip-figure" class="relative w-full max-w-md mx-auto" style="aspect-ratio: 4 / 3;"></div>
+        <div id="equip-picker" class="space-y-2"></div>
       </div>
 
       <!-- TAB 4: CRAFTING (SHOWS ALL RECIPES) -->
@@ -792,6 +811,9 @@
         } else if (kind === 'heal') {
           this.playTone(440, 554.37, 0.14, 'sine', g * 0.75, 0);
           this.playTone(554.37, 659.25, 0.22, 'sine', g * 0.8, 0.12);
+        } else if (kind === 'click') {
+          // click.mp3 が読めないときの代わり（従来のピッという音）
+          this.playClickTone();
         } else if (kind === 'coin') {
           for (let i = 0; i < 8; i++) {
             this.playTone(980 + (i % 2) * 320, 1420, 0.055, 'sine', 0.26, i * 0.15);
@@ -819,7 +841,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -845,7 +867,12 @@
         }, true);
       },
 
+      // ボタン押下（タブ切り替え・選択など）のクリック音
       playClickSE() {
+        this.playClip('audio-click', 'click', 1.0);
+      },
+
+      playClickTone() {
         if (this.muted || this.volume <= 0) return;
         this.ensureContext();
         if (!this.ctx || !this.seGain) return;
@@ -915,7 +942,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -1000,7 +1027,7 @@
         name: '菌類・野草鑑定',
         icon: '🍄',
         sourceBook: '野草・菌類図鑑',
-        desc: 'きのこ発生イベントや森林探索で毒を見分け、安全な食用きのこ・野草を採取・調理できる'
+        desc: 'きのこ発生イベントで毒を見分け、安全な食用きのこ・野草を採取・調理できる'
       },
       diy_repair: {
         id: 'diy_repair',
@@ -1043,6 +1070,7 @@
     // 3. COMPLETE ITEM DATABASE
     // =========================================================================
     const CUSTOM_SVG_SHAPES = {
+      military_helmet: `<path d="M4 15a8 7.5 0 0 1 16 0z" fill="#4d7c0f" fill-opacity="0.55" stroke="#a3e635" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 15h18v2H3z" fill="#365314" stroke="#a3e635" stroke-width="1.2"/><path d="M8 11l2 1.5M13 9.5l2 1" stroke="#d9f99d" stroke-width="1.1" stroke-linecap="round"/>`,
       // --- 飲み物 ---
       natural_water: `<rect x="8" y="6" width="8" height="15" rx="2" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" rx="0.8" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/><path d="M8 11h8M8 15h8" stroke="#bae6fd" stroke-width="1.2"/>`,
       mineral_water: `<rect x="9" y="6" width="6" height="15" rx="2" fill="#0ea5e9" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.6"/><rect x="10.5" y="3" width="3" height="3" rx="0.6" fill="#38bdf8"/><path d="M9 12h6" stroke="#e0f2fe" stroke-width="1.4"/>`,
@@ -1165,7 +1193,10 @@
       geiger_counter: `<rect x="4.5" y="7" width="12" height="12" rx="2" fill="#334155" stroke="#facc15" stroke-width="1.5"/><rect x="6.5" y="9" width="8" height="4" rx="0.6" fill="#a3e635" fill-opacity="0.45"/><path d="M7.5 11.5l1.5-1 1.5 1.5 1.5-2 1.5 1.5" stroke="#d9f99d" stroke-width="1"/><path d="M16.5 12h3v6" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.5" cy="16" r="1" fill="#fde047"/>`,
       tarp: `<path d="M3.5 8l8.5-3 8.5 3-8.5 3z" fill="#2563eb" fill-opacity="0.5" stroke="#93c5fd" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.5 8v8l8.5 3 8.5-3V8M12 11v8" stroke="#93c5fd" stroke-width="1.4" stroke-linejoin="round"/>`,
       rat_trap: `<rect x="4" y="12" width="16" height="6" rx="1" fill="#b45309" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1.5"/><path d="M6 12V8.5h9V12" stroke="#e2e8f0" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 8.5l3 3.5" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round"/><path d="M16 15h2" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>`,
-      fresh_greens: `<path d="M12 20c-4 0-7-3-7-7 0-4 3-8 7-9 4 1 7 5 7 9 0 4-3 7-7 7z" fill="#22c55e" fill-opacity="0.45" stroke="#86efac" stroke-width="1.5"/><path d="M12 20V7M12 12l-3-2.5M12 15l3-2.5" stroke="#dcfce7" stroke-width="1.3" stroke-linecap="round"/>`
+      fresh_greens: `<path d="M12 20c-4 0-7-3-7-7 0-4 3-8 7-9 4 1 7 5 7 9 0 4-3 7-7 7z" fill="#22c55e" fill-opacity="0.45" stroke="#86efac" stroke-width="1.5"/><path d="M12 20V7M12 12l-3-2.5M12 15l3-2.5" stroke="#dcfce7" stroke-width="1.3" stroke-linecap="round"/>`,
+      mystery_key: `<circle cx="8" cy="12" r="4" fill="#a16207" fill-opacity="0.45" stroke="#facc15" stroke-width="1.7"/><circle cx="8" cy="12" r="1.5" fill="#1c1917"/><path d="M12 12h8.5M17 12v3M19.5 12v2.2" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>`,
+      gun_case: `<rect x="3" y="7.5" width="18" height="11" rx="2" fill="#3f6212" fill-opacity="0.55" stroke="#a3e635" stroke-width="1.5"/><path d="M9 7.5V5.5h6v2" stroke="#d9f99d" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 12h18" stroke="#365314" stroke-width="1.2"/><rect x="10" y="10.3" width="4" height="4.2" rx="0.8" fill="#facc15" stroke="#fef9c3" stroke-width="0.9"/><circle cx="12" cy="12.2" r="0.7" fill="#1c1917"/>`,
+      military_ration: `<rect x="4.5" y="5" width="15" height="14.5" rx="1.5" fill="#4d7c0f" fill-opacity="0.55" stroke="#bef264" stroke-width="1.5"/><path d="M4.5 9h15" stroke="#d9f99d" stroke-width="1.2"/><path d="M8 13h8M8 16h5" stroke="#ecfccb" stroke-width="1.3" stroke-linecap="round"/><path d="M12 5V3.5" stroke="#bef264" stroke-width="1.3" stroke-linecap="round"/><circle cx="16.5" cy="15.8" r="1.4" fill="#facc15"/>`
     };
 
     const RECIPE_RESULT_MAP = {
@@ -1178,7 +1209,8 @@
       rec_spear: 'crafted_spear',
       rec_barricade: 'barricade',
       rec_clean_water: 'crafted_clean_water',
-      rec_hydroponic: 'fresh_greens'
+      rec_hydroponic: 'fresh_greens',
+      rec_open_gun_case: 'assault_rifle'
     };
 
     function getItemIconHtml(idOrItem, sizeClass = 'w-6 h-6') {
@@ -1262,6 +1294,8 @@
       kneel: `<circle cx="12" cy="5.5" r="2.3" fill="#fbbf24" fill-opacity="0.35" stroke="#fde68a" stroke-width="1.4"/><path d="M12 8v6l-4 3.5M12 14h4.5l1 5M8 11l4-1.5 4 1.5" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20.5h16" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>`,
       spiral: `<path d="M12 12a1.5 1.5 0 0 1 1.5 1.5 3 3 0 0 1-3 3A4.5 4.5 0 0 1 6 12a6 6 0 0 1 6-6 7.5 7.5 0 0 1 7.5 7.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>`,
       medal: `<path d="M8 3.5l4 6 4-6" stroke="#ef4444" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="15" r="5" fill="#f59e0b" fill-opacity="0.5" stroke="#fbbf24" stroke-width="1.5"/><path d="M12 12.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z" fill="#fef3c7"/>`,
+      house: `<path d="M4 11.5L12 4.5l8 7" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h12V10" fill="#78716c" fill-opacity="0.4" stroke="#d6d3d1" stroke-width="1.5" stroke-linejoin="round"/><rect x="10.3" y="14" width="3.4" height="5.5" fill="#44403c" stroke="#d6d3d1" stroke-width="1.1"/><path d="M8 12.3h2M8 13.6h2" stroke="#fde68a" stroke-width="1"/>`,
+      lungs: `<path d="M12 4v8M12 10l-2.5 2M12 10l2.5 2" stroke="#fda4af" stroke-width="1.5" stroke-linecap="round"/><path d="M9.5 8.5C7 8 4.5 11 4.5 15c0 2.6 1.4 4.5 3.3 4.5 1.7 0 2.7-1.4 2.7-3.5V10c0-.8-.4-1.4-1-1.5z" fill="#f43f5e" fill-opacity="0.4" stroke="#fda4af" stroke-width="1.4"/><path d="M14.5 8.5C17 8 19.5 11 19.5 15c0 2.6-1.4 4.5-3.3 4.5-1.7 0-2.7-1.4-2.7-3.5V10c0-.8.4-1.4 1-1.5z" fill="#f43f5e" fill-opacity="0.4" stroke="#fda4af" stroke-width="1.4"/>`,
       factory: `<path d="M3.5 20V11l5 3V11l5 3V11l5 3V5h2v15z" fill="#64748b" fill-opacity="0.4" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 17h2M11.5 17h2M16.5 17h2" stroke="#fde047" stroke-width="1.4"/>`,
       subway: `<rect x="6" y="4" width="12" height="13" rx="3" fill="#2563eb" fill-opacity="0.35" stroke="#93c5fd" stroke-width="1.5"/><path d="M6 10h12" stroke="#93c5fd" stroke-width="1.3"/><circle cx="9" cy="13.5" r="1" fill="#fde047"/><circle cx="15" cy="13.5" r="1" fill="#fde047"/><path d="M8.5 17l-2 3.5M15.5 17l2 3.5" stroke="#93c5fd" stroke-width="1.4" stroke-linecap="round"/>`,
       magnifier: `<circle cx="10.5" cy="10.5" r="5.5" fill="#38bdf8" fill-opacity="0.2" stroke="#7dd3fc" stroke-width="1.7"/><path d="M14.5 14.5L20 20" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>`,
@@ -1300,10 +1334,11 @@
       '🧘': 'meditate', '🍊': 'mandarin_can', '🧎': 'kneel', '🌀': 'spiral', '🎖': 'medal', '🏭': 'factory',
       '🏹': 'crossbow', '🍅': 'vegetable_juice', '🚇': 'subway', '🟫': 'yokan', '🪓': 'hand_axe',
       '🐟': 'mackerel_can', '🔍': 'magnifier', '🏕': 'camp', '📝': 'memo', '🌱': 'sprout', '⚙': 'craft_parts',
-      '📊': 'chart', '📅': 'calendar', '🏪': 'store', '🌲': 'tree', '🐠': 'dried_fish',
+      '📊': 'chart', '📅': 'calendar', '🏪': 'store', '🌲': 'tree', '🏠': 'house', '🫁': 'lungs', '🐠': 'dried_fish',
       '🍯': 'honey', '💉': 'painkiller', '😴': 'sleeping_pills', '🍬': 'vitamin_tabs', '🥽': 'dust_mask',
       '✏': 'sketchbook', '🪢': 'rope', '🚒': 'fire_extinguisher', '🧵': 'sewing_kit', '🎣': 'fishing_kit',
-      '🧼': 'soap', '📟': 'geiger_counter', '🟦': 'tarp', '🪤': 'rat_trap', '🥬': 'fresh_greens'
+      '🧼': 'soap', '📟': 'geiger_counter', '🟦': 'tarp', '🪤': 'rat_trap', '🥬': 'fresh_greens',
+      '🗝': 'mystery_key', '🧳': 'gun_case', '🍱': 'military_ration'
     };
 
     const EMOJI_PATTERN = new RegExp(
@@ -1419,42 +1454,42 @@
       { id: 'purify_tablets', name: '浄水タブレット', icon: '💊', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, tags: ['purifier'], desc: '不衛生な水を殺菌して飲めるようにする' },
 
       // --- 医療・防護 (Medical & Protection) ---
-      { id: 'first_aid_kit', name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」を完全治療！' },
+      { id: 'first_aid_kit', name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
       { id: 'bandage', name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
-      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」を治療する' },
+      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
       { id: 'iodine', name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'alcohol_disinfect', name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
-      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '医療・防護', tier: 3, cost: 14, usable: false, tags: ['rad_resist'], desc: '放射線嵐や危険エリア探索での被曝・ガス被害を大幅軽減' },
-      { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '医療・防護', tier: 2, cost: 8, usable: false, tags: ['cold_resist'], desc: '核の冬の寒波イベントでの体力・満腹減少を無効化' },
+      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '医療・防護', tier: 3, cost: 14, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '【体に装備】放射線嵐や危険エリア探索での被曝・ガス被害を大幅軽減。装備して探索すると放射線症を防ぐ' },
+      { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '医療・防護', tier: 2, cost: 8, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '【体に装備】核の冬の寒波イベントでの体力・満腹減少を無効化' },
       { id: 'painkiller', name: '鎮痛剤', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, effect: { hp: 12, sanity: 5 }, desc: '歯痛・捻挫・発熱の痛みを抑える。体力+12 / 正気+5' },
       { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する' },
       { id: 'vitamin_tabs', name: 'マルチビタミン錠', icon: '🍬', cat: '医療・防護', tier: 1, cost: 4, usable: true, effect: { hp: 10, sanity: 2 }, desc: '地下生活で不足しがちな栄養を補う。体力+10 / 正気+2' },
-      { id: 'dust_mask', name: '防塵マスク（N95）', icon: '🥽', cat: '医療・防護', tier: 1, cost: 4, usable: false, desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る' },
+      { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '医療・防護', tier: 1, cost: 4, usable: false, equipSlot: 'head', desc: '【頭に装備】砂嵐・カビ胞子・灰・煙から呼吸器を守る。装備して探索すると肺炎を防ぐ' },
 
       // --- 学習書 (Skill Books for Solo Survivors) ---
-      { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習書', tier: 2, cost: 8, usable: true, grantsSkill: 'botany', effect: { sanity: 4 }, desc: '【読むとスキル習得】「菌類・野草鑑定」を習得！きのこイベントや森林探索で安全に食料採取可能に' },
-      { id: 'book_diy', name: 'DIY設備修理マニュアル', icon: '🛠️', cat: '学習書', tier: 2, cost: 9, usable: true, grantsSkill: 'diy_repair', effect: { sanity: 4 }, desc: '【読むとスキル習得】「応急設備修理」を習得！エンジニア不在でも水漏れ・換気・停電を自力修復可能に' },
-      { id: 'book_medical', name: '家庭の応急処置ハンドブック', icon: '🩺', cat: '学習書', tier: 2, cost: 9, usable: true, grantsSkill: 'first_aid_skill', effect: { sanity: 4 }, desc: '【読むとスキル習得】「セルフ医療知識」を習得！医療従事者不在でも怪我対処＆デバフダメージ半減' },
-      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '🥋', cat: '学習書', tier: 2, cost: 10, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 4 }, desc: '【読むとスキル習得】「護身・戦闘技術」を習得！襲撃撃退やコロニー強襲・危険探索の勝率大幅UP' },
-      { id: 'book_scavenge', name: '廃墟探索サバイバル読本', icon: '📙', cat: '学習書', tier: 2, cost: 8, usable: true, grantsSkill: 'scavenging', effect: { sanity: 4 }, desc: '【読むとスキル習得】「廃墟探索術」を習得！探索での物資発見率UP＆罠・崩壊事故を回避' },
-      { id: 'book_cooking', name: 'サバイバル料理レシピ集', icon: '🍳', cat: '学習書', tier: 2, cost: 8, usable: true, grantsSkill: 'survival_cooking', effect: { sanity: 4 }, desc: '【読むとスキル習得】「省エネ調理術」を習得！食料・飲料の回復量+4＆カビ食料も安全調理可能に' },
+      { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'botany', effect: { sanity: 4 }, desc: '【読むとスキル習得】「菌類・野草鑑定」を習得！きのこイベントで安全に食料採取可能に' },
+      { id: 'book_diy', name: 'DIY設備修理マニュアル', icon: '🛠️', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'diy_repair', effect: { sanity: 4 }, desc: '【読むとスキル習得】「応急設備修理」を習得！エンジニア不在でも水漏れ・換気・停電を自力修復可能に' },
+      { id: 'book_medical', name: '家庭の応急処置ハンドブック', icon: '🩺', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'first_aid_skill', effect: { sanity: 4 }, desc: '【読むとスキル習得】「セルフ医療知識」を習得！医療従事者不在でも怪我対処＆デバフダメージ半減' },
+      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '🥋', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 4 }, desc: '【読むとスキル習得】「護身・戦闘技術」を習得！襲撃撃退やコロニー強襲・危険探索の勝率大幅UP' },
+      { id: 'book_scavenge', name: '廃墟探索サバイバル読本', icon: '📙', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'scavenging', effect: { sanity: 4 }, desc: '【読むとスキル習得】「廃墟探索術」を習得！探索での物資発見率UP＆罠・崩壊事故を回避' },
+      { id: 'book_cooking', name: 'サバイバル料理レシピ集', icon: '🍳', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'survival_cooking', effect: { sanity: 4 }, desc: '【読むとスキル習得】「省エネ調理術」を習得！食料・飲料の回復量+4＆カビ食料も安全調理可能に' },
 
       // --- 武器 (Weapons) ---
-      { id: 'wooden_sword', name: '木刀', icon: '🪵', cat: '武器', tier: 1, cost: 4, usable: false, tags: ['weapon'], weaponTier: 1, desc: '素手より遥かにマシな護身具' },
-      { id: 'iron_pipe', name: '鉄パイプ', icon: '🦯', cat: '武器', tier: 1, cost: 5, usable: false, tags: ['weapon'], weaponTier: 1, desc: '頑丈な打撃武器' },
-      { id: 'survival_knife', name: 'サバイバルナイフ', icon: '🔪', cat: '武器', tier: 1, cost: 6, usable: false, tags: ['weapon', 'tool'], weaponTier: 1, desc: '護身から解体・工作までこなす万能刃物' },
-      { id: 'metal_bat', name: '金属バット', icon: '⚾', cat: '武器', tier: 1, cost: 6, usable: false, tags: ['weapon'], weaponTier: 1, desc: '扱いやすく威力も高い打撃武器' },
-      { id: 'hand_axe', name: 'サバイバル手斧', icon: '🪓', cat: '武器', tier: 2, cost: 11, usable: false, tags: ['weapon', 'tool'], weaponTier: 2, desc: '高い殺傷力と扉・木箱の破壊力を両立' },
-      { id: 'crossbow', name: 'コンパウンドボウ', icon: '🏹', cat: '武器', tier: 2, cost: 12, usable: false, tags: ['weapon'], weaponTier: 2, desc: '音を出さずに遠距離から敵を制圧可能' },
-      { id: 'stun_gun', name: '高出力スタンガン', icon: '⚡', cat: '武器', tier: 2, cost: 10, usable: false, tags: ['weapon'], weaponTier: 2, desc: '接近した侵入者を一撃で無力化' },
-      { id: 'shotgun', name: 'ポンプ式散弾銃', icon: '🔫', cat: '武器', tier: 3, cost: 18, usable: false, tags: ['weapon'], weaponTier: 3, desc: '圧倒的火力で略奪者や猛獣を撃退' },
-      { id: 'hunting_rifle', name: 'スコープ付き猟銃', icon: '🎯', cat: '武器', tier: 3, cost: 19, usable: false, tags: ['weapon'], weaponTier: 3, desc: '遠距離狙撃で敵を寄せ付けない' },
-      { id: 'assault_rifle', name: '軍用自動小銃', icon: '🪖', cat: '武器', tier: 3, cost: 22, usable: false, tags: ['weapon'], weaponTier: 3, desc: 'あらゆる襲撃・危険探索の生還率を激増させる' },
+      { id: 'wooden_sword', name: '木刀', icon: '🪵', cat: '武器', tier: 1, cost: 4, usable: false, tags: ['weapon'], weaponTier: 2, equipSlot: 'hand', desc: '素手より遥かにマシな護身具' },
+      { id: 'iron_pipe', name: '鉄パイプ', icon: '🦯', cat: '武器', tier: 1, cost: 5, usable: false, tags: ['weapon'], weaponTier: 2, equipSlot: 'hand', desc: '頑丈な打撃武器' },
+      { id: 'survival_knife', name: 'サバイバルナイフ', icon: '🔪', cat: '武器', tier: 1, cost: 10, usable: false, tags: ['weapon', 'tool'], weaponTier: 3, equipSlot: 'hand', desc: '護身から解体・工作までこなす万能刃物' },
+      { id: 'metal_bat', name: '金属バット', icon: '⚾', cat: '武器', tier: 1, cost: 5, usable: false, tags: ['weapon'], weaponTier: 2, equipSlot: 'hand', desc: '扱いやすく威力も高い打撃武器' },
+      { id: 'hand_axe', name: 'サバイバル手斧', icon: '🪓', cat: '武器', tier: 2, cost: 12, usable: false, tags: ['weapon', 'tool'], weaponTier: 3, equipSlot: 'hand', desc: '高い殺傷力と扉・木箱の破壊力を両立' },
+      { id: 'crossbow', name: 'コンパウンドボウ', icon: '🏹', cat: '武器', tier: 2, cost: 16, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '音を出さずに遠距離から敵を制圧可能' },
+      { id: 'stun_gun', name: '高出力スタンガン', icon: '⚡', cat: '武器', tier: 2, cost: 10, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: '接近した侵入者を一撃で無力化' },
+      { id: 'shotgun', name: 'ポンプ式散弾銃', icon: '🔫', cat: '武器', tier: 3, cost: 20, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '圧倒的火力で略奪者や猛獣を撃退' },
+      { id: 'hunting_rifle', name: 'スコープ付き猟銃', icon: '🎯', cat: '武器', tier: 3, cost: 21, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '遠距離狙撃で敵を寄せ付けない' },
+      { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, equipSlot: 'hand', desc: '【持ち込み不可】軍事施設で敵兵を襲うか、鍵付きガンケースを開けて入手する最強の銃。あらゆる襲撃・危険探索の生還率を激増させる' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
       { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '工具・生活・娯楽', tier: 1, cost: 2, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
-      { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具・生活・娯楽', tier: 2, cost: 8, usable: false, tags: ['tool', 'weapon'], weaponTier: 1, desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮' },
+      { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具・生活・娯楽', tier: 2, cost: 9, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, equipSlot: 'hand', desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮' },
       { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
       { id: 'duct_tape', name: '強力ガムテープ', icon: '🧻', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
       { id: 'craft_parts', name: '工作パーツ詰め合わせ', icon: '⚙️', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: 'バリケードや強化装備のクラフト材料' },
@@ -1475,6 +1510,8 @@
       { id: 'soap', name: '固形石鹸', icon: '🧼', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: 'シラミ・カビ・汚れた貯水タンクなど衛生トラブルに役立つ' },
       { id: 'geiger_counter', name: 'ガイガーカウンター', icon: '📟', cat: '工具・生活・娯楽', tier: 2, cost: 8, usable: false, desc: '放射線量を測定し、灰や線量急上昇のイベントで安全を確保できる' },
       { id: 'tarp', name: 'ブルーシート', icon: '🟦', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, desc: '雨漏りや雹を防ぎ、雨水を効率よく集められる' },
+      { id: 'mystery_key', name: 'なにかの鍵', icon: '🗝️', cat: '工具・生活・娯楽', tier: 2, cost: 10, usable: false, noTrade: true, desc: '用途不明の小さな鍵' },
+      { id: 'gun_case', name: '鍵付きガンケース', icon: '🧳', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, desc: '軍事施設で見つけた頑丈な施錠ケース。中に銃が入っているようだが、専用の鍵がないと開けられない' },
       { id: 'rat_trap', name: 'ネズミ捕り', icon: '🪤', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: 'ネズミや害獣による食料被害を防ぐ' },
 
       // --- クラフト専用アイテム (Crafted Outputs) ---
@@ -1484,9 +1521,11 @@
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '【調理品】香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
       { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '【精製品】不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: '空のペットボトルに貯めた雨水・漏れ水。水分+24 だがそのまま飲むと放射線症や食中毒になる恐れがある。浄水器と合わせてクラフトすると「浄水された水」になる' },
+      { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '医療・防護', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.9, desc: 'これをかぶれば守れる命もある' },
+      { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, effect: { food: 100, water: 100 }, desc: '【持ち込み不可】軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: '【栽培品】シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
       { id: 'crafted_med_bandage', name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '【工作医療品】体力+28回復＆「出血」「感染症」を同時治療' },
-      { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 2, desc: '【工作武器】リーチと威力を高めた自作槍' },
+      { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: '【工作武器】リーチと威力を高めた自作槍' },
       { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: '【工作防衛設備】シェルター扉の防御力を高め襲撃被害を防ぐ' }
     ];
 
@@ -1607,6 +1646,18 @@
           { type: 'item', id: 'veg_seeds', count: 1, consume: true, label: '野菜の種セット ×1' },
           { type: 'item', id: 'dirty_water', count: 1, consume: true, label: '溜め水（未浄水）×1' }
         ]
+      },
+      {
+        id: 'rec_open_gun_case',
+        name: '鍵付きガンケースを開ける',
+        icon: '🗝️',
+        resultId: 'assault_rifle',
+        noCraftBonus: true,
+        desc: '「なにかの鍵」でガンケースを開錠し、中の「軍用ライフル」を取り出す',
+        reqs: [
+          { type: 'item', id: 'gun_case', count: 1, consume: true, label: '鍵付きガンケース ×1' },
+          { type: 'item', id: 'mystery_key', count: 1, consume: true, label: 'なにかの鍵 ×1' }
+        ]
       }
     ];
 
@@ -1650,6 +1701,15 @@
         dailyDeltas: { hp: -9, sanity: -4 },
         cureHint: '抗生物質・アルコール消毒液・救急キット・強化包帯で治療可能'
       },
+      pneumonia: {
+        id: 'pneumonia',
+        name: '肺炎',
+        icon: '🫁',
+        cause: 'マスクを着けずに外部探索へ出て、粉塵・灰・カビ胞子を吸い込む',
+        dailyEffectText: '毎朝 体力 -8 / 正気 -3',
+        dailyDeltas: { hp: -8, sanity: -3 },
+        cureHint: '抗生物質・本格救急キットで治療可能'
+      },
       claustrophobia: {
         id: 'claustrophobia',
         name: '閉所ストレス障害',
@@ -1669,6 +1729,7 @@
         isHuman: true,
         survivalMod: 0.14,
         combatPower: 1,
+        exploreDeathMod: 0.5,
         specialtyLabel: '生還率高め / 食料・水・日用品の大量調達が得意',
         buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+3 / 探索で食料・水の持ち帰り量が大幅UP / 定期物資調達あり'
       },
@@ -1679,6 +1740,7 @@
         isHuman: true,
         survivalMod: 0.08,
         combatPower: 1,
+        exploreDeathMod: 0.7,
         specialtyLabel: '生還率標準 / 工具・パーツ・燃料調達＆罠解除が得意',
         buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+2 / 設備トラブルを自動修復 / クラフト作成数+1個ボーナス'
       },
@@ -1689,6 +1751,7 @@
         isHuman: true,
         survivalMod: 0.02,
         combatPower: 0,
+        exploreDeathMod: 1.0,
         specialtyLabel: '戦闘は苦手だが希少な医薬品（救急キット・抗生物質等）の発見率が抜群',
         buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+2 / デバフのスリップダメージ半減＆治癒期間短縮・医療イベント活躍'
       },
@@ -1699,6 +1762,7 @@
         isHuman: true,
         survivalMod: 0.22,
         combatPower: 3,
+        exploreDeathMod: 0.1,
         specialtyLabel: '生還率最高クラス / 軍事施設・生存者コロニー強襲＆狩猟のエース',
         buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+2 / 防衛力強化 / 探索・コロニー戦闘での戦利品と勝率を激増'
       },
@@ -1709,6 +1773,7 @@
         isHuman: true,
         survivalMod: 0.10,
         combatPower: 1,
+        exploreDeathMod: 0.7,
         specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
         buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+3 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
       },
@@ -1719,6 +1784,7 @@
         isHuman: false,
         survivalMod: 0.16,
         combatPower: 2,
+        exploreDeathMod: 0.3,
         specialtyLabel: '生還率高め / 嗅覚で隠れ物資や野生肉を発見＆襲撃警戒',
         buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 襲撃・戦闘の生存率UP / 単独偵察で食料・肉を持ち帰る'
       },
@@ -1729,6 +1795,7 @@
         isHuman: false,
         survivalMod: 0.12,
         combatPower: 0,
+        exploreDeathMod: 0.6,
         specialtyLabel: '身軽で隠密性抜群 / 住宅街・廃墟の隙間から小物を発見',
         buffText: '【ペット: 消費増加なし】毎朝 正気+3 / ネズミ・害虫による食料減少被害を完全無効化'
       },
@@ -1739,6 +1806,7 @@
         isHuman: false,
         survivalMod: 0.10,
         combatPower: 0,
+        exploreDeathMod: 0.8,
         specialtyLabel: '狭いダクトや瓦礫の隙間から医療品・電池を発見',
         buffText: '【ペット: 消費増加なし】毎朝 正気+2 / 閉所ストレス障害を軽減・予防'
       }
@@ -1749,14 +1817,26 @@
     // =========================================================================
     const EXPLORATION_LOCATIONS = [
       {
+        id: 'loc_house',
+        name: '住宅街の空き家',
+        icon: '🏠',
+        riskBadge: '危険度: 低',
+        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸',
+        baseRisk: 0.06,
+        exploreDeath: 0.20,
+        lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap'],
+        baseDeltas: {}
+      },
+      {
         id: 'loc_supermarket',
         name: '廃墟のスーパーマーケット / コンビニ',
         icon: '🏪',
         riskBadge: '危険度: 低〜中',
         lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸',
         baseRisk: 0.10,
+        exploreDeath: 0.25,
         lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'natural_water', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap'],
-        baseDeltas: { food: 12, water: 10 }
+        baseDeltas: {}
       },
       {
         id: 'loc_hospital',
@@ -1765,8 +1845,9 @@
         riskBadge: '危険度: 中',
         lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本',
         baseRisk: 0.16,
+        exploreDeath: 0.40,
         lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask'],
-        baseDeltas: { hp: 5 }
+        baseDeltas: {}
       },
       {
         id: 'loc_hardware',
@@ -1775,50 +1856,35 @@
         riskBadge: '危険度: 中',
         lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・空のペットボトル・ロープ・消火器・ブルーシート・ネズミ捕り・野菜の種・DIYマニュアル',
         baseRisk: 0.15,
+        exploreDeath: 0.35,
         lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'spare_batteries', 'gas_canister', 'solid_fuel', 'mess_tin', 'iron_pipe', 'empty_bottle', 'book_diy', 'rope', 'fire_extinguisher', 'tarp', 'rat_trap', 'veg_seeds', 'dust_mask'],
         baseDeltas: {}
       },
       {
         id: 'loc_library',
-        name: '住宅街の空き家 / 市立図書館',
+        name: '市立図書館',
         icon: '📚',
         riskBadge: '危険度: 低',
-        lootHint: '各種学習本・トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・スケッチブック・裁縫セット',
+        lootHint: '各種学習本・長編文庫本・スケッチブック・トランプ',
         baseRisk: 0.06,
-        lootPool: ['book_botany', 'book_diy', 'book_medical', 'book_combat', 'book_scavenge', 'book_cooking', 'playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap'],
-        baseDeltas: { sanity: 8 }
-      },
-      {
-        id: 'loc_subway',
-        name: '地下鉄駅構内 / 地下駐車場',
-        icon: '🚇',
-        riskBadge: '危険度: 中〜高（懐中電灯が有効）',
-        lootHint: '隠された備蓄コンテナ・飲料水・電池・懐中電灯・消火器・ロープ・探索読本',
-        baseRisk: 0.20,
-        needsLight: true,
-        lootPool: ['mixed_nuts', 'sports_drink', 'flashlight', 'spare_batteries', 'water_purifier', 'stun_gun', 'alpha_rice', 'book_scavenge', 'fire_extinguisher', 'rope'],
-        baseDeltas: { food: 10, water: 10 }
-      },
-      {
-        id: 'loc_forest',
-        name: '郊外の森林公園 / 河川敷',
-        icon: '🌲',
-        riskBadge: '危険度: 低〜中（警備員・犬・図鑑が活躍）',
-        lootHint: '食用きのこ・狩猟した野生肉・天然水・浄水器・釣り具・野菜の種・蜂蜜・野草図鑑',
-        baseRisk: 0.12,
-        lootPool: ['edible_mushroom', 'wild_meat', 'natural_water', 'water_purifier', 'purify_tablets', 'mess_tin', 'solid_fuel', 'book_botany', 'fishing_kit', 'veg_seeds', 'honey', 'rope'],
-        baseDeltas: { water: 12 }
+        exploreDeath: 0.20,
+        lootPool: ['book_botany', 'book_diy', 'book_medical', 'book_combat', 'book_scavenge', 'book_cooking', 'paperback_book', 'sketchbook', 'playing_cards'],
+        baseDeltas: {}
       },
       {
         id: 'loc_military',
         name: '崩壊した軍事施設 / 検問所',
         icon: '🪖',
         riskBadge: '危険度: 高（ハイリスク・ハイリターン）',
-        lootHint: '強力武器（散弾銃/ライフル/アサルト）・防護服・無線機・ガイガーカウンター・戦闘術教本',
+        lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・防護服・無線機・ガイガーカウンター・戦闘術教本 ／ 敵兵を襲えば軍用ライフルを奪取',
         baseRisk: 0.32,
+        exploreDeath: 0.90,
         isHighRad: true,
-        lootPool: ['shotgun', 'hunting_rifle', 'assault_rifle', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask'],
-        baseDeltas: { food: 12, water: 12 }
+        isMilitary: true,
+        lootPool: ['shotgun', 'hunting_rifle', 'gun_case', 'military_helmet', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask'],
+        // ガンケースは他の物資の1/5程度しか出ない
+        lootWeights: { gun_case: 0.2 },
+        baseDeltas: {}
       },
       {
         id: 'loc_colony',
@@ -1827,20 +1893,21 @@
         riskBadge: '特殊（友好取引 or 武装強襲）',
         lootHint: '友好取引で安全交換 ／ 武器・警備員・戦闘術で「強襲」して大量奪取も可能！',
         baseRisk: 0.14,
+        exploreDeath: 0.15,
         isColony: true,
         lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'natural_water', 'canned_peach', 'painkiller', 'fishing_kit'],
-        baseDeltas: { food: 12, water: 12 }
+        baseDeltas: {}
       }
     ];
 
+    // 初期は「住宅街の空き家」のみ。以降この順番で解放される
     const UNLOCKABLE_LOCATION_ORDER = [
-      'loc_hospital',
+      'loc_supermarket',
       'loc_hardware',
+      'loc_colony',
+      'loc_hospital',
       'loc_library',
-      'loc_subway',
-      'loc_forest',
-      'loc_military',
-      'loc_colony'
+      'loc_military'
     ];
 
     // =========================================================================
@@ -1856,11 +1923,12 @@
           {
             label: '📦 コンテナのロックを解除して軍用物資をすべて回収する',
             run: () => {
-              grantItem('assault_rifle');
+              grantItem('military_ration');
+              grantItem('military_helmet');
               grantItem('first_aid_kit');
               grantItem('canned_peach');
               return {
-                text: '中から軍用自動小銃、本格救急キット、桃の缶詰を手に入れた！戦力と備蓄が一気に跳ね上がった！',
+                text: '中から軍用糧食（レーション）、軍用ヘルメット、本格救急キット、桃の缶詰を手に入れた！備蓄が一気に跳ね上がった！',
                 deltas: { food: 25, water: 25, sanity: 15 }
               };
             }
@@ -3907,8 +3975,9 @@
       resultType: 'death',
       stats: { hp: 100, food: 75, water: 75, sanity: 85 },
       inventory: [],
+      equipment: { head: null, body: null, hand: null },
       skills: [],
-      unlockedLocations: ['loc_supermarket'],
+      unlockedLocations: ['loc_house'],
       debuffs: [],
       companions: [],
       currentEvent: null,
@@ -3956,42 +4025,125 @@
       };
     }
 
-    function getHighestWeaponTier() {
-      let maxTier = 0;
-      state.inventory.forEach(inv => {
-        const it = ITEMS_DB.find(i => i.id === inv.id);
-        if (it && it.weaponTier && it.weaponTier > maxTier) {
-          maxTier = it.weaponTier;
-        }
-      });
-      if (state.companions.includes('guard')) maxTier = Math.max(maxTier, 2);
-      if (hasSkill('combat_tactics')) maxTier = Math.max(maxTier, 1);
-      return maxTier;
+    // =========================================================================
+    // 装備（頭・体・手）
+    // =========================================================================
+    const EQUIP_SLOTS = [
+      { id: 'head', label: '頭', emptyText: '何も着けていない' },
+      { id: 'body', label: '体', emptyText: '何も着ていない' },
+      { id: 'hand', label: '手', emptyText: '素手' }
+    ];
+
+    function ensureEquipmentState() {
+      if (!state.equipment) state.equipment = { head: null, body: null, hand: null };
+      return state.equipment;
     }
 
-    // 武装レベル（5段階）と、戦闘を選択した際の死亡率
+    // 装備中のアイテム（インベントリに残っているものだけ有効。消費・破損・盗難で消えていたら外す）
+    function getEquippedInv(slot) {
+      const eq = ensureEquipmentState();
+      const uid = eq[slot];
+      if (!uid) return null;
+      const inv = state.inventory.find(i => i.uid === uid);
+      if (!inv) {
+        eq[slot] = null;
+        return null;
+      }
+      return inv;
+    }
+
+    function getEquippedItem(slot) {
+      const inv = getEquippedInv(slot);
+      return inv ? getItemDef(inv.id) : null;
+    }
+
+    function hasEquippedTag(tag) {
+      return EQUIP_SLOTS.some(s => {
+        const it = getEquippedItem(s.id);
+        return !!(it && (it.tags || []).includes(tag));
+      });
+    }
+
+    function equipItem(uid) {
+      const inv = state.inventory.find(i => i.uid === uid);
+      if (!inv) return;
+      const it = getItemDef(inv.id);
+      if (!it || !it.equipSlot) return;
+      ensureEquipmentState()[it.equipSlot] = uid;
+      refreshAllSurvivalUI();
+      renderEquipTab();
+      showToast(`「${it.name}」を${EQUIP_SLOTS.find(s => s.id === it.equipSlot).label}に装備した`);
+    }
+
+    function unequipSlot(slot) {
+      ensureEquipmentState()[slot] = null;
+      refreshAllSurvivalUI();
+      renderEquipTab();
+    }
+
+    // 持ち込み時・初期状態用：各スロットに一番強い（最初に見つかった）装備を自動でセット
+    function autoEquipBest() {
+      const eq = ensureEquipmentState();
+      EQUIP_SLOTS.forEach(s => {
+        if (getEquippedInv(s.id)) return;
+        const candidates = state.inventory.filter(inv => {
+          const it = getItemDef(inv.id);
+          return it && it.equipSlot === s.id;
+        });
+        if (candidates.length === 0) return;
+        candidates.sort((a, b) => (getItemDef(b.id).weaponTier || 0) - (getItemDef(a.id).weaponTier || 0));
+        eq[s.id] = candidates[0].uid;
+      });
+    }
+
+    // 手に装備している武器のティア（素手＝1）
+    function getEquippedWeaponTier() {
+      const it = getEquippedItem('hand');
+      return it && it.weaponTier ? it.weaponTier : 1;
+    }
+
+    // 武装レベル（ティア1〜5）と、戦闘を選択した際の死亡率。手に装備している武器だけで決まる
     const ARMAMENT_LEVELS = [
       { label: '武装レベル：ティア1', deathRate: 0.40 },
       { label: '武装レベル：ティア2', deathRate: 0.25 },
       { label: '武装レベル：ティア3', deathRate: 0.14 },
       { label: '武装レベル：ティア4', deathRate: 0.07 },
-      { label: '武装レベル：ティアMAX', deathRate: 0.03 }
+      { label: '武装レベル：ティア5', deathRate: 0.03 }
     ];
 
-    // 0=ティア1(素手) / 1=ティア2(近接武器) / 2=ティア3(中級武器) / 3=ティア4(重火器) / 4=ティアMAX(重火器＋警備員または戦闘術)
+    // 武器ティアの色分け（2緑 / 3青 / 4赤 / 5金）
+    const WEAPON_TIER_STYLE = {
+      1: { text: 'text-stone-300', border: 'border-stone-600', bg: 'bg-stone-800/80' },
+      2: { text: 'text-emerald-300', border: 'border-emerald-500/80', bg: 'bg-emerald-950/50' },
+      3: { text: 'text-sky-300', border: 'border-sky-500/80', bg: 'bg-sky-950/50' },
+      4: { text: 'text-red-300', border: 'border-red-500/80', bg: 'bg-red-950/50' },
+      5: { text: 'text-yellow-300', border: 'border-yellow-400/90', bg: 'bg-yellow-950/50' }
+    };
+
+    function getWeaponTierBadgeHtml(it) {
+      if (!it || !it.weaponTier) return '';
+      const st = WEAPON_TIER_STYLE[it.weaponTier];
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text}">ティア${it.weaponTier}</span>`;
+    }
+
+    // 0〜4（ARMAMENT_LEVELS の添字）＝ ティア1〜5
     function getArmamentLevel() {
-      const wTier = getHighestWeaponTier();
-      if (wTier >= 3 && (state.companions.includes('guard') || hasSkill('combat_tactics'))) return 4;
-      return Math.max(0, Math.min(3, wTier));
+      return Math.max(0, Math.min(4, getEquippedWeaponTier() - 1));
     }
 
     function getCombatDeathRate() {
       return ARMAMENT_LEVELS[getArmamentLevel()].deathRate;
     }
 
+    // 頭に装備したアイテムによる死亡率の倍率（軍用ヘルメット＝1割減）
+    function getEquippedDeathRateMult() {
+      const head = getEquippedItem('head');
+      return head && head.deathRateMult ? head.deathRateMult : 1;
+    }
+
     function computeInternalDeathProbability(choice) {
-      if (choice.combat) return getCombatDeathRate();
-      return choice.baseDeath || 0;
+      const base = choice.combat ? getCombatDeathRate() : (choice.baseDeath || 0);
+      return base * getEquippedDeathRateMult();
     }
 
     function hasItem(id) {
@@ -4106,13 +4258,17 @@
       return it;
     }
 
-    // 武装レベルが問われる場面（戦闘・探索）: 装備の中から1つ壊れることがある
+    // 武装レベルが問われる場面（戦闘・探索）: 手に装備している武器が壊れることがある（頭・体の防具は壊れない）
     function rollEquipmentBreak() {
       if (Math.random() >= 0.5) return null;
-      const equip = state.inventory.filter(inv => isEquipmentItem(getItemDef(inv.id)));
-      if (equip.length === 0) return null;
-      const target = equip[Math.floor(Math.random() * equip.length)];
-      return breakInventoryItemByUid(target.uid);
+      const handInv = getEquippedInv('hand');
+      if (!handInv) return null;
+      return breakInventoryItemByUid(handInv.uid);
+    }
+
+    // 頭・体に装備するアイテム（防具・マスク・服）は壊れない
+    function isUnbreakableWear(it) {
+      return !!(it && (it.equipSlot === 'head' || it.equipSlot === 'body'));
     }
 
     // 食品・飲み物以外のアイテムを消費せずに使った場合: 壊れることがある
@@ -4121,7 +4277,7 @@
       const inv = state.inventory.find(i => i.uid === uid);
       if (!inv) return null;
       const it = getItemDef(inv.id);
-      if (!it || isFoodOrDrink(it)) return null;
+      if (!it || isFoodOrDrink(it) || isUnbreakableWear(it)) return null;
       if (Math.random() >= 0.5) return null;
       return breakInventoryItemByUid(uid);
     }
@@ -4234,6 +4390,7 @@
       grid.innerHTML = available.map(it => {
         const count = state.selectedDraftIds.filter(id => id === it.id).length;
         const canAfford = remBudget >= it.cost;
+        const tierSt = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
 
         return `
           <div onclick="addDraftItem('${it.id}')"
@@ -4241,14 +4398,15 @@
               count > 0
                 ? 'bg-amber-950/40 border-amber-500/80 cursor-pointer'
                 : canAfford
-                  ? 'bg-stone-900/90 border-stone-800 hover:border-stone-600 cursor-pointer'
+                  ? `bg-stone-900/90 ${tierSt ? tierSt.border : 'border-stone-800'} hover:border-stone-600 cursor-pointer`
                   : 'bg-stone-950/60 border-stone-900 opacity-45 cursor-not-allowed'
             }">
             <div class="flex items-start gap-2.5 min-w-0">
               <span class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm font-black text-white">${it.name}</span>
+                  <span class="text-sm font-black ${tierSt ? tierSt.text : 'text-white'}">${it.name}</span>
+                  ${getWeaponTierBadgeHtml(it)}
                   ${count > 0 ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-500 text-black">×${count}</span>` : ''}
                 </div>
                 <p class="text-[11px] text-stone-400 mt-1 leading-snug">${it.desc}</p>
@@ -4354,6 +4512,17 @@
       document.getElementById('draft-bar').style.width = `${used}%`;
       document.getElementById('draft-count').textContent = state.selectedDraftIds.length;
 
+      // 持ち込み予定の一番強い武器で武装レベルを表示（避難開始時に手へ自動装備される）
+      let bestWeapon = null;
+      state.selectedDraftIds.forEach(id => {
+        const it = ITEMS_DB.find(i => i.id === id);
+        if (it && it.weaponTier && (!bestWeapon || it.weaponTier > bestWeapon.weaponTier)) bestWeapon = it;
+      });
+      const draftTier = bestWeapon ? bestWeapon.weaponTier : 1;
+      const armEl = document.getElementById('draft-armament');
+      armEl.textContent = `${ARMAMENT_LEVELS[draftTier - 1].label}（${bestWeapon ? bestWeapon.name : '素手'}）`;
+      armEl.className = `font-black ${WEAPON_TIER_STYLE[draftTier].text}`;
+
       const chipsEl = document.getElementById('draft-chips');
       if (state.selectedDraftIds.length === 0) {
         chipsEl.innerHTML = '<span class="text-xs text-stone-600 italic">まだ何も選ばれていません...</span>';
@@ -4389,8 +4558,10 @@
         id,
         isNew: false
       }));
+      state.equipment = { head: null, body: null, hand: null };
+      autoEquipBest();
       state.skills = [];
-      state.unlockedLocations = ['loc_supermarket'];
+      state.unlockedLocations = ['loc_house'];
       state.debuffs = [];
       state.companions = [];
       state.usedEventIds = [];
@@ -4415,7 +4586,7 @@
     // =========================================================================
     function switchTab(tab) {
       state.activeTab = tab;
-      ['event', 'status', 'bag', 'craft', 'log'].forEach(t => {
+      ['event', 'status', 'bag', 'equip', 'craft', 'log'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`nav-${t}`);
         if (t === tab) {
@@ -4429,7 +4600,111 @@
 
       if (tab === 'status') renderStatusTab();
       if (tab === 'bag') renderBagTab();
+      if (tab === 'equip') renderEquipTab();
       if (tab === 'craft') renderCraftTab();
+    }
+
+    // =========================================================================
+    // 装備タブ：体の輪郭SVG＋頭・体・手の装備枠
+    // =========================================================================
+    let equipPickerSlot = 'hand';
+
+    function selectEquipSlot(slot) {
+      equipPickerSlot = slot;
+      renderEquipTab();
+    }
+
+    function renderEquipTab() {
+      const fig = document.getElementById('equip-figure');
+      if (!fig) return;
+      document.getElementById('equip-armament-label').textContent = ARMAMENT_LEVELS[getArmamentLevel()].label;
+
+      // 体の輪郭と、各部位から装備枠へ伸びる線
+      const svg = `
+        <svg viewBox="0 0 400 300" class="absolute inset-0 w-full h-full" fill="none" aria-hidden="true">
+          <g stroke="#a8a29e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#292524" fill-opacity="0.85">
+            <circle cx="200" cy="58" r="30"/>
+            <path d="M200 92c-14 0-26 2-36 8-12 7-18 20-22 34l-14 52c-2 8 2 13 8 14 6 1 10-3 12-9l13-44v138c0 7 5 11 11 11s11-4 11-11v-86h34v86c0 7 5 11 11 11s11-4 11-11V147l13 44c2 6 6 10 12 9 6-1 10-6 8-14l-14-52c-4-14-10-27-22-34-10-6-22-8-36-8z"/>
+          </g>
+          <g stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3">
+            <path d="M218 42 L282 34"/>
+            <path d="M212 150 L282 142"/>
+            <path d="M128 196 L104 184"/>
+          </g>
+          <g fill="#f59e0b"><circle cx="218" cy="42" r="3.5"/><circle cx="212" cy="150" r="3.5"/><circle cx="128" cy="196" r="3.5"/></g>
+        </svg>`;
+
+      const boxPos = {
+        head: 'left:70%; top:2%; width:29%;',
+        body: 'left:70%; top:38%; width:29%;',
+        hand: 'left:0%; top:52%; width:27%;'
+      };
+
+      const boxes = EQUIP_SLOTS.map(s => {
+        const it = getEquippedItem(s.id);
+        const active = equipPickerSlot === s.id;
+        const tierStyle = it && it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
+        const borderCls = active ? 'border-amber-400 ring-2 ring-amber-500/50' : (tierStyle ? tierStyle.border : 'border-stone-600');
+        return `
+          <button type="button" onclick="selectEquipSlot('${s.id}')"
+            class="absolute text-left rounded-xl border-2 ${borderCls} bg-stone-950/95 hover:bg-stone-800 p-1.5 sm:p-2 cursor-pointer transition"
+            style="${boxPos[s.id]}">
+            <div class="text-[10px] font-black text-amber-400">${s.label}</div>
+            ${it ? `
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="shrink-0">${getItemIconHtml(it, 'w-5 h-5')}</span>
+                <span class="text-[10px] sm:text-[11px] font-bold leading-tight ${tierStyle ? tierStyle.text : 'text-white'}">${it.name}</span>
+              </div>
+              ${it.weaponTier ? `<div class="mt-0.5">${getWeaponTierBadgeHtml(it)}</div>` : ''}
+            ` : `<div class="text-[10px] text-stone-500 mt-0.5">${s.emptyText}</div>`}
+          </button>`;
+      }).join('');
+
+      fig.innerHTML = svg + boxes;
+
+      // 選択中の枠に装備できるアイテム一覧
+      const slotDef = EQUIP_SLOTS.find(s => s.id === equipPickerSlot);
+      const current = getEquippedInv(equipPickerSlot);
+      const seen = new Set();
+      const candidates = state.inventory.filter(inv => {
+        const it = getItemDef(inv.id);
+        if (!it || it.equipSlot !== equipPickerSlot) return false;
+        if (current && inv.uid === current.uid) return false;
+        if (seen.has(inv.id)) return false;
+        seen.add(inv.id);
+        return true;
+      });
+      candidates.sort((a, b) => (getItemDef(b.id).weaponTier || 0) - (getItemDef(a.id).weaponTier || 0));
+
+      const picker = document.getElementById('equip-picker');
+      picker.innerHTML = `
+        <div class="text-xs font-black text-stone-300">【${slotDef.label}】に装備できる所持品</div>
+        ${current ? `
+          <button type="button" onclick="unequipSlot('${equipPickerSlot}')"
+            class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-stone-800 hover:bg-red-950/60 border border-stone-600 text-xs font-bold text-stone-200 cursor-pointer">
+            「${getItemDef(current.id).name}」を外す
+          </button>` : ''}
+        ${candidates.length === 0
+          ? `<div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">${current ? 'ほかに装備できるアイテムはありません。' : '装備できるアイテムを持っていません。'}</div>`
+          : candidates.map(inv => {
+              const it = getItemDef(inv.id);
+              const cnt = state.inventory.filter(x => x.id === inv.id).length;
+              const st = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
+              return `
+                <button type="button" onclick="equipItem('${inv.uid}')"
+                  class="w-full min-h-[50px] text-left p-2.5 rounded-xl border ${st ? st.border : 'border-stone-700'} bg-stone-800/90 hover:bg-stone-700 flex items-center gap-2.5 cursor-pointer transition">
+                  <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(it, 'w-6 h-6')}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-black ${st ? st.text : 'text-white'}">${it.name}${cnt > 1 ? ` ×${cnt}` : ''}</span>
+                      ${getWeaponTierBadgeHtml(it)}
+                    </span>
+                    <span class="block text-[11px] text-stone-400 leading-snug mt-0.5">${it.desc}</span>
+                  </span>
+                  <span class="shrink-0 text-xs font-black text-amber-400">装備する</span>
+                </button>`;
+            }).join('')}
+      `;
     }
 
     function refreshAllSurvivalUI() {
@@ -4639,7 +4914,8 @@
               <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs sm:text-sm font-bold text-white">${it.name}</span>
+                  <span class="text-xs sm:text-sm font-bold ${it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier].text : 'text-white'}">${it.name}</span>
+                  ${getWeaponTierBadgeHtml(it)}
                   ${inv.isNew ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-black text-[10px] font-black">NEW</span>' : ''}
                 </div>
                 <p class="text-[11px] text-stone-400 mt-0.5 leading-snug">${it.desc}</p>
@@ -4651,9 +4927,15 @@
                 ${actionBtnLabel}
               </button>
             ` : `
-              <span class="px-2 py-1 rounded-lg bg-stone-900 border border-stone-800 text-[10px] text-stone-400 shrink-0">
-                所持中
-              </span>
+              ${EQUIP_SLOTS.some(s => ensureEquipmentState()[s.id] === inv.uid) ? `
+                <span class="px-2 py-1 rounded-lg bg-amber-950/60 border border-amber-600/70 text-[10px] font-bold text-amber-300 shrink-0">
+                  装備中
+                </span>
+              ` : `
+                <span class="px-2 py-1 rounded-lg bg-stone-900 border border-stone-800 text-[10px] text-stone-400 shrink-0">
+                  所持中
+                </span>
+              `}
             `}
           </div>
         `;
@@ -4856,7 +5138,8 @@
       currentBrokenItems = [];
       const brokenNote = brokenNames ? `（${brokenNames}が壊れてしまった）` : '';
 
-      const createdCount = state.companions.includes('engineer') ? 2 : 1;
+      // ガンケース開封のように中身が1つしかないレシピはエンジニアの増産ボーナス対象外
+      const createdCount = state.companions.includes('engineer') && !rec.noCraftBonus ? 2 : 1;
       for (let i = 0; i < createdCount; i++) {
         state.inventory.push({
           uid: Math.random().toString(36).slice(2),
@@ -4963,8 +5246,7 @@
         `;
       } else if (state.expStep === 3) {
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
-        const wTier = getHighestWeaponTier();
-        const canRaid = wTier >= 1 || state.expAgentId === 'guard' || state.expAgentId === 'dog' || hasSkill('combat_tactics');
+        const canRaid = (state.expAgentId === 'player' && getEquippedWeaponTier() >= 2) || state.expAgentId === 'guard' || state.expAgentId === 'dog' || hasSkill('combat_tactics');
         stepInd.textContent = `生存者コロニー到着：【${agentName}】の方針を選択`;
 
         optCont.innerHTML = `
@@ -4981,9 +5263,33 @@
             </button>
           ` : `
             <div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">
-              🔒 武器・戦闘スキル・武装仲間がないため「強襲」は選択できません。
+              🔒 武器を装備していない（または武装した仲間・戦闘スキルがない）ため「強襲」は選択できません。
             </div>
           `}
+        `;
+
+        navCont.innerHTML = `
+          <button onclick="state.expStep = 2; renderExplorationStep();"
+            class="min-h-[42px] px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 cursor-pointer">
+            ← 行き先を選び直す
+          </button>
+        `;
+      } else if (state.expStep === 4) {
+        const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
+        const armLabel = state.expAgentId === 'player' ? ARMAMENT_LEVELS[getArmamentLevel()].label : '';
+        stepInd.textContent = `軍事施設到着：【${agentName}】の行動を選択`;
+
+        optCont.innerHTML = `
+          <button onclick="resolveMilitaryEncounter('normal')"
+            class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-stone-800/95 hover:bg-stone-700 border border-stone-500/70 transition cursor-pointer">
+            <div class="text-sm font-black text-stone-100">🔦 通常探索を行う</div>
+            <div class="text-xs text-stone-300 mt-0.5">敵兵を避けながら施設内を探索する。まれに「鍵付きガンケース」が見つかることも。</div>
+          </button>
+          <button onclick="resolveMilitaryEncounter('assault')"
+            class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
+            <div class="text-sm font-black text-red-300">⚔️ 敵兵を襲う</div>
+            <div class="text-xs text-stone-300 mt-0.5">巡回中の敵兵に戦闘を仕掛ける。生き残れば「軍用ライフル」を必ず奪取できる。${armLabel ? `（現在の${armLabel}）` : ''}</div>
+          </button>
         `;
 
         navCont.innerHTML = `
@@ -5009,12 +5315,35 @@
         renderExplorationStep();
         return;
       }
+      if (loc && loc.isMilitary) {
+        state.expStep = 4;
+        renderExplorationStep();
+        return;
+      }
       resolveExplorationMission(loc, 'normal');
     }
 
     function resolveColonyEncounter(mode) {
       const loc = EXPLORATION_LOCATIONS.find(l => l.id === 'loc_colony');
       resolveExplorationMission(loc, mode);
+    }
+
+    function resolveMilitaryEncounter(mode) {
+      const loc = EXPLORATION_LOCATIONS.find(l => l.id === 'loc_military');
+      resolveExplorationMission(loc, mode);
+    }
+
+    // lootWeights があるロケーションは重み付きで抽選（未指定のアイテムは重み1）
+    function pickLootFromLocation(loc) {
+      const pool = loc.lootPool;
+      const weights = loc.lootWeights || {};
+      const total = pool.reduce((sum, id) => sum + (weights[id] !== undefined ? weights[id] : 1), 0);
+      let r = Math.random() * total;
+      for (const id of pool) {
+        r -= (weights[id] !== undefined ? weights[id] : 1);
+        if (r < 0) return id;
+      }
+      return pool[pool.length - 1];
     }
 
     function skipExplorationDay() {
@@ -5036,38 +5365,54 @@
       const comp = isPlayer ? null : COMPANIONS_DEF[agentId];
       const agentName = isPlayer ? 'あなた' : comp.name;
 
+      // プレイヤーは装備中のアイテムだけが危険度に影響する（仲間は装備できない）
+      const armTier = isPlayer ? getEquippedWeaponTier() : 1;
+      const handItem = isPlayer ? getEquippedItem('hand') : null;
+      const wearingSuit = isPlayer && hasEquippedTag('rad_resist');
+
       let risk = loc.baseRisk;
-      const wTier = getHighestWeaponTier();
-      risk -= wTier * 0.05;
+      risk -= (armTier - 1) * 0.04;
       if (comp) risk -= comp.survivalMod;
-      if (hasTag('tool')) risk -= 0.04;
+      if (handItem && (handItem.tags || []).includes('tool')) risk -= 0.04;
       if (hasSkill('scavenging')) risk -= 0.07;
       if (hasSkill('combat_tactics') && (loc.id === 'loc_military' || mode === 'raid')) risk -= 0.09;
-      if (loc.needsLight && hasTag('light')) risk -= 0.10;
-      if (loc.isHighRad && (hasTag('rad_resist') || hasItem('iodine'))) risk -= 0.14;
+      if (loc.isHighRad && (wearingSuit || hasItem('iodine'))) risk -= 0.14;
 
       if (mode === 'raid') {
-        risk = Math.max(0.08, 0.34 - (wTier * 0.07) - (comp ? comp.combatPower * 0.06 : 0) - (hasSkill('combat_tactics') ? 0.08 : 0));
+        risk = Math.max(0.08, 0.34 - ((armTier - 1) * 0.05) - (comp ? comp.combatPower * 0.06 : 0) - (hasSkill('combat_tactics') ? 0.08 : 0));
       } else {
         risk = Math.max(0.03, Math.min(0.65, risk));
       }
 
       const roll = Math.random();
 
-      // コロニー強襲（戦闘を選択）は武装レベルに応じた死亡率、軍事施設は従来の危険度判定
-      const diedInCombat = mode === 'raid'
-        ? Math.random() < getCombatDeathRate()
-        : (loc.id === 'loc_military' && roll < risk * 0.35);
+      // 死亡判定
+      // ・プレイヤー：コロニー強襲／敵兵襲撃は武装レベル（手の武器）の死亡率。
+      //   通常探索・友好取引は場所ごとの死亡率（exploreDeath＝素手・補正なしの最大値）を、装備やスキルで下がった危険度の割合に応じて引き下げる
+      // ・仲間：装備はできず、場所ごとの死亡率 × 仲間ごとの倍率（戦闘時は素手の死亡率 × 倍率）
+      let deathRate;
+      if (isPlayer) {
+        deathRate = (mode === 'raid' || mode === 'assault')
+          ? getCombatDeathRate()
+          : (loc.exploreDeath || 0) * (risk / loc.baseRisk);
+        deathRate *= getEquippedDeathRateMult();
+      } else {
+        const mod = comp.exploreDeathMod !== undefined ? comp.exploreDeathMod : 1;
+        deathRate = (mode === 'raid' || mode === 'assault')
+          ? ARMAMENT_LEVELS[0].deathRate * mod
+          : (loc.exploreDeath || 0) * mod;
+      }
+      const diedInCombat = Math.random() < deathRate;
 
       if (diedInCombat) {
         if (isPlayer) {
-          triggerDeath(`【${loc.name}】での${mode === 'raid' ? '生存者コロニー強襲戦' : '危険地帯探索'}で激しい銃撃と崩壊に巻き込まれ、命を落とした。`);
+          const battleName = mode === 'raid' ? '生存者コロニー強襲戦' : mode === 'assault' ? '敵兵との銃撃戦' : '危険地帯探索';
+          triggerDeath(`【${loc.name}】での${battleName}で激しい銃撃と崩壊に巻き込まれ、命を落とした。`);
           return;
         } else {
           state.companions = state.companions.filter(c => c !== agentId);
-          rollEquipmentBreak();
           finalizeEventOutcome({
-            text: `【悲報】${agentName}は${loc.name}での激しい交戦・崩壊に巻き込まれ、帰らぬ人となった…。シェルターに深い悲しみが広がる。`,
+            text: `${loc.name}へ向かった${agentName}は、いくら待っても帰ってくることはなかった…。シェルターに重い沈黙が広がる。`,
             deltas: { sanity: -15 }
           });
           return;
@@ -5077,7 +5422,7 @@
       let injuryNote = '';
       if (roll < risk) {
         if (isPlayer) {
-          if (loc.isHighRad && !hasTag('rad_resist')) {
+          if (loc.isHighRad && !wearingSuit) {
             const d = inflictDebuff('radiation');
             injuryNote = `（※探索中に高濃度放射線を浴び、「放射線症（${d}日間）」を発症した！）`;
           } else {
@@ -5089,20 +5434,29 @@
         }
       }
 
+      // プレイヤーが外へ出た場合：防護服を着ていないと20%で放射線症、マスクをしていないと20%で肺炎
+      if (isPlayer) {
+        if (!wearingSuit && Math.random() < 0.2) {
+          const d = inflictDebuff('radiation');
+          injuryNote += `（※防護服なしで外気の放射性物質を浴び、「放射線症（${d}日間）」を発症した！）`;
+        }
+        if (!getEquippedItem('head') && Math.random() < 0.2) {
+          const d = inflictDebuff('pneumonia');
+          injuryNote += `（※マスクなしで粉塵や灰を吸い込み、「肺炎（${d}日間）」にかかってしまった！）`;
+        }
+      }
+
       let lootCount = 2;
       if (agentId === 'traveler') lootCount += 2;
-      if (agentId === 'guard' && (loc.id === 'loc_military' || mode === 'raid' || loc.id === 'loc_forest')) lootCount += 2;
+      if (agentId === 'guard' && (loc.id === 'loc_military' || mode === 'raid')) lootCount += 2;
       if (agentId === 'engineer' && loc.id === 'loc_hardware') lootCount += 2;
       if (agentId === 'medic' && loc.id === 'loc_hospital') lootCount += 2;
       if (agentId === 'dog' || agentId === 'cat' || agentId === 'small_animal') lootCount += 1;
       if (hasSkill('scavenging')) lootCount += 1;
-      if (hasSkill('botany') && loc.id === 'loc_forest') lootCount += 1;
       if (mode === 'raid') lootCount += 2;
 
       for (let i = 0; i < lootCount; i++) {
-        const pool = loc.lootPool;
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        grantItem(pick);
+        grantItem(pickLootFromLocation(loc));
       }
 
       if (agentId === 'medic' && Math.random() < 0.65) {
@@ -5111,18 +5465,9 @@
       if (agentId === 'traveler' && Math.random() < 0.65) {
         grantItem(Math.random() < 0.5 ? 'canned_peach' : 'natural_water');
       }
-      if (agentId === 'dog' && loc.id === 'loc_forest') {
-        grantItem('wild_meat');
-      }
 
       const deltas = { ...(loc.baseDeltas || {}) };
-      if (agentId === 'traveler') {
-        deltas.food = (deltas.food || 0) + 10;
-        deltas.water = (deltas.water || 0) + 10;
-      }
       if (mode === 'raid') {
-        deltas.food = (deltas.food || 0) + 16;
-        deltas.water = (deltas.water || 0) + 14;
         deltas.sanity = -4;
       }
       if (roll < risk && isPlayer) {
@@ -5130,7 +5475,8 @@
       }
 
       let extraDiscoveryNote = '';
-      if (Math.random() < 0.28) {
+      // 探索中の偶然の発見（無線機持ちで100日生き延びた場合に、約5プレイに1回軍事施設まで解放される程度に調整）
+      if (Math.random() < 0.36) {
         const nextLoc = unlockNextLocation();
         if (nextLoc) {
           extraDiscoveryNote = `\nさらに探索中に見つけた地図とメモから、新たな探索候補地【${nextLoc.icon} ${nextLoc.name}】を特定した！`;
@@ -5141,9 +5487,16 @@
         ? `${agentName}は${loc.name}を武装強襲し、倉庫の備蓄物資をごっそり奪取して帰還した！`
         : mode === 'trade'
           ? `${agentName}は${loc.name}の住民と友好的な物々交換を行い、豊富な物資を持ち帰った！`
-          : `${agentName}は「${loc.name}」の探索を成功させ、物資を持ち帰った！`;
+          : mode === 'assault'
+            ? `${agentName}は${loc.name}で巡回中の敵兵を襲撃して打ち倒し、軍用ライフルと物資を奪って帰還した！`
+            : `${agentName}は「${loc.name}」の探索を成功させ、物資を持ち帰った！`;
 
-      rollEquipmentBreak();
+      // 装備が壊れるのはプレイヤー自身が持って出た場合のみ（仲間は装備しない）
+      if (isPlayer) rollEquipmentBreak();
+      // 敵兵を襲って生き残れば軍用ライフルを必ず奪取（奪った直後に壊れないよう破損判定の後に付与）
+      if (mode === 'assault') {
+        grantItem('assault_rifle');
+      }
       finalizeEventOutcome({
         text: `${actionTitle}${extraDiscoveryNote} ${injuryNote}`,
         deltas
@@ -5551,7 +5904,7 @@
     // =========================================================================
     function buildDynamicTraderChoices() {
       const ownedIds = [...new Set(state.inventory.map(inv => inv.id))];
-      const rewardCandidates = ITEMS_DB.filter(it => it.cost >= 5 && it.cost <= 18 && it.id !== 'dog_food_can' && it.id !== 'cat_food_can');
+      const rewardCandidates = ITEMS_DB.filter(it => it.cost >= 5 && it.cost <= 18 && !it.noTrade && it.id !== 'dog_food_can' && it.id !== 'cat_food_can');
 
       const choices = [];
       if (ownedIds.length > 0) {
