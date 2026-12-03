@@ -66,6 +66,59 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-in { animation: fade-in 0.25s ease-out forwards; }
+
+    /* 3D Coin Flip Animation */
+    .coin-stage {
+      perspective: 900px;
+    }
+    .coin-3d {
+      width: 96px;
+      height: 96px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease-out;
+    }
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+    .coin-front {
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706 65%, #78350f);
+      border: 4px solid #fef08a;
+      color: #451a03;
+    }
+    .coin-back {
+      background: radial-gradient(circle at 30% 30%, #e2e8f0, #64748b 65%, #1e293b);
+      border: 4px solid #cbd5e1;
+      color: #0f172a;
+      transform: rotateY(180deg);
+    }
+    @keyframes coin-flip-win {
+      0% { transform: rotateY(0deg) scale(1) translateY(0); }
+      35% { transform: rotateY(720deg) scale(1.22) translateY(-28px); }
+      75% { transform: rotateY(1440deg) scale(1.08) translateY(-10px); }
+      100% { transform: rotateY(1800deg) scale(1) translateY(0); }
+    }
+    @keyframes coin-flip-lose {
+      0% { transform: rotateY(0deg) scale(1) translateY(0); }
+      35% { transform: rotateY(720deg) scale(1.22) translateY(-28px); }
+      75% { transform: rotateY(1620deg) scale(1.08) translateY(-10px); }
+      100% { transform: rotateY(1980deg) scale(1) translateY(0); }
+    }
+    .animate-coin-win {
+      animation: coin-flip-win 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-coin-lose {
+      animation: coin-flip-lose 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
@@ -223,7 +276,7 @@
             </span>
           </div>
           <div class="text-right text-[11px] font-mono-num text-stone-300">
-            <div>防衛力: <span id="hud-weapon-tier" class="text-amber-300 font-bold">素手</span></div>
+            <div><span id="hud-weapon-tier" class="text-amber-300 font-bold">武装レベル：ティア1</span></div>
             <div id="hud-daily-drain" class="text-[10px] text-stone-400">日次消費: 満腹-5 / 水分-6</div>
           </div>
         </div>
@@ -309,6 +362,84 @@
             <div id="exp-step-indicator" class="text-xs font-bold text-amber-400 bg-black/60 border border-stone-800 rounded-lg px-3 py-1.5"></div>
             <div id="exp-options-container" class="space-y-2"></div>
             <div id="exp-nav-container" class="flex gap-2"></div>
+          </div>
+
+          <!-- Dark Gambler Coin Flip Interactive Panel -->
+          <div id="gambler-panel" class="hidden space-y-3 pt-1 animate-fade-in">
+            <div class="bg-gradient-to-b from-purple-950/50 via-stone-950 to-black border-2 border-purple-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
+              <div class="flex items-center justify-between border-b border-purple-900/60 pb-2">
+                <span id="gambler-round-badge" class="text-xs font-black text-purple-300">🪙 闇のコインフリップ // 賭け物資を選択</span>
+                <span id="gambler-pot-count" class="text-xs font-mono-num text-amber-400 font-bold">賭け数: 0個</span>
+              </div>
+
+              <!-- 3D Coin Stage -->
+              <div class="flex flex-col items-center justify-center py-2 space-y-2">
+                <div class="coin-stage">
+                  <div id="gambler-coin-3d" class="coin-3d">
+                    <div class="coin-face coin-front">
+                      <span class="text-2xl font-black leading-none">☀</span>
+                      <span class="text-[11px] font-black tracking-widest mt-0.5">表 / WIN</span>
+                    </div>
+                    <div class="coin-face coin-back">
+                      <span class="text-2xl font-black leading-none">💀</span>
+                      <span class="text-[11px] font-black tracking-widest mt-0.5">裏 / LOSE</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="gambler-status-text" class="text-xs font-bold text-stone-300 text-center min-h-[18px]">
+                  「表（太陽）」が出れば賭けたアイテムがすべて2倍！「裏（髑髏）」が出ればすべて没収だ…
+                </div>
+              </div>
+
+              <!-- Stake Selection Area (Initial Stake Setup) -->
+              <div id="gambler-stake-selector" class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-stone-300">所持アイテムから賭ける個数を指定:</span>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="gamblerSelectAllStakes()"
+                      class="min-h-[32px] px-2.5 py-1 rounded-lg bg-purple-900/70 hover:bg-purple-800 border border-purple-500/60 text-[11px] font-bold text-purple-200 cursor-pointer">
+                      全賭け（オールイン）
+                    </button>
+                    <button type="button" onclick="gamblerClearStakes()"
+                      class="min-h-[32px] px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-[11px] font-bold text-stone-300 cursor-pointer">
+                      クリア
+                    </button>
+                  </div>
+                </div>
+
+                <div id="gambler-item-list" class="max-h-60 overflow-y-auto space-y-1.5 pr-1"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-stone-800">
+                  <button id="btn-gambler-flip" type="button" onclick="executeGamblerFlip(false)" disabled
+                    class="min-h-[48px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-stone-800 disabled:text-stone-500 disabled:border-stone-700 border border-amber-300 text-black font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed">
+                    🪙 コインを弾く（勝負！）
+                  </button>
+                  <button type="button" onclick="cancelGamblerGame()"
+                    class="min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs sm:text-sm cursor-pointer">
+                    🚪 やっぱりやめる（アイテムを戻す）
+                  </button>
+                </div>
+              </div>
+
+              <!-- Current Pot Display & Double-or-Nothing Action Area -->
+              <div id="gambler-pot-area" class="hidden space-y-2.5">
+                <div class="bg-black/75 border border-amber-500/50 rounded-xl p-3 space-y-1.5">
+                  <div class="text-xs font-black text-amber-300">💰 現在の賭け場プール（勝利で2倍 / 敗北で全没収）:</div>
+                  <div id="gambler-pot-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div id="gambler-double-controls" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <button type="button" onclick="executeGamblerFlip(true)"
+                    class="min-h-[50px] px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-300 text-white font-black text-sm shadow-lg transition cursor-pointer">
+                    🔥 ダブル・オア・ナッシング（さらに倍プッシュ！）
+                  </button>
+                  <button type="button" onclick="cashOutGamblerWin()"
+                    class="min-h-[50px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-white font-black text-sm shadow-lg transition cursor-pointer">
+                    💰 勝ち逃げして回収する（イベント完了）
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Standard Event Choices -->
@@ -601,6 +732,13 @@
         } catch (_) {}
       },
 
+      playCoinSpinSE() {
+        if (this.muted || this.volume <= 0) return;
+        for (let i = 0; i < 6; i++) {
+          this.playTone(980 + (i % 2) * 320, 1420, 0.055, 'sine', 0.26, i * 0.14);
+        }
+      },
+
       playFallbackSe(kind, mult = 1.0) {
         if (this.muted || this.volume <= 0) return;
         const g = Math.min(0.8, 0.32 * mult);
@@ -845,7 +983,7 @@
         name: '護身・戦闘技術',
         icon: '🥋',
         sourceBook: 'サバイバル戦闘術教本',
-        desc: '警備員がいなくても襲撃・略奪者撃退や危険探索・生存者コロニー戦闘の勝率と生還率を大幅底上げ'
+        desc: '警備員がいなくても襲撃・略奪者撃退や危険探索・生存者コロニー戦闘の武装レベルと生還率を大幅底上げ'
       },
       scavenging: {
         id: 'scavenging',
@@ -1060,24 +1198,24 @@
       { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習書', tier: 2, cost: 8, usable: true, grantsSkill: 'botany', effect: { sanity: 4 }, desc: '【読むとスキル習得】「菌類・野草鑑定」を習得！きのこイベントや森林探索で安全に食料採取可能に' },
       { id: 'book_diy', name: 'DIY設備修理マニュアル', icon: '🛠️', cat: '学習書', tier: 2, cost: 9, usable: true, grantsSkill: 'diy_repair', effect: { sanity: 4 }, desc: '【読むとスキル習得】「応急設備修理」を習得！エンジニア不在でも水漏れ・換気・停電を自力修復可能に' },
       { id: 'book_medical', name: '家庭の応急処置ハンドブック', icon: '🩺', cat: '学習書', tier: 2, cost: 9, usable: true, grantsSkill: 'first_aid_skill', effect: { sanity: 4 }, desc: '【読むとスキル習得】「セルフ医療知識」を習得！医療従事者不在でも怪我対処＆デバフダメージ半減' },
-      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '🥋', cat: '学習書', tier: 2, cost: 10, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 4 }, desc: '【読むとスキル習得】「護身・戦闘技術」を習得！襲撃撃退やコロニー強襲・危険探索の勝率大幅UP' },
+      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '🥋', cat: '学習書', tier: 2, cost: 10, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 4 }, desc: '【読むとスキル習得】「護身・戦闘技術」を習得！襲撃撃退やコロニー強襲・危険探索での武装レベル＆生還率UP' },
       { id: 'book_scavenge', name: '廃墟探索サバイバル読本', icon: '📙', cat: '学習書', tier: 2, cost: 8, usable: true, grantsSkill: 'scavenging', effect: { sanity: 4 }, desc: '【読むとスキル習得】「廃墟探索術」を習得！探索での物資発見率UP＆罠・崩壊事故を回避' },
       { id: 'book_cooking', name: 'サバイバル料理レシピ集', icon: '🍳', cat: '学習書', tier: 2, cost: 8, usable: true, grantsSkill: 'survival_cooking', effect: { sanity: 4 }, desc: '【読むとスキル習得】「省エネ調理術」を習得！食料・飲料の回復量+4＆カビ食料も安全調理可能に' },
 
-      // --- 武器 (Weapons) ---
-      { id: 'wooden_sword', name: '木刀', icon: '🪵', cat: '武器', tier: 1, cost: 4, usable: false, tags: ['weapon'], weaponTier: 1, desc: '素手より遥かにマシな護身具' },
-      { id: 'iron_pipe', name: '鉄パイプ', icon: '🦯', cat: '武器', tier: 1, cost: 5, usable: false, tags: ['weapon'], weaponTier: 1, desc: '頑丈な打撃武器' },
-      { id: 'survival_knife', name: 'サバイバルナイフ', icon: '🔪', cat: '武器', tier: 1, cost: 6, usable: false, tags: ['weapon', 'tool'], weaponTier: 1, desc: '護身から解体・工作までこなす万能刃物' },
-      { id: 'metal_bat', name: '金属バット', icon: '⚾', cat: '武器', tier: 1, cost: 6, usable: false, tags: ['weapon'], weaponTier: 1, desc: '扱いやすく威力も高い打撃武器' },
-      { id: 'hand_axe', name: 'サバイバル手斧', icon: '🪓', cat: '武器', tier: 2, cost: 11, usable: false, tags: ['weapon', 'tool'], weaponTier: 2, desc: '高い殺傷力と扉・木箱の破壊力を両立' },
-      { id: 'crossbow', name: 'コンパウンドボウ', icon: '🏹', cat: '武器', tier: 2, cost: 12, usable: false, tags: ['weapon'], weaponTier: 2, desc: '音を出さずに遠距離から敵を制圧可能' },
-      { id: 'stun_gun', name: '高出力スタンガン', icon: '⚡', cat: '武器', tier: 2, cost: 10, usable: false, tags: ['weapon'], weaponTier: 2, desc: '接近した侵入者を一撃で無力化' },
-      { id: 'shotgun', name: 'ポンプ式散弾銃', icon: '🔫', cat: '武器', tier: 3, cost: 18, usable: false, tags: ['weapon'], weaponTier: 3, desc: '圧倒的火力で略奪者や猛獣を撃退' },
-      { id: 'hunting_rifle', name: 'スコープ付き猟銃', icon: '🎯', cat: '武器', tier: 3, cost: 19, usable: false, tags: ['weapon'], weaponTier: 3, desc: '遠距離狙撃で敵を寄せ付けない' },
-      { id: 'assault_rifle', name: '軍用自動小銃', icon: '🪖', cat: '武器', tier: 3, cost: 22, usable: false, tags: ['weapon'], weaponTier: 3, desc: 'あらゆる襲撃・危険探索の生還率を激増させる' },
+      // --- 武器 (Weapons - Mapped to 5-Tier Armed Level System) ---
+      { id: 'wooden_sword', name: '木刀', icon: '🪵', cat: '武器', tier: 1, cost: 4, usable: false, tags: ['weapon'], weaponTier: 2, desc: '素手より遥かにマシな護身具（武装レベル：ティア2相当）' },
+      { id: 'iron_pipe', name: '鉄パイプ', icon: '🦯', cat: '武器', tier: 1, cost: 5, usable: false, tags: ['weapon'], weaponTier: 2, desc: '頑丈な打撃武器（武装レベル：ティア2相当）' },
+      { id: 'survival_knife', name: 'サバイバルナイフ', icon: '🔪', cat: '武器', tier: 1, cost: 6, usable: false, tags: ['weapon', 'tool'], weaponTier: 2, desc: '護身から解体・工作までこなす万能刃物（武装レベル：ティア2相当）' },
+      { id: 'metal_bat', name: '金属バット', icon: '⚾', cat: '武器', tier: 1, cost: 6, usable: false, tags: ['weapon'], weaponTier: 2, desc: '扱いやすく威力も高い打撃武器（武装レベル：ティア2相当）' },
+      { id: 'hand_axe', name: 'サバイバル手斧', icon: '🪓', cat: '武器', tier: 2, cost: 11, usable: false, tags: ['weapon', 'tool'], weaponTier: 3, desc: '高い殺傷力と扉・木箱の破壊力を両立（武装レベル：ティア3相当）' },
+      { id: 'crossbow', name: 'コンパウンドボウ', icon: '🏹', cat: '武器', tier: 2, cost: 12, usable: false, tags: ['weapon'], weaponTier: 3, desc: '音を出さずに遠距離から敵を制圧可能（武装レベル：ティア3相当）' },
+      { id: 'stun_gun', name: '高出力スタンガン', icon: '⚡', cat: '武器', tier: 2, cost: 10, usable: false, tags: ['weapon'], weaponTier: 3, desc: '接近した侵入者を一撃で無力化（武装レベル：ティア3相当）' },
+      { id: 'shotgun', name: 'ポンプ式散弾銃', icon: '🔫', cat: '武器', tier: 3, cost: 18, usable: false, tags: ['weapon'], weaponTier: 4, desc: '圧倒的火力で略奪者や猛獣を撃退（武装レベル：ティア4相当）' },
+      { id: 'hunting_rifle', name: 'スコープ付き猟銃', icon: '🎯', cat: '武器', tier: 3, cost: 19, usable: false, tags: ['weapon'], weaponTier: 4, desc: '遠距離狙撃で敵を寄せ付けない（武装レベル：ティア4相当）' },
+      { id: 'assault_rifle', name: '軍用自動小銃', icon: '🪖', cat: '武器', tier: 3, cost: 22, usable: false, tags: ['weapon'], weaponTier: 5, desc: 'あらゆる襲撃・危険探索の生還率を激増させる（武装レベル：ティアMAX相当）' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
-      { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具・生活・娯楽', tier: 2, cost: 8, usable: false, tags: ['tool', 'weapon'], weaponTier: 1, desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮' },
+      { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具・生活・娯楽', tier: 2, cost: 8, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮（武装レベル：ティア2相当）' },
       { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
       { id: 'duct_tape', name: '強力ガムテープ', icon: '🧻', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
       { id: 'craft_parts', name: '工作パーツ詰め合わせ', icon: '⚙️', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: 'バリケードや強化装備のクラフト材料' },
@@ -1097,7 +1235,7 @@
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '【調理品】香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
       { id: 'crafted_clean_water', name: 'ろ過済み飲料水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '【精製品】完全に不純物を除去した安全な水。水分+32 / 体力+3' },
       { id: 'crafted_med_bandage', name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '【工作医療品】体力+28回復＆「出血」「感染症」を同時治療' },
-      { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 2, desc: '【工作武器】リーチと威力を高めた自作槍' },
+      { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, desc: '【工作武器】リーチと威力を高めた自作槍（武装レベル：ティア3相当）' },
       { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: '【工作防衛設備】シェルター扉の防御力を高め襲撃被害を防ぐ' }
     ];
 
@@ -1226,7 +1364,7 @@
         name: '出血',
         icon: '🩸',
         cause: '生存者との戦闘・瓦礫での負傷・トラップ接触',
-        dailyEffectText: '毎朝 体力 -5（放置すると毎日15%の確率で「感染症」を併発！）',
+        dailyEffectText: '毎朝 体力 -5（放置すると「感染症」を併発する恐れがある！）',
         dailyDeltas: { hp: -5 },
         cureHint: '滅菌包帯・強化包帯・救急キットで止血可能'
       },
@@ -1289,7 +1427,7 @@
         survivalMod: 0.22,
         combatPower: 3,
         specialtyLabel: '生還率最高クラス / 軍事施設・生存者コロニー強襲＆狩猟のエース',
-        buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+2 / 防衛力強化 / 探索・コロニー戦闘での戦利品と勝率を激増'
+        buffText: '【人間: 日次消費 満腹-2/水分-2】毎朝 正気+2 / 武装レベル強化 / 探索・コロニー戦闘での戦利品と勝率を激増'
       },
       neighbor: {
         id: 'neighbor',
@@ -1436,7 +1574,27 @@
     // 7. DISTINCT EVENTS
     // =========================================================================
     const EVENTS_100 = [
-      // --- RARE EVENTS (Triggers ./rare.mp3; halved spawn probability) ---
+      // --- RARE EVENTS (Triggers ./rare.mp3; reduced spawn probability to ~70% of previous rate) ---
+      {
+        id: 'rare_dark_gambler', cat: '特別イベント', rare: true, isDarkGambler: true,
+        title: 'コインを弾く謎のギャンブラーが扉をノックした',
+        desc: '黒ずくめのコートにシルクハットを被った男が、指先で古びた金貨を弄びながら不敵に微笑んでいる。\n「やあ、退屈な地下暮らしの住人さん。俺と『コインフリップ』で運試しをしないか？ お前の物資を好きなだけ賭けな——表が出ればすべて2倍、裏が出れば俺がいただく。勝った後にさらに倍プッシュするのも自由だぜ？」',
+        choices: [
+          {
+            label: '🪙 勝負を受ける（賭ける物資を選んでコインフリップに挑む）',
+            reqHasAnyItem: true,
+            openGambler: true,
+            run: () => ({ text: '', deltas: {} })
+          },
+          {
+            label: '🚪 危険な賭けには乗らない（断って扉を閉める）',
+            run: () => ({
+              text: 'ギャンブラーは肩をすくめて「堅実なのも悪くないさ」と呟き、闇の中へと消えていった。',
+              deltas: {}
+            })
+          }
+        ]
+      },
       {
         id: 'rare_military_drop', cat: '特別イベント', rare: true,
         title: '軍用輸送機による緊急救援物資投下！',
@@ -1476,7 +1634,7 @@
         ]
       },
       {
-        id: 'rare_faithful_dog', cat: '特別イベント', rare: true,
+        id: 'rare_faithful_dog', cat: '特別イベント', rare: true, isCompanionEvent: true,
         title: '首輪に救急バッグを下げた賢い番犬との出会い',
         desc: 'シェルターの監視カメラに、物資バッグを背負った大型犬が映っている。尻尾を振ってこちらを見つめている！',
         choices: [
@@ -1495,7 +1653,7 @@
         ]
       },
       {
-        id: 'rare_master_engineer', cat: '特別イベント', rare: true,
+        id: 'rare_master_engineer', cat: '特別イベント', rare: true, isCompanionEvent: true,
         title: '天才メカニック生存者との無線合流',
         desc: '「こちら元地下インフラ技師だ。そちらのシェルターの設備維持とクラフトを手伝わせてくれ！」',
         choices: [
@@ -1518,7 +1676,7 @@
         ]
       },
       {
-        id: 'rare_field_medic', cat: '特別イベント', rare: true,
+        id: 'rare_field_medic', cat: '特別イベント', rare: true, isCompanionEvent: true,
         title: '医療バッグを抱えた元救命医の訪問',
         desc: '「野戦病院が崩壊して避難してきました。医療知識で必ずお役に立ちます！」',
         choices: [
@@ -1540,7 +1698,7 @@
         ]
       },
       {
-        id: 'rare_elite_guard', cat: '特別イベント', rare: true,
+        id: 'rare_elite_guard', cat: '特別イベント', rare: true, isCompanionEvent: true,
         title: '重装備の元警備隊長が護衛を申し出た',
         desc: '「この地域の治安維持にあたっていた。物資を分け合えるなら、俺の銃と技術でここを守り抜く！」',
         choices: [
@@ -1550,7 +1708,7 @@
               recruitCompanion('guard');
               grantItem('shotgun');
               return {
-                text: '武装した元警備員・ハンターが新たな仲間として加わった！防衛力と探索戦闘力が劇的に向上！',
+                text: '武装した元警備員・ハンターが新たな仲間として加わった！武装レベルと探索戦闘力が劇的に向上！',
                 deltas: {}
               };
             }
@@ -1562,9 +1720,9 @@
         ]
       },
 
-      // --- COMPANION & PET RECRUITMENT EVENTS ---
+      // --- COMPANION & PET RECRUITMENT EVENTS (Same spawn weight as rare events) ---
       {
-        id: 'comp_traveler_knock', cat: '出会い・仲間',
+        id: 'comp_traveler_knock', cat: '出会い・仲間', isCompanionEvent: true,
         title: '経験豊富な旅人スカウトが合流を希望している',
         desc: '「周辺の廃墟ルートを熟知している。食料と水を少し分けてくれるなら、毎日調達して恩返しするよ！」',
         choices: [
@@ -1582,7 +1740,7 @@
         ]
       },
       {
-        id: 'comp_stray_cat', cat: '出会い・ペット',
+        id: 'comp_stray_cat', cat: '出会い・ペット', isCompanionEvent: true,
         title: '換気口の前で丸くなる黒猫を見つけた',
         desc: '人懐っこい黒猫がニャーと鳴きながら扉の隙間を覗き込んでいる。ネズミ対策にもなりそうだ。',
         choices: [
@@ -1602,7 +1760,7 @@
         ]
       },
       {
-        id: 'comp_ferret', cat: '出会い・ペット',
+        id: 'comp_ferret', cat: '出会い・ペット', isCompanionEvent: true,
         title: '配管の隙間から顔を覗かせる小さなフェレット',
         desc: '好奇心旺盛なフェレットがこちらをじっと見ている。狭いダクトの探索に活躍しそうだ。',
         choices: [
@@ -1748,12 +1906,12 @@
           {
             label: '🥋 【護身・戦闘技術】死角からの奇襲とトラップで単独撃退！',
             reqSkill: 'combat_tactics',
-            combat: true, baseDeath: 0.14, deathMsg: '多勢に無勢の乱戦となり、力尽きた。',
+            combat: true, deathMsg: '多勢に無勢の乱戦となり、力尽きた。',
             run: () => { grantItem('calorie_bar'); return { text: '戦闘術教本で学んだ迎撃戦術で見事に略奪者を撃退！敵が落としたカロリーバーまで回収した！', deltas: { sanity: 5 } }; }
           },
           {
             label: '🔫 所持武器で迎撃して撃退する',
-            reqTag: 'weapon', combat: true, baseDeath: 0.25, deathMsg: '略奪者の集団に押し切られ、シェルターを奪われて絶命した。',
+            reqTag: 'weapon', combat: true, deathMsg: '略奪者の集団に押し切られ、シェルターを奪われて絶命した。',
             run: () => { grantItem('calorie_bar'); return { text: '激しい攻防の末に略奪者を撃退！逃げる敵が落としたカロリーバーも回収した！', deltas: { hp: -6, sanity: 4 } }; }
           },
           {
@@ -1795,7 +1953,7 @@
         choices: [
           {
             label: '🔫 武器を構えて威嚇・迎え撃つ姿勢を見せる',
-            reqTag: 'weapon', combat: true, baseDeath: 0.24, deathMsg: '強盗団との激しい銃撃戦の末に力尽きた。',
+            reqTag: 'weapon', combat: true, deathMsg: '強盗団との激しい銃撃戦の末に力尽きた。',
             run: () => ({ text: '強力な武装を見て強盗団は割に合わないと判断し撤退した！', deltas: { sanity: 5 } })
           },
           {
@@ -2055,7 +2213,7 @@
         desc: '正規軍のマークをつけた兵士たちが周辺の生存確認を行っている。',
         choices: [
           { label: '📻 無線機・ラジオで応答して生存を報告', reqTag: 'comms', run: () => { grantItem('ors_drink'); grantItem('calorie_bar'); return { text: '兵士たちは生存を確認し、補給物資の経口補水液とカロリーバーを渡してくれた！', deltas: { sanity: 5 } }; } },
-          { label: '🚪 扉を開けて直接挨拶する', combat: true, baseDeath: 0.12, deathMsg: '偽装した武装集団の罠にかかり銃撃を受けた。', run: () => ({ text: '本物の巡回部隊だった！周辺の安全情報を教えてもらった。', deltas: { sanity: 4 } }) },
+          { label: '🚪 扉を開けて直接挨拶する', combat: true, deathMsg: '偽装した武装集団の罠にかかり銃撃を受けた。', run: () => ({ text: '本物の巡回部隊だった！周辺の安全情報を教えてもらった。', deltas: { sanity: 4 } }) },
           { label: '🤫 静かにやり過ごす', run: () => ({ text: '部隊は異常なしと判断し、次の区画へ移動していった。', deltas: {} }) }
         ]
       },
@@ -2378,8 +2536,18 @@
     let currentAcquiredItems = [];
     let currentRecruitedCompanions = [];
 
+    // Gambler session state
+    const gamblerState = {
+      active: false,
+      inPot: false,
+      flipping: false,
+      round: 1,
+      selectedCounts: {},
+      potCounts: {}
+    };
+
     // =========================================================================
-    // 9. HELPER FUNCTIONS
+    // 9. HELPER FUNCTIONS & 5-TIER ARMED LEVEL SYSTEM
     // =========================================================================
     function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
@@ -2408,31 +2576,67 @@
       };
     }
 
-    function getHighestWeaponTier() {
-      let maxTier = 0;
+    /**
+     * 5-Tier Armed Level Evaluator:
+     * Tier 1: Unarmed / basic
+     * Tier 2: Melee weapons (wooden_sword, iron_pipe, survival_knife, metal_bat, crowbar) or dog/combat_tactics
+     * Tier 3: Mid-tier weapons (hand_axe, crossbow, stun_gun, crafted_spear)
+     * Tier 4: Firearms (shotgun, hunting_rifle) or guard companion
+     * Tier 5 (MAX): Assault rifle, or Tier 4 + guard/combat_tactics synergy
+     */
+    function getArmedLevel() {
+      let level = 1;
       state.inventory.forEach(inv => {
         const it = ITEMS_DB.find(i => i.id === inv.id);
-        if (it && it.weaponTier && it.weaponTier > maxTier) {
-          maxTier = it.weaponTier;
+        if (it && it.weaponTier && it.weaponTier > level) {
+          level = it.weaponTier;
         }
       });
-      if (state.companions.includes('guard')) maxTier = Math.max(maxTier, 2);
-      if (hasSkill('combat_tactics')) maxTier = Math.max(maxTier, 1);
-      return maxTier;
+
+      const hasGuard = state.companions.includes('guard');
+      const hasDog = state.companions.includes('dog');
+      const hasCombatSkill = hasSkill('combat_tactics');
+
+      if (hasGuard) {
+        level = Math.max(level, 4);
+      } else if (hasDog || hasCombatSkill) {
+        level = Math.max(level, 2);
+      }
+
+      if (level >= 4 && (hasGuard || hasCombatSkill)) {
+        level = 5;
+      }
+
+      return clamp(level, 1, 5);
+    }
+
+    function getArmedLevelLabel(level = getArmedLevel()) {
+      return level >= 5 ? '武装レベル：ティアMAX' : `武装レベル：ティア${level}`;
+    }
+
+    /**
+     * Combat Death Rate by 5-Tier Armed Level (Strictly hidden from UI):
+     * Tier 1 -> 80%
+     * Tier 2 -> 50%
+     * Tier 3 -> 30%
+     * Tier 4 -> 20%
+     * Tier MAX (5) -> 5%
+     */
+    function getCombatDeathRate(armedLevel = getArmedLevel()) {
+      const table = {
+        1: 0.80,
+        2: 0.50,
+        3: 0.30,
+        4: 0.20,
+        5: 0.05
+      };
+      return table[armedLevel] !== undefined ? table[armedLevel] : 0.80;
     }
 
     function computeInternalDeathProbability(choice) {
       if (!choice.combat && !choice.baseDeath) return 0;
-      let prob = choice.baseDeath || 0.25;
-      const wTier = getHighestWeaponTier();
-      if (wTier === 3) prob *= 0.15;
-      else if (wTier === 2) prob *= 0.45;
-      else if (wTier === 1) prob *= 0.75;
-
-      if (state.companions.includes('guard')) prob *= 0.55;
-      if (state.companions.includes('dog')) prob *= 0.75;
-      if (hasSkill('combat_tactics')) prob *= 0.65;
-      return Math.max(0.02, Math.min(0.85, prob));
+      const armedLevel = getArmedLevel();
+      return getCombatDeathRate(armedLevel);
     }
 
     function hasItem(id) {
@@ -2467,15 +2671,17 @@
       }
     }
 
-    function grantItem(id) {
+    function grantItem(id, count = 1) {
       const it = ITEMS_DB.find(i => i.id === id);
       if (!it) return;
-      state.inventory.push({
-        uid: Math.random().toString(36).slice(2),
-        id: it.id,
-        isNew: true
-      });
-      currentAcquiredItems.push(it);
+      for (let c = 0; c < count; c++) {
+        state.inventory.push({
+          uid: Math.random().toString(36).slice(2),
+          id: it.id,
+          isNew: true
+        });
+        currentAcquiredItems.push(it);
+      }
     }
 
     function recruitCompanion(compId) {
@@ -2801,9 +3007,8 @@
       if (state.endlessMode) endlessBadge.classList.remove('hidden');
       else endlessBadge.classList.add('hidden');
 
-      const wTier = getHighestWeaponTier();
-      const tierNames = ['素手', '近接装備', '中級武装', '重武装'];
-      document.getElementById('hud-weapon-tier').textContent = tierNames[wTier] || tierNames[0];
+      const armedLevel = getArmedLevel();
+      document.getElementById('hud-weapon-tier').textContent = getArmedLevelLabel(armedLevel);
 
       const drain = getDailyDrainBreakdown();
       const drainEl = document.getElementById('hud-daily-drain');
@@ -3022,6 +3227,10 @@
 
     function useBagItem(uid) {
       if (state.phase !== 'survival') return;
+      if (gamblerState.active) {
+        showToast('⚠️ ギャンブラーとの勝負中はアイテムを使用できません');
+        return;
+      }
       const idx = state.inventory.findIndex(i => i.uid === uid);
       if (idx === -1) return;
       const inv = state.inventory[idx];
@@ -3165,6 +3374,10 @@
     }
 
     function executeCraft(recId) {
+      if (gamblerState.active) {
+        showToast('⚠️ ギャンブラーとの勝負中はクラフトできません');
+        return;
+      }
       const rec = CRAFT_RECIPES.find(r => r.id === recId);
       if (!rec) return;
       const { canCraft } = checkRecipeStatus(rec);
@@ -3192,7 +3405,269 @@
     }
 
     // =========================================================================
-    // 14. MULTI-STEP EXPLORATION DISPATCH ENGINE
+    // 14. DARK GAMBLER COIN FLIP ENGINE (INITIAL STAKE + DOUBLE OR NOTHING)
+    // =========================================================================
+    function openDarkGamblerUI() {
+      gamblerState.active = true;
+      gamblerState.inPot = false;
+      gamblerState.flipping = false;
+      gamblerState.round = 1;
+      gamblerState.selectedCounts = {};
+      gamblerState.potCounts = {};
+
+      document.getElementById('event-choices-list').classList.add('hidden');
+      document.getElementById('gambler-panel').classList.remove('hidden');
+      document.getElementById('gambler-stake-selector').classList.remove('hidden');
+      document.getElementById('gambler-pot-area').classList.add('hidden');
+      document.getElementById('gambler-double-controls').classList.add('hidden');
+
+      const coin = document.getElementById('gambler-coin-3d');
+      coin.className = 'coin-3d';
+      coin.style.transform = 'rotateY(0deg)';
+
+      document.getElementById('gambler-round-badge').textContent = '🪙 闇のコインフリップ // 第1ラウンド（賭け物資を選択）';
+      document.getElementById('gambler-status-text').textContent = '「表（太陽）」が出れば賭けたアイテムがすべて2倍！「裏（髑髏）」が出ればすべて没収だ…';
+
+      renderGamblerStakeList();
+    }
+
+    function getOwnedInventoryCounts() {
+      const map = {};
+      const order = [];
+      state.inventory.forEach(inv => {
+        if (!map[inv.id]) {
+          map[inv.id] = 0;
+          order.push(inv.id);
+        }
+        map[inv.id]++;
+      });
+      return { map, order };
+    }
+
+    function getTotalSelectedStakeCount() {
+      return Object.values(gamblerState.selectedCounts).reduce((a, b) => a + b, 0);
+    }
+
+    function getTotalPotCount() {
+      return Object.values(gamblerState.potCounts).reduce((a, b) => a + b, 0);
+    }
+
+    function renderGamblerStakeList() {
+      const { map, order } = getOwnedInventoryCounts();
+      const listEl = document.getElementById('gambler-item-list');
+      const totalSelected = getTotalSelectedStakeCount();
+
+      document.getElementById('gambler-pot-count').textContent = `賭け数: ${totalSelected}個`;
+      const flipBtn = document.getElementById('btn-gambler-flip');
+      if (flipBtn) flipBtn.disabled = totalSelected <= 0;
+
+      if (order.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-stone-500 text-center py-4">賭けられる所持アイテムがありません。</div>';
+        return;
+      }
+
+      listEl.innerHTML = order.map(id => {
+        const it = ITEMS_DB.find(x => x.id === id);
+        if (!it) return '';
+        const owned = map[id] || 0;
+        const staked = Math.min(owned, gamblerState.selectedCounts[id] || 0);
+        gamblerState.selectedCounts[id] = staked;
+
+        return `
+          <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+            staked > 0 ? 'bg-purple-950/45 border-purple-400/80' : 'bg-stone-900/90 border-stone-800'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-950 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${it.name}</div>
+                <div class="text-[10px] text-stone-400 font-mono-num">所持: ${owned}個</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="adjustGamblerStake('${id}', -1)" ${staked > 0 ? '' : 'disabled'}
+                class="w-7 h-7 rounded-lg border text-sm font-black flex items-center justify-center ${
+                  staked > 0
+                    ? 'bg-stone-800 border-stone-600 text-amber-300 hover:bg-red-950/60 cursor-pointer'
+                    : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'
+                }">−</button>
+              <span class="w-8 text-center font-mono-num text-xs font-black ${staked > 0 ? 'text-amber-300' : 'text-stone-500'}">${staked}</span>
+              <button type="button" onclick="adjustGamblerStake('${id}', 1)" ${staked < owned ? '' : 'disabled'}
+                class="w-7 h-7 rounded-lg border text-sm font-black flex items-center justify-center ${
+                  staked < owned
+                    ? 'bg-purple-600 border-purple-400 text-white hover:bg-purple-500 cursor-pointer'
+                    : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'
+                }">＋</button>
+              <button type="button" onclick="setGamblerStakeMax('${id}')" ${staked < owned ? '' : 'disabled'}
+                class="px-2 h-7 rounded-lg border text-[10px] font-bold ${
+                  staked < owned
+                    ? 'bg-stone-800 border-stone-600 text-stone-200 hover:bg-stone-700 cursor-pointer'
+                    : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'
+                }">MAX</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adjustGamblerStake(id, delta) {
+      if (gamblerState.flipping || gamblerState.inPot) return;
+      const { map } = getOwnedInventoryCounts();
+      const maxOwned = map[id] || 0;
+      const cur = gamblerState.selectedCounts[id] || 0;
+      gamblerState.selectedCounts[id] = clamp(cur + delta, 0, maxOwned);
+      renderGamblerStakeList();
+    }
+
+    function setGamblerStakeMax(id) {
+      if (gamblerState.flipping || gamblerState.inPot) return;
+      const { map } = getOwnedInventoryCounts();
+      gamblerState.selectedCounts[id] = map[id] || 0;
+      renderGamblerStakeList();
+    }
+
+    function gamblerSelectAllStakes() {
+      if (gamblerState.flipping || gamblerState.inPot) return;
+      const { map } = getOwnedInventoryCounts();
+      gamblerState.selectedCounts = { ...map };
+      renderGamblerStakeList();
+    }
+
+    function gamblerClearStakes() {
+      if (gamblerState.flipping || gamblerState.inPot) return;
+      gamblerState.selectedCounts = {};
+      renderGamblerStakeList();
+    }
+
+    function renderGamblerPotChips() {
+      const potChipsEl = document.getElementById('gambler-pot-chips');
+      const entries = Object.entries(gamblerState.potCounts).filter(([, c]) => c > 0);
+      const total = getTotalPotCount();
+      document.getElementById('gambler-pot-count').textContent = `賭けプール: ${total}個`;
+
+      potChipsEl.innerHTML = entries.map(([id, cnt]) => {
+        const it = ITEMS_DB.find(x => x.id === id);
+        if (!it) return '';
+        return `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/80 text-amber-200 text-xs font-bold">
+            ${getItemIconHtml(it, 'w-4 h-4')}
+            <span>${it.name} ×${cnt}</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function cancelGamblerGame() {
+      if (gamblerState.flipping) return;
+      gamblerState.active = false;
+      gamblerState.inPot = false;
+      document.getElementById('gambler-panel').classList.add('hidden');
+      finalizeEventOutcome({
+        text: 'あなたは賭けに出る直前で思いとどまり、アイテムをカバンにしまって扉を閉めた。',
+        deltas: {}
+      });
+    }
+
+    function executeGamblerFlip(isDoubleOrNothing) {
+      if (gamblerState.flipping) return;
+
+      if (!isDoubleOrNothing) {
+        const total = getTotalSelectedStakeCount();
+        if (total <= 0) return;
+
+        gamblerState.potCounts = {};
+        Object.entries(gamblerState.selectedCounts).forEach(([id, cnt]) => {
+          if (cnt > 0) {
+            consumeById(id, cnt);
+            gamblerState.potCounts[id] = cnt;
+          }
+        });
+        gamblerState.inPot = true;
+        refreshAllSurvivalUI();
+      } else {
+        gamblerState.round += 1;
+      }
+
+      gamblerState.flipping = true;
+      document.getElementById('gambler-stake-selector').classList.add('hidden');
+      document.getElementById('gambler-pot-area').classList.remove('hidden');
+      document.getElementById('gambler-double-controls').classList.add('hidden');
+      renderGamblerPotChips();
+
+      const won = Math.random() < 0.5;
+      const coin = document.getElementById('gambler-coin-3d');
+      coin.className = 'coin-3d';
+      void coin.offsetWidth; // force reflow
+      coin.classList.add(won ? 'animate-coin-win' : 'animate-coin-lose');
+
+      AudioCtrl.playCoinSpinSE();
+      document.getElementById('gambler-round-badge').textContent = `🪙 闇のコインフリップ // 第${gamblerState.round}ラウンド 抽選中…`;
+      document.getElementById('gambler-status-text').textContent = 'コインが宙を舞っている……！';
+
+      setTimeout(() => {
+        gamblerState.flipping = false;
+        coin.className = 'coin-3d';
+        coin.style.transform = won ? 'rotateY(0deg)' : 'rotateY(180deg)';
+
+        if (won) {
+          AudioCtrl.playRare();
+          Object.keys(gamblerState.potCounts).forEach(id => {
+            gamblerState.potCounts[id] *= 2;
+          });
+          renderGamblerPotChips();
+          document.getElementById('gambler-round-badge').textContent = `✨ 第${gamblerState.round}ラウンド勝利！【表 / SUN】`;
+          document.getElementById('gambler-status-text').textContent = '「見事だ、表が出たぜ！賭けた物資はすべて2倍だ。このまま持ち帰るか、さらにダブル・オア・ナッシングに挑むか？」';
+          document.getElementById('gambler-double-controls').classList.remove('hidden');
+        } else {
+          AudioCtrl.playDoor();
+          const lostSummary = Object.entries(gamblerState.potCounts)
+            .filter(([, c]) => c > 0)
+            .map(([id, c]) => {
+              const it = ITEMS_DB.find(x => x.id === id);
+              return `${it ? it.name : id}×${c}`;
+            })
+            .join('・');
+
+          gamblerState.potCounts = {};
+          gamblerState.active = false;
+          gamblerState.inPot = false;
+          document.getElementById('gambler-panel').classList.add('hidden');
+
+          finalizeEventOutcome({
+            text: `コインは冷酷に【裏 / 髑髏】を示した…！「残念だったな、約束通りすべていただいていくぜ」ギャンブラーは高笑いと共に闇へ消えた。（失った物資: ${lostSummary}）`,
+            deltas: { sanity: -6 }
+          });
+        }
+      }, 1500);
+    }
+
+    function cashOutGamblerWin() {
+      if (gamblerState.flipping || !gamblerState.inPot) return;
+
+      currentAcquiredItems = [];
+      const wonSummary = [];
+
+      Object.entries(gamblerState.potCounts).forEach(([id, cnt]) => {
+        if (cnt > 0) {
+          grantItem(id, cnt);
+          const it = ITEMS_DB.find(x => x.id === id);
+          wonSummary.push(`${it ? it.name : id}×${cnt}`);
+        }
+      });
+
+      gamblerState.potCounts = {};
+      gamblerState.active = false;
+      gamblerState.inPot = false;
+      document.getElementById('gambler-panel').classList.add('hidden');
+
+      finalizeEventOutcome({
+        text: `第${gamblerState.round}ラウンドの勝利で勝ち逃げを選択！ギャンブラーは「引き際を弁えてるな」と感心し、2倍に増えた物資をすべて置いて立ち去った！（獲得: ${wonSummary.join('・')}）`,
+        deltas: { sanity: 8 }
+      });
+    }
+
+    // =========================================================================
+    // 15. MULTI-STEP EXPLORATION DISPATCH ENGINE
     // =========================================================================
     function startMultiStepExploration() {
       state.expStep = 1;
@@ -3283,8 +3758,8 @@
         `;
       } else if (state.expStep === 3) {
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
-        const wTier = getHighestWeaponTier();
-        const canRaid = wTier >= 1 || state.expAgentId === 'guard' || state.expAgentId === 'dog' || hasSkill('combat_tactics');
+        const armedLevel = getArmedLevel();
+        const canRaid = armedLevel >= 2 || state.expAgentId === 'guard' || state.expAgentId === 'dog' || hasSkill('combat_tactics');
         stepInd.textContent = `生存者コロニー到着：【${agentName}】の方針を選択`;
 
         optCont.innerHTML = `
@@ -3297,7 +3772,7 @@
             <button onclick="resolveColonyEncounter('raid')"
               class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
               <div class="text-sm font-black text-red-300">⚔️ 武装強襲を仕掛けて備蓄物資を奪取する（ハイリスク・大量戦利品）</div>
-              <div class="text-xs text-stone-300 mt-0.5">武装力や戦闘術を活かしてコロニーの倉庫を強襲！成功すれば武器・缶詰・薬を一気に大量獲得。</div>
+              <div class="text-xs text-stone-300 mt-0.5">武装レベルや戦闘術を活かしてコロニーの倉庫を強襲！成功すれば武器・缶詰・薬を一気に大量獲得。</div>
             </button>
           ` : `
             <div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">
@@ -3356,8 +3831,8 @@
       const agentName = isPlayer ? 'あなた' : comp.name;
 
       let risk = loc.baseRisk;
-      const wTier = getHighestWeaponTier();
-      risk -= wTier * 0.05;
+      const armedLevel = getArmedLevel();
+      risk -= (armedLevel - 1) * 0.045;
       if (comp) risk -= comp.survivalMod;
       if (hasTag('tool')) risk -= 0.04;
       if (hasSkill('scavenging')) risk -= 0.07;
@@ -3366,14 +3841,14 @@
       if (loc.isHighRad && (hasTag('rad_resist') || hasItem('iodine'))) risk -= 0.14;
 
       if (mode === 'raid') {
-        risk = Math.max(0.08, 0.34 - (wTier * 0.07) - (comp ? comp.combatPower * 0.06 : 0) - (hasSkill('combat_tactics') ? 0.08 : 0));
+        risk = getCombatDeathRate(armedLevel);
       } else {
         risk = Math.max(0.03, Math.min(0.65, risk));
       }
 
       const roll = Math.random();
 
-      if (roll < risk * 0.35 && (loc.id === 'loc_military' || mode === 'raid')) {
+      if ((mode === 'raid' && roll < risk) || (mode !== 'raid' && roll < risk * 0.35 && loc.id === 'loc_military')) {
         if (isPlayer) {
           triggerDeath(`【${loc.name}】での${mode === 'raid' ? '生存者コロニー強襲戦' : '危険地帯探索'}で激しい銃撃と崩壊に巻き込まれ、命を落とした。`);
           return;
@@ -3388,7 +3863,7 @@
       }
 
       let injuryNote = '';
-      if (roll < risk) {
+      if (mode !== 'raid' && roll < risk) {
         if (isPlayer) {
           if (loc.isHighRad && !hasTag('rad_resist')) {
             const d = inflictDebuff('radiation');
@@ -3438,7 +3913,7 @@
         deltas.water = (deltas.water || 0) + 14;
         deltas.sanity = -4;
       }
-      if (roll < risk && isPlayer) {
+      if (mode !== 'raid' && roll < risk && isPlayer) {
         deltas.hp = (deltas.hp || 0) - 8;
       }
 
@@ -3463,7 +3938,7 @@
     }
 
     // =========================================================================
-    // 15. DO NOTHING AGAINST RAID/HOWLING RESOLVER
+    // 16. DO NOTHING AGAINST RAID/HOWLING RESOLVER
     // =========================================================================
     function resolveDoNothingRaidOutcome(enemyName) {
       const roll = Math.random();
@@ -3496,7 +3971,7 @@
     }
 
     // =========================================================================
-    // 16. RANDOMIZED ITEM-FOR-ITEM TRADER GENERATOR
+    // 17. RANDOMIZED ITEM-FOR-ITEM TRADER GENERATOR
     // =========================================================================
     function buildDynamicTraderChoices() {
       const ownedIds = [...new Set(state.inventory.map(inv => inv.id))];
@@ -3537,16 +4012,20 @@
     }
 
     // =========================================================================
-    // 17. DAILY EVENT SELECTION, EXECUTION & DAY ADVANCEMENT
+    // 18. DAILY EVENT SELECTION, EXECUTION & DAY ADVANCEMENT
     // =========================================================================
     function triggerDailyEvent() {
       state.eventResolved = false;
       currentAcquiredItems = [];
       currentRecruitedCompanions = [];
+      gamblerState.active = false;
+      gamblerState.inPot = false;
+      gamblerState.flipping = false;
 
       document.getElementById('event-outcome-box').classList.add('hidden');
       document.getElementById('next-day-wrap').classList.add('hidden');
       document.getElementById('exploration-planner').classList.add('hidden');
+      document.getElementById('gambler-panel').classList.add('hidden');
       document.getElementById('event-choices-list').classList.remove('hidden');
 
       let ev = null;
@@ -3559,12 +4038,14 @@
           pool = [...EVENTS_100];
         }
 
+        // Spawn weighting:
+        // - Standard events: weight 10
+        // - Rare events & Companion/Pet recruitment events: weight 3.5 (~70% of the previous 0.5x rate)
         const weightedPool = [];
         pool.forEach(item => {
-          if (item.rare) {
-            if (Math.random() < 0.5) weightedPool.push(item);
-          } else {
-            weightedPool.push(item);
+          const isLowFreq = Boolean(item.rare || item.isCompanionEvent);
+          const copies = isLowFreq ? 7 : 20;
+          for (let i = 0; i < copies; i++) {
             weightedPool.push(item);
           }
         });
@@ -3618,6 +4099,11 @@
     }
 
     function evaluateChoiceCondition(ch) {
+      if (ch.reqHasAnyItem) {
+        if (state.inventory.length === 0) {
+          return { ok: false, reason: '賭けられる所持アイテムが1つ以上必要' };
+        }
+      }
       if (ch.reqSkill) {
         if (!hasSkill(ch.reqSkill)) {
           const sk = SKILLS_DEF[ch.reqSkill];
@@ -3676,6 +4162,11 @@
 
       if (ch.isRescueEscape) {
         triggerRescueVictory();
+        return;
+      }
+
+      if (ch.openGambler) {
+        openDarkGamblerUI();
         return;
       }
 
@@ -3868,7 +4359,7 @@
     }
 
     // =========================================================================
-    // 18. VICTORY (DAY 100 RESCUE) & DEATH RESULT SCREEN + X SHARE + IMAGE SAVE
+    // 19. VICTORY (DAY 100 RESCUE) & DEATH RESULT SCREEN + X SHARE + IMAGE SAVE
     // =========================================================================
     function checkDeathCondition() {
       if (state.stats.hp <= 0) {
@@ -4120,6 +4611,9 @@
       state.phase = 'title';
       state.selectedDraftIds = [];
       state.draftCategory = 'すべて';
+      gamblerState.active = false;
+      gamblerState.inPot = false;
+      gamblerState.flipping = false;
       document.getElementById('draft-search').value = '';
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
