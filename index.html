@@ -26,7 +26,7 @@
       overflow-x: hidden;
     }
 
-    /* Uniform Logo Styling to prevent glyph height differences (fixes small 'T') */
+    /* Uniform Logo Styling so 'T' matches every other uppercase letter */
     .brand-logo {
       font-family: 'Roboto Mono', 'Arial Black', 'Noto Sans JP', sans-serif;
       font-weight: 900;
@@ -117,22 +117,15 @@
     .shake-impact {
       animation: doorShake 0.35s ease-out;
     }
-
-    @keyframes pulseRare {
-      0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.25); }
-      50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.6); }
-    }
-    .rare-glow {
-      animation: pulseRare 2.2s infinite;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
   <div id="crt-effect" class="crt-overlay"></div>
 
-  <!-- External Audio Files Only (./bgm.mp3 & ./door.mp3) -->
+  <!-- External Audio Files (./bgm.mp3, ./door.mp3, ./rare.mp3) -->
   <audio id="audio-bgm" src="./bgm.mp3" loop preload="none"></audio>
   <audio id="audio-door" src="./door.mp3" preload="none"></audio>
+  <audio id="audio-rare" src="./rare.mp3" preload="none"></audio>
 
   <!-- Main Wrapper -->
   <div id="app" class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:py-6 relative z-10">
@@ -168,7 +161,7 @@
       <div id="volume-popover" onclick="event.stopPropagation()"
         class="hidden absolute right-0 top-12 z-50 w-72 bg-stone-950/95 backdrop-blur-md border border-stone-700 rounded-2xl p-4 shadow-2xl space-y-3 animate-fade-in">
         <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-          <span class="text-xs font-bold text-amber-400">🎚️ サウンド設定 (BGM / 扉SE)</span>
+          <span class="text-xs font-bold text-amber-400">🎚️ サウンド設定 (BGM / SE)</span>
           <button onclick="closeVolumePanel()" class="text-xs text-stone-400 hover:text-white px-2 py-0.5 rounded bg-stone-900 cursor-pointer">✕</button>
         </div>
         <div class="space-y-2">
@@ -187,7 +180,7 @@
     </header>
 
     <!-- =====================================================================
-         PHASE 1: 100-POINT COST DRAFT PHASE (UNLIMITED QUANTITIES PER ITEM)
+         PHASE 1: 100-POINT COST DRAFT PHASE
     ====================================================================== -->
     <section id="phase-draft" class="space-y-3.5">
       <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-4 shadow-xl">
@@ -205,10 +198,10 @@
         </div>
 
         <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">
-          予算100ptの範囲内であれば、<span class="text-amber-300 font-bold">同じ食料や水を何個でも追加</span>できます。最初に持ち込んだ全アイテムはリザルト画面・保存画像・Xシェア文にすべて記録されます！
+          食料・水・医療品・武器に加え、一人で生き抜くための<span class="text-sky-300 font-bold">「学習本（専門スキル習得）」</span>も持ち込めます。最初に選んだ全アイテムはリザルト画像やシェア文にも記録されます。
         </p>
 
-        <!-- Selected Items Chips (Grouped with counts) -->
+        <!-- Selected Items Chips -->
         <div class="mt-3 pt-2.5 border-t border-stone-800">
           <div class="flex items-center justify-between text-xs mb-1.5">
             <span class="text-stone-400">選択中の荷物 (<span id="draft-count" class="text-white font-bold">0</span>個) ※タップで1つ外す</span>
@@ -224,7 +217,7 @@
       <div class="bg-stone-900/85 border border-stone-800 rounded-2xl p-3 space-y-2.5">
         <div id="draft-category-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input type="text" id="draft-search" oninput="renderDraftGrid()" placeholder="🔍 アイテム名・効果で検索..."
+          <input type="text" id="draft-search" oninput="renderDraftGrid()" placeholder="🔍 アイテム名・効果・スキルで検索..."
             class="sm:col-span-2 min-h-[40px] bg-black/70 border border-stone-700 rounded-xl px-3 py-1.5 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-500">
           <select id="draft-sort" onchange="renderDraftGrid()"
             class="min-h-[40px] bg-black/70 border border-stone-700 rounded-xl px-3 py-1.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500">
@@ -263,7 +256,7 @@
     </section>
 
     <!-- =====================================================================
-         PHASE 2: SHELTER SURVIVAL PHASE (4 TABS + MULTI-STEP EXPLORATION)
+         PHASE 2: SHELTER SURVIVAL PHASE
     ====================================================================== -->
     <section id="phase-survival" class="hidden space-y-3">
 
@@ -327,7 +320,7 @@
           </div>
         </div>
 
-        <!-- Active Debuffs & Companions Quick Strip -->
+        <!-- Active Debuffs, Learned Skills & Companions Quick Strip -->
         <div id="hud-badges-row" class="hidden flex-wrap items-center gap-1.5 pt-1 border-t border-stone-800/80"></div>
       </div>
 
@@ -339,9 +332,6 @@
             <span id="event-category-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-stone-800 text-amber-300 border border-stone-700">
               日常
             </span>
-            <span id="event-rare-badge" class="hidden px-2 py-0.5 rounded text-[11px] font-black bg-amber-500 text-black">
-              ✨ RARE EVENT
-            </span>
           </div>
           <span id="event-day-stamp" class="text-xs font-mono-num text-stone-400 font-bold">DAY 01</span>
         </div>
@@ -352,14 +342,14 @@
         <!-- Standard Event Choices -->
         <div id="event-choices-list" class="space-y-2 pt-1"></div>
 
-        <!-- Multi-Step Exploration Planner UI (Step 1: Who -> Step 2: Where -> Step 3: Colony Action if Colony) -->
+        <!-- Multi-Step Exploration Planner UI -->
         <div id="exploration-planner" class="hidden space-y-3 pt-1 animate-fade-in">
           <div id="exp-step-indicator" class="flex items-center gap-2 text-xs font-bold text-amber-400 bg-black/50 border border-stone-800 rounded-xl px-3 py-2"></div>
           <div id="exp-options-container" class="space-y-2"></div>
           <div id="exp-nav-buttons" class="flex gap-2 pt-1"></div>
         </div>
 
-        <!-- Outcome Box (Shown after choosing) -->
+        <!-- Outcome Box -->
         <div id="event-outcome-box" class="hidden p-3.5 rounded-xl bg-black/85 border border-stone-600 space-y-2.5 animate-fade-in">
           <div id="outcome-chosen-label" class="text-xs font-bold text-amber-400"></div>
           <p id="outcome-text" class="text-sm text-stone-200 leading-relaxed whitespace-pre-line"></p>
@@ -390,7 +380,7 @@
         </div>
       </div>
 
-      <!-- 4-Tab Navigation Bar: [ステータス] [物資] [クラフト] [日誌] -->
+      <!-- 4-Tab Navigation Bar -->
       <nav class="grid grid-cols-4 gap-1.5 bg-stone-900/95 p-1.5 rounded-2xl border border-stone-800">
         <button id="nav-tab-status" onclick="switchTab('status')"
           class="min-h-[44px] rounded-xl text-xs sm:text-sm font-black transition bg-amber-500 text-black shadow cursor-pointer">
@@ -414,6 +404,15 @@
 
       <!-- TAB 1: ステータス -->
       <div id="tab-panel-status" class="space-y-3">
+        <!-- Learned Skills Panel (Prominent display for solo survivor abilities) -->
+        <div class="bg-stone-900/95 border border-sky-700/70 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+            <h4 class="text-sm font-black text-sky-400">📚 習得スキル（学習本で身につけた専門能力）</h4>
+            <span id="skill-count-label" class="text-xs font-mono-num text-sky-300 font-bold">0 / 6 習得</span>
+          </div>
+          <div id="learned-skills-list" class="space-y-2"></div>
+        </div>
+
         <!-- Active Debuffs Panel -->
         <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between border-b border-stone-800 pb-2">
@@ -453,7 +452,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
           <div>
             <h4 class="text-sm font-black text-amber-400">🔨 調理・サバイバルクラフト</h4>
-            <p class="text-[11px] text-stone-400">全レシピ常時表示。元エンジニアがいると作成個数が+1ボーナス！</p>
+            <p class="text-[11px] text-stone-400">元エンジニアがいるか「省エネ調理術」を習得していると作成個数が+1ボーナス！</p>
           </div>
           <div class="flex gap-1.5 bg-black/60 p-1 rounded-xl border border-stone-800">
             <button id="craft-filter-all" onclick="setCraftFilter('all')"
@@ -480,7 +479,7 @@
     </section>
 
     <!-- =====================================================================
-         PHASE 3: RESULT SCREEN (HOPEFUL ESCAPE / ENDLESS DEATH / STANDARD DEATH)
+         PHASE 3: RESULT SCREEN
     ====================================================================== -->
     <section id="phase-result" class="hidden max-w-2xl mx-auto">
       <div id="result-card" class="bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-5">
@@ -505,10 +504,16 @@
           <p id="result-story-text" class="text-sm text-stone-200 leading-relaxed"></p>
         </div>
 
-        <!-- Initial Loadout Full List (No truncation) -->
+        <!-- Initial Loadout Full List -->
         <div class="text-left bg-black/40 border border-stone-800 rounded-2xl p-3.5">
           <div class="text-xs font-bold text-amber-400 mb-1.5">初期持ち込み装備（全件表示）:</div>
           <div id="result-initial-loadout" class="flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+
+        <!-- Learned Skills Summary -->
+        <div class="text-left bg-black/40 border border-stone-800 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-sky-400 mb-1.5">習得した専門スキル:</div>
+          <div id="result-skills-list" class="flex flex-wrap gap-1.5 text-xs"></div>
         </div>
 
         <!-- Companions & Pets Summary -->
@@ -560,7 +565,7 @@
 
   <script>
     // =========================================================================
-    // 1. AUDIO CONTROLLER (ONLY ./bgm.mp3 AND ./door.mp3, GRACEFUL ERROR HANDLING)
+    // 1. AUDIO CONTROLLER (./bgm.mp3, ./door.mp3, ./rare.mp3)
     // =========================================================================
     const AudioCtrl = {
       volume: 0.7,
@@ -568,16 +573,15 @@
       bgmStarted: false,
       bgmFailed: false,
       doorFailed: false,
+      rareFailed: false,
 
       initListeners() {
         const bgm = document.getElementById('audio-bgm');
         const door = document.getElementById('audio-door');
-        if (bgm) {
-          bgm.addEventListener('error', () => { this.bgmFailed = true; }, { once: true });
-        }
-        if (door) {
-          door.addEventListener('error', () => { this.doorFailed = true; }, { once: true });
-        }
+        const rare = document.getElementById('audio-rare');
+        if (bgm) bgm.addEventListener('error', () => { this.bgmFailed = true; }, { once: true });
+        if (door) door.addEventListener('error', () => { this.doorFailed = true; }, { once: true });
+        if (rare) rare.addEventListener('error', () => { this.rareFailed = true; }, { once: true });
       },
 
       setVolume(val) {
@@ -607,8 +611,10 @@
         const eff = this.muted ? 0 : this.volume;
         const bgm = document.getElementById('audio-bgm');
         const door = document.getElementById('audio-door');
+        const rare = document.getElementById('audio-rare');
         if (bgm) bgm.volume = Math.min(1, eff * 0.65);
         if (door) door.volume = Math.min(1, eff);
+        if (rare) rare.volume = Math.min(1, eff);
       },
 
       playBgm() {
@@ -631,6 +637,19 @@
             door.currentTime = 0;
             this.syncElements();
             const p = door.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (_) {}
+        }
+      },
+
+      playRare() {
+        if (this.muted || this.volume <= 0 || this.rareFailed) return;
+        const rare = document.getElementById('audio-rare');
+        if (rare) {
+          try {
+            rare.currentTime = 0;
+            this.syncElements();
+            const p = rare.play();
             if (p && typeof p.catch === 'function') p.catch(() => {});
           } catch (_) {}
         }
@@ -666,9 +685,65 @@
     document.addEventListener('click', closeVolumePanel);
 
     // =========================================================================
-    // 2. ITEMS DATABASE (FOOD, WATER, MEDICAL, TOOLS, WEAPONS, ENTERTAINMENT)
+    // 2. LEARNED SKILLS DEFINITIONS (SOLO SURVIVOR ABILITIES FROM BOOKS)
+    // =========================================================================
+    const SKILLS_DEF = {
+      botany: {
+        id: 'botany',
+        name: '菌類・野草鑑定',
+        icon: '🍄',
+        bookName: '野草・菌類図鑑',
+        summary: 'シェルター内のきのこ発生イベントで食べられるきのこを安全に見極めて調理摂取でき、森林探索での食料発見率も向上する。'
+      },
+      diy_repair: {
+        id: 'diy_repair',
+        name: '応急設備修理',
+        icon: '🛠️',
+        bookName: 'DIY設備修理マニュアル',
+        summary: '水道管の水漏れ・換気フィルター詰まり・停電・浸水などの設備トラブルを、工具やエンジニアなしでも自力で完璧に修理できる。'
+      },
+      first_aid_skill: {
+        id: 'first_aid_skill',
+        name: 'セルフ医療知識',
+        icon: '🩺',
+        bookName: '家庭の応急処置ハンドブック',
+        summary: '医療従事者がいなくても負傷・感染症・中毒イベントを自力で処置でき、毎朝の体力自然回復(+3)とデバフ軽減効果を得る。'
+      },
+      combat_tactics: {
+        id: 'combat_tactics',
+        name: '護身・戦闘技術',
+        icon: '🥋',
+        bookName: 'サバイバル戦闘術教本',
+        summary: '防衛力Tier+1相当の戦闘技術を獲得。略奪者撃退やコロニー強襲・危険区域での単独生還率が大幅に上昇する。'
+      },
+      scavenging: {
+        id: 'scavenging',
+        name: '廃墟探索術',
+        icon: '🧭',
+        bookName: '廃墟探索サバイバル読本',
+        summary: '単独での外部探索時に隠し物資を発見しやすくなり（持ち帰り物資+1個）、罠や崩落の回避率も高まる。'
+      },
+      survival_cooking: {
+        id: 'survival_cooking',
+        name: '省エネ調理術',
+        icon: '🍳',
+        bookName: 'サバイバル料理レシピ集',
+        summary: 'クラフト調理時の作成個数が+1個ボーナスされ（エンジニアと同等）、食料・飲料使用時の満腹・水分回復量も+4される。'
+      }
+    };
+
+    // =========================================================================
+    // 3. ITEMS DATABASE (INCLUDES 6 SKILL BOOKS & MUSHROOM DISHES)
     // =========================================================================
     const ITEMS_DB = [
+      // --- 学習本 (Skill Books for Solo Survivors) ---
+      { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習本', tier: 2, cost: 9, usable: true, grantsSkill: 'botany', effect: { sanity: 6 }, desc: '【学習本】読むと「菌類・野草鑑定」を習得！きのこ発生イベントできのこを安全に食べられ、森林探索も有利に' },
+      { id: 'book_diy', name: 'DIY設備修理マニュアル', icon: '🛠️', cat: '学習本', tier: 2, cost: 10, usable: true, grantsSkill: 'diy_repair', effect: { sanity: 6 }, desc: '【学習本】読むと「応急設備修理」を習得！水漏れ・換気・停電トラブルを工具や仲間なしで自力修理可能に' },
+      { id: 'book_medical', name: '家庭の応急処置ハンドブック', icon: '📘', cat: '学習本', tier: 2, cost: 10, usable: true, grantsSkill: 'first_aid_skill', effect: { sanity: 6 }, desc: '【学習本】読むと「セルフ医療知識」を習得！怪我や病気の自力対処＆毎朝体力+3回復・デバフ緩和' },
+      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '📕', cat: '学習本', tier: 2, cost: 11, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 6 }, desc: '【学習本】読むと「護身・戦闘技術」を習得！防衛力Tier+1相当＆単独戦闘・コロニー強襲の生還率大幅UP' },
+      { id: 'book_scavenge', name: '廃墟探索サバイバル読本', icon: '📙', cat: '学習本', tier: 2, cost: 10, usable: true, grantsSkill: 'scavenging', effect: { sanity: 6 }, desc: '【学習本】読むと「廃墟探索術」を習得！一人での探索時に持ち帰りアイテム+1個＆事故回避率UP' },
+      { id: 'book_cooking', name: 'サバイバル料理レシピ集', icon: '📗', cat: '学習本', tier: 2, cost: 9, usable: true, grantsSkill: 'survival_cooking', effect: { sanity: 8 }, desc: '【学習本】読むと「省エネ調理術」を習得！クラフト作成数+1個＆食事・飲料の回復量+4ボーナス' },
+
       // --- 飲み物 (Water / Drinks) ---
       { id: 'natural_water', name: '天然水（2L）', icon: '💧', cat: '飲み物', tier: 1, cost: 6, usable: true, tags: ['water_source'], effect: { water: 30 }, desc: 'ミネラル豊富な天然水。水分+30。炊飯や調理の水にも使用可' },
       { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, tags: ['water_source'], effect: { water: 22 }, desc: '手軽な飲料水。水分+22。調理の水にも使用可' },
@@ -705,6 +780,7 @@
       { id: 'alpha_rice', name: 'アルファ米（備蓄用）', icon: '🥡', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: 'クラフトで水を加えるとふっくらご飯に復元できる' },
       { id: 'fd_zosui', name: 'フリーズドライ雑炊', icon: '🍲', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: 'クラフトで水＋熱源調理すると栄養満点雑炊になる' },
       { id: 'wild_meat', name: '狩猟した野生肉', icon: '🍖', cat: '要調理食材', tier: 1, cost: 0, draftHidden: true, usable: true, effect: { food: 16, hp: -12 }, desc: '生で食べるとお腹を壊す恐れあり。クラフトで加熱調理すると極上ステーキに！' },
+      { id: 'edible_mushroom', name: '採取した食用きのこ', icon: '🍄', cat: '要調理食材', tier: 1, cost: 0, draftHidden: true, usable: true, effect: { food: 16, hp: 3, sanity: 4 }, desc: '鑑定済みの安全な食用きのこ！そのままでも食べられ、クラフトで絶品きのこソテーにもできる' },
 
       // --- 調理・道具 (Tools & Equipment) ---
       { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理・道具', tier: 2, cost: 10, usable: false, tags: ['heat_source'], desc: '【熱源】何度でも調理に使える安定した火力設備（消費されない）' },
@@ -758,6 +834,7 @@
       { id: 'crafted_alpha_rice', name: 'ふっくら復元ご飯', icon: '🍚', cat: '食べ物', tier: 1, cost: 0, draftHidden: true, usable: true, effect: { food: 30, sanity: 8 }, desc: 'しっかり戻した美味しいご飯。満腹+30 / 正気+8' },
       { id: 'crafted_zosui', name: '温まる栄養雑炊', icon: '🍲', cat: '食べ物', tier: 1, cost: 0, draftHidden: true, usable: true, effect: { food: 26, water: 16, hp: 6, sanity: 10 }, desc: '胃に優しい栄養雑炊。満腹+26 / 水分+16 / 体力+6 / 正気+10' },
       { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 0, draftHidden: true, usable: true, effect: { food: 36, hp: 8, sanity: 10 }, desc: 'しっかり火を通した極上ジビエステーキ！満腹+36 / 体力+8 / 正気+10' },
+      { id: 'crafted_mushroom_saute', name: '香り豊かなきのこソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 0, draftHidden: true, usable: true, effect: { food: 32, hp: 10, sanity: 14 }, desc: '食用きのこを香ばしく炒めた逸品！満腹+32 / 体力+10 / 正気+14' },
       { id: 'crafted_clean_water', name: 'ろ過済み飲料水', icon: '💧', cat: '飲み物', tier: 1, cost: 0, draftHidden: true, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '浄水器・浄水剤で綺麗にろ過した安全な飲み水。水分+28' },
       { id: 'crafted_med_bandage', name: '消毒済み強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 0, draftHidden: true, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 26 }, desc: 'アルコール消毒を施した医療包帯。「出血」「感染症」を解除し体力+26' },
       { id: 'crafted_spear', name: '特製サバイバルスピア', icon: '🔱', cat: '武器', tier: 2, weaponTier: 2, cost: 0, draftHidden: true, usable: false, tags: ['weapon'], desc: '【武器 Tier 2】鉄パイプにナイフを固定した長柄武器。リーチが長く防衛・探索に最適' },
@@ -766,7 +843,7 @@
     ];
 
     // =========================================================================
-    // 3. CRAFTING RECIPES (ALL VISIBLE + ENGINEER BONUS)
+    // 4. CRAFTING RECIPES (ALL VISIBLE + ENGINEER OR COOKING SKILL BONUS)
     // =========================================================================
     const RECIPES_DB = [
       {
@@ -834,6 +911,14 @@
         requireTools: [{ tag: 'heat_source', label: '熱源(コンロ/燃料)' }]
       },
       {
+        id: 'rec_mushroom_saute',
+        name: '食用きのこのソテー調理',
+        resultId: 'crafted_mushroom_saute',
+        desc: '採取した食用きのこを熱源で香り高く炒め、体力と正気も癒やす極上料理にする。',
+        consume: [{ id: 'edible_mushroom', count: 1 }],
+        requireTools: [{ tag: 'heat_source', label: '熱源(コンロ/燃料)' }]
+      },
+      {
         id: 'rec_purify_water',
         name: '結露・備蓄水の浄化生成',
         resultId: 'crafted_clean_water',
@@ -876,14 +961,14 @@
     ];
 
     // =========================================================================
-    // 4. DEBUFFS & COMPANIONS DEFINITIONS (WITH EXPLORATION SPECIALTIES)
+    // 5. DEBUFFS & COMPANIONS DEFINITIONS
     // =========================================================================
     const DEBUFFS_DEF = {
       food_poisoning: {
         id: 'food_poisoning',
         name: '食中毒',
         icon: '🤢',
-        cause: '生もの・変質した食料・汚染水の摂取',
+        cause: '生もの・毒きのこ・変質した食料・汚染水の摂取',
         dailyEffectText: '毎朝 体力 -10 / 水分 -8',
         dailyDeltas: { hp: -10, water: -8 },
         cureHint: '総合胃腸薬・抗生物質・経口補水液で治療可能'
@@ -895,7 +980,7 @@
         cause: '軍事施設等の高濃度汚染エリアでの探索や黒い雨の被曝',
         dailyEffectText: '毎朝 体力 -12 / 正気 -5',
         dailyDeltas: { hp: -12, sanity: -5 },
-        cureHint: 'ヨウ素剤（またはクリーンルーム等のレアイベント）で治療可能'
+        cureHint: 'ヨウ素剤（またはクリーンルーム等で除染）で治療可能'
       },
       bleeding: {
         id: 'bleeding',
@@ -927,7 +1012,6 @@
     };
 
     const COMPANIONS_DEF = {
-      // --- Human Companions (+3 Food & +3 Water daily consumption each, High Return!) ---
       traveler: {
         id: 'traveler',
         name: '避難民・旅人（スカウト）',
@@ -978,7 +1062,6 @@
         specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
         buffText: '【人間: 日次消費 満腹-3/水分-3】毎朝 正気+5 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
       },
-      // --- Pets (No human food/water consumption increase!) ---
       dog: {
         id: 'dog',
         name: '忠実な番犬',
@@ -1012,7 +1095,7 @@
     };
 
     // =========================================================================
-    // 5. MULTI-STEP EXPLORATION LOCATIONS (8 DISTINCT LOCATIONS)
+    // 6. MULTI-STEP EXPLORATION LOCATIONS (8 DISTINCT LOCATIONS)
     // =========================================================================
     const EXPLORATION_LOCATIONS = [
       {
@@ -1030,9 +1113,9 @@
         name: 'ドラッグストア / 旧総合病院跡',
         icon: '🏥',
         riskBadge: '危険度: 中',
-        lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬',
+        lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・応急処置本',
         baseRisk: 0.16,
-        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink'],
+        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical'],
         baseDeltas: { hp: 5 }
       },
       {
@@ -1040,9 +1123,9 @@
         name: 'ホームセンター / 工場跡',
         icon: '🏭',
         riskBadge: '危険度: 中',
-        lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・メスティン',
+        lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・DIYマニュアル',
         baseRisk: 0.15,
-        lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'spare_batteries', 'gas_canister', 'solid_fuel', 'mess_tin', 'iron_pipe'],
+        lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'spare_batteries', 'gas_canister', 'solid_fuel', 'mess_tin', 'iron_pipe', 'book_diy'],
         baseDeltas: { sanity: 4 }
       },
       {
@@ -1050,9 +1133,9 @@
         name: '住宅街の空き家 / 市立図書館',
         icon: '📚',
         riskBadge: '危険度: 低',
-        lootHint: 'トランプ・長編文庫本・携帯音楽プレイヤー・防寒着・保存食',
+        lootHint: '各種学習本・トランプ・長編文庫本・音楽プレイヤー・防寒着・保存食',
         baseRisk: 0.06,
-        lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'cloth_rag', 'canned_coffee', 'yokan'],
+        lootPool: ['book_botany', 'book_diy', 'book_medical', 'book_combat', 'book_scavenge', 'book_cooking', 'playing_cards', 'paperback_book', 'music_player', 'winter_coat'],
         baseDeltas: { sanity: 14, food: 8 }
       },
       {
@@ -1060,10 +1143,10 @@
         name: '崩壊した軍事施設 / 検問所',
         icon: '🪖',
         riskBadge: '危険度: 高（ハイリスク・ハイリターン）',
-        lootHint: '高Tier武器（散弾銃/ライフル/アサルト）・放射線防護服・無線機・救急キット',
+        lootHint: '高Tier武器（散弾銃/ライフル/アサルト）・防護服・無線機・戦闘術教本',
         baseRisk: 0.32,
         isHighRad: true,
-        lootPool: ['shotgun', 'hunting_rifle', 'assault_rifle', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'hardtack'],
+        lootPool: ['shotgun', 'hunting_rifle', 'assault_rifle', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat'],
         baseDeltas: { food: 14, water: 14 }
       },
       {
@@ -1071,7 +1154,7 @@
         name: '他の生存者コロニー / 交易キャンプ',
         icon: '🏕️',
         riskBadge: '特殊（友好取引 or 武装強襲）',
-        lootHint: '友好取引で安全交換 ／ 武器所持や警備員派遣で「強襲」して大量奪取も可能！',
+        lootHint: '友好取引で安全交換 ／ 武器・警備員・戦闘術で「強襲」して大量奪取も可能！',
         baseRisk: 0.14,
         isColony: true,
         lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'natural_water'],
@@ -1082,1021 +1165,1576 @@
         name: '地下鉄駅構内 / 地下駐車場',
         icon: '🚇',
         riskBadge: '危険度: 中〜高（懐中電灯が有効）',
-        lootHint: '隠された備蓄コンテナ・飲料水・電池・懐中電灯・工具',
+        lootHint: '隠された備蓄コンテナ・飲料水・電池・懐中電灯・探索読本',
         baseRisk: 0.20,
         needsLight: true,
-        lootPool: ['mixed_nuts', 'sports_drink', 'flashlight', 'spare_batteries', 'water_purifier', 'stun_gun', 'alpha_rice'],
+        lootPool: ['mixed_nuts', 'sports_drink', 'flashlight', 'spare_batteries', 'water_purifier', 'stun_gun', 'alpha_rice', 'book_scavenge'],
         baseDeltas: { food: 14, water: 14 }
       },
       {
         id: 'loc_forest',
         name: '郊外の森林公園 / 河川敷',
         icon: '🌲',
-        riskBadge: '危険度: 低〜中（警備員・犬が活躍）',
-        lootHint: '狩猟した野生肉・天然水・浄水器・メスティン・固形燃料',
+        riskBadge: '危険度: 低〜中（警備員・犬・図鑑が活躍）',
+        lootHint: '食用きのこ・狩猟した野生肉・天然水・浄水器・野草図鑑',
         baseRisk: 0.12,
-        lootPool: ['wild_meat', 'natural_water', 'water_purifier', 'purify_tablets', 'mess_tin', 'solid_fuel', 'green_tea'],
+        lootPool: ['edible_mushroom', 'wild_meat', 'natural_water', 'water_purifier', 'purify_tablets', 'mess_tin', 'solid_fuel', 'book_botany'],
         baseDeltas: { water: 18, sanity: 8 }
       }
     ];
 
     // =========================================================================
-    // 6. 100 DISTINCT EVENTS POOL (75 NORMAL + 15 COMPANION/PET + 10 RARE)
+    // 7. 100 COMPLETELY DISTINCT EVENTS (NO NUMBERED DUPLICATES, NO 【奇跡】 TAGS)
     // =========================================================================
-    function build100Events() {
-      const events = [];
+    const EVENTS_100 = [
+      // --- 10 RARE EVENTS (Natural titles without 【奇跡】 prefix; triggers ./rare.mp3) ---
+      {
+        id: 'rare_military_drop', cat: '特別イベント', rare: true,
+        title: '軍用輸送機による緊急救援物資投下！',
+        desc: '地上からパラシュートの開く音が聞こえた！監視スコープで確認すると、軍の最新救援コンテナがシェルターのすぐ近くに落下している！',
+        choices: [
+          {
+            label: '📦 コンテナを回収して中を開ける',
+            run: () => {
+              grantItem('shotgun');
+              grantItem('first_aid_kit');
+              grantItem('natural_water');
+              return { text: 'コンテナの中には散弾銃、救急キット、天然水、さらに保存食がぎっしり詰まっていた！', deltas: { food: 30, water: 30, sanity: 20 } };
+            }
+          },
+          {
+            label: '👀 周囲の安全を確認してから手前の分だけ回収する',
+            run: () => {
+              grantItem('retort_curry');
+              grantItem('sports_drink');
+              return { text: '周囲に敵がいないことを確認し、安全に食料と飲料を確保した。', deltas: { food: 20, water: 20, sanity: 12 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_legendary_doctor', cat: '特別イベント', rare: true,
+        title: '巡回する謎の闇医者がシェルターを訪れた',
+        desc: '白い防護コートを纏った謎の医師が扉を叩いた。「通りすがりの医者だ。顔色が悪いな、無料で診察してやろう」',
+        choices: [
+          {
+            label: '🩺 喜んで診察と治療を受ける',
+            run: () => {
+              clearAllDebuffs();
+              grantItem('antibiotics');
+              return { text: '闇医者の神業的な処置により、すべての状態異常（デバフ）が完治し体力と正気が全快した！さらに抗生物質まで置いて去っていった。', deltas: { hp: 100, sanity: 40 } };
+            }
+          },
+          {
+            label: '🙏 入り口越しに薬だけ受け取る',
+            run: () => {
+              grantItem('first_aid_kit');
+              return { text: '医師は微笑んで救急キットを差し出し、霧の中へ消えていった。', deltas: { hp: 25, sanity: 10 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_vip_bunker', cat: '特別イベント', rare: true,
+        title: '配電盤の裏に隠されたVIP用秘密備蓄庫！',
+        desc: 'シェルター奥の配電盤の裏に、設計図にない隠し扉を発見した。中には高級備蓄品が眠っている！',
+        choices: [
+          {
+            label: '💎 秘密倉庫の高級物資をすべて回収する',
+            run: () => {
+              grantItem('corned_beef');
+              grantItem('ors_drink');
+              grantItem('music_player');
+              return { text: '手つかずの高級保存食、経口補水液、携帯音楽プレイヤーを発見！', deltas: { food: 35, water: 35, sanity: 25 } };
+            }
+          },
+          {
+            label: '📋 必要な食料と水だけを慎重に運び出す',
+            run: () => {
+              grantItem('natural_water');
+              return { text: '崩落に注意しながら新鮮な天然水と食料を運び出した。', deltas: { food: 25, water: 25, sanity: 10 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_kind_wanderer', cat: '特別イベント', rare: true,
+        title: '陽気な放浪者「荒野のサンタ」との出会い',
+        desc: '大きなリュックを背負った老人が「メリーサバイバル！余った荷物を配ってるんだ」と笑顔で手を振っている。',
+        choices: [
+          {
+            label: '🎁 お礼を言ってプレゼントを受け取る',
+            run: () => {
+              grantItem('chocolate');
+              grantItem('canned_coffee');
+              grantItem('yokan');
+              return { text: '甘いチョコレートや缶コーヒー、羊羹の詰め合わせをもらった！人の温かさに触れて心が救われた。', deltas: { food: 20, water: 15, sanity: 30 } };
+            }
+          },
+          {
+            label: '👋 丁寧にお礼を伝えて見送る',
+            run: () => ({ text: '老人は「無理するなよ！」と手を振りながら去っていった。', deltas: { sanity: 15 } })
+          }
+        ]
+      },
+      {
+        id: 'rare_clean_room', cat: '特別イベント', rare: true,
+        title: '無傷の地下医療クリーンルームを発見！',
+        desc: '隣接する旧研究施設の地下通路で、自家発電が生きている無菌医療ポッドを発見した！',
+        choices: [
+          {
+            label: '🧬 医療ポッドで全身の除染と治療を行う',
+            run: () => {
+              clearAllDebuffs();
+              grantItem('iodine');
+              return { text: '医療ポッドの自動除染プログラムにより、放射線症を含む全デバフが完全に消滅した！', deltas: { hp: 80, sanity: 25 } };
+            }
+          },
+          {
+            label: '💊 棚にある医薬品だけ回収して戻る',
+            run: () => {
+              grantItem('iodine');
+              grantItem('bandage');
+              return { text: 'ヨウ素剤と滅菌包帯を安全に回収してシェルターへ戻った。', deltas: { sanity: 10 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_underground_spring', cat: '特別イベント', rare: true,
+        title: '岩盤の裂け目から清らかな地下天然水が湧出！',
+        desc: 'シェルター最深部の岩盤から、放射線汚染を一切受けていない透き通った天然水が湧き出しているのを発見した！',
+        choices: [
+          {
+            label: '💧 湧き水を思い切り飲み、容器にも汲み溜める',
+            run: () => {
+              grantItem('natural_water');
+              grantItem('mineral_water');
+              return { text: '冷たくて甘い極上の天然水で喉を潤し、ボトル2本分の備蓄まで確保した！', deltas: { water: 60, hp: 10, sanity: 20 } };
+            }
+          },
+          {
+            label: '🧴 慎重に確認してから少しずつ飲む',
+            run: () => {
+              grantItem('mineral_water');
+              return { text: '安全を確認した上で美味しい水を確保した。', deltas: { water: 40, sanity: 10 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_armory_cache', cat: '特別イベント', rare: true,
+        title: '旧防衛隊の秘密武器庫を発見！',
+        desc: '崩れた壁の向こうに、重厚なガンロッカーが鎮座している。鍵はすでに壊れており中身が見えている！',
+        choices: [
+          {
+            label: '🪖 最高クラスの軍用装備を回収する',
+            run: () => {
+              grantItem('assault_rifle');
+              grantItem('hazmat_suit');
+              return { text: '軍用アサルトライフル（Tier 3）と放射線防護服を入手！これで地上の脅威にも立ち向かえる！', deltas: { sanity: 20 } };
+            }
+          },
+          {
+            label: '🦺 防護服だけ着込んで慎重に撤収する',
+            run: () => {
+              grantItem('hazmat_suit');
+              return { text: '放射線防護服を安全に持ち帰った。', deltas: { sanity: 10 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_hydroponic_lab', cat: '特別イベント', rare: true,
+        title: '稼働中の自動水耕栽培ユニット発見！',
+        desc: '隣室の研究区画で、LED照明の下に青々とした野菜と穀物が実っている自動栽培装置を見つけた！',
+        choices: [
+          {
+            label: '🥬 新鮮な野菜と穀物を収穫する',
+            run: () => {
+              grantItem('veg_juice');
+              grantItem('musenmai');
+              return { text: '久々の新鮮な野菜でビタミンを補給し、無洗米まで収穫できた！', deltas: { food: 40, water: 20, hp: 15, sanity: 20 } };
+            }
+          },
+          {
+            label: '🌱 食べられる分だけ少し分けてもらう',
+            run: () => ({ text: '新鮮な葉物野菜を味わい、心身ともにリフレッシュした。', deltas: { food: 25, hp: 10, sanity: 15 } })
+          }
+        ]
+      },
+      {
+        id: 'rare_rescue_beacon_bonus', cat: '特別イベント', rare: true,
+        title: '上空の偵察ヘリから支援パッケージ投下！',
+        desc: '上空を通過した調査ヘリがシェルターの通気塔に気づき、支援パッケージを落としていった！',
+        choices: [
+          {
+            label: '🚁 支援パッケージを回収する',
+            run: () => {
+              grantItem('calorie_bar');
+              grantItem('ors_drink');
+              grantItem('first_aid_kit');
+              return { text: '「生き延びろ！」と書かれたメモと共に医療品と食料が入っていた！', deltas: { food: 25, water: 25, sanity: 25 } };
+            }
+          },
+          {
+            label: '👀 周辺が静かになってから回収する',
+            run: () => {
+              grantItem('calorie_bar');
+              return { text: '周囲の安全を確かめてから支援食料を回収した。', deltas: { food: 20, sanity: 15 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'rare_gourmet_stash', cat: '特別イベント', rare: true,
+        title: '高級レストランの地下食材セラーに繋がった！',
+        desc: '地下水路の先に、無傷で残った高級レストランの地下貯蔵庫が繋がっているのを発見した！',
+        choices: [
+          {
+            label: '🍽️ 豪華な保存食と飲料をごっそり持ち帰る',
+            run: () => {
+              grantItem('retort_curry');
+              grantItem('yakitori_can');
+              grantItem('sparkling_water');
+              return { text: '絶品グルメの数々を確保！シェルターで王様のような食事を楽しんだ。', deltas: { food: 45, water: 25, sanity: 30 } };
+            }
+          },
+          {
+            label: '🥂 持ち運びやすい缶詰と水だけ選ぶ',
+            run: () => {
+              grantItem('yakitori_can');
+              return { text: '厳選した保存食を持ち帰り、英気を養った。', deltas: { food: 30, sanity: 15 } };
+            }
+          }
+        ]
+      },
 
-      // --- A. 10 RARE HIGH-REWARD EVENTS ---
-      events.push(
-        {
-          id: 'rare_military_drop', cat: 'レアイベント', rare: true,
-          title: '【奇跡】軍用輸送機による緊急救援物資投下！',
-          desc: '地上からパラシュートの開く音が聞こえた！外を確認すると、軍の最新救援コンテナがシェルターのすぐ近くに落下している！',
-          choices: [
-            {
-              label: '📦 コンテナを回収して中を開ける',
-              run: () => {
-                grantItem('shotgun');
-                grantItem('first_aid_kit');
-                grantItem('natural_water');
-                return { text: 'コンテナの中には散弾銃、救急キット、天然水、さらに保存食がぎっしり詰まっていた！', deltas: { food: 30, water: 30, sanity: 20 } };
-              }
-            },
-            {
-              label: '👀 周囲の安全を確認してから手前の分だけ回収する',
-              run: () => {
-                grantItem('retort_curry');
-                grantItem('sports_drink');
-                return { text: '周囲に敵がいないことを確認し、安全に食料と飲料を確保した。', deltas: { food: 20, water: 20, sanity: 12 } };
-              }
+      // --- 15 PET & COMPANION EVENTS ---
+      {
+        id: 'comp_stray_dog', cat: 'ペット・仲間',
+        title: '扉の前で震える「野良犬」を見つけた',
+        desc: '痩せ細った茶色い犬がシェルターの入口でクゥンと鳴いている。首輪はなく、お腹を空かせているようだ。（ペットは日次消費が増えません）',
+        choices: [
+          {
+            label: '🐕 ドッグフード缶 / 肉・魚系缶詰を分けてあげる',
+            reqTag: 'dog_food',
+            run: () => {
+              recruitCompanion('dog');
+              return { text: '犬は夢中でエサを食べると、尻尾を振ってシェルターの中へついてきた！頼もしい番犬が仲間になった！', deltas: { sanity: 18 } };
             }
-          ]
-        },
-        {
-          id: 'rare_legendary_doctor', cat: 'レアイベント', rare: true,
-          title: '【奇跡】伝説の巡回闇医者がシェルターを訪れた',
-          desc: '白い防護コートを纏った謎の医師が扉を叩いた。「通りすがりの医者だ。顔色が悪いな、無料で診察してやろう」',
-          choices: [
-            {
-              label: '🩺 喜んで診察と治療を受ける',
-              run: () => {
-                clearAllDebuffs();
-                grantItem('antibiotics');
-                return { text: '闇医者の神業的な処置により、すべての状態異常（デバフ）が完治し体力と正気が全快した！さらに抗生物質まで置いて去っていった。', deltas: { hp: 100, sanity: 40 } };
-              }
-            },
-            {
-              label: '🙏 入り口越しに薬だけ受け取る',
-              run: () => {
-                grantItem('first_aid_kit');
-                return { text: '医師は微笑んで救急キットを差し出し、霧の中へ消えていった。', deltas: { hp: 25, sanity: 10 } };
-              }
+          },
+          {
+            label: '🍖 手持ちの満腹度を少し分けて餌付けする（満腹-12）',
+            run: () => {
+              recruitCompanion('dog');
+              return { text: '自分の食事を分け与えると、犬はすっかり懐いてシェルターを守る番犬になってくれた！', deltas: { food: -12, sanity: 15 } };
             }
-          ]
-        },
-        {
-          id: 'rare_vip_bunker', cat: 'レアイベント', rare: true,
-          title: '【大発見】壁の奥に隠されたVIP用秘密備蓄庫！',
-          desc: 'シェルター奥の配電盤の裏に、設計図にない隠し扉を発見した。中には高級備蓄品が眠っている！',
-          choices: [
-            {
-              label: '💎 秘密倉庫の高級物資をすべて回収する',
-              run: () => {
-                grantItem('corned_beef');
-                grantItem('ors_drink');
-                grantItem('music_player');
-                return { text: '手つかずの高級保存食、経口補水液、携帯音楽プレイヤーを発見！', deltas: { food: 35, water: 35, sanity: 25 } };
-              }
-            },
-            {
-              label: '📋 必要な食料と水だけを慎重に運び出す',
-              run: () => {
-                grantItem('natural_water');
-                return { text: '崩落に注意しながら新鮮な天然水と食料を運び出した。', deltas: { food: 25, water: 25, sanity: 10 } };
-              }
+          },
+          {
+            label: '👋 自分の食料もギリギリなので優しく見送る',
+            run: () => ({ text: '心を鬼にして扉を閉めた。犬は名残惜しそうに去っていった。', deltas: { sanity: -3 } })
+          }
+        ]
+      },
+      {
+        id: 'comp_stray_cat', cat: 'ペット・仲間',
+        title: '通気ダクトから「黒猫」が迷い込んできた',
+        desc: '緑色の瞳をした黒猫が棚の上からこちらをじっと見つめている。ネズミ対策にも心強い相棒になりそうだ。（ペットは日次消費が増えません）',
+        choices: [
+          {
+            label: '🐈 キャットフード缶 / サバ缶・牛乳をあげる',
+            reqTag: 'cat_food',
+            run: () => {
+              recruitCompanion('cat');
+              return { text: '黒猫はゴロゴロと喉を鳴らして足元にすり寄ってきた！ネズミ被害を防ぐ頼れる相棒が加わった！', deltas: { sanity: 16 } };
             }
-          ]
-        },
-        {
-          id: 'rare_kind_wanderer', cat: 'レアイベント', rare: true,
-          title: '【奇跡】陽気な放浪者「荒野のサンタ」との出会い',
-          desc: '大きなリュックを背負った老人が「メリーサバイバル！余った荷物を配ってるんだ」と笑顔で手を振っている。',
-          choices: [
-            {
-              label: '🎁 お礼を言ってプレゼントを受け取る',
-              run: () => {
-                grantItem('chocolate');
-                grantItem('canned_coffee');
-                grantItem('yokan');
-                return { text: '甘いチョコレートや缶コーヒー、羊羹の詰め合わせをもらった！人の温かさに触れて心が救われた。', deltas: { food: 20, water: 15, sanity: 30 } };
-              }
-            },
-            {
-              label: '👋 丁寧にお礼を伝えて見送る',
-              run: () => ({ text: '老人は「無理するなよ！」と手を振りながら去っていった。', deltas: { sanity: 15 } })
+          },
+          {
+            label: '💧 貴重な水を少し皿に入れて差し出す（水分-8）',
+            run: () => {
+              recruitCompanion('cat');
+              return { text: '水を飲んだ黒猫はすっかりシェルターが気に入ったようで、そのまま住み着いた！', deltas: { water: -8, sanity: 14 } };
             }
-          ]
-        },
-        {
-          id: 'rare_clean_room', cat: 'レアイベント', rare: true,
-          title: '【奇跡】無傷の地下医療クリーンルームを発見！',
-          desc: '隣接する旧研究施設の地下通路で、自家発電が生きている無菌医療ポッドを発見した！',
-          choices: [
-            {
-              label: '🧬 医療ポッドで全身の除染と治療を行う',
-              run: () => {
-                clearAllDebuffs();
-                grantItem('iodine');
-                return { text: '医療ポッドの自動除染プログラムにより、放射線症を含む全デバフが完全に消滅した！', deltas: { hp: 80, sanity: 25 } };
-              }
-            },
-            {
-              label: '💊 棚にある医薬品だけ回収して戻る',
-              run: () => {
-                grantItem('iodine');
-                grantItem('bandage');
-                return { text: 'ヨウ素剤と滅菌包帯を安全に回収してシェルターへ戻った。', deltas: { sanity: 10 } };
-              }
+          },
+          {
+            label: '🤫 驚かせないよう静かに見守る',
+            run: () => ({ text: '黒猫はしばらく辺りを探索したあと、気ままにダクトへ戻っていった。', deltas: { sanity: 2 } })
+          }
+        ]
+      },
+      {
+        id: 'comp_small_animal', cat: 'ペット・仲間',
+        title: '怪我をした小さなフェレットを保護！',
+        desc: '物資の陰で小さな動物が足を痛めてうずくまっていた。手当をしてあげれば懐くかもしれない。（ペットは日次消費が増えません）',
+        choices: [
+          {
+            label: '🩹 包帯や消毒液で優しく手当する',
+            reqAny: ['bandage', 'crafted_med_bandage', 'first_aid_kit', 'alcohol_disinfect'],
+            run: () => {
+              recruitCompanion('small_animal');
+              return { text: '手当を終えると小さな前足で指を握ってきた！愛らしいペットが仲間になり正気が安定する！', deltas: { sanity: 15 } };
             }
-          ]
-        },
-        {
-          id: 'rare_underground_spring', cat: 'レアイベント', rare: true,
-          title: '【奇跡】清らかな地下天然水脈の湧出！',
-          desc: '岩盤の裂け目から、放射線汚染を一切受けていない透き通った天然水が湧き出しているのを発見した！',
-          choices: [
-            {
-              label: '💧 湧き水を思い切り飲み、容器にも汲み溜める',
-              run: () => {
-                grantItem('natural_water');
-                grantItem('mineral_water');
-                return { text: '冷たくて甘い極上の天然水で喉を潤し、ボトル2本分の備蓄まで確保した！', deltas: { water: 60, hp: 10, sanity: 20 } };
-              }
-            },
-            {
-              label: '🧴 慎重に確認してから少しずつ飲む',
-              run: () => {
-                grantItem('mineral_water');
-                return { text: '安全を確認した上で美味しい水を確保した。', deltas: { water: 40, sanity: 10 } };
-              }
+          },
+          {
+            label: '💧 水と食料を少し分けて様子を見る（満腹-5/水分-5）',
+            run: () => {
+              recruitCompanion('small_animal');
+              return { text: '元気づいた小動物はポケットに入るほど懐いてくれた！', deltas: { food: -5, water: -5, sanity: 12 } };
             }
-          ]
-        },
-        {
-          id: 'rare_armory_cache', cat: 'レアイベント', rare: true,
-          title: '【大発見】旧防衛隊の秘密武器庫を発見！',
-          desc: '崩れた壁の向こうに、重厚なガンロッカーが鎮座している。鍵はすでに壊れており中身が見えている！',
-          choices: [
-            {
-              label: '🪖 最高クラスの軍用装備を回収する',
-              run: () => {
-                grantItem('assault_rifle');
-                grantItem('hazmat_suit');
-                return { text: '軍用アサルトライフル（Tier 3）と放射線防護服を入手！これで地上の脅威にも立ち向かえる！', deltas: { sanity: 20 } };
-              }
-            },
-            {
-              label: '🦺 防護服だけ着込んで慎重に撤収する',
-              run: () => {
-                grantItem('hazmat_suit');
-                return { text: '放射線防護服を安全に持ち帰った。', deltas: { sanity: 10 } };
-              }
+          },
+          {
+            label: '🌿 刺激しないよう隅に寝床を作って見守る',
+            run: () => ({ text: '一晩休んだ小動物は元気になり、隙間から外へ帰っていった。', deltas: { sanity: 4 } })
+          }
+        ]
+      },
+      {
+        id: 'comp_traveler', cat: 'ペット・仲間',
+        title: '地図を手にした放浪の旅人（スカウト）が助けを求めてきた',
+        desc: '「周辺エリアの抜け道なら全部知っている。水と食料を分けてくれれば、探索と物資調達を引き受けるよ」（※日次消費 満腹+3/水分+3）',
+        choices: [
+          {
+            label: '🍞 食料と水を分けて仲間に迎える（満腹-12/水分-12）',
+            run: () => {
+              recruitCompanion('traveler');
+              return { text: '旅人は固い握手を交わし、外部探索の強力なスカウトとして仲間になった！', deltas: { food: -12, water: -12, sanity: 12 } };
             }
-          ]
-        },
-        {
-          id: 'rare_hydroponic_lab', cat: 'レアイベント', rare: true,
-          title: '【奇跡】稼働中の自動水耕栽培ユニット発見！',
-          desc: '隣室の研究区画で、LED照明の下に青々とした野菜と穀物が実っている自動栽培装置を見つけた！',
-          choices: [
-            {
-              label: '🥬 新鮮な野菜と穀物を収穫する',
-              run: () => {
-                grantItem('veg_juice');
-                grantItem('musenmai');
-                return { text: '久々の新鮮な野菜でビタミンを補給し、無洗米まで収穫できた！', deltas: { food: 40, water: 20, hp: 15, sanity: 20 } };
-              }
-            },
-            {
-              label: '🌱 食べられる分だけ少し分けてもらう',
-              run: () => ({ text: '新鮮な葉物野菜を味わい、心身ともにリフレッシュした。', deltas: { food: 25, hp: 10, sanity: 15 } })
+          },
+          {
+            label: '🗺️ 周辺地図の情報だけ教えてもらい見送る',
+            run: () => ({ text: '安全な探索ルートのメモを受け取り、旅人を見送った。', deltas: { sanity: 6 } })
+          }
+        ]
+      },
+      {
+        id: 'comp_engineer', cat: 'ペット・仲間',
+        title: '工具箱を抱えた元エンジニアとの遭遇',
+        desc: '「この旧式シェルターの配管や電源、ガタが来てるだろ？俺を置いてくれるなら設備トラブルの自動修復とクラフト増産をやってやるぜ」（※日次消費 満腹+3/水分+3）',
+        choices: [
+          {
+            label: '🔧 レンチ / 工具 / 電池を見せて仲間に迎え入れる',
+            reqAny: ['wrench', 'spare_batteries', 'craft_parts', 'duct_tape'],
+            run: () => {
+              recruitCompanion('engineer');
+              return { text: '元エンジニアは早速配電盤と換気扇をチューニングし始めた！設備故障の自動修復＆クラフト増産ボーナスが有効になった！', deltas: { sanity: 14 } };
             }
-          ]
-        },
-        {
-          id: 'rare_rescue_beacon_bonus', cat: 'レアイベント', rare: true,
-          title: '【朗報】上空の偵察ヘリから応援物資投下！',
-          desc: '上空を通過した調査ヘリがシェルターの通気塔に気づき、支援パッケージを落としていった！',
-          choices: [
-            {
-              label: '🚁 支援パッケージを回収する',
-              run: () => {
-                grantItem('calorie_bar');
-                grantItem('ors_drink');
-                grantItem('first_aid_kit');
-                return { text: '「生き延びろ！」と書かれたメモと共に医療品と食料が入っていた！', deltas: { food: 25, water: 25, sanity: 25 } };
-              }
-            },
-            {
-              label: '👀 周辺が静かになってから回収する',
-              run: () => {
-                grantItem('calorie_bar');
-                return { text: '周囲の安全を確かめてから支援食料を回収した。', deltas: { food: 20, sanity: 15 } };
-              }
+          },
+          {
+            label: '🍖 食事を振る舞って協力を頼む（満腹-14）',
+            run: () => {
+              recruitCompanion('engineer');
+              return { text: '温かい食事に感激したエンジニアがシェルター専属の技術者として加わった！', deltas: { food: -14, sanity: 12 } };
             }
-          ]
-        },
-        {
-          id: 'rare_gourmet_stash', cat: 'レアイベント', rare: true,
-          title: '【大発見】高級レストランの地下ワイン＆食材セラー！',
-          desc: '地下水路の先に、奇跡的に無傷で残った高級レストランの地下貯蔵庫が繋がっていた！',
-          choices: [
-            {
-              label: '🍽️ 豪華な保存食と飲料をごっそり持ち帰る',
-              run: () => {
-                grantItem('retort_curry');
-                grantItem('yakitori_can');
-                grantItem('sparkling_water');
-                return { text: '絶品グルメの数々を確保！シェルターで王様のような食事を楽しんだ。', deltas: { food: 45, water: 25, sanity: 30 } };
-              }
-            },
-            {
-              label: '🥂 持ち運びやすい缶詰と水だけ選ぶ',
-              run: () => {
-                grantItem('yakitori_can');
-                return { text: '厳選した保存食を持ち帰り、英気を養った。', deltas: { food: 30, sanity: 15 } };
-              }
+          },
+          {
+            label: '👋 設備は問題ないと伝えて見送る',
+            run: () => ({ text: 'エンジニアは「何かあったら呼んでくれ」と言って去っていった。', deltas: {} })
+          }
+        ]
+      },
+      {
+        id: 'comp_medic', cat: 'ペット・仲間',
+        title: '白衣の元医療従事者が避難先を探している',
+        desc: '「医療知識なら誰にも負けません。安全に休める場所があるなら、デバフの緩和や薬品の探索でお役に立ちます」（※日次消費 満腹+3/水分+3）',
+        choices: [
+          {
+            label: '🩺 医療品を共有して仲間になってもらう',
+            reqAny: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'alcohol_disinfect'],
+            run: () => {
+              recruitCompanion('medic');
+              return { text: '元医療従事者が合流した！毎朝の体力回復とデバフスリップダメージ半減の頼もしい味方だ！', deltas: { hp: 15, sanity: 15 } };
             }
-          ]
-        }
-      );
+          },
+          {
+            label: '💧 水を分けて歓迎する（水分-12）',
+            run: () => {
+              recruitCompanion('medic');
+              return { text: '水を飲んだ医療従事者は感謝し、その場で健康診断をしてくれた！', deltas: { water: -12, hp: 10, sanity: 12 } };
+            }
+          },
+          {
+            label: '🙏 定員オーバーだと丁重に断る',
+            run: () => ({ text: '医療従事者は頷き、近くの避難所へ向かっていった。', deltas: { sanity: -2 } })
+          }
+        ]
+      },
+      {
+        id: 'comp_guard', cat: 'ペット・仲間',
+        title: '防弾ベストを着た元警備員・ハンターが偵察中',
+        desc: '「周囲に略奪者の気配がある。一人で籠城するのは危険だ。俺を衛兵兼ハンターとして雇わないか？」（※日次消費 満腹+3/水分+3）',
+        choices: [
+          {
+            label: '🛡️ 武器を見せて実力を示し、共闘を申し込む',
+            reqTag: 'weapon',
+            run: () => {
+              recruitCompanion('guard');
+              return { text: '「いい装備を持っているな！」元警備員が合流し、防衛力強化＆コロニー強襲・軍事施設探索の頼れるエースになった！', deltas: { sanity: 15 } };
+            }
+          },
+          {
+            label: '🍖 食料を報酬として渡し警備を依頼（満腹-15）',
+            run: () => {
+              recruitCompanion('guard');
+              return { text: '契約成立！元警備員が入口の守りと狩猟・探索を引き受けてくれることになった！', deltas: { food: -15, sanity: 12 } };
+            }
+          },
+          {
+            label: '🚪 一人で大丈夫だと伝えて扉を閉める',
+            run: () => ({ text: '元警備員は敬礼してパトロールに戻っていった。', deltas: {} })
+          }
+        ]
+      },
+      {
+        id: 'comp_neighbor', cat: 'ペット・仲間',
+        title: '隣のシェルターから壁を叩くモールス信号！',
+        desc: 'トン、ツー、トン…。隣の地下シェルターが崩落し、生存者が合流を求めてきている！（※日次消費 満腹+3/水分+3）',
+        choices: [
+          {
+            label: '📻 ラジオ / トランシーバーで誘導して合流させる',
+            reqTag: 'comms',
+            run: () => {
+              recruitCompanion('neighbor');
+              return { text: '無線の誘導で無事に合流成功！コロニー交渉が得意な頼もしい仲間が増えた！', deltas: { sanity: 20 } };
+            }
+          },
+          {
+            label: '🔨 避難通路を開けて迎え入れる',
+            run: () => {
+              recruitCompanion('neighbor');
+              return { text: '孤独ではないと分かり、互いに支え合う仲間になった！', deltas: { sanity: 14 } };
+            }
+          },
+          {
+            label: '🤫 警戒して反応しないでおく',
+            run: () => ({ text: '用心深く息を潜め、信号が止むのを待った。', deltas: { sanity: -3 } })
+          }
+        ]
+      },
+      {
+        id: 'pet_dog_scavenge', cat: 'ペット・仲間',
+        title: '通気口から何かをくわえて戻ってきた気配',
+        desc: 'シェルターの隅で物音がする。小さな隙間から外へ繋がる穴があるようだ。',
+        choices: [
+          {
+            label: '🐕 番犬がくわえてきた包みを受け取る',
+            reqCompanion: 'dog',
+            run: () => {
+              grantItem('calorie_bar');
+              grantItem('mineral_water');
+              return { text: '番犬が未開封のカロリーバーとミネラルウォーターを見つけてきた！最高の相棒だ！', deltas: { sanity: 15 } };
+            }
+          },
+          {
+            label: '🔦 懐中電灯や探索スキルで隙間を調べる',
+            reqAny: ['flashlight', 'scavenging'],
+            run: () => {
+              grantItem('calorie_bar');
+              return { text: '隙間の奥に挟まっていた非常用カロリーバーを発見した！', deltas: { sanity: 8 } };
+            }
+          },
+          {
+            label: '🧱 隙間風が入らないよう塞いでおく',
+            run: () => ({ text: '安全のために隙間を塞いで落ち着いて過ごした。', deltas: { sanity: 3 } })
+          }
+        ]
+      },
+      {
+        id: 'pet_cat_gift', cat: 'ペット・仲間',
+        title: '備蓄棚の奥に隠された小箱の気配',
+        desc: '棚の裏の狭い隙間に、前任者が隠したらしい小さな金属箱が引っかかっている。',
+        choices: [
+          {
+            label: '🐈 黒猫が狭い隙間から小箱を引きずり出した！',
+            reqCompanion: 'cat',
+            run: () => {
+              grantItem('chocolate');
+              grantItem('bandage');
+              return { text: '小箱の中からチョコレートと滅菌包帯が出てきた！黒猫の身軽さに感謝！', deltas: { sanity: 14 } };
+            }
+          },
+          {
+            label: '🦯 バールや探索スキルで棚を動かして取り出す',
+            reqAny: ['crowbar', 'scavenging'],
+            run: () => {
+              grantItem('bandage');
+              return { text: '見事に小箱を取り出し、滅菌包帯を確保した！', deltas: { sanity: 8 } };
+            }
+          },
+          {
+            label: '👀 棚を崩さないよう無理せず諦める',
+            run: () => ({ text: '棚が倒れるリスクを避けてそのままにした。', deltas: {} })
+          }
+        ]
+      },
+      {
+        id: 'ally_neighbor_trade', cat: 'ペット・仲間',
+        title: '旧避難所の隠し備蓄ルートの記憶',
+        desc: '近隣区画の旧シェルターにまだ手つかずの物資が残っている可能性がある。',
+        choices: [
+          {
+            label: '🤝 合流した隣人が秘密のルートから物資を回収！',
+            reqCompanion: 'neighbor',
+            run: () => {
+              grantItem('pack_rice');
+              return { text: 'パックご飯と飲料水を受け取った！助け合いの精神が生き残る力になる。', deltas: { food: 15, water: 15, sanity: 12 } };
+            }
+          },
+          {
+            label: '📙 廃墟探索術を活かして短時間で回収する',
+            reqSkill: 'scavenging',
+            run: () => {
+              grantItem('pack_rice');
+              return { text: '探索読本で学んだルート選定で安全にパックご飯を持ち帰った！', deltas: { food: 12, sanity: 8 } };
+            }
+          },
+          {
+            label: '📻 静かに待機して過ごす',
+            run: () => ({ text: '穏やかな一日を過ごした。', deltas: {} })
+          }
+        ]
+      },
+      {
+        id: 'ally_medic_checkup', cat: 'ペット・仲間',
+        title: '長期避難による体調と健康状態の点検日',
+        desc: '地下生活が続くと小さな傷や栄養の偏りが蓄積しやすい。一度しっかり体を診ておきたい。',
+        choices: [
+          {
+            label: '🩺 医療従事者による丁寧な診察を受ける',
+            reqCompanion: 'medic',
+            run: () => {
+              clearOneDebuff();
+              return { text: '適切な処置で体調が整い、抱えていた状態異常が1つ改善した！', deltas: { hp: 20, sanity: 10 } };
+            }
+          },
+          {
+            label: '📘 セルフ医療知識を活かして自分で健康管理・処置する',
+            reqSkill: 'first_aid_skill',
+            run: () => {
+              clearOneDebuff();
+              return { text: 'ハンドブックの知識通りにセルフケアを行い、状態異常が1つ改善し体力も回復した！', deltas: { hp: 16, sanity: 8 } };
+            }
+          },
+          {
+            label: '🧘 軽いストレッチをして体調を整える',
+            run: () => ({ text: '軽い運動で血行が良くなった。', deltas: { hp: 5, sanity: 4 } })
+          }
+        ]
+      },
+      {
+        id: 'ally_engineer_upgrade', cat: 'ペット・仲間',
+        title: 'シェルターの結露回収・空気循環システムの最適化',
+        desc: '配管とファンを調整すれば、結露から綺麗な飲み水を生み出せそうだ。',
+        choices: [
+          {
+            label: '👷 エンジニアが設備を改良して飲料水を精製！',
+            reqCompanion: 'engineer',
+            run: () => {
+              grantItem('crafted_clean_water');
+              return { text: '結露回収システムが稼働し、綺麗な飲料水と新鮮な空気が手に入った！', deltas: { water: 15, sanity: 12 } };
+            }
+          },
+          {
+            label: '🛠️ 応急設備修理スキルで結露トラップを自作する',
+            reqSkill: 'diy_repair',
+            run: () => {
+              grantItem('crafted_clean_water');
+              return { text: 'DIYマニュアルの知識で結露回収装置を組み上げ、ろ過済み飲料水を手に入れた！', deltas: { water: 12, sanity: 10 } };
+            }
+          },
+          {
+            label: '🔧 フィルターの埃を払うだけにしておく',
+            run: () => ({ text: '少しだけ空気が綺麗になった気がする。', deltas: { sanity: 3 } })
+          }
+        ]
+      },
+      {
+        id: 'ally_traveler_cache', cat: 'ペット・仲間',
+        title: '廃倉庫の抜け道からの物資調達チャンス',
+        desc: '少し離れた廃倉庫に物資が残っているという情報を掴んだ。',
+        choices: [
+          {
+            label: '🎒 旅人（スカウト）が抜け道から物資を調達！',
+            reqCompanion: 'traveler',
+            run: () => {
+              grantItem('yakitori_can');
+              grantItem('green_tea');
+              return { text: '焼き鳥缶と緑茶ペットボトルを入手！スカウトの働きに大助かりだ。', deltas: { food: 15, water: 15, sanity: 10 } };
+            }
+          },
+          {
+            label: '📙 廃墟探索術を使って一人で隠密回収に向かう',
+            reqSkill: 'scavenging',
+            run: () => {
+              grantItem('yakitori_can');
+              return { text: '探索術で気配を消しながら侵入し、焼き鳥缶を回収して帰還した！', deltas: { food: 12, water: 10, sanity: 8 } };
+            }
+          },
+          {
+            label: '🗺️ 地図を眺めて今日は見送る',
+            run: () => ({ text: '無理をせずシェルターで体力を温存した。', deltas: { sanity: 4 } })
+          }
+        ]
+      },
+      {
+        id: 'ally_guard_patrol', cat: 'ペット・仲間',
+        title: 'シェルター周辺に出没する野生動物の狩猟機会',
+        desc: '監視カメラに中型の野生動物が映っている。うまく仕留めれば貴重な食料になる。',
+        choices: [
+          {
+            label: '🛡️ 元警備員・ハンターが確実に仕留めて解体！',
+            reqCompanion: 'guard',
+            run: () => {
+              grantItem('wild_meat');
+              return { text: '野生肉を入手！頼もしい腕前のおかげで貴重なタンパク源を確保できた！', deltas: { sanity: 15 } };
+            }
+          },
+          {
+            label: '📕 護身・戦闘技術や武器を活かして自ら狩猟に挑む',
+            reqAny: ['combat_tactics', 'crossbow', 'hunting_rifle', 'shotgun', 'assault_rifle'],
+            run: () => {
+              grantItem('wild_meat');
+              return { text: '見事な手際で獲物を仕留め、野生肉を持ち帰った！', deltas: { sanity: 12 } };
+            }
+          },
+          {
+            label: '🔒 扉のロックを再確認して静観する',
+            run: () => ({ text: '安全第一で扉を閉ざし、穏やかに過ごした。', deltas: { sanity: 3 } })
+          }
+        ]
+      },
 
-      // --- B. 15 PET & COMPANION RECRUITMENT / INTERACTION EVENTS ---
-      events.push(
-        {
-          id: 'comp_stray_dog', cat: 'ペット・仲間',
-          title: '扉の前で震える「野良犬」を見つけた',
-          desc: '痩せ細った茶色い犬がシェルターの入口でクゥンと鳴いている。首輪はなく、お腹を空かせているようだ。（ペットは日次食料・水消費が増えません）',
-          choices: [
-            {
-              label: '🐕 ドッグフード缶 / 肉・魚系缶詰を分けてあげる',
-              reqTag: 'dog_food',
-              run: () => {
-                recruitCompanion('dog');
-                return { text: '犬は夢中でエサを食べると、尻尾を振ってシェルターの中へついてきた！頼もしい番犬が仲間になった！', deltas: { sanity: 18 } };
-              }
-            },
-            {
-              label: '🍖 手持ちの満腹度を少し分けて餌付けする（満腹-12）',
-              run: () => {
-                recruitCompanion('dog');
-                return { text: '自分の食事を分け与えると、犬はすっかり懐いてシェルターを守る番犬になってくれた！', deltas: { food: -12, sanity: 15 } };
-              }
-            },
-            {
-              label: '👋 自分の食料もギリギリなので優しく見送る',
-              run: () => ({ text: '心を鬼にして扉を閉めた。犬は名残惜しそうに去っていった。', deltas: { sanity: -3 } })
-            }
-          ]
-        },
-        {
-          id: 'comp_stray_cat', cat: 'ペット・仲間',
-          title: '通気ダクトから「黒猫」が迷い込んできた',
-          desc: '緑色の瞳をした黒猫が棚の上からこちらをじっと見つめている。ネズミ対策にも心強い相棒になりそうだ。（ペットは日次消費が増えません）',
-          choices: [
-            {
-              label: '🐈 キャットフード缶 / サバ缶・牛乳をあげる',
-              reqTag: 'cat_food',
-              run: () => {
-                recruitCompanion('cat');
-                return { text: '黒猫はゴロゴロと喉を鳴らして足元にすり寄ってきた！ネズミ被害を防ぐ頼れる相棒が加わった！', deltas: { sanity: 16 } };
-              }
-            },
-            {
-              label: '💧 貴重な水を少し皿に入れて差し出す（水分-8）',
-              run: () => {
-                recruitCompanion('cat');
-                return { text: '水を飲んだ黒猫はすっかりシェルターが気に入ったようで、そのまま住み着いた！', deltas: { water: -8, sanity: 14 } };
-              }
-            },
-            {
-              label: '🤫 驚かせないよう静かに見守る',
-              run: () => ({ text: '黒猫はしばらく辺りを探索したあと、気ままにダクトへ戻っていった。', deltas: { sanity: 2 } })
-            }
-          ]
-        },
-        {
-          id: 'comp_small_animal', cat: 'ペット・仲間',
-          title: '怪我をした小さなフェレットを保護！',
-          desc: '物資の陰で小さな動物が足を痛めてうずくまっていた。手当をしてあげれば懐くかもしれない。（ペットは日次消費が増えません）',
-          choices: [
-            {
-              label: '🩹 包帯や消毒液で優しく手当する',
-              reqAny: ['bandage', 'crafted_med_bandage', 'first_aid_kit', 'alcohol_disinfect'],
-              run: () => {
-                recruitCompanion('small_animal');
-                return { text: '手当を終えると小さな前足で指を握ってきた！愛らしいペットが仲間になり正気が安定する！', deltas: { sanity: 15 } };
-              }
-            },
-            {
-              label: '💧 水と食料を少し分けて様子を見る（満腹-5/水分-5）',
-              run: () => {
-                recruitCompanion('small_animal');
-                return { text: '元気づいた小動物はポケットに入るほど懐いてくれた！', deltas: { food: -5, water: -5, sanity: 12 } };
-              }
-            },
-            {
-              label: '🌿 刺激しないよう隅に寝床を作って見守る',
-              run: () => ({ text: '一晩休んだ小動物は元気になり、隙間から外へ帰っていった。', deltas: { sanity: 4 } })
-            }
-          ]
-        },
-        {
-          id: 'comp_traveler', cat: 'ペット・仲間',
-          title: '地図を手にした放浪の旅人（スカウト）が助けを求めてきた',
-          desc: '「周辺エリアの抜け道なら全部知っている。水と食料を分けてくれれば、探索と物資調達を引き受けるよ」（※日次消費 満腹+3/水分+3）',
-          choices: [
-            {
-              label: '🍞 食料と水を分けて仲間に迎える（満腹-12/水分-12）',
-              run: () => {
-                recruitCompanion('traveler');
-                return { text: '旅人は固い握手を交わし、外部探索の強力なスカウトとして仲間になった！', deltas: { food: -12, water: -12, sanity: 12 } };
-              }
-            },
-            {
-              label: '🗺️ 周辺地図の情報だけ教えてもらい見送る',
-              run: () => ({ text: '安全な探索ルートのメモを受け取り、旅人を見送った。', deltas: { sanity: 6 } })
-            }
-          ]
-        },
-        {
-          id: 'comp_engineer', cat: 'ペット・仲間',
-          title: '工具箱を抱えた元エンジニアとの遭遇',
-          desc: '「この旧式シェルターの配管や電源、ガタが来てるだろ？俺を置いてくれるなら設備トラブルの自動修復とクラフト増産をやってやるぜ」（※日次消費 満腹+3/水分+3）',
-          choices: [
-            {
-              label: '🔧 レンチ / 工具 / 電池を見せて仲間に迎え入れる',
-              reqAny: ['wrench', 'spare_batteries', 'craft_parts', 'duct_tape'],
-              run: () => {
-                recruitCompanion('engineer');
-                return { text: '元エンジニアは早速配電盤と換気扇をチューニングし始めた！設備故障の自動修復＆クラフト増産ボーナスが有効になった！', deltas: { sanity: 14 } };
-              }
-            },
-            {
-              label: '🍖 食事を振る舞って協力を頼む（満腹-14）',
-              run: () => {
-                recruitCompanion('engineer');
-                return { text: '温かい食事に感激したエンジニアがシェルター専属の技術者として加わった！', deltas: { food: -14, sanity: 12 } };
-              }
-            },
-            {
-              label: '👋 設備は問題ないと伝えて見送る',
-              run: () => ({ text: 'エンジニアは「何かあったら呼んでくれ」と言って去っていった。', deltas: {} })
-            }
-          ]
-        },
-        {
-          id: 'comp_medic', cat: 'ペット・仲間',
-          title: '白衣の元医療従事者が避難先を探している',
-          desc: '「医療知識なら誰にも負けません。安全に休める場所があるなら、デバフの緩和や薬品の探索でお役に立ちます」（※日次消費 満腹+3/水分+3）',
-          choices: [
-            {
-              label: '🩺 医療品を共有して仲間になってもらう',
-              reqAny: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'alcohol_disinfect'],
-              run: () => {
-                recruitCompanion('medic');
-                return { text: '元医療従事者が合流した！毎朝の体力回復とデバフスリップダメージ半減の頼もしい味方だ！', deltas: { hp: 15, sanity: 15 } };
-              }
-            },
-            {
-              label: '💧 水を分けて歓迎する（水分-12）',
-              run: () => {
-                recruitCompanion('medic');
-                return { text: '水を飲んだ医療従事者は感謝し、その場で健康診断をしてくれた！', deltas: { water: -12, hp: 10, sanity: 12 } };
-              }
-            },
-            {
-              label: '🙏 定員オーバーだと丁重に断る',
-              run: () => ({ text: '医療従事者は頷き、近くの避難所へ向かっていった。', deltas: { sanity: -2 } })
-            }
-          ]
-        },
-        {
-          id: 'comp_guard', cat: 'ペット・仲間',
-          title: '防弾ベストを着た元警備員・ハンターが偵察中',
-          desc: '「周囲に略奪者の気配がある。一人で籠城するのは危険だ。俺を衛兵兼ハンターとして雇わないか？」（※日次消費 満腹+3/水分+3）',
-          choices: [
-            {
-              label: '🛡️ 武器を見せて実力を示し、共闘を申し込む',
-              reqTag: 'weapon',
-              run: () => {
-                recruitCompanion('guard');
-                return { text: '「いい装備を持っているな！」元警備員が合流し、防衛力強化＆コロニー強襲・軍事施設探索の頼れるエースになった！', deltas: { sanity: 15 } };
-              }
-            },
-            {
-              label: '🍖 食料を報酬として渡し警備を依頼（満腹-15）',
-              run: () => {
-                recruitCompanion('guard');
-                return { text: '契約成立！元警備員が入口の守りと狩猟・探索を引き受けてくれることになった！', deltas: { food: -15, sanity: 12 } };
-              }
-            },
-            {
-              label: '🚪 一人で大丈夫だと伝えて扉を閉める',
-              run: () => ({ text: '元警備員は敬礼してパトロールに戻っていった。', deltas: {} })
-            }
-          ]
-        },
-        {
-          id: 'comp_neighbor', cat: 'ペット・仲間',
-          title: '隣のシェルターから壁を叩くモールス信号！',
-          desc: 'トン、ツー、トン…。隣の地下シェルターが崩落し、生存者が合流を求めてきている！（※日次消費 満腹+3/水分+3）',
-          choices: [
-            {
-              label: '📻 ラジオ / トランシーバーで誘導して合流させる',
-              reqTag: 'comms',
-              run: () => {
-                recruitCompanion('neighbor');
-                return { text: '無線の誘導で無事に合流成功！コロニー交渉が得意な頼もしい仲間が増えた！', deltas: { sanity: 20 } };
-              }
-            },
-            {
-              label: '🔨 避難通路を開けて迎え入れる',
-              run: () => {
-                recruitCompanion('neighbor');
-                return { text: '孤独ではないと分かり、互いに支え合う仲間になった！', deltas: { sanity: 14 } };
-              }
-            },
-            {
-              label: '🤫 警戒して反応しないでおく',
-              run: () => ({ text: '用心深く息を潜め、信号が止むのを待った。', deltas: { sanity: -3 } })
-            }
-          ]
-        },
-        {
-          id: 'pet_dog_scavenge', cat: 'ペット・仲間',
-          title: '愛犬がどこからか何かをくわえて戻ってきた！',
-          desc: '通気口の隙間から戻ってきた犬が、誇らしげに尻尾を振りながら足元に包みを置いた。',
-          choices: [
-            {
-              label: '🐕 頭を撫でて包みを受け取る',
-              reqCompanion: 'dog',
-              run: () => {
-                grantItem('calorie_bar');
-                grantItem('mineral_water');
-                return { text: 'なんと未開封のカロリーバーとミネラルウォーターを見つけてきた！最高の相棒だ！', deltas: { sanity: 15 } };
-              }
-            },
-            {
-              label: '🐾 夢の中の出来事だったようだ（犬未所持）',
-              run: () => ({ text: '犬を飼っていたらこんな素敵なことがあるかもしれない…。', deltas: { sanity: 2 } })
-            }
-          ]
-        },
-        {
-          id: 'pet_cat_gift', cat: 'ペット・仲間',
-          title: '黒猫が隠されていた備蓄棚の隙間を発見！',
-          desc: '黒猫が棚の奥に向かってニャーと鳴いている。覗き込むと、前任者が隠していた小箱があった！',
-          choices: [
-            {
-              label: '🐈 黒猫を褒めて小箱を開ける',
-              reqCompanion: 'cat',
-              run: () => {
-                grantItem('chocolate');
-                grantItem('bandage');
-                return { text: '小箱の中からチョコレートと滅菌包帯が出てきた！猫の嗅覚に感謝！', deltas: { sanity: 14 } };
-              }
-            },
-            {
-              label: '👀 隙間を覗いてみる',
-              run: () => ({ text: 'ほこりだらけの空き缶が転がっていた。', deltas: {} })
-            }
-          ]
-        },
-        {
-          id: 'ally_neighbor_trade', cat: 'ペット・仲間',
-          title: '合流した隣人が秘密の備蓄ルートから物資を回収！',
-          desc: '「旧シェルターに隠しておいた非常食を回収してきたよ！」',
-          choices: [
-            {
-              label: '🤝 感謝して受け取る',
-              reqCompanion: 'neighbor',
-              run: () => {
-                grantItem('pack_rice');
-                return { text: 'パックご飯と飲料水を受け取った！助け合いの精神が生き残る力になる。', deltas: { food: 15, water: 15, sanity: 12 } };
-              }
-            },
-            {
-              label: '📻 静かに待機して過ごす',
-              run: () => ({ text: '穏やかな一日を過ごした。', deltas: {} })
-            }
-          ]
-        },
-        {
-          id: 'ally_medic_checkup', cat: 'ペット・仲間',
-          title: '仲間になった医療従事者の定期検診',
-          desc: '「無理は禁物です。少し診せてください」と医療従事者が診察道具を広げた。',
-          choices: [
-            {
-              label: '🩺 丁寧なケアを受ける',
-              reqCompanion: 'medic',
-              run: () => {
-                clearOneDebuff();
-                return { text: '適切な処置で体調が整い、抱えていた状態異常が1つ改善した！', deltas: { hp: 20, sanity: 10 } };
-              }
-            },
-            {
-              label: '🧘 自分でストレッチをして体調を整える',
-              run: () => ({ text: '軽い運動で血行が良くなった。', deltas: { hp: 4, sanity: 4 } })
-            }
-          ]
-        },
-        {
-          id: 'ally_engineer_upgrade', cat: 'ペット・仲間',
-          title: 'エンジニアによるシェルター設備改良！',
-          desc: '「余ったパーツで浄水効率と空気循環を改善しておいたぞ！」',
-          choices: [
-            {
-              label: '👷 改良された設備を使ってみる',
-              reqCompanion: 'engineer',
-              run: () => {
-                grantItem('crafted_clean_water');
-                return { text: '結露回収システムが稼働し、綺麗な飲料水と新鮮な空気が手に入った！', deltas: { water: 15, sanity: 12 } };
-              }
-            },
-            {
-              label: '🔧 自分でフィルターの埃を払う',
-              run: () => ({ text: '少しだけ空気が綺麗になった気がする。', deltas: { sanity: 3 } })
-            }
-          ]
-        },
-        {
-          id: 'ally_traveler_cache', cat: 'ペット・仲間',
-          title: '旅人（スカウト）が食い扶持以上の物資を調達してきた！',
-          desc: '「抜け道を通って廃倉庫から食料と水を確保してきたぜ！」',
-          choices: [
-            {
-              label: '🎒 持ち帰った物資を受け取る',
-              reqCompanion: 'traveler',
-              run: () => {
-                grantItem('yakitori_can');
-                grantItem('green_tea');
-                return { text: '焼き鳥缶と緑茶ペットボトルを入手！スカウトの働きに大助かりだ。', deltas: { food: 15, water: 15, sanity: 10 } };
-              }
-            },
-            {
-              label: '🗺️ 地図を眺めて外の世界を想像する',
-              run: () => ({ text: 'いつか外へ出る日を夢見て気分を落ち着かせた。', deltas: { sanity: 4 } })
-            }
-          ]
-        },
-        {
-          id: 'ally_guard_patrol', cat: 'ペット・仲間',
-          title: '元警備員が周辺の不審者を撃退し狩猟にも成功！',
-          desc: '入口付近の不審者を追い払うついでに、野生の獲物まで仕留めてきた！',
-          choices: [
-            {
-              label: '🛡️ 警備員の働きを労う',
-              reqCompanion: 'guard',
-              run: () => {
-                grantItem('wild_meat');
-                return { text: '野生肉を入手！鉄壁の守りのおかげで安心して眠ることができる！', deltas: { sanity: 15 } };
-              }
-            },
-            {
-              label: '🔒 扉のロックを再確認する',
-              run: () => ({ text: '内側からしっかり施錠を確認し、安全を確保した。', deltas: { sanity: 3 } })
-            }
-          ]
-        }
-      );
+      // --- 75 COMPLETELY DISTINCT NORMAL EVENTS ---
+      // 5 Multi-step Exploration Dispatch Triggers (Unique situations)
+      {
+        id: 'exp_dispatch_1', cat: '外部探索（派遣）', isExplorationTrigger: true,
+        title: '【外部探索】地上エリアへの調査・物資調達作戦',
+        desc: '周囲の放射線量と天候が落ち着いている。誰を外へ派遣し、どのロケーションを探索させるか選択しよう！',
+        choices: []
+      },
+      {
+        id: 'exp_dispatch_2', cat: '外部探索（派遣）', isExplorationTrigger: true,
+        title: '【外部探索】新たな物資ルート・コロニー偵察',
+        desc: 'シェルターの備蓄を維持するため、外の世界へ打って出るチャンスだ。派遣メンバーと行き先を決めよう！',
+        choices: []
+      },
+      {
+        id: 'exp_dispatch_3', cat: '外部探索（派遣）', isExplorationTrigger: true,
+        title: '【外部探索】廃墟・他勢力エリアへの遠征計画',
+        desc: 'スーパー、病院、軍事施設、あるいは他の生存者コロニー……どこへ向かうかで運命が変わる！',
+        choices: []
+      },
+      {
+        id: 'exp_dispatch_4', cat: '外部探索（派遣）', isExplorationTrigger: true,
+        title: '【外部探索】夕暮れの隠密スカベンジ作戦',
+        desc: '薄暗くなり始めた今なら人目を避けて行動できる。誰にどの場所を探らせるか指示を出そう！',
+        choices: []
+      },
+      {
+        id: 'exp_dispatch_5', cat: '外部探索（派遣）', isExplorationTrigger: true,
+        title: '【外部探索】周辺セクターの緊急物資回収',
+        desc: '習得スキルや仲間の得意分野、所持武器を活かせば、危険地帯や他コロニーからも大きな戦果を持ち帰れる！',
+        choices: []
+      },
 
-      // --- C. 75 DISTINCT NORMAL EVENTS (INCLUDING MULTI-STEP EXPLORATION TRIGGERS) ---
-      const normalTemplates = [
-        // Multi-step Exploration Dispatch Event (Appears frequently in pool!)
-        {
-          id: 'exp_dispatch_1', cat: '外部探索（派遣）', isExplorationTrigger: true,
-          title: '【外部探索】地上エリアへの調査・物資調達作戦',
-          desc: '周囲の放射線量と天候が落ち着いている。誰を外へ派遣し、どのロケーションを探索させるか選択しよう！',
-          choices: []
-        },
-        {
-          id: 'exp_dispatch_2', cat: '外部探索（派遣）', isExplorationTrigger: true,
-          title: '【外部探索】新たな物資ルート・コロニー偵察',
-          desc: 'シェルターの備蓄を維持するため、外の世界へ打って出るチャンスだ。派遣メンバーと行き先を決めよう！',
-          choices: []
-        },
-        {
-          id: 'exp_dispatch_3', cat: '外部探索（派遣）', isExplorationTrigger: true,
-          title: '【外部探索】廃墟・他勢力エリアへの遠征計画',
-          desc: 'スーパー、病院、軍事施設、あるいは他の生存者コロニー……どこへ向かうかで運命が変わる！',
-          choices: []
-        },
-        {
-          id: 'exp_dispatch_4', cat: '外部探索（派遣）', isExplorationTrigger: true,
-          title: '【外部探索】夕暮れの隠密スカベンジ作戦',
-          desc: '薄暗くなり始めた今なら人目を避けて行動できる。誰にどの場所を探らせるか指示を出そう！',
-          choices: []
-        },
-        {
-          id: 'exp_dispatch_5', cat: '外部探索（派遣）', isExplorationTrigger: true,
-          title: '【外部探索】周辺セクターの緊急物資回収',
-          desc: '仲間の得意分野や所持武器を活かせば、危険地帯や他コロニーからも大きな戦果を持ち帰れる！',
-          choices: []
-        },
-        // Visitors, Shelter Troubles, Weather & Psychological Events
-        {
-          id: 'vis_merchant_1', cat: '来訪者・取引',
-          title: 'ガスマスク姿の行商人が扉をノックした',
-          desc: '「珍しい物資を持ってきたぜ。取引するか、それとも腕ずくでいくか？」行商人は腰の武器に手を置いている。',
-          choices: [
-            { label: '🤝 食料を少し渡して水と交換する（満腹-12）', run: () => ({ text: '公正な取引が成立し、新鮮な飲み水を確保した。', deltas: { food: -12, water: 24, sanity: 4 } }) },
-            { label: '🔫 武器を構えて優位に交渉し物資を譲らせる', reqTag: 'weapon', combat: true, baseDeath: 0.24, deathMsg: '行商人の護衛との撃ち合いに敗れ、命を落とした。', run: () => { grantItem('mineral_water'); return { text: '武器の威圧感に押された行商人が水と食料を置いて退散した！', deltas: { food: 18, water: 18 } }; } },
-            { label: '👋 取引せず静かに扉を閉める', run: () => ({ text: '無理な取引は避け、安全を優先した。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'vis_raider_scout', cat: '来訪者・取引',
-          title: '武装した略奪者の偵察隊が接近！',
-          desc: '「おい、この下に誰か隠れてるぞ！」荒くれ者たちが鉄扉をこじ開けようとしている！',
-          choices: [
-            { label: '🔫 所持武器で迎撃して撃退する', reqTag: 'weapon', combat: true, baseDeath: 0.30, deathMsg: '略奪者の集団に押し切られ、シェルターを奪われて絶命した。', run: () => { grantItem('calorie_bar'); return { text: '激しい攻防の末に略奪者を撃退！逃げる敵が落とした食料も回収した！', deltas: { hp: -6, sanity: 8 } }; } },
-            { label: '🚧 バリケードを押し当てて扉を死守する', reqTag: 'barricade', run: () => ({ text: '強化バリケードがビクともせず、略奪者たちは諦めて立ち去った！', deltas: { sanity: 6 } }) },
-            { label: '🤫 物音を一切立てず息を潜めてやり過ごす', run: () => ({ text: '空きシェルターだと思わせることに成功し、足音は遠ざかっていった。', deltas: { sanity: -6 } }) }
-          ]
-        },
-        {
-          id: 'vis_injured_survivor', cat: '来訪者・取引',
-          title: '血を流した避難民が助けを求めている',
-          desc: '「瓦礫で足を切ってしまった…包帯か消毒液を分けてもらえないか…」',
-          choices: [
-            { label: '🩹 包帯・消毒液・救急キットを渡して助ける', reqAny: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'], consumeOne: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'], run: () => { grantItem('retort_curry'); return { text: '避難民は深く感謝し、お礼にとレトルトカレーを譲ってくれた！', deltas: { sanity: 16 } }; } },
-            { label: '💧 水だけ少し分けてあげる（水分-10）', run: () => ({ text: '水を飲んだ避難民は「ありがとう、一生忘れない」と言って去っていった。', deltas: { water: -10, sanity: 10 } }) },
-            { label: '🚪 罠を警戒して扉を開けない', run: () => ({ text: '自分の生き残りを優先し、静かに見送った。', deltas: { sanity: -5 } }) }
-          ]
-        },
-        {
-          id: 'vis_lost_child', cat: '来訪者・取引',
-          title: '迷子の子どもがシェルターの前で泣いている',
-          desc: '家族とはぐれたらしい小さな子どもが扉の前でしゃがみ込んでいる。',
-          choices: [
-            { label: '🍫 チョコレートや羊羹を渡して励ます', reqAny: ['chocolate', 'yokan', 'calorie_bar'], run: () => ({ text: '甘いお菓子で笑顔を取り戻した子どもは、近くの避難団に無事合流できたようだ！', deltas: { sanity: 20 } }) },
-            { label: '🍙 食料を分けてあげる（満腹-10）', run: () => ({ text: 'お腹を満たした子どもは元気にお礼を言って避難所の方へ走っていった。', deltas: { food: -10, sanity: 14 } }) },
-            { label: '👀 周囲に大人が潜んでいないか確認して見守る', run: () => ({ text: 'しばらくすると捜索していた保護者が現れ、子どもを連れて帰っていった。', deltas: { sanity: 6 } }) }
-          ]
-        },
-        {
-          id: 'vis_military_patrol', cat: '来訪者・取引',
-          title: '防毒マスク姿の巡回部隊が通過中',
-          desc: '正規軍のマークをつけた兵士たちが周辺の生存確認を行っている。',
-          choices: [
-            { label: '📻 無線機・ラジオで応答して生存を報告', reqTag: 'comms', run: () => { grantItem('ors_drink'); return { text: '兵士たちは生存を確認し、補給物資の経口補水液を渡してくれた！', deltas: { food: 15, sanity: 15 } }; } },
-            { label: '🚪 扉を開けて直接挨拶する', combat: true, baseDeath: 0.12, deathMsg: '偽装した武装集団の罠にかかり銃撃を受けた。', run: () => ({ text: '本物の巡回部隊だった！周辺の安全情報を教えてもらった。', deltas: { sanity: 12 } }) },
-            { label: '🤫 静かにやり過ごす', run: () => ({ text: '部隊は異常なしと判断し、次の区画へ移動していった。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'vis_cult_preacher', cat: '来訪者・取引',
-          title: '怪しげな終末教団の勧誘者がやってきた',
-          desc: '「選ばれた者よ、地上の聖なる光を受け入れよ！」と奇妙な仮面をつけた男が叫んでいる。',
-          choices: [
-            { label: '🔫 武器を見せて即座に立ち去らせる', reqTag: 'weapon', run: () => ({ text: '武器を見た男は慌てて逃げ去った。煩わしい騒音が消えた。', deltas: { sanity: 6 } }) },
-            { label: '🤫 無視して耳を塞ぐ', run: () => ({ text: '数十分ほど演説したあと、男は諦めて去っていった。', deltas: { sanity: -4 } }) }
-          ]
-        },
-        {
-          id: 'vis_water_peddler', cat: '来訪者・取引',
-          title: '水売り商人の訪問',
-          desc: '「綺麗な水が欲しいか？余ってる食料と交換しようぜ」',
-          choices: [
-            { label: '🍖 満腹度15と引き換えに水分30を得る', run: () => ({ text: 'たっぷりの飲料水と交換できた！', deltas: { food: -15, water: 30 } }) },
-            { label: '👋 今は足りていると断る', run: () => ({ text: '丁重に断って扉を閉めた。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'vis_food_peddler', cat: '来訪者・取引',
-          title: '缶詰コレクターの行商人',
-          desc: '「喉がカラカラだ…水と引き換えに高級缶詰をやるよ！」',
-          choices: [
-            { label: '💧 水分15と引き換えに満腹度30を得る', run: () => ({ text: '栄養たっぷりの缶詰を手に入れた！', deltas: { water: -15, food: 30 } }) },
-            { label: '👋 水は貴重なので断る', run: () => ({ text: '水を温存する判断をした。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'vis_night_thief', cat: '来訪者・取引',
-          title: '深夜、換気口から物資を盗もうとする手が！',
-          desc: '暗闇の中で誰かが細い棒を使って物資を引き寄せようとしている！',
-          choices: [
-            { label: '🔪 武器で棒を叩き折って撃退する', reqTag: 'weapon', run: () => ({ text: '窃盗犯は悲鳴を上げて逃げ去った！被害ゼロ！', deltas: { sanity: 6 } }) },
-            { label: '🔦 懐中電灯で照らして大声を出す', reqTag: 'light', run: () => ({ text: '強い光に驚いた侵入者は一目散に逃げ出した！', deltas: { sanity: 5 } }) },
-            { label: '📦 急いで物資を奥へ引っ込める', run: () => ({ text: '少し食料を引っ掛けられたが、大事には至らなかった。', deltas: { food: -6 } }) }
-          ]
-        },
-        {
-          id: 'vis_old_friend', cat: '来訪者・取引',
-          title: '懐かしい声の訪問者',
-          desc: '扉越しに聞き覚えのある声がする。「おい、生きてるか！？俺だ！」',
-          choices: [
-            { label: '🚪 慎重に確認してから少し語り合う', run: () => ({ text: '昔の思い出話に花を咲かせ、孤独感が大きく和らいだ！', deltas: { sanity: 18 } }) },
-            { label: '🤫 幻聴かもしれないと警戒して様子を見る', run: () => ({ text: '扉越しにエールを送り合い、気持ちを落ち着かせた。', deltas: { sanity: 6 } }) }
-          ]
-        },
-        {
-          id: 'vis_scientist', cat: '来訪者・取引',
-          title: '放射線測定を行う研究者の訪問',
-          desc: '「この区画のデータを記録させてくれ。お礼にヨウ素剤を渡そう」',
-          choices: [
-            { label: '☢️ 測定に協力してヨウ素剤をもらう', run: () => { grantItem('iodine'); return { text: '測定データを共有し、貴重なヨウ素剤を受け取った！', deltas: { sanity: 8 } }; } },
-            { label: '👋 接触を避けて見送る', run: () => ({ text: '研究者は記録を終えて次の場所へ向かった。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'vis_desperate_gang', cat: '来訪者・取引',
-          title: '強盗団からの脅迫メッセージ',
-          desc: '「明日までに食料を差し出さなければ扉を爆破する」と書かれた紙が差し込まれた。',
-          choices: [
-            { label: '🔫 武器を構えて威嚇・迎え撃つ姿勢を見せる', reqTag: 'weapon', combat: true, baseDeath: 0.25, deathMsg: '強盗団との激しい銃撃戦の末に力尽きた。', run: () => ({ text: '強力な武装を見て強盗団は割に合わないと判断し撤退した！', deltas: { sanity: 12 } }) },
-            { label: '🍞 わずかな食料を外に置いて納得させる（満腹-15）', run: () => ({ text: '食料を受け取った連中は満足して立ち去った。命が一番だ。', deltas: { food: -15, sanity: -4 } }) },
-            { label: '🤫 完全に無視して奥の部屋に隠れる', run: () => ({ text: 'ただのハッタリだったようで、翌日になっても何も起きなかった。', deltas: { sanity: -6 } }) }
-          ]
-        },
-        {
-          id: 'vis_courier', cat: '来訪者・取引',
-          title: '荒野の郵便配達人？',
-          desc: 'ボロボロの制服を着た男が「古い避難所宛ての荷物だ」と小包を置いていった。',
-          choices: [
-            { label: '📦 小包を開けてみる', run: () => { grantItem('paperback_book'); return { text: '中には長編文庫本と乾パンが入っていた！', deltas: { food: 10, sanity: 10 } }; } },
-            { label: '👀 慎重に確認してから開ける', run: () => ({ text: '安全な日用品と食料を確認して受け取った。', deltas: { food: 10, sanity: 6 } }) }
-          ]
-        },
-        {
-          id: 'vis_musician', cat: '来訪者・取引',
-          title: 'ギターを背負った旅の吟遊詩人',
-          desc: '「一曲歌わせてくれよ。心が軽くなるぜ」',
-          choices: [
-            { label: '🎶 扉越しに演奏を聴く', run: () => ({ text: '美しいメロディが地下空間に響き、正気度が大きく回復した！', deltas: { sanity: 18 } }) },
-            { label: '🤫 静かにしてほしいと合図する', run: () => ({ text: '詩人は軽く会釈して歩き去った。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'vis_black_market', cat: '来訪者・取引',
-          title: '闇市の武器ブローカー',
-          desc: '「いい武器があるぜ。体力と引き換えに取引するか？」',
-          choices: [
-            { label: '🪓 危険な交渉に挑み手斧（Tier 2）を入手', combat: true, baseDeath: 0.22, deathMsg: '交渉が決裂しブローカーの護衛に襲われた。', run: () => { grantItem('hand_axe'); return { text: 'タフな交渉を制してサバイバル手斧を手に入れた！', deltas: { hp: -8, sanity: 8 } }; } },
-            { label: '👋 危険な取引は断る', run: () => ({ text: 'リスクを避けて見送った。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'sh_vent_clog', cat: '設備トラブル',
-          title: '換気フィルターに灰が詰まり息苦しい！',
-          desc: '空気循環が悪くなり、二酸化炭素濃度が上がっている。',
-          choices: [
-            { label: '👷 エンジニアが自動で完全修理＆改良', reqCompanion: 'engineer', run: () => ({ text: '元エンジニアが素早くフィルターを清掃・改良してくれた！（アイテム消費ゼロ）', deltas: { sanity: 8 } }) },
-            { label: '🔧 レンチ / ガムテープ / 布で清掃・補修', reqAny: ['wrench', 'duct_tape', 'cloth_rag'], run: () => ({ text: '綺麗に清掃して爽やかな空気が戻った！', deltas: { sanity: 5 } }) },
-            { label: '😮‍💨 手作業で埃を払ってなんとか凌ぐ', run: () => ({ text: '少し咳き込んだが、なんとか換気機能を回復させた。', deltas: { hp: -6, sanity: -5 } }) }
-          ]
-        },
-        {
-          id: 'sh_water_leak', cat: '設備トラブル',
-          title: '水道配管の継ぎ目から水漏れ発生！',
-          desc: '貯水タンクのパイプが緩み、大切な水が床に流れ出している！',
-          choices: [
-            { label: '👷 エンジニアが即座に配管を自動修復', reqCompanion: 'engineer', run: () => ({ text: '一滴も無駄にせず完璧に修理完了！', deltas: { sanity: 6 } }) },
-            { label: '🔧 レンチ / ガムテープでしっかり止水する', reqAny: ['wrench', 'duct_tape'], run: () => ({ text: '素早い補修で水漏れを完全に止めた！', deltas: { sanity: 4 } }) },
-            { label: '🪣 バケツで受け止める（少し水をロス）', run: () => ({ text: '急いで容器に移し替えたが、いくらか水を失ってしまった。', deltas: { water: -10 } }) }
-          ]
-        },
-        {
-          id: 'sh_rat_attack', cat: '設備トラブル',
-          title: 'ネズミの群れが食料庫を狙っている！',
-          desc: '暗がりから無数のネズミが現れ、備蓄食料をかじろうとしている！',
-          choices: [
-            { label: '🐈 黒猫が俊敏にネズミを追い払った！', reqCompanion: 'cat', run: () => ({ text: '黒猫の大活躍でネズミは一匹残らず逃げ出した！食料被害ゼロ！', deltas: { sanity: 10 } }) },
-            { label: '🔪 武器で追い払う', reqTag: 'weapon', run: () => ({ text: 'ネズミを撃退し、食料を守り抜いた！', deltas: { sanity: 4 } }) },
-            { label: '🐭 追い払うのに手間取り少し食料をかじられた', run: () => ({ text: 'なんとか追い出したが、食料を少し減らされてしまった。', deltas: { food: -10, sanity: -4 } }) }
-          ]
-        },
-        {
-          id: 'sh_moldy_food', cat: '設備トラブル',
-          title: '湿気で一部の食料にカビが生えている…',
-          desc: '捨てるのは惜しいが、食べるとお腹を壊すかもしれない。',
-          choices: [
-            { label: '🔥 熱源でしっかり加熱殺菌してから食べる', reqTag: 'heat_source', run: () => ({ text: 'しっかり加熱したおかげで腹痛もなく栄養を摂取できた！', deltas: { food: 14 } }) },
-            { label: '🤢 勿体ないのでそのまま食べてみる', run: () => { inflictDebuff('food_poisoning', 2); return { text: '満腹度は上がったが、やはりお腹を壊して「食中毒」になってしまった！', deltas: { food: 15 } }; } },
-            { label: '🗑️ 潔く廃棄して安全を取る', run: () => ({ text: '体調を崩すよりはマシだと割り切って処分した。', deltas: { food: -6, sanity: -2 } }) }
-          ]
-        },
-        {
-          id: 'sh_power_blackout', cat: '設備トラブル',
-          title: '照明が落ち、シェルターが真っ暗に！',
-          desc: 'ブレーカーが落ちたようだ。暗闇の恐怖が押し寄せる。',
-          choices: [
-            { label: '👷 エンジニアが配電盤を即座に自動復旧', reqCompanion: 'engineer', run: () => ({ text: 'プロの技術で一瞬で電源が復旧した！', deltas: { sanity: 8 } }) },
-            { label: '🔦 懐中電灯 / 予備電池で照らして復旧', reqAny: ['flashlight', 'spare_batteries'], run: () => ({ text: '明かりがあったおかげでパニックにならずブレーカーを戻せた！', deltas: { sanity: 6 } }) },
-            { label: '🧘 目を閉じて深呼吸し、自動復旧を待つ', run: () => { if (state.stats.sanity < 45) inflictDebuff('claustrophobia', 2); return { text: '暗闇に耐えながら時間を過ごし、予備回路の復旧を待った。', deltas: { sanity: -9 } }; } }
-          ]
-        },
-        {
-          id: 'sh_cabin_fever', cat: 'シェルター日常',
-          title: '終わりの見えない地下生活に強い閉塞感',
-          desc: 'コンクリートに囲まれた狭い空間に、心が押し潰されそうだ。',
-          choices: [
-            { label: '🎧 携帯音楽プレイヤー / 文庫本 / トランプで気分転換', reqAny: ['music_player', 'paperback_book', 'playing_cards'], run: () => ({ text: '娯楽のおかげで心が軽くなり、前向きな気持ちを取り戻した！', deltas: { sanity: 18 } }) },
-            { label: '🐾 ペットや仲間と触れ合って心を落ち着かせる', reqAnyComp: true, run: () => ({ text: '一人じゃないという安心感が絶望感を吹き飛ばした！', deltas: { sanity: 16 } }) },
-            { label: '🛌 横になって静かに瞑想する', run: () => { if (state.stats.sanity < 40) inflictDebuff('claustrophobia', 2); return { text: 'ゆっくり呼吸を整えてやり過ごした。', deltas: { sanity: -6 } }; } }
-          ]
-        },
-        {
-          id: 'sh_nightmare', cat: 'シェルター日常',
-          title: '地上崩壊の悪夢を見て飛び起きた',
-          desc: '冷や汗が止まらず、心臓が激しく脈打っている。',
-          choices: [
-            { label: '☕ 缶コーヒーや緑茶で一息つく', reqAny: ['canned_coffee', 'green_tea'], run: () => ({ text: '飲み物で喉を潤し、気持ちを落ち着かせた。', deltas: { sanity: 10 } }) },
-            { label: '🐾 ペットや仲間が寄り添ってくれた', reqAnyComp: true, run: () => ({ text: '温もりを感じてすぐに安心できた。', deltas: { sanity: 12 } }) },
-            { label: '😮‍💨 顔を洗って深呼吸する', run: () => ({ text: 'ただの夢だと自分に言い聞かせた。', deltas: { sanity: -6 } }) }
-          ]
-        },
-        {
-          id: 'sh_rusty_nail', cat: '設備トラブル',
-          title: '棚の整理中に錆びた金具で手を切った！',
-          desc: '血が滲み、傷口が少しズキズキしている。',
-          choices: [
-            { label: '🧴 アルコール消毒液 / 包帯で即座に処置', reqAny: ['alcohol_disinfect', 'bandage', 'crafted_med_bandage', 'first_aid_kit'], run: () => ({ text: '素早い消毒と止血で綺麗に治まった！', deltas: { hp: -2 } }) },
-            { label: '🩸 布で押さえて止血する', run: () => { inflictDebuff('bleeding', 2); return { text: '血が止まりにくく、「出血」状態になってしまった。包帯で治そう。', deltas: { hp: -6 } }; } }
-          ]
-        },
-        {
-          id: 'sh_radio_music', cat: 'シェルター日常',
-          title: 'ラジオから懐かしい音楽放送が流れてきた！',
-          desc: '遠くの生存者局がレコードを流しているようだ。',
-          choices: [
-            { label: '📻 ラジオ / 無線機で放送を楽しむ', reqTag: 'comms', run: () => ({ text: '音楽に聴き入り、正気度が大きく回復した！', deltas: { sanity: 18 } }) },
-            { label: '🎶 壁越しに漏れるリズムに合わせて鼻歌を歌う', run: () => ({ text: '少しだけ明るい気分になれた。', deltas: { sanity: 6 } }) }
-          ]
-        },
-        {
-          id: 'sh_hidden_note', cat: 'シェルター日常',
-          title: 'ベッドの裏から前任者のメモを発見',
-          desc: '「希望を捨てるな。100日耐え抜けば必ず救助隊が来る」と書かれている。',
-          choices: [
-            { label: '📝 メモを読み返して決意を新たにする', run: () => ({ text: '先人の言葉に勇気づけられた！', deltas: { sanity: 14 } }) },
-            { label: '🔍 裏側に書かれた備蓄のヒントも読む', run: () => ({ text: '隙間に挟まっていた乾パンを見つけた！', deltas: { food: 10, sanity: 8 } }) }
-          ]
-        },
-        {
-          id: 'sh_cockroach_swarm', cat: '設備トラブル',
-          title: '排水溝から大量の害虫が発生！',
-          desc: '衛生的にも精神的にも非常に不快な状況だ。',
-          choices: [
-            { label: '🐈 黒猫がすべて退治してくれた！', reqCompanion: 'cat', run: () => ({ text: '黒猫ハンターの大活躍で一瞬で片付いた！', deltas: { sanity: 8 } }) },
-            { label: '🧴 アルコール消毒液で一掃する', reqAny: ['alcohol_disinfect'], run: () => ({ text: '消毒と掃除で清潔さを取り戻した！', deltas: { sanity: 5 } }) },
-            { label: '🧹 ほうきで掃き出して換気する', run: () => ({ text: 'なんとか追い出したが、かなり疲れた。', deltas: { sanity: -7 } }) }
-          ]
-        },
-        {
-          id: 'sh_condensation', cat: 'シェルター日常',
-          title: '冷えた金属壁に大量の結露が発生',
-          desc: 'うまく集めれば貴重な飲み水の足しになりそうだ。',
-          choices: [
-            { label: '🚰 浄水器 / 浄水剤でろ過して飲料水にする', reqTag: 'purifier', run: () => ({ text: '結露水を綺麗にろ過して水分を大きく補給した！', deltas: { water: 22 } }) },
-            { label: '🔥 熱源で煮沸してから飲む', reqTag: 'heat_source', run: () => ({ text: '煮沸消毒して安全に水分を補給した！', deltas: { water: 16 } }) },
-            { label: '🧣 布で拭き取って湿気対策をする', run: () => ({ text: 'シェルター内が快適になり正気が少し落ち着いた。', deltas: { sanity: 5 } }) }
-          ]
-        },
-        {
-          id: 'wx_black_rain', cat: '天候・放射線',
-          title: '地上で強酸性の「黒い雨」が降り始めた',
-          desc: '放射能を含んだ黒い雨だが、うまく集めて浄化できれば水不足解消のチャンスにもなる。',
-          choices: [
-            { label: '🚰 浄水器 / 浄水剤で雨水を完璧にろ過する', reqTag: 'purifier', run: () => { grantItem('crafted_clean_water'); return { text: '黒い雨から不純物を完全除去し、綺麗な飲み水を確保した！', deltas: { water: 28, sanity: 6 } }; } },
-            { label: '😷 防護服を着て雨水のタンク回収に向かう', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで被曝せず雨水を確保できた！', deltas: { water: 22 } }) },
-            { label: '🛡️ シェルター内で雨が止むまで待機する', run: () => ({ text: '安全第一でやり過ごし、被曝を完全に防いだ。', deltas: {} }) }
-          ]
-        },
-        {
-          id: 'wx_rad_storm', cat: '天候・放射線',
-          title: '高濃度放射線嵐が地域一帯を通過中！',
-          desc: 'ガイガー警報が鳴り響いている。換気弁を閉じてやり過ごす必要がある。',
-          choices: [
-            { label: '😷 防護服・マスクまたはヨウ素剤で完全防御', reqAny: ['hazmat_suit', 'iodine'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 8 } }) },
-            { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、被曝を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
-            { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { inflictDebuff('radiation', 2); return { text: '隙間から入り込んだ微量の放射線で「放射線症」になってしまった…。ヨウ素剤で治療しよう。', deltas: { hp: -5 } }; } }
-          ]
-        },
-        {
-          id: 'wx_cold_wave', cat: '天候・放射線',
-          title: '核の冬による猛烈な寒波到来！',
-          desc: 'シェルター内の気温が急降下し、指先が凍えそうだ。',
-          choices: [
-            { label: '🧥 極寒用防寒着を着込む', reqTag: 'cold_resist', run: () => ({ text: '防寒着が体温をしっかり守り、快適に過ごせた！', deltas: { sanity: 8 } }) },
-            { label: '🔥 熱源で暖を取る', reqTag: 'heat_source', run: () => ({ text: '温かい空気で体の芯までポカポカになった！', deltas: { hp: 6, sanity: 8 } }) },
-            { label: '🛌 毛布にくるまってじっと耐える', run: () => ({ text: '寒さで体力を少し消耗したが、無事に朝を迎えた。', deltas: { hp: -8, food: -5 } }) }
-          ]
-        },
-        {
-          id: 'wx_heat_wave', cat: '天候・放射線',
-          title: '異常気象による地上の猛暑波',
-          desc: '地熱が伝わりシェルター内が蒸し暑くなっている。発汗が激しい。',
-          choices: [
-            { label: '⚡ スポーツドリンク / 経口補水液で電解質補給', reqAny: ['sports_drink', 'ors_drink'], run: () => ({ text: '熱中症を完全に防ぎ、爽快に過ごせた！', deltas: { water: 12, sanity: 6 } }) },
-            { label: '💧 こまめに水を飲んで体温を下げる', run: () => ({ text: '少し水を多めに消費したが体調は万全だ。', deltas: { water: -8 } }) }
-          ]
-        },
-        {
-          id: 'wx_aftershock', cat: '天候・放射線',
-          title: '大きな余震が発生！天井から小石が落下！',
-          desc: 'ゴゴゴゴッという地鳴りと共にシェルターが大きく揺れた！',
-          choices: [
-            { label: '🚧 バリケード・エンジニア補強済みの安全区画へ退避', reqAny: ['barricade', 'engineer', 'wrench'], run: () => ({ text: '頑丈な補強のおかげで被害ゼロで乗り切った！', deltas: { sanity: 6 } }) },
-            { label: '🛌 頑丈なテーブルの下に潜り込んで頭を守る', run: () => ({ text: '落下物をやり過ごし、無傷で揺れが収まるのを待った。', deltas: { sanity: -4 } }) }
-          ]
-        },
-        {
-          id: 'wx_flood_warning', cat: '天候・放射線',
-          title: '集中豪雨により地下通路が冠水！',
-          desc: '扉の下の隙間から泥水が少しずつ染み込んできた！',
-          choices: [
-            { label: '🧻 ガムテープと布・エンジニア技術で防水シール', reqAny: ['duct_tape', 'cloth_rag', 'engineer'], run: () => ({ text: '浸水を完全に食い止め、床をドライに保った！', deltas: { sanity: 6 } }) },
-            { label: '🪣 必死に水を掻き出して排水溝へ流す', run: () => ({ text: '重労働で少し疲れたが、浸水被害を防ぎ切った。', deltas: { hp: -6, sanity: -3 } }) }
-          ]
-        },
-        {
-          id: 'wx_clear_sky', cat: '天候・放射線',
-          title: '久しぶりに放射線量が極めて低い晴天の日',
-          desc: '空気も澄んでおり、安全な範囲で外の光を浴びられる絶好の機会だ。',
-          choices: [
-            { label: '☀️ 入口付近で新鮮な空気と日光を少し浴びる', run: () => ({ text: '太陽の光が心にエネルギーを与え、正気度が大きく回復した！', deltas: { hp: 8, sanity: 20 } }) },
-            { label: '🛡️ 慎重派を貫きシェルター内で読書や休養', run: () => ({ text: '穏やかな一日を安全に過ごした。', deltas: { hp: 5, sanity: 8 } }) }
-          ]
-        },
-        {
-          id: 'wx_aurora', cat: '天候・放射線',
-          title: '夜空に幻想的な赤と緑のオーロラが出現',
-          desc: '監視スコープ越しに、荒廃した空を彩る美しい光が見える。',
-          choices: [
-            { label: '✨ 美しい光景を眺めて心を癒やす', run: () => ({ text: '神秘的な光景に感動し、正気度が大きく回復した！', deltas: { sanity: 22 } }) },
-            { label: '🛌 明日への英気を養うため早めに眠る', run: () => ({ text: 'ぐっすり眠って体力が回復した。', deltas: { hp: 8, sanity: 10 } }) }
-          ]
-        }
-      ];
-
-      normalTemplates.forEach(t => events.push(t));
-
-      // Fill remaining slots up to exact 100 distinct events
-      const extraSituations = [
-        { title: '換気扇のベルトが緩み異音がする', cat: '設備トラブル', desc: '早めに対処すれば騒音ストレスを防げそうだ。', safeText: '応急処置で異音を止め、静かな環境を取り戻した。', toolTag: 'tool', toolText: '工具で見事に調整し、換気効率までアップした！' },
-        { title: '物々交換を求める旅人との短い会話', cat: '来訪者・取引', desc: '旅人が「安全な道の情報と水の交換をしないか」と声をかけてきた。', safeText: '情報だけ交換して友好的な別れを告げた。', toolTag: 'comms', toolText: '無線チャンネルを共有し、お礼に食料をもらった！', reward: 'calorie_bar' },
-        { title: '地下水路の反響音を調べる', cat: 'シェルター日常', desc: '遠くで水滴が落ちる音がリズムのように響いている。', safeText: '心を落ち着けて音に耳を傾け、瞑想の時間を過ごした。', toolTag: 'purifier', toolText: '浄水器で溜まった水をろ過し、貴重な飲料水を得た！', reward: 'crafted_clean_water' },
-        { title: '古いラジオドラマのテープを発見', cat: 'シェルター日常', desc: '棚の引き出しから懐かしい音声テープが見つかった。', safeText: '穏やかな気持ちで休憩し、ストレスを和らげた。', toolTag: 'power', toolText: '予備電池で再生機を動かし、懐かしい物語に癒やされた！' },
-        { title: '酸性霧の接近警報', cat: '天候・放射線', desc: '金属を腐食させる霧が近づいている。扉のパッキンを確認しよう。', safeText: '内側から扉をしっかり締め直し、無傷でやり過ごした。', toolTag: 'repair', toolText: 'ガムテープ等で完全に目張りし、完璧に霧を防いだ！' },
-        { title: '迷い込んだ小鳥が通気口で休んでいる', cat: 'シェルター日常', desc: '小さな鳥が羽を休めてから元気に空へ飛び立っていった。', safeText: '生き物の姿に希望を感じ、正気度が回復した！', toolTag: 'light', toolText: '優しい光で見送り、心が温かくなった。' },
-        { title: 'シェルター内の温度調節と衣類整理', cat: 'シェルター日常', desc: '季節の変わり目に合わせて寝床を整える。', safeText: '清潔な寝床を整え、体力が少し回復した。', toolTag: 'cold_resist', toolText: '防寒着を整備し、どんな寒波にも備えられる状態にした！' },
-        { title: '偵察ドローンの通過音', cat: '天候・放射線', desc: '上空を無人の調査ドローンが通過していった。救助の兆しかもしれない。', safeText: '「まだ世界は動いている」と希望が湧いてきた！', toolTag: 'comms', toolText: '無線でドローンの識別信号を受信し、希望が大きく膨らんだ！' },
-        { title: '備蓄缶詰の賞味期限チェック', cat: 'シェルター日常', desc: '古い缶詰から順番に食べるよう並べ替えた。', safeText: '計画的な管理で無駄なく生き延びる準備が整った。', toolTag: 'heat_source', toolText: '温かい食事のイメージが湧き、やる気が満ちてきた！' },
-        { title: '地下通路の落書きアート発見', cat: 'シェルター日常', desc: '以前の避難者が描いた明るい太陽の絵を見つけた。', safeText: '温かい絵に励まされ、心が軽くなった。', toolTag: 'light', toolText: 'ライトで照らすと隠しメッセージも見つかり元気が出た！' },
-        { title: '遠くで聞こえる野生動物の遠吠え', cat: '天候・放射線', desc: '荒野でも命が生き続けている証だ。', safeText: '静かに耳を澄ませ、穏やかに夜を過ごした。', toolTag: 'weapon', toolText: '武器を手元に置いて安心して眠りについた。' },
-        { title: 'シェルター生活の記録日記執筆', cat: 'シェルター日常', desc: '今日までの出来事を頭の中で整理して振り返る。', safeText: '冷静さを保ち、明日への活力を取り戻した。', toolTag: 'comms', toolText: '外部へのメッセージ案をまとめ、希望を繋いだ。' }
-      ];
-
-      let idx = 1;
-      while (events.length < 100) {
-        const s = extraSituations[(idx - 1) % extraSituations.length];
-        const variantNum = Math.ceil(idx / extraSituations.length);
-        events.push({
-          id: `extra_ev_${idx}`,
-          cat: s.cat,
-          title: variantNum > 1 ? `${s.title}（${variantNum}回目）` : s.title,
-          desc: s.desc,
-          choices: [
-            {
-              label: `✨ 装備・道具を活かして積極的に対処する`,
-              reqTag: s.toolTag,
-              run: () => {
-                if (s.reward) grantItem(s.reward);
-                return { text: s.toolText, deltas: { sanity: 10, hp: 4 } };
-              }
-            },
-            {
-              label: `🛡️ 安全第一で無理せず対処する`,
-              run: () => ({ text: s.safeText, deltas: { sanity: 6 } })
+      // Solo Skill Showcase Events (Mushrooms, Water Leak, Ventilation, Medical, Cooking, Combat)
+      {
+        id: 'sh_mushroom_outbreak', cat: 'シェルター日常',
+        title: '湿った壁の隅に謎の「きのこ」が群生している！',
+        desc: '空気の湿気と有機物を栄養にして、見知らぬきのこがびっしり生えている。食料になるのか、それとも猛毒か…？',
+        choices: [
+          {
+            label: '🍄 【菌類・野草鑑定】食用きのこを見極めて安全に採取・食べる！',
+            reqSkill: 'botany',
+            run: () => {
+              grantItem('edible_mushroom');
+              return { text: '図鑑で学んだ知識で無毒で栄養豊富な食用きのこだけを厳選！その場で味わったうえに保存分まで確保した！', deltas: { food: 22, hp: 5, sanity: 12 } };
             }
-          ]
-        });
-        idx++;
+          },
+          {
+            label: '🔥 熱源でよく焼いてから恐る恐る食べてみる',
+            reqTag: 'heat_source',
+            run: () => {
+              if (Math.random() < 0.5) {
+                return { text: '運良く無毒のきのこだった！香ばしい風味で空腹を満たした。', deltas: { food: 18, sanity: 4 } };
+              } else {
+                inflictDebuff('food_poisoning', 2);
+                return { text: '加熱しても消えない毒成分にあたってしまい、「食中毒」になってしまった！', deltas: { food: 10, hp: -6 } };
+              }
+            }
+          },
+          {
+            label: '🧴 アルコール消毒液で胞子ごと綺麗に除菌・除去する',
+            reqAny: ['alcohol_disinfect'],
+            run: () => ({ text: 'カビや胞子の繁殖を食い止め、シェルターの衛生環境を守った。', deltas: { sanity: 5 } })
+          },
+          {
+            label: '🗑️ 危険なので触らずすべて削ぎ落として廃棄する',
+            run: () => ({ text: '無理に食べず廃棄した。知識があれば貴重な食料になったかもしれない…。', deltas: { sanity: -2 } })
+          }
+        ]
+      },
+      {
+        id: 'sh_water_leak', cat: '設備トラブル',
+        title: '水道配管の継ぎ目から水漏れ発生！',
+        desc: '貯水タンクのパイプが緩み、大切な水が床に流れ出している！',
+        choices: [
+          {
+            label: '🛠️ 【応急設備修理】マニュアル通りに完璧に止水・補強！',
+            reqSkill: 'diy_repair',
+            run: () => ({ text: 'DIYマニュアルの知識でパッキンと継ぎ目を自力で完璧に修復した！（アイテム消費なし）', deltas: { sanity: 8 } })
+          },
+          {
+            label: '👷 エンジニアが即座に配管を自動修復',
+            reqCompanion: 'engineer',
+            run: () => ({ text: '一滴も無駄にせず完璧に修理完了！', deltas: { sanity: 6 } })
+          },
+          {
+            label: '🔧 レンチ / ガムテープでしっかり止水する',
+            reqAny: ['wrench', 'duct_tape'],
+            run: () => ({ text: '素早い補修で水漏れを完全に止めた！', deltas: { sanity: 4 } })
+          },
+          {
+            label: '🪣 バケツで受け止める（少し水をロス）',
+            run: () => ({ text: '急いで容器に移し替えたが、いくらか水を失ってしまった。', deltas: { water: -10 } })
+          }
+        ]
+      },
+      {
+        id: 'sh_vent_clog', cat: '設備トラブル',
+        title: '換気フィルターに灰が詰まり息苦しい！',
+        desc: '空気循環が悪くなり、二酸化炭素濃度が上がっている。',
+        choices: [
+          {
+            label: '🛠️ 【応急設備修理】フィルター構造を分解清掃して完全復旧！',
+            reqSkill: 'diy_repair',
+            run: () => ({ text: '自力で吸気ファンを分解清掃し、新品同様の空気循環を取り戻した！', deltas: { sanity: 8 } })
+          },
+          {
+            label: '👷 エンジニアが自動で完全修理＆改良',
+            reqCompanion: 'engineer',
+            run: () => ({ text: '元エンジニアが素早くフィルターを清掃・改良してくれた！', deltas: { sanity: 8 } })
+          },
+          {
+            label: '🔧 レンチ / ガムテープ / 布で清掃・補修',
+            reqAny: ['wrench', 'duct_tape', 'cloth_rag'],
+            run: () => ({ text: '綺麗に清掃して爽やかな空気が戻った！', deltas: { sanity: 5 } })
+          },
+          {
+            label: '😮‍💨 手作業で埃を払ってなんとか凌ぐ',
+            run: () => ({ text: '少し咳き込んだが、なんとか換気機能を回復させた。', deltas: { hp: -6, sanity: -5 } })
+          }
+        ]
+      },
+      {
+        id: 'sh_power_blackout', cat: '設備トラブル',
+        title: '照明が落ち、シェルターが真っ暗に！',
+        desc: 'ブレーカーが落ちたようだ。暗闇の恐怖が押し寄せる。',
+        choices: [
+          {
+            label: '🛠️ 【応急設備修理】配電盤の回路を組み替えて即座に復旧！',
+            reqSkill: 'diy_repair',
+            run: () => ({ text: '暗闇の中でも配線図を思い出してブレーカーを完璧に復旧させた！', deltas: { sanity: 8 } })
+          },
+          {
+            label: '👷 エンジニアが配電盤を即座に自動復旧',
+            reqCompanion: 'engineer',
+            run: () => ({ text: 'プロの技術で一瞬で電源が復旧した！', deltas: { sanity: 8 } })
+          },
+          {
+            label: '🔦 懐中電灯 / 予備電池で照らして復旧',
+            reqAny: ['flashlight', 'spare_batteries'],
+            run: () => ({ text: '明かりがあったおかげでパニックにならずブレーカーを戻せた！', deltas: { sanity: 6 } })
+          },
+          {
+            label: '🧘 目を閉じて深呼吸し、自動復旧を待つ',
+            run: () => { if (state.stats.sanity < 45) inflictDebuff('claustrophobia', 2); return { text: '暗闇に耐えながら時間を過ごし、予備回路の復旧を待った。', deltas: { sanity: -9 } }; }
+          }
+        ]
+      },
+      {
+        id: 'sh_rusty_nail', cat: '設備トラブル',
+        title: '棚の整理中に錆びた金具で手を切った！',
+        desc: '血が滲み、傷口が少しズキズキしている。',
+        choices: [
+          {
+            label: '🩺 【セルフ医療知識】適切な洗浄と圧迫止血で完璧に処置！',
+            reqSkill: 'first_aid_skill',
+            run: () => ({ text: '応急処置の知識で傷口を清潔に保ち、出血も感染も一切起こさずに済んだ！', deltas: { sanity: 4 } })
+          },
+          {
+            label: '🧴 アルコール消毒液 / 包帯で即座に処置',
+            reqAny: ['alcohol_disinfect', 'bandage', 'crafted_med_bandage', 'first_aid_kit'],
+            run: () => ({ text: '素早い消毒と止血で綺麗に治まった！', deltas: { hp: -2 } })
+          },
+          {
+            label: '🩸 布で押さえて止血する',
+            run: () => { inflictDebuff('bleeding', 2); return { text: '血が止まりにくく、「出血」状態になってしまった。包帯で治そう。', deltas: { hp: -6 } }; }
+          }
+        ]
+      },
+      {
+        id: 'sh_moldy_food', cat: '設備トラブル',
+        title: '湿気で一部の食料にカビが生えている…',
+        desc: '捨てるのは惜しいが、食べるとお腹を壊すかもしれない。',
+        choices: [
+          {
+            label: '🍳 【省エネ調理術】傷んだ部分を的確に除き安全に調理！',
+            reqSkill: 'survival_cooking',
+            run: () => ({ text: '調理レシピ集の知恵で安全な部分だけを再調理し、美味しく栄養に変えた！', deltas: { food: 20, sanity: 6 } })
+          },
+          {
+            label: '🔥 熱源でしっかり加熱殺菌してから食べる',
+            reqTag: 'heat_source',
+            run: () => ({ text: 'しっかり加熱したおかげで腹痛もなく栄養を摂取できた！', deltas: { food: 14 } })
+          },
+          {
+            label: '🤢 勿体ないのでそのまま食べてみる',
+            run: () => { inflictDebuff('food_poisoning', 2); return { text: '満腹度は上がったが、やはりお腹を壊して「食中毒」になってしまった！', deltas: { food: 15 } }; }
+          },
+          {
+            label: '🗑️ 潔く廃棄して安全を取る',
+            run: () => ({ text: '体調を崩すよりはマシだと割り切って処分した。', deltas: { food: -6, sanity: -2 } })
+          }
+        ]
+      },
+      {
+        id: 'vis_raider_scout', cat: '来訪者・取引',
+        title: '武装した略奪者の偵察隊が接近！',
+        desc: '「おい、この下に誰か隠れてるぞ！」荒くれ者たちが鉄扉をこじ開けようとしている！',
+        choices: [
+          {
+            label: '🥋 【護身・戦闘技術】死角からの奇襲とトラップで単独撃退！',
+            reqSkill: 'combat_tactics',
+            combat: true, baseDeath: 0.14, deathMsg: '多勢に無勢の乱戦となり、力尽きた。',
+            run: () => { grantItem('calorie_bar'); return { text: '戦闘術教本で学んだ迎撃戦術で見事に略奪者を撃退！敵が落とした食料まで回収した！', deltas: { sanity: 12 } }; }
+          },
+          {
+            label: '🔫 所持武器で迎撃して撃退する',
+            reqTag: 'weapon', combat: true, baseDeath: 0.28, deathMsg: '略奪者の集団に押し切られ、シェルターを奪われて絶命した。',
+            run: () => { grantItem('calorie_bar'); return { text: '激しい攻防の末に略奪者を撃退！逃げる敵が落とした食料も回収した！', deltas: { hp: -6, sanity: 8 } }; }
+          },
+          {
+            label: '🚧 バリケードを押し当てて扉を死守する',
+            reqTag: 'barricade',
+            run: () => ({ text: '強化バリケードがビクともせず、略奪者たちは諦めて立ち去った！', deltas: { sanity: 6 } })
+          },
+          {
+            label: '🤫 物音を一切立てず息を潜めてやり過ごす',
+            run: () => ({ text: '空きシェルターだと思わせることに成功し、足音は遠ざかっていった。', deltas: { sanity: -6 } })
+          }
+        ]
+      },
+      // Remaining 63 Completely Distinct Events (Zero duplicates or numbering!)
+      {
+        id: 'vis_merchant_1', cat: '来訪者・取引',
+        title: 'ガスマスク姿の行商人が扉をノックした',
+        desc: '「珍しい物資を持ってきたぜ。取引するか、それとも腕ずくでいくか？」行商人は腰の武器に手を置いている。',
+        choices: [
+          { label: '🤝 食料を少し渡して水と交換する（満腹-12）', run: () => ({ text: '公正な取引が成立し、新鮮な飲み水を確保した。', deltas: { food: -12, water: 24, sanity: 4 } }) },
+          { label: '🔫 武器や戦闘術で優位に交渉し物資を譲らせる', reqAny: ['survival_knife', 'metal_bat', 'wooden_sword', 'hand_axe', 'crossbow', 'stun_gun', 'shotgun', 'hunting_rifle', 'assault_rifle', 'combat_tactics'], combat: true, baseDeath: 0.22, deathMsg: '行商人の護衛との撃ち合いに敗れ、命を落とした。', run: () => { grantItem('mineral_water'); return { text: '圧倒的な威圧感に押された行商人が水と食料を置いて退散した！', deltas: { food: 18, water: 18 } }; } },
+          { label: '👋 取引せず静かに扉を閉める', run: () => ({ text: '無理な取引は避け、安全を優先した。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'vis_injured_survivor', cat: '来訪者・取引',
+        title: '血を流した避難民が助けを求めている',
+        desc: '「瓦礫で足を切ってしまった…包帯か消毒液を分けてもらえないか…」',
+        choices: [
+          { label: '🩹 包帯・消毒液・救急キットを渡して助ける', reqAny: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'], consumeOne: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'], run: () => { grantItem('retort_curry'); return { text: '避難民は深く感謝し、お礼にとレトルトカレーを譲ってくれた！', deltas: { sanity: 16 } }; } },
+          { label: '🩺 【セルフ医療知識】手持ちの布で応急処置を施してあげる', reqSkill: 'first_aid_skill', run: () => { grantItem('mineral_water'); return { text: 'アイテムを消費せず的確な止血処置を行い、お礼に水をもらった！', deltas: { sanity: 16 } }; } },
+          { label: '💧 水だけ少し分けてあげる（水分-10）', run: () => ({ text: '水を飲んだ避難民は「ありがとう、一生忘れない」と言って去っていった。', deltas: { water: -10, sanity: 10 } }) },
+          { label: '🚪 罠を警戒して扉を開けない', run: () => ({ text: '自分の生き残りを優先し、静かに見送った。', deltas: { sanity: -5 } }) }
+        ]
+      },
+      {
+        id: 'vis_lost_child', cat: '来訪者・取引',
+        title: '迷子の子どもがシェルターの前で泣いている',
+        desc: '家族とはぐれたらしい小さな子どもが扉の前でしゃがみ込んでいる。',
+        choices: [
+          { label: '🍫 チョコレートや羊羹を渡して励ます', reqAny: ['chocolate', 'yokan', 'calorie_bar'], run: () => ({ text: '甘いお菓子で笑顔を取り戻した子どもは、近くの避難団に無事合流できたようだ！', deltas: { sanity: 20 } }) },
+          { label: '🍙 食料を分けてあげる（満腹-10）', run: () => ({ text: 'お腹を満たした子どもは元気にお礼を言って避難所の方へ走っていった。', deltas: { food: -10, sanity: 14 } }) },
+          { label: '👀 周囲に大人が潜んでいないか確認して見守る', run: () => ({ text: 'しばらくすると捜索していた保護者が現れ、子どもを連れて帰っていった。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'vis_military_patrol', cat: '来訪者・取引',
+        title: '防毒マスク姿の巡回部隊が通過中',
+        desc: '正規軍のマークをつけた兵士たちが周辺の生存確認を行っている。',
+        choices: [
+          { label: '📻 無線機・ラジオで応答して生存を報告', reqTag: 'comms', run: () => { grantItem('ors_drink'); return { text: '兵士たちは生存を確認し、補給物資の経口補水液を渡してくれた！', deltas: { food: 15, sanity: 15 } }; } },
+          { label: '🚪 扉を開けて直接挨拶する', combat: true, baseDeath: 0.12, deathMsg: '偽装した武装集団の罠にかかり銃撃を受けた。', run: () => ({ text: '本物の巡回部隊だった！周辺の安全情報を教えてもらった。', deltas: { sanity: 12 } }) },
+          { label: '🤫 静かにやり過ごす', run: () => ({ text: '部隊は異常なしと判断し、次の区画へ移動していった。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'vis_cult_preacher', cat: '来訪者・取引',
+        title: '怪しげな終末教団の勧誘者がやってきた',
+        desc: '「選ばれた者よ、地上の聖なる光を受け入れよ！」と奇妙な仮面をつけた男が叫んでいる。',
+        choices: [
+          { label: '🔫 武器を見せて即座に立ち去らせる', reqTag: 'weapon', run: () => ({ text: '武器を見た男は慌てて逃げ去った。煩わしい騒音が消えた。', deltas: { sanity: 6 } }) },
+          { label: '🤫 無視して耳を塞ぐ', run: () => ({ text: '数十分ほど演説したあと、男は諦めて去っていった。', deltas: { sanity: -4 } }) }
+        ]
+      },
+      {
+        id: 'vis_water_peddler', cat: '来訪者・取引',
+        title: '水売り商人の訪問',
+        desc: '「綺麗な水が欲しいか？余ってる食料と交換しようぜ」',
+        choices: [
+          { label: '🍖 満腹度15と引き換えに水分30を得る', run: () => ({ text: 'たっぷりの飲料水と交換できた！', deltas: { food: -15, water: 30 } }) },
+          { label: '👋 今は足りていると断る', run: () => ({ text: '丁重に断って扉を閉めた。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'vis_food_peddler', cat: '来訪者・取引',
+        title: '缶詰コレクターの行商人',
+        desc: '「喉がカラカラだ…水と引き換えに高級缶詰をやるよ！」',
+        choices: [
+          { label: '💧 水分15と引き換えに満腹度30を得る', run: () => ({ text: '栄養たっぷりの缶詰を手に入れた！', deltas: { water: -15, food: 30 } }) },
+          { label: '👋 水は貴重なので断る', run: () => ({ text: '水を温存する判断をした。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'vis_night_thief', cat: '来訪者・取引',
+        title: '深夜、換気口から物資を盗もうとする手が！',
+        desc: '暗闇の中で誰かが細い棒を使って物資を引き寄せようとしている！',
+        choices: [
+          { label: '🔪 武器や戦闘術で棒を叩き折って撃退する', reqAny: ['survival_knife', 'metal_bat', 'wooden_sword', 'hand_axe', 'crossbow', 'stun_gun', 'shotgun', 'hunting_rifle', 'assault_rifle', 'combat_tactics'], run: () => ({ text: '窃盗犯は悲鳴を上げて逃げ去った！被害ゼロ！', deltas: { sanity: 6 } }) },
+          { label: '🔦 懐中電灯で照らして大声を出す', reqTag: 'light', run: () => ({ text: '強い光に驚いた侵入者は一目散に逃げ出した！', deltas: { sanity: 5 } }) },
+          { label: '📦 急いで物資を奥へ引っ込める', run: () => ({ text: '少し食料を引っ掛けられたが、大事には至らなかった。', deltas: { food: -6 } }) }
+        ]
+      },
+      {
+        id: 'vis_old_friend', cat: '来訪者・取引',
+        title: '扉越しに聞こえる懐かしい声',
+        desc: '重厚な鉄扉の向こうから聞き覚えのある声がする。「おい、生きてるか！？俺だ！」',
+        choices: [
+          { label: '🚪 慎重に確認してから少し語り合う', run: () => ({ text: '昔の思い出話に花を咲かせ、孤独感が大きく和らいだ！', deltas: { sanity: 18 } }) },
+          { label: '🤫 幻聴かもしれないと警戒して様子を見る', run: () => ({ text: '扉越しにエールを送り合い、気持ちを落ち着かせた。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'vis_scientist', cat: '来訪者・取引',
+        title: '放射線測定を行う研究者の訪問',
+        desc: '「この区画のデータを記録させてくれ。お礼にヨウ素剤を渡そう」',
+        choices: [
+          { label: '☢️ 測定に協力してヨウ素剤をもらう', run: () => { grantItem('iodine'); return { text: '測定データを共有し、貴重なヨウ素剤を受け取った！', deltas: { sanity: 8 } }; } },
+          { label: '👋 接触を避けて見送る', run: () => ({ text: '研究者は記録を終えて次の場所へ向かった。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'vis_desperate_gang', cat: '来訪者・取引',
+        title: '強盗団からの脅迫メッセージ',
+        desc: '「明日までに食料を差し出さなければ扉を爆破する」と書かれた紙が差し込まれた。',
+        choices: [
+          { label: '🔫 武器を構えて威嚇・迎え撃つ姿勢を見せる', reqTag: 'weapon', combat: true, baseDeath: 0.25, deathMsg: '強盗団との激しい銃撃戦の末に力尽きた。', run: () => ({ text: '強力な武装を見て強盗団は割に合わないと判断し撤退した！', deltas: { sanity: 12 } }) },
+          { label: '🍞 わずかな食料を外に置いて納得させる（満腹-15）', run: () => ({ text: '食料を受け取った連中は満足して立ち去った。命が一番だ。', deltas: { food: -15, sanity: -4 } }) },
+          { label: '🤫 完全に無視して奥の部屋に隠れる', run: () => ({ text: 'ただのハッタリだったようで、翌日になっても何も起きなかった。', deltas: { sanity: -6 } }) }
+        ]
+      },
+      {
+        id: 'vis_courier', cat: '来訪者・取引',
+        title: '古い避難所宛ての小包を発見',
+        desc: '入口の郵便受けに「旧避難所宛て」と書かれた防水小包が置かれていた。',
+        choices: [
+          { label: '📦 小包を開けて中身を確認する', run: () => { grantItem('paperback_book'); return { text: '中には長編文庫本と乾パンが入っていた！', deltas: { food: 10, sanity: 10 } }; } },
+          { label: '👀 慎重に確認してから受け取る', run: () => ({ text: '安全な日用品と食料を確認して受け取った。', deltas: { food: 10, sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'vis_musician', cat: '来訪者・取引',
+        title: 'ギターを背負った旅の吟遊詩人',
+        desc: '「一曲歌わせてくれよ。心が軽くなるぜ」',
+        choices: [
+          { label: '🎶 扉越しに演奏を聴く', run: () => ({ text: '美しいメロディが地下空間に響き、正気度が大きく回復した！', deltas: { sanity: 18 } }) },
+          { label: '🤫 静かにしてほしいと合図する', run: () => ({ text: '詩人は軽く会釈して歩き去った。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'vis_black_market', cat: '来訪者・取引',
+        title: '闇市の武器ブローカー',
+        desc: '「いい武器があるぜ。危険な交渉に挑む度胸はあるか？」',
+        choices: [
+          { label: '🪓 強気の交渉に挑み手斧（Tier 2）を入手', combat: true, baseDeath: 0.22, deathMsg: '交渉が決裂しブローカーの護衛に襲われた。', run: () => { grantItem('hand_axe'); return { text: 'タフな交渉を制してサバイバル手斧を手に入れた！', deltas: { hp: -8, sanity: 8 } }; } },
+          { label: '👋 危険な取引は断る', run: () => ({ text: 'リスクを避けて見送った。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'sh_rat_attack', cat: '設備トラブル',
+        title: 'ネズミの群れが食料庫を狙っている！',
+        desc: '暗がりから無数のネズミが現れ、備蓄食料をかじろうとしている！',
+        choices: [
+          { label: '🐈 黒猫が俊敏にネズミを追い払った！', reqCompanion: 'cat', run: () => ({ text: '黒猫の大活躍でネズミは一匹残らず逃げ出した！食料被害ゼロ！', deltas: { sanity: 10 } }) },
+          { label: '🔪 武器で追い払う', reqTag: 'weapon', run: () => ({ text: 'ネズミを撃退し、食料を守り抜いた！', deltas: { sanity: 4 } }) },
+          { label: '🐭 追い払うのに手間取り少し食料をかじられた', run: () => ({ text: 'なんとか追い出したが、食料を少し減らされてしまった。', deltas: { food: -10, sanity: -4 } }) }
+        ]
+      },
+      {
+        id: 'sh_cabin_fever', cat: 'シェルター日常',
+        title: '終わりの見えない地下生活に強い閉塞感',
+        desc: 'コンクリートに囲まれた狭い空間に、心が押し潰されそうだ。',
+        choices: [
+          { label: '🎧 携帯音楽プレイヤー / 文庫本 / トランプで気分転換', reqAny: ['music_player', 'paperback_book', 'playing_cards'], run: () => ({ text: '娯楽のおかげで心が軽くなり、前向きな気持ちを取り戻した！', deltas: { sanity: 18 } }) },
+          { label: '🐾 ペットや仲間と触れ合って心を落ち着かせる', reqAnyComp: true, run: () => ({ text: '一人じゃないという安心感が絶望感を吹き飛ばした！', deltas: { sanity: 16 } }) },
+          { label: '🛌 横になって静かに瞑想する', run: () => { if (state.stats.sanity < 40) inflictDebuff('claustrophobia', 2); return { text: 'ゆっくり呼吸を整えてやり過ごした。', deltas: { sanity: -6 } }; } }
+        ]
+      },
+      {
+        id: 'sh_nightmare', cat: 'シェルター日常',
+        title: '地上崩壊の悪夢を見て飛び起きた',
+        desc: '冷や汗が止まらず、心臓が激しく脈打っている。',
+        choices: [
+          { label: '☕ 缶コーヒーや緑茶で一息つく', reqAny: ['canned_coffee', 'green_tea'], run: () => ({ text: '飲み物で喉を潤し、気持ちを落ち着かせた。', deltas: { sanity: 10 } }) },
+          { label: '🐾 ペットや仲間が寄り添ってくれた', reqAnyComp: true, run: () => ({ text: '温もりを感じてすぐに安心できた。', deltas: { sanity: 12 } }) },
+          { label: '😮‍💨 顔を洗って深呼吸する', run: () => ({ text: 'ただの夢だと自分に言い聞かせた。', deltas: { sanity: -6 } }) }
+        ]
+      },
+      {
+        id: 'sh_radio_music', cat: 'シェルター日常',
+        title: 'ラジオから懐かしい音楽放送が流れてきた！',
+        desc: '遠くの生存者局がレコードを流しているようだ。',
+        choices: [
+          { label: '📻 ラジオ / 無線機で放送を楽しむ', reqTag: 'comms', run: () => ({ text: '音楽に聴き入り、正気度が大きく回復した！', deltas: { sanity: 18 } }) },
+          { label: '🎶 壁越しに漏れるリズムに合わせて鼻歌を歌う', run: () => ({ text: '少しだけ明るい気分になれた。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'sh_hidden_note', cat: 'シェルター日常',
+        title: 'ベッドの裏から前任者のメモを発見',
+        desc: '「希望を捨てるな。100日耐え抜けば必ず救助隊が来る」と書かれている。',
+        choices: [
+          { label: '📝 メモを読み返して決意を新たにする', run: () => ({ text: '先人の言葉に勇気づけられた！', deltas: { sanity: 14 } }) },
+          { label: '🔍 裏側に書かれた備蓄のヒントも読む', run: () => ({ text: '隙間に挟まっていた乾パンを見つけた！', deltas: { food: 10, sanity: 8 } }) }
+        ]
+      },
+      {
+        id: 'sh_cockroach_swarm', cat: '設備トラブル',
+        title: '排水溝から大量の害虫が発生！',
+        desc: '衛生的にも精神的にも非常に不快な状況だ。',
+        choices: [
+          { label: '🐈 黒猫がすべて退治してくれた！', reqCompanion: 'cat', run: () => ({ text: '黒猫ハンターの大活躍で一瞬で片付いた！', deltas: { sanity: 8 } }) },
+          { label: '🧴 アルコール消毒液で一掃する', reqAny: ['alcohol_disinfect'], run: () => ({ text: '消毒と掃除で清潔さを取り戻した！', deltas: { sanity: 5 } }) },
+          { label: '🧹 ほうきで掃き出して換気する', run: () => ({ text: 'なんとか追い出したが、かなり疲れた。', deltas: { sanity: -7 } }) }
+        ]
+      },
+      {
+        id: 'sh_condensation', cat: 'シェルター日常',
+        title: '冷えた金属壁に大量の結露が発生',
+        desc: 'うまく集めれば貴重な飲み水の足しになりそうだ。',
+        choices: [
+          { label: '🚰 浄水器 / 浄水剤でろ過して飲料水にする', reqTag: 'purifier', run: () => ({ text: '結露水を綺麗にろ過して水分を大きく補給した！', deltas: { water: 22 } }) },
+          { label: '🔥 熱源で煮沸してから飲む', reqTag: 'heat_source', run: () => ({ text: '煮沸消毒して安全に水分を補給した！', deltas: { water: 16 } }) },
+          { label: '🧣 布で拭き取って湿気対策をする', run: () => ({ text: 'シェルター内が快適になり正気が少し落ち着いた。', deltas: { sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'wx_black_rain', cat: '天候・放射線',
+        title: '地上で強酸性の「黒い雨」が降り始めた',
+        desc: '放射能を含んだ黒い雨だが、うまく集めて浄化できれば水不足解消のチャンスにもなる。',
+        choices: [
+          { label: '🚰 浄水器 / 浄水剤で雨水を完璧にろ過する', reqTag: 'purifier', run: () => { grantItem('crafted_clean_water'); return { text: '黒い雨から不純物を完全除去し、綺麗な飲み水を確保した！', deltas: { water: 28, sanity: 6 } }; } },
+          { label: '😷 防護服を着て雨水のタンク回収に向かう', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで被曝せず雨水を確保できた！', deltas: { water: 22 } }) },
+          { label: '🛡️ シェルター内で雨が止むまで待機する', run: () => ({ text: '安全第一でやり過ごし、被曝を完全に防いだ。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'wx_rad_storm', cat: '天候・放射線',
+        title: '高濃度放射線嵐が地域一帯を通過中！',
+        desc: 'ガイガー警報が鳴り響いている。換気弁を閉じてやり過ごす必要がある。',
+        choices: [
+          { label: '😷 防護服・マスクまたはヨウ素剤で完全防御', reqAny: ['hazmat_suit', 'iodine'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 8 } }) },
+          { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、被曝を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
+          { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { inflictDebuff('radiation', 2); return { text: '隙間から入り込んだ微量の放射線で「放射線症」になってしまった…。ヨウ素剤で治療しよう。', deltas: { hp: -5 } }; } }
+        ]
+      },
+      {
+        id: 'wx_cold_wave', cat: '天候・放射線',
+        title: '核の冬による猛烈な寒波到来！',
+        desc: 'シェルター内の気温が急降下し、指先が凍えそうだ。',
+        choices: [
+          { label: '🧥 極寒用防寒着を着込む', reqTag: 'cold_resist', run: () => ({ text: '防寒着が体温をしっかり守り、快適に過ごせた！', deltas: { sanity: 8 } }) },
+          { label: '🔥 熱源で暖を取る', reqTag: 'heat_source', run: () => ({ text: '温かい空気で体の芯までポカポカになった！', deltas: { hp: 6, sanity: 8 } }) },
+          { label: '🛌 毛布にくるまってじっと耐える', run: () => ({ text: '寒さで体力を少し消耗したが、無事に朝を迎えた。', deltas: { hp: -8, food: -5 } }) }
+        ]
+      },
+      {
+        id: 'wx_heat_wave', cat: '天候・放射線',
+        title: '異常気象による地上の猛暑波',
+        desc: '地熱が伝わりシェルター内が蒸し暑くなっている。発汗が激しい。',
+        choices: [
+          { label: '⚡ スポーツドリンク / 経口補水液で電解質補給', reqAny: ['sports_drink', 'ors_drink'], run: () => ({ text: '熱中症を完全に防ぎ、爽快に過ごせた！', deltas: { water: 12, sanity: 6 } }) },
+          { label: '💧 こまめに水を飲んで体温を下げる', run: () => ({ text: '少し水を多めに消費したが体調は万全だ。', deltas: { water: -8 } }) }
+        ]
+      },
+      {
+        id: 'wx_aftershock', cat: '天候・放射線',
+        title: '大きな余震が発生！天井から小石が落下！',
+        desc: 'ゴゴゴゴッという地鳴りと共にシェルターが大きく揺れた！',
+        choices: [
+          { label: '🚧 バリケード・エンジニア補強・修理スキル済みの安全区画へ退避', reqAny: ['barricade', 'engineer', 'wrench', 'diy_repair'], run: () => ({ text: '頑丈な補強のおかげで被害ゼロで乗り切った！', deltas: { sanity: 6 } }) },
+          { label: '🛌 頑丈なテーブルの下に潜り込んで頭を守る', run: () => ({ text: '落下物をやり過ごし、無傷で揺れが収まるのを待った。', deltas: { sanity: -4 } }) }
+        ]
+      },
+      {
+        id: 'wx_flood_warning', cat: '天候・放射線',
+        title: '集中豪雨により地下通路が冠水！',
+        desc: '扉の下の隙間から泥水が少しずつ染み込んできた！',
+        choices: [
+          { label: '🧻 ガムテープ・エンジニア技術・応急設備修理で防水シール', reqAny: ['duct_tape', 'cloth_rag', 'engineer', 'diy_repair'], run: () => ({ text: '浸水を完全に食い止め、床をドライに保った！', deltas: { sanity: 6 } }) },
+          { label: '🪣 必死に水を掻き出して排水溝へ流す', run: () => ({ text: '重労働で少し疲れたが、浸水被害を防ぎ切った。', deltas: { hp: -6, sanity: -3 } }) }
+        ]
+      },
+      {
+        id: 'wx_clear_sky', cat: '天候・放射線',
+        title: '久しぶりに放射線量が極めて低い晴天の日',
+        desc: '空気も澄んでおり、安全な範囲で外の光を浴びられる絶好の機会だ。',
+        choices: [
+          { label: '☀️ 入口付近で新鮮な空気と日光を少し浴びる', run: () => ({ text: '太陽の光が心にエネルギーを与え、正気度が大きく回復した！', deltas: { hp: 8, sanity: 20 } }) },
+          { label: '🛡️ 慎重派を貫きシェルター内で読書や休養', run: () => ({ text: '穏やかな一日を安全に過ごした。', deltas: { hp: 5, sanity: 8 } }) }
+        ]
+      },
+      {
+        id: 'wx_aurora', cat: '天候・放射線',
+        title: '夜空に幻想的な赤と緑のオーロラが出現',
+        desc: '監視スコープ越しに、荒廃した空を彩る美しい光が見える。',
+        choices: [
+          { label: '✨ 美しい光景を眺めて心を癒やす', run: () => ({ text: '神秘的な光景に感動し、正気度が大きく回復した！', deltas: { sanity: 22 } }) },
+          { label: '🛌 明日への英気を養うため早めに眠る', run: () => ({ text: 'ぐっすり眠って体力が回復した。', deltas: { hp: 8, sanity: 10 } }) }
+        ]
+      },
+      // 46 More Completely Unique, Natural Events (Zero duplicates!)
+      {
+        id: 'ev_uniq_01', cat: '設備トラブル',
+        title: '換気扇の駆動ベルトが緩み異音が鳴り響く',
+        desc: '金属が擦れる不快な音がシェルター内に反響している。',
+        choices: [
+          { label: '🛠️ 工具または応急設備修理スキルでベルトを調整する', reqAny: ['wrench', 'craft_parts', 'diy_repair', 'engineer'], run: () => ({ text: '見事に異音を止め、換気効率までアップした！', deltas: { sanity: 8 } }) },
+          { label: '🧣 布を挟んで振動を抑え、無理せず対処する', run: () => ({ text: '応急処置で異音を和らげ、静かな環境を取り戻した。', deltas: { sanity: 3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_02', cat: 'シェルター日常',
+        title: '旧住民が残した古いラジオドラマの磁気テープ',
+        desc: '棚の引き出しから懐かしい音声ドラマのカセットテープが見つかった。',
+        choices: [
+          { label: '🔋 予備電池で再生機を動かし物語に耳を傾ける', reqTag: 'power', run: () => ({ text: '懐かしい声と物語に癒やされ、心が大きく軽くなった！', deltas: { sanity: 15 } }) },
+          { label: '📖 ジャケットのあらすじを読んで想像を楽しむ', run: () => ({ text: '穏やかな気持ちで休憩し、ストレスを和らげた。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_03', cat: '天候・放射線',
+        title: '金属を腐食させる濃密な酸性霧が接近',
+        desc: '監視モニターの外が黄色い霧に包まれている。扉のパッキンを確認しよう。',
+        choices: [
+          { label: '🧻 ガムテープや応急設備修理スキルで扉の隙間を完全密閉', reqAny: ['duct_tape', 'diy_repair', 'engineer'], run: () => ({ text: '完璧な目張りで酸性霧の侵入を一切許さなかった！', deltas: { sanity: 7 } }) },
+          { label: '🚪 内側からロックを締め直し静かに待機する', run: () => ({ text: '無事に霧が晴れるまで耐え抜いた。', deltas: { sanity: 2 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_04', cat: 'シェルター日常',
+        title: '通気口の格子に迷い込んだ小さな野鳥',
+        desc: '羽を休めていた小鳥が、こちらを見てチチッと鳴いている。',
+        choices: [
+          { label: '💧 水滴を少し分けて見送る', run: () => ({ text: '小鳥は元気に空へ飛び立っていった。生き物の姿に希望を感じた！', deltas: { sanity: 14 } }) },
+          { label: '🤫 驚かせないよう静かに見守る', run: () => ({ text: '心が温かくなり、正気度が回復した。', deltas: { sanity: 9 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_05', cat: '天候・放射線',
+        title: '上空を通過する無人偵察ドローンのプロペラ音',
+        desc: '規則正しいモーター音が頭上を通過していく。どこかの組織が生き残っている証拠だ。',
+        choices: [
+          { label: '📻 無線機・ラジオでドローンの識別信号を受信する', reqTag: 'comms', run: () => ({ text: '救助ネットワークの定期巡回信号を確認！希望が大きく膨らんだ！', deltas: { sanity: 18 } }) },
+          { label: '✨ 「まだ世界は終わっていない」と希望を胸に刻む', run: () => ({ text: '前向きな気持ちを取り戻した。', deltas: { sanity: 9 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_06', cat: 'シェルター日常',
+        title: '備蓄棚の賞味期限チェックと在庫整理',
+        desc: '長期戦に備えて、古い食料から順番に消費できるよう並べ替えよう。',
+        choices: [
+          { label: '🍳 【省エネ調理術】端材を組み合わせて無駄のない献立計画を立てる', reqSkill: 'survival_cooking', run: () => ({ text: '完璧なローリングストック計画が完成し、食料管理の不安が消えた！', deltas: { sanity: 12 } }) },
+          { label: '📋 丁寧にリストアップして整理整頓する', run: () => ({ text: '棚がすっきり片付き、気分も前向きになった。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_07', cat: 'シェルター日常',
+        title: '地下通路のコンクリート壁に描かれた太陽の壁画',
+        desc: '以前の避難者がチョークで描いた鮮やかな太陽とひまわりの絵を見つけた。',
+        choices: [
+          { label: '🔦 ライトで照らして壁画のメッセージを読む', reqTag: 'light', run: () => ({ text: '「明日は必ず来る」という言葉に励まされ、心が強く癒やされた！', deltas: { sanity: 14 } }) },
+          { label: '☀️ 温かい絵を眺めて深呼吸する', run: () => ({ text: '殺風景な地下室に温もりを感じた。', deltas: { sanity: 8 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_08', cat: '天候・放射線',
+        title: '夜の静寂に響く荒野の狼たちの遠吠え',
+        desc: '地上の森から力強い遠吠えが聞こえてくる。過酷な環境でも生命は息づいている。',
+        choices: [
+          { label: '🔫 武器を手元に置いて入口の安全を確認する', reqTag: 'weapon', run: () => ({ text: '万全の備えを確認し、安心して深い眠りについた。', deltas: { hp: 5, sanity: 8 } }) },
+          { label: '🌙 静かに耳を澄ませながら穏やかに夜を過ごす', run: () => ({ text: '自然の生命力に勇気づけられた。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_09', cat: 'シェルター日常',
+        title: '地下生活の記録と生存戦略の振り返り',
+        desc: 'これまでの出来事を頭の中で整理し、今後の備蓄と探索の方針を練る。',
+        choices: [
+          { label: '📙 【廃墟探索術】周辺マップの危険区域と補給ポイントを整理する', reqSkill: 'scavenging', run: () => ({ text: '頭脳が研ぎ澄まされ、次の探索に向けた完璧な作戦が立った！', deltas: { sanity: 12 } }) },
+          { label: '🧘 冷静に呼吸を整えて明日への活力を養う', run: () => ({ text: '落ち着いた時間を過ごし、正気度が回復した。', deltas: { sanity: 7 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_10', cat: 'シェルター日常',
+        title: '棚の隙間から見つけた未開封の学習書',
+        desc: '掃除をしていたら、スチール棚の奥にビニールで保護された本が挟まっていた！',
+        choices: [
+          {
+            label: '📚 埃を払ってありがたく保管庫に加える',
+            run: () => {
+              const books = ['book_botany', 'book_diy', 'book_medical', 'book_combat', 'book_scavenge', 'book_cooking'];
+              const unlearned = books.filter(b => {
+                const it = ITEMS_DB.find(x => x.id === b);
+                return it && !state.skills.includes(it.grantsSkill);
+              });
+              const pick = unlearned.length > 0 ? unlearned[Math.floor(Math.random() * unlearned.length)] : books[Math.floor(Math.random() * books.length)];
+              grantItem(pick);
+              return { text: 'なんと実践的なサバイバル学習本だった！物資タブから読むことで専門スキルを習得できる！', deltas: { sanity: 12 } };
+            }
+          }
+        ]
+      },
+      {
+        id: 'ev_uniq_11', cat: '設備トラブル',
+        title: '給水タンクのバルブが錆びついて固着！',
+        desc: '飲み水を出そうとしたが、メインバルブが動かなくなっている。',
+        choices: [
+          { label: '🛠️ レンチまたは応急設備修理スキルで分解・注油する', reqAny: ['wrench', 'diy_repair', 'engineer'], run: () => ({ text: 'バルブが滑らかに回るようになり、新鮮な水を確保できた！', deltas: { water: 10, sanity: 6 } }) },
+          { label: '💪 力を込めて強引に回す', run: () => ({ text: 'なんとか開いたが、手のひらを少し擦りむいた。', deltas: { hp: -4, water: 6 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_12', cat: '来訪者・取引',
+        title: '扉の下から差し込まれた謎の交換メモ',
+        desc: '「薬が欲しい。代わりに保存食を置いていく」と書かれている。',
+        choices: [
+          { label: '🩹 滅菌包帯や胃腸薬を1つ渡して缶詰と交換する', reqAny: ['bandage', 'stomach_med'], consumeOne: ['bandage', 'stomach_med'], run: () => { grantItem('mackerel_can'); return { text: '扉の向こうからサバ味噌煮缶が差し入れられた！無言の信頼関係が成立した。', deltas: { sanity: 10 } }; } },
+          { label: '🤫 罠を警戒して反応しないでおく', run: () => ({ text: '慎重に行動し、手持ちの薬を温存した。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_13', cat: 'シェルター日常',
+        title: '筋力維持のための自重トレーニング',
+        desc: '狭い空間でも体力を落とさないよう、腕立て伏せとスクワットを行う。',
+        choices: [
+          { label: '🥋 【護身・戦闘技術】実戦を想定した体幹・格闘トレーニングを実践', reqSkill: 'combat_tactics', run: () => ({ text: '全身の筋肉が引き締まり、体力と自信が大きく向上した！', deltas: { hp: 10, food: -4, sanity: 10 } }) },
+          { label: '🏃 無理のない範囲でストレッチと体操をする', run: () => ({ text: '適度な運動で血行が良くなり、気分がスッキリした。', deltas: { hp: 5, sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_14', cat: '天候・放射線',
+        title: '地上で発生した大規模な砂塵嵐',
+        desc: '細かい砂埃が通気口から入り込み、床がザラザラしている。',
+        choices: [
+          { label: '🧣 布切れと水で丁寧に拭き掃除する', reqAny: ['cloth_rag'], run: () => ({ text: 'ピカピカになった床を見て心までスッキリした！', deltas: { sanity: 8 } }) },
+          { label: '😷 防護マスクで喉を守りながら砂が収まるのを待つ', reqTag: 'rad_resist', run: () => ({ text: '完璧に防塵して快適に過ごした。', deltas: { sanity: 5 } }) },
+          { label: '😮‍💨 砂埃が落ち着くまで静かに待つ', run: () => ({ text: '少し喉がイガイガするが大事には至らなかった。', deltas: { water: -4, sanity: -3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_15', cat: 'シェルター日常',
+        title: '天井裏でカサカサと動く小動物の気配',
+        desc: '断熱材の隙間を何かが移動している音が聞こえる。',
+        choices: [
+          { label: '🐹 フェレットが天井裏へ潜り込み、隠されていた電池を発見！', reqCompanion: 'small_animal', run: () => { grantItem('spare_batteries'); return { text: 'フェレットが狭いダクトから予備電池パックをくわえて戻ってきた！', deltas: { sanity: 12 } }; } },
+          { label: '🍄 【菌類・野草鑑定】動物の通り道から食べられる木の実の貯蔵庫を発見', reqSkill: 'botany', run: () => { grantItem('mixed_nuts'); return { text: 'リスの貯蔵穴から新鮮なナッツ類を少し分けてもらった！', deltas: { sanity: 10 } }; } },
+          { label: '🤫 静かにしていればそのうち出ていくだろう', run: () => ({ text: 'しばらくすると物音は遠ざかっていった。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_16', cat: '来訪者・取引',
+        title: '傷ついた伝書鳩が通気塔に舞い降りた',
+        desc: '足環をつけた白い鳩が羽を痛めてうずくまっていた。',
+        choices: [
+          { label: '🩺 【セルフ医療知識】副木と布で翼を優しく固定して手当する', reqSkill: 'first_aid_skill', run: () => ({ text: '元気を取り戻した鳩は空へ飛び立ち、足環のメッセージから希望を得た！', deltas: { sanity: 18 } }) },
+          { label: '💧 水と少しの食料を与えて休ませる', run: () => ({ text: '一晩休んだ鳩は元気に飛び立っていった。心が温まった。', deltas: { food: -4, water: -4, sanity: 12 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_17', cat: '設備トラブル',
+        title: 'シェルター扉のゴムパッキンが劣化して隙間風',
+        desc: '冷たい外気が少しずつ入り込み、室温が下がっている。',
+        choices: [
+          { label: '🛠️ ガムテープまたは応急設備修理スキルで気密性を完全復元', reqAny: ['duct_tape', 'diy_repair', 'engineer'], run: () => ({ text: '完璧な断熱・気密処理で快適な室温を取り戻した！', deltas: { sanity: 7 } }) },
+          { label: '🧥 防寒着を羽織ってやり過ごす', reqTag: 'cold_resist', run: () => ({ text: '防寒着のおかげで寒さを一切感じずに過ごせた。', deltas: { sanity: 5 } }) },
+          { label: '🛌 毛布を重ねて体温を保つ', run: () => ({ text: '少し肌寒かったが問題なく眠れた。', deltas: { hp: -3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_18', cat: 'シェルター日常',
+        title: '古い非常用カレンダーの日付確認',
+        desc: '壁に掛けられたカレンダーに印をつけ、今日までの軌跡を確かめる。',
+        choices: [
+          { label: '📅 一日一歩、確実に生き延びている自分を褒める', run: () => ({ text: '精神的な安定を取り戻し、明日への気力が湧いてきた！', deltas: { sanity: 10 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_19', cat: '天候・放射線',
+        title: '遠くで雷鳴が轟き、激しい夕立が降る音',
+        desc: '鉄扉越しに大粒の雨が地面を叩く音が聞こえる。',
+        choices: [
+          { label: '🚰 浄水器を使って雨水を安全な飲料水に変換する', reqTag: 'purifier', run: () => { grantItem('crafted_clean_water'); return { text: 'ろ過装置を通して綺麗な飲料水を一本分確保した！', deltas: { water: 15, sanity: 6 } }; } },
+          { label: '🌧️ 雨音をBGMにしながらゆっくり休息する', run: () => ({ text: '心地よい雨音でリラックスし、正気度が回復した。', deltas: { sanity: 10 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_20', cat: '来訪者・取引',
+        title: '物資交換を求める旅の薬売り',
+        desc: '「食料を少し分けてくれれば、胃腸薬を譲るよ」',
+        choices: [
+          { label: '🍙 満腹度12と引き換えに総合胃腸薬を入手する', run: () => { grantItem('stomach_med'); return { text: 'いざという時に役立つ総合胃腸薬を手に入れた！', deltas: { food: -12, sanity: 5 } }; } },
+          { label: '👋 今は食料を温存したいと断る', run: () => ({ text: '丁重に断って見送った。', deltas: {} }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_21', cat: 'シェルター日常',
+        title: '地下貯蔵庫の隅で見つけた野草の根茎',
+        desc: '通気口の土の隙間に、たくましく育った野草の株が生えている。',
+        choices: [
+          { label: '🍄 【菌類・野草鑑定】食べられる薬草・山菜として収穫する！', reqSkill: 'botany', run: () => ({ text: '栄養価の高い野草を見分け、美味しく調理して体力と満腹度を回復した！', deltas: { food: 18, hp: 8, sanity: 8 } }) },
+          { label: '🌱 観葉植物としてそのまま眺めて癒やされる', run: () => ({ text: '緑の葉が荒んだ心を少し癒やしてくれた。', deltas: { sanity: 8 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_22', cat: '設備トラブル',
+        title: '排水ポンプの逆流防止弁に泥が詰まった',
+        desc: '排水の流れが悪くなり、嫌な臭いが上がってきている。',
+        choices: [
+          { label: '🛠️ レンチまたは応急設備修理スキルで分解洗浄する', reqAny: ['wrench', 'diy_repair', 'engineer'], run: () => ({ text: '詰まりを完全に解消し、清潔で快適な環境を取り戻した！', deltas: { sanity: 7 } }) },
+          { label: '🧹 棒で突いてなんとか泥を押し流す', run: () => ({ text: '時間はかかったが排水が流れるようになった。', deltas: { sanity: -3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_23', cat: '来訪者・取引',
+        title: '偵察中のスカウト同士の無線傍受',
+        desc: '近くの商業区画にまだ物資が残っているという会話が聞こえた。',
+        choices: [
+          { label: '📻 無線機・ラジオで正確な座標メモを取る', reqTag: 'comms', run: () => ({ text: '有益な探索情報を手に入れ、気分が高揚した！', deltas: { sanity: 12 } }) },
+          { label: '📝 聞こえた方角を記憶しておく', run: () => ({ text: '次の探索の参考になりそうだ。', deltas: { sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_24', cat: 'シェルター日常',
+        title: '保存食のアレンジ調理に挑戦',
+        desc: '単調な食事に変化をつけて、気分転換を図りたい。',
+        choices: [
+          { label: '🍳 【省エネ調理術】手持ちの食材を絶妙に組み合わせて絶品料理を作る', reqSkill: 'survival_cooking', run: () => ({ text: '驚くほど美味しいアレンジ料理が完成し、心もお腹も大満足！', deltas: { food: 16, sanity: 16 } }) },
+          { label: '🔥 熱源で温めて美味しい食事を楽しむ', reqTag: 'heat_source', run: () => ({ text: '温かい食事はやはり心が安らぐ。', deltas: { food: 10, sanity: 10 } }) },
+          { label: '🍘 普段通りの食事でしっかり栄養を摂る', run: () => ({ text: '規則正しい食事で体調を維持した。', deltas: { sanity: 4 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_25', cat: '天候・放射線',
+        title: 'ガイガーカウンターの数値が急上昇！',
+        desc: '地上を放射性物質を含んだ気流が通過しているようだ。',
+        choices: [
+          { label: '😷 防護服・マスクで完全防御する', reqTag: 'rad_resist', run: () => ({ text: '防護装備のおかげで一切の不安なくやり過ごせた！', deltas: { sanity: 6 } }) },
+          { label: '🛠️ 換気ダンパーを密閉して外気を完全遮断する', reqAny: ['diy_repair', 'engineer', 'duct_tape'], run: () => ({ text: '吸気口を素早く密閉し、室内線量をゼロに保った！', deltas: { sanity: 5 } }) },
+          { label: '🧎 数値が下がるまで安静にして待つ', run: () => ({ text: '数時間後には数値が平常値に戻り、ほっと胸を撫で下ろした。', deltas: { sanity: -4 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_26', cat: 'シェルター日常',
+        title: '古びたトランプのひとり遊び（ソリティア）',
+        desc: '静かな夜、テーブルにカードを並べて集中する時間を作る。',
+        choices: [
+          { label: '🃏 トランプでじっくり遊んで気分転換する', reqAny: ['playing_cards'], run: () => ({ text: '見事にクリアできて達成感とリラックスを得た！', deltas: { sanity: 14 } }) },
+          { label: '🧠 頭の中でチェスやパズルを組み立てて思考を鍛える', run: () => ({ text: '思考を整理して冷静さを保った。', deltas: { sanity: 6 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_27', cat: '来訪者・取引',
+        title: '入り口の監視カメラに映った武装偵察兵',
+        desc: '一人の偵察兵がシェルターの扉を調べているが、まだこちらには気づいていない。',
+        choices: [
+          { label: '🥋 【護身・戦闘技術】気配を完全に消してやり過ごす', reqSkill: 'combat_tactics', run: () => ({ text: '完璧な隠密行動で存在を悟らせず、偵察兵は立ち去った。', deltas: { sanity: 8 } }) },
+          { label: '🤫 物音を立てず息を潜めて待つ', run: () => ({ text: '数分後、偵察兵は異常なしと判断して離れていった。', deltas: { sanity: 3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_28', cat: '設備トラブル',
+        title: '蓄電池の端子に白い粉（腐食）が付着',
+        desc: '放置すると電力供給が不安定になりそうだ。',
+        choices: [
+          { label: '🛠️ 応急設備修理スキルまたは工作パーツで端子を研磨・保護', reqAny: ['diy_repair', 'engineer', 'craft_parts'], run: () => ({ text: '電力効率が回復し、照明も明るく安定した！', deltas: { sanity: 7 } }) },
+          { label: '🧣 乾いた布で丁寧に拭き取る', run: () => ({ text: '応急処置で接触不良を防いだ。', deltas: { sanity: 3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_29', cat: 'シェルター日常',
+        title: '肩こりと腰痛をほぐすセルフマッサージ',
+        desc: '硬いベッドでの生活が続き、体が少し凝り固まっている。',
+        choices: [
+          { label: '🩺 【セルフ医療知識】ツボ押しとストレッチで血流を改善！', reqSkill: 'first_aid_skill', run: () => ({ text: '体のこわばりがスッキリ取れ、体力と正気が回復した！', deltas: { hp: 10, sanity: 10 } }) },
+          { label: '🧘 ゆっくり深呼吸しながら体を伸ばす', run: () => ({ text: '少し体が軽くなった。', deltas: { hp: 4, sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_30', cat: '天候・放射線',
+        title: '地上の気温が急上昇し、湿度が80%を超えた',
+        desc: 'ジメジメとした空気で体力が奪われやすい。',
+        choices: [
+          { label: '💧 水分と塩分を適切に補給して体調を整える', run: () => ({ text: 'こまめな水分補給でバテずに乗り切った！', deltas: { water: -6, hp: 4, sanity: 4 } }) },
+          { label: '🛌 無理に動かず体力を温存して過ごす', run: () => ({ text: '省エネ行動で体力の消耗を抑えた。', deltas: { sanity: 2 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_31', cat: '来訪者・取引',
+        title: '扉の前に置かれた感謝の置手紙と缶詰',
+        desc: '以前助けた生存者か、通りすがりの旅人がお礼を置いていったようだ。',
+        choices: [
+          { label: '🥫 ありがたく受け取って保管庫にしまう', run: () => { grantItem('yakitori_can'); return { text: '焼き鳥缶を手に入れた！人の善意に心が温まった。', deltas: { sanity: 14 } }; } }
+        ]
+      },
+      {
+        id: 'ev_uniq_32', cat: 'シェルター日常',
+        title: '古い文庫本のしおりに挟まっていた四つ葉の押し花',
+        desc: '誰かが大切にしていたらしい押し花を見つけた。',
+        choices: [
+          { label: '🍀 幸運のお守りとして大切に保管する', run: () => ({ text: '不思議と心が穏やかになり、希望が湧いてきた！', deltas: { sanity: 14 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_33', cat: '設備トラブル',
+        title: '玄関扉の蝶番（ちょうつがい）が軋む音',
+        desc: '開閉のたびに大きな金属音が鳴り、周囲に気づかれそうだ。',
+        choices: [
+          { label: '🛠️ 応急設備修理スキルまたは工具で静音メンテナンス', reqAny: ['diy_repair', 'engineer', 'wrench', 'craft_parts'], run: () => ({ text: '音もなく滑らかに開閉できるようになり、隠密性が向上した！', deltas: { sanity: 7 } }) },
+          { label: '🤫 ゆっくり慎重に開閉するよう心がける', run: () => ({ text: '細心の注意を払って音を最小限に抑えた。', deltas: { sanity: 2 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_34', cat: 'シェルター日常',
+        title: '武器と護身具のメンテナンス時間',
+        desc: 'いざという時に確実に使えるよう、装備品を点検・手入れする。',
+        choices: [
+          { label: '🔫 所持武器を丁寧に磨き上げて調整する', reqTag: 'weapon', run: () => ({ text: '手入れの行き届いた武器が心強い安心感を与えてくれる！', deltas: { sanity: 10 } }) },
+          { label: '🥋 【護身・戦闘技術】シェルター内の防衛動線と迎撃ポジションを確認する', reqSkill: 'combat_tactics', run: () => ({ text: '万全の防衛シミュレーションが完了し、冷静な自信が満ちた！', deltas: { sanity: 10 } }) },
+          { label: '🔦 懐中電灯や道具の点検を行う', run: () => ({ text: '整理整頓で落ち着いた時間を過ごした。', deltas: { sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_35', cat: '天候・放射線',
+        title: '星空が澄み渡る静かな夜',
+        desc: '地上は風もなく穏やかで、監視スコープから満天の星が見える。',
+        choices: [
+          { label: '🌌 星空を眺めて心をリセットする', run: () => ({ text: '美しい星空に癒やされ、正気度が大きく回復した！', deltas: { sanity: 16 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_36', cat: 'シェルター日常',
+        title: '水筒の飲み水を少しずつ味わうティータイム',
+        desc: '慌ただしいサバイバルの中で、意識的にリラックスする時間を作る。',
+        choices: [
+          { label: '🍵 緑茶や缶コーヒーで贅沢なひとときを過ごす', reqAny: ['green_tea', 'canned_coffee'], run: () => ({ text: '香りと味わいに心が解きほぐされた！', deltas: { sanity: 14 } }) },
+          { label: '💧 コップ一杯の水をゆっくり飲んで心を落ち着ける', run: () => ({ text: '穏やかな気持ちを取り戻した。', deltas: { sanity: 7 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_37', cat: '設備トラブル',
+        title: '食料保管ボックスの密閉パッキン緩み',
+        desc: '湿気が入り込む前にしっかり締め直しておきたい。',
+        choices: [
+          { label: '🧻 ガムテープや修理スキルで完璧に密閉する', reqAny: ['duct_tape', 'diy_repair', 'engineer'], run: () => ({ text: '保存状態が万全になり、食料の劣化を防いだ！', deltas: { sanity: 6 } }) },
+          { label: '📦 乾いた場所へボックスを移動させる', run: () => ({ text: '湿気の少ない棚の上へ移して対処した。', deltas: { sanity: 3 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_38', cat: '来訪者・取引',
+        title: '無線チャンネルに流れる生存者たちの励まし放送',
+        desc: '「各地のシェルターで生き延びている皆さん、救助の日は必ず来ます！」',
+        choices: [
+          { label: '📻 ラジオ・無線機で放送を聴いて勇気をもらう', reqTag: 'comms', run: () => ({ text: '仲間の存在を実感し、絶望感が吹き飛んだ！', deltas: { sanity: 18 } }) },
+          { label: '✨ 自分も絶対に生き抜くと心に誓う', run: () => ({ text: '前向きな気持ちを取り戻した。', deltas: { sanity: 8 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_39', cat: 'シェルター日常',
+        title: '地下通気口から入り込んだタンポポの綿毛',
+        desc: '小さな綿毛がふわふわとシェルターの中を舞っている。',
+        choices: [
+          { label: '🍄 【菌類・野草鑑定】地上の植物が再生し始めている兆しを読み取る', reqSkill: 'botany', run: () => ({ text: '植物の生命力に地上の回復を確信し、大きな希望を得た！', deltas: { sanity: 15 } }) },
+          { label: '🌱 そっと手のひらで受け止めて微笑む', run: () => ({ text: 'ささやかな自然の便りに心が和んだ。', deltas: { sanity: 9 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_40', cat: '天候・放射線',
+        title: '遠くの市街地で起きる建物の崩壊音',
+        desc: '風化したビルが崩れる地響きが微かに伝わってきた。',
+        choices: [
+          { label: '📙 【廃墟探索術】崩壊したエリアを避けるよう探索ルートを更新する', reqSkill: 'scavenging', run: () => ({ text: '危険区域を事前に把握し、今後の探索リスクを減らせた！', deltas: { sanity: 8 } }) },
+          { label: '🛡️ シェルターの頑丈な構造に感謝して落ち着く', run: () => ({ text: 'ここは安全だと再確認して深呼吸した。', deltas: { sanity: 4 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_41', cat: 'シェルター日常',
+        title: '衣類の洗濯と清潔な寝具の入れ替え',
+        desc: '少量の水と消毒液で身だしなみを整え、衛生状態を保つ。',
+        choices: [
+          { label: '🧴 アルコール消毒液と清潔な布でサッパリ拭く', reqAny: ['alcohol_disinfect', 'cloth_rag'], run: () => ({ text: '清潔感を取り戻し、気分も体調もリフレッシュした！', deltas: { hp: 5, sanity: 10 } }) },
+          { label: '👕 衣類を叩いて干すだけでも気分が変わる', run: () => ({ text: '少しサッパリして正気度が回復した。', deltas: { sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_42', cat: '設備トラブル',
+        title: '照明用LEDランプのちらつき',
+        desc: '接触不良か電圧低下で明かりがチカチカしている。',
+        choices: [
+          { label: '🛠️ 応急設備修理スキルまたは予備電池で安定化させる', reqAny: ['diy_repair', 'engineer', 'spare_batteries'], run: () => ({ text: '安定した明るい照明が戻り、目の疲れも消えた！', deltas: { sanity: 7 } }) },
+          { label: '🔦 懐中電灯を手元に置いて備える', reqTag: 'light', run: () => ({ text: 'いつでも照らせる安心感で落ち着いて過ごした。', deltas: { sanity: 4 } }) },
+          { label: '🛌 明かりを落として目を休める', run: () => ({ text: '早めに目を閉じて睡眠時間を確保した。', deltas: { hp: 4 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_43', cat: '来訪者・取引',
+        title: '子供が描いたらしいクレヨン画が風で飛んできた',
+        desc: '通気塔の網に、家族の絵が描かれた画用紙が引っかかっていた。',
+        choices: [
+          { label: '🖼️ 壁に貼って希望の象徴にする', run: () => ({ text: '誰かがどこかで生きている証を見て、心が温かくなった。', deltas: { sanity: 12 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_44', cat: 'シェルター日常',
+        title: '深い熟睡と爽やかな目覚め',
+        desc: '今夜は物音ひとつせず、驚くほどぐっすりと眠ることができた。',
+        choices: [
+          { label: '☀️ 朝から軽く体を動かして最高のスタートを切る', run: () => ({ text: '体力と正気度がしっかり回復し、万全のコンディションだ！', deltas: { hp: 10, sanity: 12 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_45', cat: '天候・放射線',
+        title: '地上の風向きが変わり、澄んだ森の香りが漂う',
+        desc: '通気口から久しぶりに土と緑の爽やかな匂いが流れてきた。',
+        choices: [
+          { label: '🌲 深呼吸して自然のエネルギーを取り込む', run: () => ({ text: '肺いっぱいに新鮮な空気を吸い込み、心身ともに癒やされた！', deltas: { hp: 6, sanity: 14 } }) }
+        ]
+      },
+      {
+        id: 'ev_uniq_46', cat: 'シェルター日常',
+        title: '100日目の救助を信じて荷物をコンパクトに整理',
+        desc: 'いつでもすぐに出発できるよう、大切な装備をリュックにまとめておく。',
+        choices: [
+          { label: '🎒 完璧なパッキングを完了し、希望を持って明日へ備える', run: () => ({ text: '準備万端！生き抜く決意がさらに固まった！', deltas: { sanity: 12 } }) }
+        ]
       }
-
-      return events.slice(0, 100);
-    }
-
-    const EVENTS_100 = build100Events();
+    ];
 
     // Day 100 Mandatory Rescue Arrival Event
     const DAY_100_RESCUE_EVENT = {
       id: 'day_100_rescue_arrival',
       cat: '運命の100日目',
       rare: true,
-      title: '【100日目】重厚な鉄扉の向こうに「救助隊」が到着した！',
+      title: '重厚な鉄扉の向こうに「国家災害救助隊」が到着した！',
       desc: '地鳴りのような大型車両のエンジン音と、拡声器からの呼びかけが響き渡る！\n「こちら国家災害救助隊！生存者はいるか！放射線の浄化が完了し、安全区域への移送を開始した！」\n\nついに100日間を生き抜いた。扉を開けて外の世界へ脱出するか、それともこの声さえ罠だと疑いシェルターに残り続けるか——。',
       choices: [
         {
@@ -2119,21 +2757,22 @@
     };
 
     // =========================================================================
-    // 7. GAME STATE & INITIAL LOADOUT TRACKING
+    // 8. GAME STATE
     // =========================================================================
     let state = {
-      phase: 'draft', // 'draft' | 'survival' | 'result'
+      phase: 'draft',
       activeTab: 'status',
       draftCategory: 'すべて',
       bagCategory: 'すべて',
       craftFilter: 'all',
-      selectedDraftIds: [], // Allows unlimited duplicate items within 100pt budget
-      initialLoadoutSummary: [], // [{ id, name, icon, count }]
+      selectedDraftIds: [],
+      initialLoadoutSummary: [],
       day: 1,
       endlessMode: false,
-      resultType: 'death', // 'escape' | 'endless_death' | 'death'
+      resultType: 'death',
       stats: { hp: 100, food: 75, water: 75, sanity: 85 },
       inventory: [],
+      skills: [], // Learned skill IDs from reading Skill Books
       debuffs: [],
       companions: [],
       currentEvent: null,
@@ -2141,14 +2780,13 @@
       usedEventIds: [],
       logs: [],
       deathCause: '',
-      // Multi-step Exploration Sub-state
-      expStep: 0, // 0 = inactive, 1 = pick who, 2 = pick location, 3 = colony action
-      expAgentId: 'player', // 'player' or companionId
+      expStep: 0,
+      expAgentId: 'player',
       expLocationId: null
     };
 
     // =========================================================================
-    // 8. DRAFT PHASE LOGIC (UNLIMITED QUANTITIES PER ITEM WITHIN 100pt)
+    // 9. DRAFT PHASE LOGIC
     // =========================================================================
     function init() {
       AudioCtrl.initListeners();
@@ -2166,7 +2804,7 @@
     }
 
     function renderDraftCategoryTabs() {
-      const cats = ['すべて', '飲み物', '食べ物', '要調理食材', '調理・道具', '医療・防護', '武器', 'メンタル・娯楽'];
+      const cats = ['すべて', '学習本', '飲み物', '食べ物', '要調理食材', '調理・道具', '医療・防護', '武器', 'メンタル・娯楽'];
       const el = document.getElementById('draft-category-tabs');
       el.innerHTML = cats.map(c => {
         const active = state.draftCategory === c;
@@ -2342,7 +2980,7 @@
     }
 
     // =========================================================================
-    // 9. SURVIVAL PHASE START & CORE HELPERS
+    // 10. SURVIVAL PHASE START & CORE HELPERS
     // =========================================================================
     function enterShelter() {
       AudioCtrl.playDoor();
@@ -2352,7 +2990,6 @@
       appEl.classList.add('shake-impact');
       setTimeout(() => appEl.classList.remove('shake-impact'), 400);
 
-      // Save full initial loadout list (never truncated)
       state.initialLoadoutSummary = buildGroupedLoadout(state.selectedDraftIds);
 
       state.phase = 'survival';
@@ -2364,6 +3001,7 @@
         id,
         isNew: false
       }));
+      state.skills = [];
       state.debuffs = [];
       state.companions = [];
       state.usedEventIds = [];
@@ -2382,6 +3020,10 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function hasSkill(skillId) {
+      return state.skills.includes(skillId);
+    }
+
     function getHighestWeaponTier() {
       let maxT = 0;
       for (const inv of state.inventory) {
@@ -2390,9 +3032,8 @@
           maxT = it.weaponTier;
         }
       }
-      if (state.companions.includes('guard')) {
-        maxT = Math.min(4, maxT + 1);
-      }
+      if (state.companions.includes('guard')) maxT = Math.min(4, maxT + 1);
+      if (hasSkill('combat_tactics')) maxT = Math.min(4, maxT + 1);
       return maxT;
     }
 
@@ -2518,7 +3159,7 @@
     }
 
     // =========================================================================
-    // 10. SURVIVAL UI RENDERERS (4 TABS)
+    // 11. SURVIVAL UI RENDERERS (4 TABS + LEARNED SKILLS DISPLAY)
     // =========================================================================
     function switchTab(tab) {
       state.activeTab = tab;
@@ -2565,7 +3206,7 @@
       document.getElementById('val-sanity').textContent = sanity;
       document.getElementById('bar-sanity').style.width = `${sanity}%`;
 
-      // Quick Strip for Debuffs & Companions
+      // Quick Strip for Debuffs, Learned Skills & Companions
       const badgesRow = document.getElementById('hud-badges-row');
       const badgeItems = [];
       state.debuffs.forEach(d => {
@@ -2575,6 +3216,17 @@
             <button onclick="switchTab('status')" class="px-2 py-0.5 rounded-lg bg-red-950/90 border border-red-500 text-red-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
               <span>${def.icon}</span>
               <span>${def.name} (残${d.daysLeft}日)</span>
+            </button>
+          `);
+        }
+      });
+      state.skills.forEach(sId => {
+        const sDef = SKILLS_DEF[sId];
+        if (sDef) {
+          badgeItems.push(`
+            <button onclick="switchTab('status')" class="px-2 py-0.5 rounded-lg bg-sky-950/85 border border-sky-500/80 text-sky-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+              <span>${sDef.icon}</span>
+              <span>${sDef.name}</span>
             </button>
           `);
         }
@@ -2615,32 +3267,56 @@
     }
 
     function renderStatusTab() {
-      // 1. Debuffs
+      // 1. Learned Skills (Clear visual cards for solo survivor abilities)
+      const skillEl = document.getElementById('learned-skills-list');
+      document.getElementById('skill-count-label').textContent = `${state.skills.length} / ${Object.keys(SKILLS_DEF).length} 習得`;
+      if (state.skills.length === 0) {
+        skillEl.innerHTML = '<div class="text-xs text-stone-400 bg-black/40 border border-stone-800 rounded-xl p-3">まだ習得したスキルはありません。「物資」タブから学習本（図鑑・マニュアル等）を読むと専門能力が身につきます。</div>';
+      } else {
+        skillEl.innerHTML = state.skills.map(sId => {
+          const s = SKILLS_DEF[sId];
+          return `
+            <div class="p-3 rounded-xl bg-sky-950/35 border border-sky-600/70 flex items-start gap-2.5">
+              <span class="text-2xl shrink-0">${s.icon}</span>
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-black text-sky-300">${s.name}</span>
+                  <span class="px-1.5 py-0.2 rounded bg-sky-900/70 text-sky-200 text-[10px] font-bold">習得済（読了: ${s.bookName}）</span>
+                </div>
+                <div class="text-xs text-stone-200 leading-relaxed">${s.summary}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Debuffs
       const debuffEl = document.getElementById('debuff-detail-list');
       if (state.debuffs.length === 0) {
         debuffEl.innerHTML = '<div class="text-xs text-emerald-400 bg-emerald-950/20 border border-emerald-900/50 rounded-xl p-3">✅ 現在、状態異常（デバフ）は発生していません。</div>';
       } else {
+        const reduced = state.companions.includes('medic') || hasSkill('first_aid_skill');
         debuffEl.innerHTML = state.debuffs.map(d => {
           const def = DEBUFFS_DEF[d.id];
           return `
             <div class="p-3 rounded-xl bg-red-950/35 border border-red-700/70 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-black text-red-300">${def.icon} ${def.name}</span>
-                <span class="px-2 py-0.5 rounded bg-red-900/70 text-red-100 text-xs font-mono-num font-bold">残り ${d.daysLeft} 日</span>
+                <span class="px-2 py-0.5 rounded bg-red-900/70 text-red-100 text-xs font-mono-num font-bold">残り ${Math.ceil(d.daysLeft)} 日</span>
               </div>
               <div class="text-xs text-stone-300">原因: ${def.cause}</div>
-              <div class="text-xs font-bold text-amber-300">悪影響: ${def.dailyEffectText}${state.companions.includes('medic') ? '（医療従事者によりダメージ半減中）' : ''}</div>
+              <div class="text-xs font-bold text-amber-300">悪影響: ${def.dailyEffectText}${reduced ? '（医療知識・治療によりダメージ半減中）' : ''}</div>
               <div class="text-[11px] text-stone-400">治療方法: ${def.cureHint}</div>
             </div>
           `;
         }).join('');
       }
 
-      // 2. Companions & Pets
+      // 3. Companions & Pets
       const compEl = document.getElementById('companion-detail-list');
       document.getElementById('companion-count-label').textContent = `${state.companions.length} 名/匹`;
       if (state.companions.length === 0) {
-        compEl.innerHTML = '<div class="text-xs text-stone-500 bg-black/40 border border-stone-800 rounded-xl p-3">まだペットや仲間はいません。イベントや探索で出会うと仲間に迎えられます。</div>';
+        compEl.innerHTML = '<div class="text-xs text-stone-500 bg-black/40 border border-stone-800 rounded-xl p-3">まだペットや仲間はいません（一人暮らしモード中）。イベントや探索で出会うと仲間に迎えられます。</div>';
       } else {
         compEl.innerHTML = state.companions.map(cId => {
           const c = COMPANIONS_DEF[cId];
@@ -2657,7 +3333,7 @@
         }).join('');
       }
 
-      // 3. Consumption & Equipment Summary
+      // 4. Consumption & Equipment Summary
       const eqEl = document.getElementById('equipment-summary');
       const drain = getDailyDrainBreakdown();
       const wTier = getHighestWeaponTier();
@@ -2671,7 +3347,7 @@
         <div class="p-2.5 rounded-xl bg-black/50 border border-stone-800">
           <div class="text-stone-400">防衛・探索装備補正</div>
           <div class="font-bold text-white mt-0.5">
-            武器Tier: ${wTier} /
+            武器Tier: ${wTier} / 習得スキル: ${state.skills.length}種 /
             ${hasTag('rad_resist') ? '☢️防護服 ' : ''}
             ${hasTag('light') ? '🔦懐中電灯 ' : ''}
             ${hasTag('purifier') ? '🚰浄水器' : '標準装備'}
@@ -2681,7 +3357,7 @@
     }
 
     function renderBagTab() {
-      const cats = ['すべて', '飲み物', '食べ物', '要調理食材', '調理・道具', '医療・防護', '武器', 'メンタル・娯楽'];
+      const cats = ['すべて', '学習本', '飲み物', '食べ物', '要調理食材', '調理・道具', '医療・防護', '武器', 'メンタル・娯楽'];
       const tabContainer = document.getElementById('bag-filter-tabs');
       tabContainer.innerHTML = cats.map(c => {
         const active = state.bagCategory === c;
@@ -2709,6 +3385,13 @@
 
       listEl.innerHTML = filtered.map(inv => {
         const it = ITEMS_DB.find(i => i.id === inv.id);
+        const alreadyLearned = it.grantsSkill && hasSkill(it.grantsSkill);
+        const btnLabel = it.grantsSkill
+          ? (alreadyLearned ? '読み直す' : '📖 読んで習得')
+          : it.entertainment
+            ? '遊ぶ・使う'
+            : '使用する';
+
         return `
           <div class="p-3 rounded-xl border flex items-center justify-between gap-2.5 ${
             inv.isNew ? 'bg-amber-950/35 border-amber-500/80' : 'bg-black/60 border-stone-800'
@@ -2719,6 +3402,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs sm:text-sm font-bold text-white">${it.name}</span>
                   ${inv.isNew ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-black text-[10px] font-black">NEW</span>' : ''}
+                  ${alreadyLearned ? '<span class="px-1.5 py-0.2 rounded bg-sky-900 text-sky-200 text-[10px] font-bold">習得済</span>' : ''}
                   <span class="text-[10px] text-stone-400">${it.cat}</span>
                 </div>
                 <p class="text-[11px] text-stone-400 mt-0.5 leading-snug">${it.desc}</p>
@@ -2726,8 +3410,8 @@
             </div>
             ${it.usable ? `
               <button onclick="useBagItem('${inv.uid}')"
-                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-black shrink-0 cursor-pointer transition">
-                ${it.entertainment ? '遊ぶ・使う' : '使用する'}
+                class="min-h-[40px] px-3 py-1.5 rounded-xl ${it.grantsSkill ? 'bg-amber-600 hover:bg-amber-500 text-black' : 'bg-sky-700 hover:bg-sky-600 text-white'} text-xs font-black shrink-0 cursor-pointer transition">
+                ${btnLabel}
               </button>
             ` : `
               <span class="px-2 py-1 rounded-lg bg-stone-900 border border-stone-800 text-stone-400 text-[10px] shrink-0">
@@ -2753,7 +3437,39 @@
       if (!it || !it.usable) return;
 
       const effectCopy = { ...(it.effect || {}) };
-      // Entertainment items restore extra sanity if companions/pets are present!
+
+      // Skill Book handling
+      if (it.grantsSkill) {
+        const skillDef = SKILLS_DEF[it.grantsSkill];
+        const isNewSkill = !hasSkill(it.grantsSkill);
+        if (isNewSkill) {
+          state.skills.push(it.grantsSkill);
+        } else {
+          effectCopy.sanity = (effectCopy.sanity || 0) + 10;
+        }
+        applyStatDeltas(effectCopy);
+        state.inventory.splice(idx, 1);
+
+        if (isNewSkill && skillDef) {
+          addLog(`【${state.day}日目・スキル習得】「${it.name}」を読破し、専門スキル【${skillDef.name}】を習得した！`);
+          showToast(`📚 スキル【${skillDef.name}】を習得しました！（ステータス画面で確認可能）`);
+        } else {
+          addLog(`【${state.day}日目】「${it.name}」を読み返して知識を深めた。（正気回復）`);
+          showToast(`📖 「${it.name}」を読み返しました！`);
+        }
+        refreshAllSurvivalUI();
+        return;
+      }
+
+      // Cooking skill bonus on food/water items
+      let cookBonusText = '';
+      if (hasSkill('survival_cooking') && (it.cat === '食べ物' || it.cat === '飲み物')) {
+        if (effectCopy.food && effectCopy.food > 0) effectCopy.food += 4;
+        if (effectCopy.water && effectCopy.water > 0) effectCopy.water += 4;
+        cookBonusText = '（省エネ調理術+4）';
+      }
+
+      // Entertainment items restore extra sanity if companions/pets are present
       let compBonusText = '';
       if (it.entertainment && state.companions.length > 0) {
         const bonus = Math.min(18, state.companions.length * 5);
@@ -2768,15 +3484,15 @@
       state.inventory.splice(idx, 1);
 
       const cureMsg = cured.length > 0 ? `（${cured.join('・')}を治療！）` : '';
-      addLog(`【${state.day}日目】「${it.name}」を使用した。${compBonusText}${cureMsg}`);
-      showToast(`${it.icon} ${it.name}を使用！${compBonusText}${cureMsg}`);
+      addLog(`【${state.day}日目】「${it.name}」を使用した。${cookBonusText}${compBonusText}${cureMsg}`);
+      showToast(`${it.icon} ${it.name}を使用！${cookBonusText}${compBonusText}${cureMsg}`);
 
       refreshAllSurvivalUI();
       checkDeathCondition();
     }
 
     // =========================================================================
-    // 11. CRAFTING SYSTEM (ALL RECIPES VISIBLE + ENGINEER BONUS)
+    // 12. CRAFTING SYSTEM (ENGINEER OR COOKING SKILL BONUS)
     // =========================================================================
     function canCraftRecipe(recipe) {
       for (const req of recipe.consume) {
@@ -2818,7 +3534,7 @@
         return;
       }
 
-      const hasEngineer = state.companions.includes('engineer');
+      const hasBonus = state.companions.includes('engineer') || hasSkill('survival_cooking');
 
       listEl.innerHTML = recipes.map(({ recipe, ready }) => {
         const resItem = ITEMS_DB.find(i => i.id === recipe.resultId);
@@ -2859,7 +3575,7 @@
                 <span class="text-2xl">${resItem.icon}</span>
                 <div>
                   <div class="text-sm font-black text-white">
-                    ${recipe.name} <span class="text-xs font-normal text-amber-300">➔ ${resItem.name}${hasEngineer ? ' ×2 (エンジニア効果!)' : ''}</span>
+                    ${recipe.name} <span class="text-xs font-normal text-amber-300">➔ ${resItem.name}${hasBonus ? ' ×2 (増産ボーナス!)' : ''}</span>
                   </div>
                   <p class="text-xs text-stone-400 mt-0.5">${recipe.desc}</p>
                 </div>
@@ -2892,7 +3608,7 @@
       }
 
       const resItem = ITEMS_DB.find(i => i.id === recipe.resultId);
-      const countMade = state.companions.includes('engineer') ? 2 : 1;
+      const countMade = (state.companions.includes('engineer') || hasSkill('survival_cooking')) ? 2 : 1;
       for (let i = 0; i < countMade; i++) {
         state.inventory.unshift({
           uid: Math.random().toString(36).slice(2),
@@ -2901,14 +3617,14 @@
         });
       }
 
-      const bonusStr = countMade > 1 ? ` ×${countMade}（元エンジニアの効率化ボーナス！）` : '';
+      const bonusStr = countMade > 1 ? ` ×${countMade}（効率化ボーナス！）` : '';
       addLog(`【${state.day}日目・クラフト】「${resItem.name}${bonusStr}」を作成した！`);
       showToast(`🔨 「${resItem.name}${bonusStr}」を作成しました！`);
       refreshAllSurvivalUI();
     }
 
     // =========================================================================
-    // 12. MULTI-STEP EXPLORATION ENGINE (WHO TO SEND x WHERE TO GO + COMBAT)
+    // 13. MULTI-STEP EXPLORATION ENGINE (WHO GOES x WHERE TO GO)
     // =========================================================================
     function startMultiStepExploration() {
       state.expStep = 1;
@@ -2925,16 +3641,18 @@
       const navCont = document.getElementById('exp-nav-buttons');
 
       if (state.expStep === 1) {
-        // STEP 1: SELECT WHO GOES OUTSIDE (Player or ANY recruited companion/pet)
-        stepInd.textContent = 'STEP 1 / 2：誰を探索に向かわせますか？（特性に応じて持ち帰り物資と生還率が変化）';
+        stepInd.textContent = 'STEP 1 / 2：誰を探索に向かわせますか？（習得スキル・仲間特性に応じて戦果と生還率が変化）';
 
         const wTier = getHighestWeaponTier();
+        const soloSkills = state.skills.map(s => SKILLS_DEF[s]?.name).filter(Boolean);
+        const skillNote = soloSkills.length > 0 ? ` / 習得スキル:${soloSkills.join('・')}` : '';
+
         const agents = [
           {
             id: 'player',
             icon: '🧑',
             name: 'あなた自身（プレイヤー）',
-            sub: `現在の装備補正（武器Tier ${wTier} / 防護服:${hasTag('rad_resist') ? '有' : '無'} / 懐中電灯:${hasTag('light') ? '有' : '無'}）をフル活用して探索する`
+            sub: `装備補正（武器Tier ${wTier} / 防護服:${hasTag('rad_resist') ? '有' : '無'} / 懐中電灯:${hasTag('light') ? '有' : '無'}${skillNote}）`
           },
           ...state.companions.map(cid => {
             const c = COMPANIONS_DEF[cid];
@@ -2968,7 +3686,6 @@
           </button>
         `;
       } else if (state.expStep === 2) {
-        // STEP 2: SELECT WHERE TO GO (8 Distinct Locations)
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
         stepInd.textContent = `STEP 2 / 2：【派遣: ${agentName}】どこへ向かわせますか？`;
 
@@ -2996,9 +3713,8 @@
           </button>
         `;
       } else if (state.expStep === 3) {
-        // STEP 3: SURVIVOR COLONY BRANCH (Friendly Barter vs Armed Raid / Combat)
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
-        const canRaid = getHighestWeaponTier() > 0 || state.expAgentId === 'guard' || state.companions.includes('guard');
+        const canRaid = getHighestWeaponTier() > 0 || state.expAgentId === 'guard' || state.companions.includes('guard') || hasSkill('combat_tactics');
         stepInd.textContent = `STEP 3：【生存者コロニー到着】${agentName}にどう行動させますか？`;
 
         optCont.innerHTML = `
@@ -3006,7 +3722,7 @@
             class="w-full min-h-[56px] text-left p-3.5 rounded-xl bg-stone-800/95 hover:bg-stone-700 border border-stone-600 hover:border-emerald-400 transition flex items-center justify-between gap-2 cursor-pointer">
             <div>
               <div class="text-sm font-black text-emerald-300">🤝 友好的に接触して物々交換・情報共有する</div>
-              <div class="text-xs text-stone-300 mt-0.5">比較的安全に食料・水・医療品を交換して持ち帰る（隣人・旅人なら大成功しやすい）</div>
+              <div class="text-xs text-stone-300 mt-0.5">比較的安全に食料・水・医療品を交換して持ち帰る</div>
             </div>
             <span class="text-emerald-400 text-xs font-bold shrink-0">実行 ➔</span>
           </button>
@@ -3014,15 +3730,15 @@
             <button onclick="executeExploration('colony_raid')"
               class="w-full min-h-[56px] text-left p-3.5 rounded-xl bg-red-950/55 hover:bg-red-900/60 border border-red-600 transition flex items-center justify-between gap-2 cursor-pointer">
               <div>
-                <div class="text-sm font-black text-red-300">⚔️ 武装を活かして他生存者グループと交戦・物資強襲！</div>
+                <div class="text-sm font-black text-red-300">⚔️ 武装・戦闘術を活かして他生存者グループと交戦・物資強襲！</div>
                 <div class="text-xs text-stone-200 mt-0.5">危険度は高いが、制圧に成功すれば大量の高級物資と武器を一気に奪取できる！</div>
               </div>
               <span class="text-red-300 text-xs font-bold shrink-0">強襲 ➔</span>
             </button>
           ` : `
             <div class="p-3 rounded-xl bg-stone-950/60 border border-stone-800 opacity-55 flex items-center justify-between">
-              <span class="text-xs font-bold text-stone-500 line-through">⚔️ 武装強襲ルート（武器未所持・警備員未派遣）</span>
-              <span class="text-[10px] text-stone-500">🔒 武器または警備員が必要</span>
+              <span class="text-xs font-bold text-stone-500 line-through">⚔️ 武装強襲ルート（武器・戦闘術・警備員未所持）</span>
+              <span class="text-[10px] text-stone-500">🔒 武器 / 戦闘術 / 警備員が必要</span>
             </div>
           `}
         `;
@@ -3072,15 +3788,15 @@
       const hasLight = hasTag('light');
       const hasExploreTool = hasTag('explore');
 
-      // Calculate internal risk (never displayed beforehand!)
       let risk = loc.baseRisk;
       if (mode === 'colony_raid') risk = 0.44;
       if (mode === 'colony_trade') risk = 0.08;
 
-      // Apply equipment & companion specialty modifiers
       if (loc.isHighRad && hasHazmat) risk *= 0.35;
       if (loc.needsLight && hasLight) risk *= 0.45;
       if (hasExploreTool) risk *= 0.8;
+      if (isPlayer && hasSkill('scavenging')) risk *= 0.65;
+      if (isPlayer && hasSkill('combat_tactics')) risk *= 0.72;
 
       if (wTier === 1) risk *= 0.78;
       else if (wTier === 2) risk *= 0.55;
@@ -3094,11 +3810,9 @@
 
       const roll = Math.random();
 
-      // FAILURE / AMBUSH / INJURY BRANCH
       if (roll < risk) {
         if (isPlayer) {
-          // Fatal or severe injury check for player
-          if (Math.random() < 0.48) {
+          if (Math.random() < 0.45) {
             const deathReason = mode === 'colony_raid'
               ? `${loc.name}での武装襲撃戦で激しい銃撃を受け、帰らぬ人となった。`
               : `${loc.name}の探索中に崩落・襲撃に巻き込まれ、シェルターへ戻ることができなかった。`;
@@ -3106,7 +3820,6 @@
             triggerResult(state.endlessMode ? 'endless_death' : 'death', `${state.day}日目：${deathReason}`);
             return;
           } else {
-            // Survived with injury/debuff and partial loot
             const partialItem = loc.lootPool[Math.floor(Math.random() * loc.lootPool.length)];
             grantItem(partialItem);
             if (loc.isHighRad && !hasHazmat) inflictDebuff('radiation', 3);
@@ -3120,7 +3833,6 @@
             return;
           }
         } else {
-          // Companion dispatched: either returns injured with debuff/warning OR in extreme raid fails to return
           if (mode === 'colony_raid' && Math.random() < 0.45) {
             state.companions = state.companions.filter(id => id !== comp.id);
             finishExplorationDisplay(
@@ -3130,7 +3842,6 @@
             );
             return;
           } else {
-            // Companion escapes with minor injury and 1 item
             const rescueLoot = loc.lootPool[Math.floor(Math.random() * loc.lootPool.length)];
             grantItem(rescueLoot);
             finishExplorationDisplay(
@@ -3143,14 +3854,17 @@
         }
       }
 
-      // SUCCESS BRANCH! Determine specialty loot & rare chance to rescue a new companion/pet
+      // SUCCESS
       let itemCount = 2;
       if (comp && comp.id === 'traveler') itemCount += 1;
+      if (isPlayer && hasSkill('scavenging')) itemCount += 1;
       if (mode === 'colony_raid') itemCount += 2;
       if (hasExploreTool || hasLight) itemCount += 1;
 
-      // Specialty biased pool
       let specialtyItems = [...loc.lootPool];
+      if (isPlayer && hasSkill('botany') && loc.id === 'loc_forest') {
+        specialtyItems.push('edible_mushroom', 'edible_mushroom', 'natural_water');
+      }
       if (comp) {
         if (comp.id === 'medic') specialtyItems.push('first_aid_kit', 'antibiotics', 'iodine');
         else if (comp.id === 'engineer') specialtyItems.push('craft_parts', 'wrench', 'gas_canister');
@@ -3164,8 +3878,7 @@
         grantItem(pick);
       }
 
-      // 18% chance during successful exploration to rescue a lost pet or survivor!
-      if (Math.random() < 0.18) {
+      if (Math.random() < 0.16) {
         const availableComps = Object.keys(COMPANIONS_DEF).filter(id => !state.companions.includes(id));
         if (availableComps.length > 0) {
           const newCompId = availableComps[Math.floor(Math.random() * availableComps.length)];
@@ -3247,11 +3960,12 @@
     }
 
     // =========================================================================
-    // 13. DAILY EVENT ENGINE & DAY 100 RESCUE BRANCH
+    // 14. DAILY EVENT ENGINE & RARE SOUND HOOK (./rare.mp3)
     // =========================================================================
     function checkChoiceAvailable(ch) {
       if (ch.reqTag && !hasTag(ch.reqTag)) return false;
-      if (ch.reqAny && !ch.reqAny.some(id => hasItem(id) || state.companions.includes(id))) return false;
+      if (ch.reqSkill && !hasSkill(ch.reqSkill)) return false;
+      if (ch.reqAny && !ch.reqAny.some(id => hasItem(id) || state.companions.includes(id) || hasSkill(id))) return false;
       if (ch.reqCompanion && !state.companions.includes(ch.reqCompanion)) return false;
       if (ch.reqAnyComp && state.companions.length === 0) return false;
       return true;
@@ -3287,14 +4001,9 @@
 
       state.currentEvent = ev;
 
-      const card = document.getElementById('daily-event-card');
-      const rareBadge = document.getElementById('event-rare-badge');
+      // Play ./rare.mp3 if this is a rare event (no flashy label spoilers!)
       if (ev.rare) {
-        rareBadge.classList.remove('hidden');
-        card.classList.add('rare-glow', 'border-amber-500/70');
-      } else {
-        rareBadge.classList.add('hidden');
-        card.classList.remove('rare-glow', 'border-amber-500/70');
+        AudioCtrl.playRare();
       }
 
       document.getElementById('event-category-badge').textContent = ev.cat;
@@ -3303,13 +4012,11 @@
       document.getElementById('event-desc').textContent = ev.desc;
       document.getElementById('next-day-label').textContent = `${state.day + 1}日目へ進む`;
 
-      // If multi-step exploration trigger, start Step 1 immediately!
       if (ev.isExplorationTrigger) {
         startMultiStepExploration();
         return;
       }
 
-      // Render Choices WITHOUT ANY DEATH PERCENTAGES OR RISK LABELS
       const choicesEl = document.getElementById('event-choices-list');
       choicesEl.innerHTML = ev.choices.map((ch, idx) => {
         const unlocked = checkChoiceAvailable(ch);
@@ -3436,7 +4143,7 @@
     }
 
     // =========================================================================
-    // 14. ADVANCE DAY (COMPANION CONSUMPTION + HIGH-RETURN BUFFS + DEBUFFS)
+    // 15. ADVANCE DAY (CONSUMPTION + SKILLS + COMPANIONS + DEBUFFS)
     // =========================================================================
     function advanceToNextDay() {
       if (state.phase !== 'survival') return;
@@ -3455,7 +4162,7 @@
 
       let sanityChange = -2;
 
-      // Companion Morning Passive Buffs
+      // Passive Morning Buffs from Companions & Learned Skills
       const compNotes = [];
       if (state.companions.includes('dog')) { sanityChange += 5; compNotes.push('番犬(+5正気)'); }
       if (state.companions.includes('cat')) { sanityChange += 4; compNotes.push('黒猫(+4正気)'); }
@@ -3469,14 +4176,18 @@
         sanityChange += 3;
         compNotes.push('医療従事者(+5体力/+3正気)');
       }
+      if (hasSkill('first_aid_skill')) {
+        state.stats.hp = Math.min(100, state.stats.hp + 3);
+        compNotes.push('セルフ医療知識(+3体力)');
+      }
 
-      // Debuff Daily Slip Damage (Medic halves damage & speeds recovery)
+      // Debuff Daily Slip Damage (Medic or First Aid Skill halves damage)
       const debuffLogs = [];
-      const hasMedic = state.companions.includes('medic');
+      const hasMedCare = state.companions.includes('medic') || hasSkill('first_aid_skill');
       state.debuffs.forEach(d => {
         const def = DEBUFFS_DEF[d.id];
         if (!def) return;
-        const mult = hasMedic ? 0.5 : 1.0;
+        const mult = hasMedCare ? 0.5 : 1.0;
         const parts = [];
         if (def.dailyDeltas.hp) {
           const dmg = Math.round(def.dailyDeltas.hp * mult);
@@ -3499,7 +4210,7 @@
           parts.push(`正気${dmg}`);
         }
         debuffLogs.push(`${def.name}(${parts.join('/')})`);
-        d.daysLeft -= hasMedic ? 1.5 : 1;
+        d.daysLeft -= hasMedCare ? 1.5 : 1;
       });
       state.debuffs = state.debuffs.filter(d => d.daysLeft > 0);
 
@@ -3509,7 +4220,7 @@
       let morningSummary = `【${state.day}日目・朝】満腹-${drain.totalFood} / 水分-${drain.totalWater}`;
       if (drain.humans > 0) morningSummary += `（人間仲間${drain.humans}人分含む）`;
       if (debuffLogs.length > 0) morningSummary += ` ｜ [状態異常] ${debuffLogs.join(', ')}`;
-      if (compNotes.length > 0) morningSummary += ` ｜ [仲間] ${compNotes.join(', ')}`;
+      if (compNotes.length > 0) morningSummary += ` ｜ [補正] ${compNotes.join(', ')}`;
       addLog(morningSummary);
 
       refreshAllSurvivalUI();
@@ -3566,7 +4277,7 @@
     }
 
     // =========================================================================
-    // 15. RESULT SCREEN, HIGH-RES CANVAS PNG DOWNLOAD & X SHARE (FULL LOADOUT)
+    // 16. RESULT SCREEN, HIGH-RES CANVAS PNG DOWNLOAD & X SHARE
     // =========================================================================
     function formatInitialLoadoutText() {
       if (!state.initialLoadoutSummary || state.initialLoadoutSummary.length === 0) {
@@ -3647,7 +4358,7 @@
         storyEl.textContent = storyText;
       }
 
-      // Full Initial Loadout Badges (Never truncated!)
+      // Full Initial Loadout Badges
       const initEl = document.getElementById('result-initial-loadout');
       if (state.initialLoadoutSummary.length === 0) {
         initEl.innerHTML = '<span class="text-stone-500">なし（手ぶら）</span>';
@@ -3657,11 +4368,23 @@
         ).join('');
       }
 
+      // Learned Skills list
+      const skillNames = state.skills.map(id => SKILLS_DEF[id]?.name).filter(Boolean);
+      const skillListEl = document.getElementById('result-skills-list');
+      if (skillNames.length === 0) {
+        skillListEl.innerHTML = '<span class="text-stone-500">なし</span>';
+      } else {
+        skillListEl.innerHTML = state.skills.map(id => {
+          const s = SKILLS_DEF[id];
+          return `<span class="px-2 py-0.5 rounded bg-sky-950/70 border border-sky-700 text-sky-200">${s.icon} ${s.name}</span>`;
+        }).join('');
+      }
+
       // Companions list
       const compNames = state.companions.map(id => COMPANIONS_DEF[id]?.name).filter(Boolean);
       const compListEl = document.getElementById('result-companions-list');
       if (compNames.length === 0) {
-        compListEl.innerHTML = '<span class="text-stone-500">なし（単独行動）</span>';
+        compListEl.innerHTML = '<span class="text-stone-500">なし（一人暮らし・単独行動）</span>';
       } else {
         compListEl.innerHTML = state.companions.map(id => {
           const c = COMPANIONS_DEF[id];
@@ -3669,16 +4392,17 @@
         }).join('');
       }
 
-      // Generate X Share Text (Full initial loadout, NO truncation, ONLY #SHELTER hashtag)
+      // Generate X Share Text
       const loadoutStr = formatInitialLoadoutText();
-      const compShareStr = compNames.length > 0 ? compNames.join('・') : 'なし';
+      const compShareStr = compNames.length > 0 ? compNames.join('・') : 'なし（単独）';
+      const skillShareStr = skillNames.length > 0 ? ` / 習得スキル：${skillNames.join('・')}` : '';
       let shareText = '';
       if (type === 'escape') {
-        shareText = `【SHELTER】\n過酷な地下生活を生き抜き、100日目に救助隊と共に生還！\n初期装備：${loadoutStr}\n仲間・ペット：${compShareStr}\n#SHELTER`;
+        shareText = `【SHELTER】\n過酷な地下生活を生き抜き、100日目に救助隊と共に生還！\n初期装備：${loadoutStr}\n仲間・ペット：${compShareStr}${skillShareStr}\n#SHELTER`;
       } else if (type === 'endless_death') {
-        shareText = `【SHELTER】\n100日目の救助隊を拒み、シェルターに残り続けた結果……\n生存記録：${state.day}日目で力尽きた（死因：${state.deathCause || '力尽きた'}）\n初期装備：${loadoutStr}\n仲間・ペット：${compShareStr}\n#SHELTER`;
+        shareText = `【SHELTER】\n100日目の救助隊を拒み、シェルターに残り続けた結果……\n生存記録：${state.day}日目で力尽きた（死因：${state.deathCause || '力尽きた'}）\n初期装備：${loadoutStr}\n仲間・ペット：${compShareStr}${skillShareStr}\n#SHELTER`;
       } else {
-        shareText = `【SHELTER】\n生存記録：${state.day}日目で力尽きた（死因：${state.deathCause || '力尽きた'}）\n初期装備：${loadoutStr}\n仲間・ペット：${compShareStr}\n#SHELTER`;
+        shareText = `【SHELTER】\n生存記録：${state.day}日目で力尽きた（死因：${state.deathCause || '力尽きた'}）\n初期装備：${loadoutStr}\n仲間・ペット：${compShareStr}${skillShareStr}\n#SHELTER`;
       }
       document.getElementById('share-preview-text').textContent = shareText;
 
@@ -3686,7 +4410,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Wrap Japanese / mixed text onto Canvas cleanly
     function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 10) {
       const chars = Array.from(text);
       let line = '';
@@ -3715,14 +4438,13 @@
     function downloadResultImage() {
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
-      canvas.height = 720;
+      canvas.height = 740;
       const ctx = canvas.getContext('2d');
 
       const isEscape = state.resultType === 'escape';
       const isEndless = state.resultType === 'endless_death';
 
-      // Background gradient
-      const grad = ctx.createLinearGradient(0, 0, 1200, 720);
+      const grad = ctx.createLinearGradient(0, 0, 1200, 740);
       if (isEscape) {
         grad.addColorStop(0, '#0c4a6e');
         grad.addColorStop(0.55, '#78350f');
@@ -3735,19 +4457,16 @@
         grad.addColorStop(1, '#09090b');
       }
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1200, 720);
+      ctx.fillRect(0, 0, 1200, 740);
 
-      // Outer border
       ctx.strokeStyle = isEscape ? '#fbbf24' : isEndless ? '#a855f7' : '#dc2626';
       ctx.lineWidth = 8;
-      ctx.strokeRect(24, 24, 1152, 672);
+      ctx.strokeRect(24, 24, 1152, 692);
 
-      // Header Brand
       ctx.fillStyle = '#f59e0b';
       ctx.font = '900 36px "Roboto Mono", sans-serif';
-      ctx.fillText('SHELTER // 地下シェルター生存記録', 60, 88);
+      ctx.fillText('SHELTER // 地下シェルター生存記録', 60, 86);
 
-      // Status Badge
       ctx.fillStyle = isEscape ? '#fde047' : isEndless ? '#d8b4fe' : '#f87171';
       ctx.font = 'bold 24px "Noto Sans JP", sans-serif';
       const statusHeader = isEscape
@@ -3755,47 +4474,47 @@
         : isEndless
           ? '🔥 ENDLESS RECORD - 100日目の救助を拒み限界に挑んだ記録'
           : '💀 SIGNAL LOST - 地下シェルター生存記録';
-      ctx.fillText(statusHeader, 60, 134);
+      ctx.fillText(statusHeader, 60, 130);
 
-      // Big Survival Days Number
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 72px "Noto Sans JP", sans-serif';
+      ctx.font = '900 70px "Noto Sans JP", sans-serif';
       const mainDaysText = isEscape ? '100 日間生還達成！' : `生存記録：${state.day} 日目`;
-      ctx.fillText(mainDaysText, 60, 224);
+      ctx.fillText(mainDaysText, 60, 218);
 
-      // Cause / Summary
       ctx.fillStyle = '#e5e7eb';
       ctx.font = 'bold 24px "Noto Sans JP", sans-serif';
       const subLine = isEscape
         ? '過酷な地下生活を生き抜き、ついに地上の光を取り戻した'
         : `死因：${state.deathCause || '力尽きた'}`;
-      ctx.fillText(subLine, 60, 274);
+      ctx.fillText(subLine, 60, 266);
 
-      // Divider
       ctx.strokeStyle = 'rgba(255,255,255,0.18)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(60, 304);
-      ctx.lineTo(1140, 304);
+      ctx.moveTo(60, 294);
+      ctx.lineTo(1140, 294);
       ctx.stroke();
 
-      // Companions & Pets
       const compNames = state.companions.map(id => COMPANIONS_DEF[id]?.name).filter(Boolean);
       const compText = `仲間・ペット：${compNames.length > 0 ? compNames.join('・') : 'なし（単独行動）'}`;
       ctx.fillStyle = '#6ee7b7';
-      ctx.font = 'bold 23px "Noto Sans JP", sans-serif';
-      let nextY = drawWrappedCanvasText(ctx, compText, 60, 346, 1080, 34, 3);
+      ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
+      let nextY = drawWrappedCanvasText(ctx, compText, 60, 334, 1080, 32, 2);
 
-      // Full Initial Loadout (Never truncated!)
+      const skillNames = state.skills.map(id => SKILLS_DEF[id]?.name).filter(Boolean);
+      const skillText = `習得スキル：${skillNames.length > 0 ? skillNames.join('・') : 'なし'}`;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
+      nextY = drawWrappedCanvasText(ctx, skillText, 60, nextY + 6, 1080, 32, 2);
+
       const loadoutFull = `初期持ち込み物資（全件）：${formatInitialLoadoutText()}`;
       ctx.fillStyle = '#fcd34d';
-      ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
-      drawWrappedCanvasText(ctx, loadoutFull, 60, nextY + 14, 1080, 33, 8);
+      ctx.font = 'bold 21px "Noto Sans JP", sans-serif';
+      drawWrappedCanvasText(ctx, loadoutFull, 60, nextY + 10, 1080, 31, 8);
 
-      // Footer Hashtag
       ctx.fillStyle = '#a8a29e';
       ctx.font = 'bold 22px "Roboto Mono", sans-serif';
-      ctx.fillText('#SHELTER', 60, 668);
+      ctx.fillText('#SHELTER', 60, 690);
 
       const link = document.createElement('a');
       link.download = `shelter_result_${state.day}days.png`;
@@ -3834,7 +4553,7 @@
     }
 
     // =========================================================================
-    // 16. UTILITIES
+    // 17. UTILITIES
     // =========================================================================
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
