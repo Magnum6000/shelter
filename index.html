@@ -150,6 +150,32 @@
       vertical-align: -0.25em;
       flex-shrink: 0;
     }
+
+    /* 100日脱出リザルト：焼け跡の街に昇る朝日（切なさと希望） */
+    #result-card-box.rescue-bg { position: relative; overflow: hidden; background: #1a1530; }
+    #result-card-box.rescue-bg > *:not(#result-rescue-bg) { position: relative; z-index: 1; }
+    #result-rescue-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; margin: 0 !important; }
+    #result-card-box > #result-rescue-bg + * { margin-top: 0 !important; }
+    #result-rescue-bg svg { width: 100%; height: 100%; display: block; }
+    .rescue-mote { animation: rescueMote 7s ease-in-out infinite; }
+    .rescue-sun-glow { animation: rescueGlow 6s ease-in-out infinite; transform-origin: 200px 650px; }
+    @keyframes rescueMote {
+      0%, 100% { opacity: 0; transform: translateY(0); }
+      40% { opacity: 0.9; }
+      100% { transform: translateY(-40px); }
+    }
+    @keyframes rescueGlow {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    /* 100日脱出リザルト：カード外側のページ背景（暗い地下から地上の光を見上げる色合い） */
+    body.rescue-page {
+      background-color: #1e3a5f !important;
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 248, 220, 0.5) 40%, rgba(255, 248, 220, 0) 80%),
+        linear-gradient(to top, #070d1c 0%, #0f2240 22%, #1e4a7a 45%, #4f86b8 62%, #f3d27a 82%, #fff3c4 92%, #ffffff 100%) !important;
+      background-attachment: fixed !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
@@ -163,6 +189,9 @@
   <audio id="audio-coin" src="./coin.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-click" src="./click.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-equip" src="./equip.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-knock" src="./knock.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-break" src="./break.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-heli" src="./heli.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -369,16 +398,18 @@
           📋 今日
         </button>
         <button id="nav-status" onclick="switchTab('status')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
-          📊 状態
+          📊 ステータス
         </button>
-        <button id="nav-bag" onclick="switchTab('bag')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
-          🎒 物資(<span id="bag-count-badge">0</span>)
+        <button id="nav-bag" onclick="switchTab('bag')" style="position: relative;" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
+          🎒 アイテム(<span id="bag-count-badge">0</span>)
+          <span id="nav-bag-badge" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 border border-red-300 text-white text-[10px] font-black leading-[16px] text-center shadow pointer-events-none">0</span>
         </button>
         <button id="nav-equip" onclick="switchTab('equip')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
           🛡️ 装備
         </button>
-        <button id="nav-craft" onclick="switchTab('craft')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
-          🔨 作成
+        <button id="nav-craft" onclick="switchTab('craft')" style="position: relative;" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
+          🔨 クラフト
+          <span id="nav-craft-badge" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 border border-red-300 text-white text-[10px] font-black leading-[16px] text-center shadow pointer-events-none">0</span>
         </button>
         <button id="nav-log" onclick="switchTab('log')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
           📖 日誌
@@ -496,7 +527,7 @@
 
             <!-- Highlighted Acquired Items Box -->
             <div id="outcome-loot-box" class="hidden mt-2 p-3 rounded-xl bg-amber-950/50 border-2 border-amber-500/80 loot-glow space-y-1.5">
-              <div class="text-xs font-black text-amber-300">✨ 新たに手に入れたアイテム（物資タブに追加済）</div>
+              <div class="text-xs font-black text-amber-300">✨ 新たに手に入れたアイテム（アイテムタブに追加済）</div>
               <div id="outcome-loot-items" class="flex flex-wrap gap-1.5"></div>
             </div>
 
@@ -620,6 +651,74 @@
     ====================================================================== -->
     <section id="phase-result" class="hidden max-w-2xl mx-auto">
       <div id="result-card-box" class="bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4">
+        <!-- 100日脱出時だけ表示する背景：夜明けの空・廃墟の街並み・朝日を見つめる人影・芽吹き -->
+        <div id="result-rescue-bg" class="hidden" aria-hidden="true">
+          <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">
+            <defs>
+              <linearGradient id="rescueSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#140f2b"/>
+                <stop offset="0.35" stop-color="#2e2350"/>
+                <stop offset="0.6" stop-color="#6b3f66"/>
+                <stop offset="0.78" stop-color="#c46a5c"/>
+                <stop offset="0.9" stop-color="#f2a65e"/>
+                <stop offset="1" stop-color="#ffd68a"/>
+              </linearGradient>
+              <radialGradient id="rescueSun" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#fff7d6"/>
+                <stop offset="0.45" stop-color="#ffd27a"/>
+                <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="rescueFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0c0a09" stop-opacity="0.35"/>
+                <stop offset="0.55" stop-color="#0c0a09" stop-opacity="0.1"/>
+                <stop offset="1" stop-color="#0c0a09" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="800" fill="url(#rescueSky)"/>
+            <!-- 残る星 -->
+            <g fill="#fef3c7">
+              <circle cx="40" cy="60" r="1.1" opacity="0.8"/><circle cx="120" cy="110" r="0.9" opacity="0.6"/>
+              <circle cx="300" cy="50" r="1.2" opacity="0.7"/><circle cx="360" cy="140" r="0.8" opacity="0.5"/>
+              <circle cx="210" cy="90" r="0.8" opacity="0.5"/><circle cx="80" cy="200" r="0.7" opacity="0.4"/>
+              <circle cx="330" cy="240" r="0.7" opacity="0.4"/>
+            </g>
+            <!-- 朝日と光の筋 -->
+            <g opacity="0.1" stroke="#ffe7b0" stroke-width="4" stroke-linecap="round">
+              <path d="M200 650L60 340M200 650L140 290M200 650L260 290M200 650L340 340M200 650L10 480M200 650L390 480"/>
+            </g>
+            <circle class="rescue-sun-glow" cx="200" cy="650" r="160" fill="url(#rescueSun)"/>
+            <circle cx="200" cy="650" r="44" fill="#fff3c4"/>
+            <!-- 遠くを飛ぶ鳥 -->
+            <g fill="none" stroke="#3b2a4a" stroke-width="1.6" stroke-linecap="round">
+              <path d="M262 470q5-5 10 0q5-5 10 0"/><path d="M296 448q4-4 8 0q4-4 8 0"/><path d="M240 500q3-3 6 0q3-3 6 0"/>
+            </g>
+            <!-- 遠景の廃墟（崩れたビル群） -->
+            <path transform="translate(0 52)" d="M0 700V640h22v-30h14v18h20v-46h10l6-10v56h24v-22h18v34h16v-60l12-8 10 10v58h18v-26h22v40h14v-18h20v-34h8l4 12h12v50h20v-42h16v-24l10 6v60h18v-28h22v42h16v-30h20v54h18v-20h20V800H0z" fill="#3a2440"/>
+            <!-- 近景の瓦礫の丘 -->
+            <path d="M0 740c40-14 80-20 120-16 30 3 50 12 80 12s60-12 100-14 70 6 100 14V800H0z" fill="#1c1420"/>
+            <!-- 朝日を見つめる人影 -->
+            <g fill="#120d16" transform="translate(128 741) scale(0.72) translate(-128 -741)">
+              <circle cx="128" cy="683" r="6.5"/>
+              <path d="M120 692c2-3 14-3 16 0l3 22-4 1-2-12-1 26h-4l-1-18-1 18h-4l-1-26-2 12-4-1z"/>
+            </g>
+            <!-- 瓦礫から芽吹く若葉（希望） -->
+            <g>
+              <path d="M286 744c0-8 0-14 1-20" stroke="#4d7c0f" stroke-width="2" stroke-linecap="round"/>
+              <path d="M287 730c-8-1-12-6-12-11 7 0 11 4 12 11z" fill="#84cc16"/>
+              <path d="M287 726c6-2 10-7 9-12-6 1-9 6-9 12z" fill="#a3e635"/>
+            </g>
+            <!-- 舞い上がる光の粒 -->
+            <g fill="#ffe7b0">
+              <circle class="rescue-mote" cx="90" cy="620" r="1.6" style="animation-delay:0s"/>
+              <circle class="rescue-mote" cx="170" cy="600" r="1.3" style="animation-delay:1.5s"/>
+              <circle class="rescue-mote" cx="250" cy="630" r="1.8" style="animation-delay:3s"/>
+              <circle class="rescue-mote" cx="320" cy="610" r="1.4" style="animation-delay:4.5s"/>
+              <circle class="rescue-mote" cx="210" cy="560" r="1.2" style="animation-delay:2.2s"/>
+            </g>
+            <!-- 文字を読みやすくする上部の薄い影 -->
+            <rect width="400" height="800" fill="url(#rescueFade)"/>
+          </svg>
+        </div>
         <div id="result-badge" class="inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase">
           SIGNAL LOST // 生存反応消失
         </div>
@@ -680,7 +779,7 @@
         </div>
 
         <div class="pt-1">
-          <button onclick="resetGame()"
+          <button onclick="retryWithPreviousLoadout()"
             class="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base shadow-xl transition cursor-pointer">
             🔄 新たな物資編成で再挑戦する
           </button>
@@ -846,7 +945,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -948,7 +1047,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -995,6 +1094,9 @@
       playHeal() { this.playClip('audio-heal', 'heal', 1.15); },
       playCoin() { this.playClip('audio-coin', 'coin', 1.15); },
       playEquip() { this.playClip('audio-equip', 'equip', 1.0); },
+      playKnock() { this.playClip('audio-knock', 'door', 1.0); },
+      playBreak() { this.playClip('audio-break', 'door', 1.0); },
+      playHeli() { this.playClip('audio-heli', 'rare', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -1410,8 +1512,8 @@
 
     const ITEMS_DB = [
       // --- 飲み物 (Drinks) ---
-      { id: 'natural_water', name: '天然水（2L）', icon: '💧', cat: '飲み物', tier: 1, cost: 7, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '命を繋ぐ基本の飲料水。水分+28' },
-      { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, tags: ['water_source'], effect: { water: 18 }, desc: '飲みやすいペットボトル水。水分+18' },
+      { id: 'natural_water', name: '天然水（2L）', icon: '💧', cat: '飲み物', tier: 1, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 28 }, desc: '命を繋ぐ基本の飲料水。水分+28（飲むと空のペットボトルが残る）' },
+      { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 18 }, desc: '飲みやすいペットボトル水。水分+18（飲むと空のペットボトルが残る）' },
       { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5' },
       { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6' },
       { id: 'vegetable_juice', name: '濃厚野菜ジュース', icon: '🍅', cat: '飲み物', tier: 1, cost: 6, usable: true, effect: { water: 16, food: 10, hp: 4 }, desc: 'ビタミン補給に最適。水分+16 / 満腹+10 / 体力+4' },
@@ -2773,7 +2875,7 @@
               });
               const pick = unlearned.length > 0 ? unlearned[Math.floor(Math.random() * unlearned.length)] : books[Math.floor(Math.random() * books.length)];
               grantItem(pick);
-              return { text: 'なんと実践的なサバイバル学習本だった！物資タブから読むことで専門スキルを習得できる！', deltas: { sanity: 4 } };
+              return { text: 'なんと実践的なサバイバル学習本だった！アイテムタブから読むことで専門スキルを習得できる！', deltas: { sanity: 4 } };
             }
           }
         ]
@@ -4264,14 +4366,23 @@
       const it = getItemDef(state.inventory[idx].id);
       state.inventory.splice(idx, 1);
       if (it) currentBrokenItems.push(it);
+      AudioCtrl.playBreak();
       return it;
     }
 
     // 武装レベルが問われる場面（戦闘・探索）: 手に装備している武器が壊れることがある（頭・体の防具は壊れない）
+    // 武器の破損率: メレー系40%、重火器系（スタンガン・ボウ含む）30%、軍用ライフル20%
+    const FIREARM_WEAPON_IDS = ['shotgun', 'hunting_rifle', 'stun_gun', 'crossbow'];
+    function getWeaponBreakChance(id) {
+      if (id === 'assault_rifle') return 0.2;
+      if (FIREARM_WEAPON_IDS.includes(id)) return 0.3;
+      return 0.4;
+    }
+
     function rollEquipmentBreak() {
-      if (Math.random() >= 0.5) return null;
       const handInv = getEquippedInv('hand');
       if (!handInv) return null;
+      if (Math.random() >= getWeaponBreakChance(handInv.id)) return null;
       return breakInventoryItemByUid(handInv.uid);
     }
 
@@ -4286,7 +4397,8 @@
       const inv = state.inventory.find(i => i.uid === uid);
       if (!inv) return null;
       const it = getItemDef(inv.id);
-      if (!it || isFoodOrDrink(it) || isUnbreakableWear(it)) return null;
+      // 携帯ラジオ・トランシーバー（comms）はイベントで使っても壊れない
+      if (!it || isFoodOrDrink(it) || isUnbreakableWear(it) || (it.tags || []).includes('comms')) return null;
       if (Math.random() >= 0.5) return null;
       return breakInventoryItemByUid(uid);
     }
@@ -4315,6 +4427,15 @@
         }
       }
       return null;
+    }
+
+    // 人が扉を訪ねてくるイベント（発生時にドアを叩く音を鳴らす）
+    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_traveler_knock'];
+    const NON_VISIT_TRADE_EVENT_IDS = ['vis_courier', 'vis_military_patrol', 'vis_night_thief', 'ev_uniq_12', 'ev_uniq_31', 'ev2_radio_ham', 'ev2_child_drawing'];
+    function isVisitorEvent(ev) {
+      if (!ev) return false;
+      if (VISITOR_EXTRA_EVENT_IDS.includes(ev.id)) return true;
+      return ev.cat === '来訪者・取引' && !NON_VISIT_TRADE_EVENT_IDS.includes(ev.id);
     }
 
     // 武装レベルが問われる選択肢か
@@ -4580,6 +4701,7 @@
       document.getElementById('phase-title').classList.add('hidden');
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
+      document.body.classList.remove('rescue-page');
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
 
@@ -4744,6 +4866,7 @@
       document.getElementById('bar-sanity').style.width = `${sanity}%`;
 
       document.getElementById('bag-count-badge').textContent = state.inventory.length;
+      updateTabBadges();
 
       // Active debuffs & skills strip in HUD
       const badgesRow = document.getElementById('hud-badges-row');
@@ -4886,7 +5009,7 @@
             class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
               active ? 'bg-amber-500 text-black' : 'bg-stone-800 text-stone-300'
             }">
-            ${c}
+            ${c}${c === '学習書' && countReadableBooks() > 0 ? `<span class="ml-1 inline-block min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 border border-red-300 text-white text-[10px] font-black leading-[16px] text-center align-middle">${countReadableBooks()}</span>` : ''}
           </button>
         `;
       }).join('');
@@ -5051,6 +5174,31 @@
         ? 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-black cursor-pointer'
         : 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-300 cursor-pointer';
       renderCraftTab();
+    }
+
+    // 作成できるレシピの数（存在を隠しているレシピは除く）
+    function countCraftableRecipes() {
+      return CRAFT_RECIPES.filter(rec => !(rec.hiddenUntilItem && !hasItem(rec.hiddenUntilItem)) && checkRecipeStatus(rec).canCraft).length;
+    }
+
+    // まだスキルを習得していない（読める）学習書の数
+    function countReadableBooks() {
+      return state.inventory.filter(inv => {
+        const it = getItemDef(inv.id);
+        return it && it.grantsSkill && !hasSkill(it.grantsSkill);
+      }).length;
+    }
+
+    function setTabBadge(id, n) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = n;
+      el.classList.toggle('hidden', n <= 0);
+    }
+
+    function updateTabBadges() {
+      setTabBadge('nav-craft-badge', countCraftableRecipes());
+      setTabBadge('nav-bag-badge', countReadableBooks());
     }
 
     function checkRecipeStatus(rec) {
@@ -5970,6 +6118,7 @@
       let ev = null;
       if (state.day === 100 && !state.endlessMode) {
         ev = DAY_100_RESCUE_EVENT;
+        AudioCtrl.playHeli();
       } else {
         // すでにシェルターにいる仲間・ペットの加入イベントは発生させない
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits));
@@ -6001,6 +6150,7 @@
       }
 
       state.currentEvent = ev;
+      if (isVisitorEvent(ev)) AudioCtrl.playKnock();
 
       const catBadge = document.getElementById('event-category-badge');
       catBadge.textContent = ev.rare ? `✨ ${ev.cat}（レア）` : ev.cat;
@@ -6393,7 +6543,9 @@
       state.resultType = 'rescue';
 
       const card = document.getElementById('result-card-box');
-      card.className = 'bg-stone-900 border-2 border-amber-400 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
+      card.className = 'bg-stone-900 border-2 border-amber-300/80 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
+      document.getElementById('result-rescue-bg').classList.add('hidden');
+      document.body.classList.add('rescue-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black tracking-widest uppercase';
@@ -6426,6 +6578,8 @@
       const survivedDays = Math.max(0, state.day - 1);
       const card = document.getElementById('result-card-box');
       card.className = 'bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
+      document.getElementById('result-rescue-bg').classList.add('hidden');
+      document.body.classList.remove('rescue-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
@@ -6457,9 +6611,12 @@
       const days = isRescue ? 100 : Math.max(0, state.day - 1);
 
       if (isRescue) {
-        return `【SHELTER - 地下シェルターサバイバル】\n祝・100日間生存＆救助隊合流クリア達成！🚁✨\n#SHELTER #地下シェルターサバイバル`;
+        return `【SHELTER - 地下シェルターでの極限サバイバル】\n100日間の地下生活を生き抜き、救助隊と合流して地上へ生還！！\n#SHELTER`;
       }
-      return `【SHELTER - 地下シェルターサバイバル】\n記録: ${days}日間生存${state.endlessMode ? '（エンドレス）' : ''}\n最期: ${state.deathCause}\n#SHELTER #地下シェルターサバイバル`;
+      const recordText = state.endlessMode
+        ? `救助隊の救助を拒みエンドレスモードに入り${days}日間生存達成`
+        : `${days}日間生存`;
+      return `【SHELTER - 地下シェルターでの極限サバイバル】\n記録: ${recordText}\n最期: ${state.deathCause}\n#SHELTER`;
     }
 
     function shareOnX() {
@@ -6585,9 +6742,18 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
+      document.body.classList.remove('rescue-page');
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 再挑戦: そのランで最初に持ち込んだアイテムを選択した状態で準備画面に入る
+    function retryWithPreviousLoadout() {
+      const prev = (state.initialLoadoutSummary || []).filter(id => ITEMS_DB.some(i => i.id === id));
+      resetGame();
+      state.selectedDraftIds = prev;
+      startFromTitle();
     }
 
     // Boot
