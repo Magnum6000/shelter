@@ -21,6 +21,9 @@
     }
     .font-mono-num { font-family: 'Share Tech Mono', 'DotGothic16', monospace; }
     .font-retro { font-family: 'DotGothic16', sans-serif; }
+    /* 美咲ゴシック（8×8ドット / 同梱フォント, misaki.txt のライセンスに従う）*/
+    @font-face { font-family: 'MisakiGothic'; src: url('./misaki_gothic.ttf') format('truetype'); font-display: swap; }
+    .font-misaki { font-family: 'MisakiGothic', 'DotGothic16', sans-serif; -webkit-font-smoothing: none; font-smooth: never; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -192,6 +195,7 @@
   <audio id="audio-knock" src="./knock.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-break" src="./break.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-heli" src="./heli.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-pen" src="./pen.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -412,7 +416,7 @@
           <span id="nav-craft-badge" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 border border-red-300 text-white text-[10px] font-black leading-[16px] text-center shadow pointer-events-none">0</span>
         </button>
         <button id="nav-log" onclick="switchTab('log')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
-          📖 日誌
+          📖 日記
         </button>
       </div>
 
@@ -546,9 +550,9 @@
 
           <!-- Advance Day Button -->
           <div id="next-day-wrap" class="hidden pt-2 border-t border-stone-800">
-            <button onclick="advanceToNextDay()"
+            <button onclick="advanceToNextDay()" data-se="none"
               class="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-              <span id="next-day-label">2日目へ進む</span>
+              <span id="next-day-label">日記を書いて2日目へ進む</span>
               <span>➔</span>
             </button>
           </div>
@@ -789,6 +793,9 @@
   </div>
 
   <!-- Toast Notification -->
+  <div id="day-transition" class="hidden fixed inset-0 z-[60] flex items-center justify-center transition-opacity duration-500" style="opacity: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+    <div id="day-transition-text" class="text-[40px] sm:text-[64px] font-misaki font-normal tracking-widest text-amber-100 transition-opacity duration-1000" style="opacity: 0; text-shadow: 0 0 6px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.8);">2日目</div>
+  </div>
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-stone-800 border border-amber-500/80 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 max-w-[92vw] text-center"></div>
 
   <script>
@@ -945,7 +952,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -1047,7 +1054,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -1097,6 +1104,7 @@
       playKnock() { this.playClip('audio-knock', 'door', 1.0); },
       playBreak() { this.playClip('audio-break', 'door', 1.0); },
       playHeli() { this.playClip('audio-heli', 'rare', 1.0); },
+      playPen() { this.playClip('audio-pen', 'door', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -2372,7 +2380,7 @@
         choices: [
           {
             label: '🔫 武器を手元に置いて威嚇射撃・警戒態勢を取る',
-            reqTag: 'weapon',
+            reqTag: 'weapon', noBreak: true,
             run: () => ({ text: '鋭い威嚇音に驚いた獣の群れは闇の中へ逃げ去った！', deltas: { sanity: 3 } })
           },
           {
@@ -2393,7 +2401,7 @@
         choices: [
           {
             label: '🔫 武器を構えて威嚇・迎え撃つ姿勢を見せる',
-            reqTag: 'weapon', combat: true, baseDeath: 0.24, deathMsg: '強盗団との激しい銃撃戦の末に力尽きた。',
+            reqTag: 'weapon', noBreak: true, combat: true, baseDeath: 0.24, deathMsg: '強盗団との激しい銃撃戦の末に力尽きた。',
             run: () => ({ text: '強力な武装を見て強盗団は割に合わないと判断し撤退した！', deltas: { sanity: 5 } })
           },
           {
@@ -2671,7 +2679,7 @@
         title: '怪しげな終末教団の勧誘者がやってきた',
         desc: '「選ばれた者よ、地上の聖なる光を受け入れよ！」と奇妙な仮面をつけた男が叫んでいる。',
         choices: [
-          { label: '🔫 武器を見せて即座に立ち去らせる', reqTag: 'weapon', run: () => ({ text: '武器を見た男は慌てて逃げ去った。煩わしい騒音が消えた。', deltas: { sanity: 2 } }) },
+          { label: '🔫 武器を見せて即座に立ち去らせる', reqTag: 'weapon', noBreak: true, run: () => ({ text: '武器を見た男は慌てて逃げ去った。煩わしい騒音が消えた。', deltas: { sanity: 2 } }) },
           { label: '🤫 無視して耳を塞ぐ', run: () => ({ text: '数十分ほど演説したあと、男は諦めて去っていった。', deltas: { sanity: -6 } }) }
         ]
       },
@@ -3627,7 +3635,7 @@
         title: '飢えた野犬の群れが換気口に群がっている',
         desc: '食料の匂いを嗅ぎつけたのか、唸り声と爪で金属を掻く音が止まらない！',
         choices: [
-          { label: '🔫 武器で威嚇して追い払う', reqTag: 'weapon', run: () => ({ text: '武器を振るって威嚇すると、野犬たちは散っていった！', deltas: { sanity: 3 } }) },
+          { label: '🔫 武器で威嚇して追い払う', reqTag: 'weapon', noBreak: true, run: () => ({ text: '武器を振るって威嚇すると、野犬たちは散っていった！', deltas: { sanity: 3 } }) },
           { label: '🍖 犬の餌になる食料を遠くへ投げて気を逸らす', reqTag: 'dog_food', consumeOneTag: 'dog_food', run: () => ({ text: '餌に群がっている隙に換気口を塞いだ。', deltas: { sanity: 1 } }) },
           { label: '🤫 何もしない（静かにやり過ごす）', run: () => resolveDoNothingRaidOutcome('飢えた野犬の群れ') }
         ]
@@ -3638,7 +3646,7 @@
         desc: '換気ダクトの中から、ひそひそ話と這う音が聞こえる。',
         choices: [
           { label: '🔦 懐中電灯で照らして大声で脅かす', reqTag: 'light', run: () => ({ text: '光に驚いた少年たちは慌てて逃げ出した！', deltas: { sanity: 2 } }) },
-          { label: '🔫 武器を見せて退散させる', reqTag: 'weapon', run: () => ({ text: '武器を見た少年たちは青ざめて去っていった。', deltas: { sanity: 2 } }) },
+          { label: '🔫 武器を見せて退散させる', reqTag: 'weapon', noBreak: true, run: () => ({ text: '武器を見た少年たちは青ざめて去っていった。', deltas: { sanity: 2 } }) },
           { label: '🍘 食料（乾パン / カロリーバー / パックご飯）を1つ渡して帰らせる', reqAny: ['hardtack', 'calorie_bar', 'pack_rice'], consumeOne: ['hardtack', 'calorie_bar', 'pack_rice'], run: () => ({ text: '少年たちは食料を受け取り、「ごめんなさい」と言って去った。', deltas: { sanity: 4 } }) },
           { label: '🤫 何もしない（物音を立てずに待つ）', run: () => resolveDoNothingRaidOutcome('少年窃盗団') }
         ]
@@ -3648,7 +3656,7 @@
         title: '遠くから断続的な銃声が響いてくる',
         desc: '狙撃手が近くの建物に陣取っているらしい。外に出るのは自殺行為だ。',
         choices: [
-          { label: '🎯 スコープ付き猟銃で狙撃手の位置を牽制する', reqAny: ['hunting_rifle'], armed: true, run: () => ({ text: '反撃の気配を感じたのか、銃声は止んだ。', deltas: { sanity: 4 } }) },
+          { label: '🎯 スコープ付き猟銃で狙撃手の位置を牽制する', reqAny: ['hunting_rifle'], armed: true, noBreak: true, run: () => ({ text: '反撃の気配を感じたのか、銃声は止んだ。', deltas: { sanity: 4 } }) },
           { label: '🛌 一日中シェルターの奥で身を低くする', run: () => ({ text: '銃声が鳴るたびに体がこわばった。', deltas: { sanity: -6 } }) }
         ]
       },
@@ -3668,7 +3676,7 @@
         title: '武装ギャングが「縄張り税」を要求してきた',
         desc: '「この辺りは俺たちのシマだ。食い物を出せば見逃してやる」',
         choices: [
-          { label: '🔫 武器を構えて要求をはねつける', reqTag: 'weapon', combat: true, deathMsg: 'ギャングとの撃ち合いになり、命を落とした。', run: () => ({ text: '本気の構えを見たギャングは舌打ちして去っていった！', deltas: { sanity: 5 } }) },
+          { label: '🔫 武器を構えて要求をはねつける', reqTag: 'weapon', noBreak: true, combat: true, deathMsg: 'ギャングとの撃ち合いになり、命を落とした。', run: () => ({ text: '本気の構えを見たギャングは舌打ちして去っていった！', deltas: { sanity: 5 } }) },
           { label: '🥫 缶詰（サバ缶 / 焼き鳥缶 / コンビーフ）を1つ差し出す', reqAny: ['mackerel_can', 'yakitori_can', 'corned_beef'], consumeOne: ['mackerel_can', 'yakitori_can', 'corned_beef'], run: () => ({ text: '缶詰を受け取ったギャングは満足して去った。悔しいが命には代えられない。', deltas: { sanity: -4 } }) },
           { label: '🤫 何もしない（無視して籠城する）', run: () => resolveDoNothingRaidOutcome('武装ギャング') }
         ]
@@ -3689,7 +3697,7 @@
         title: '松明を掲げた終末教団の行列が押し寄せてきた',
         desc: '「穢れた地下の者よ、光の下へ出てこい！」扉が激しく叩かれている！',
         choices: [
-          { label: '🔫 武器で威嚇して追い返す', reqTag: 'weapon', run: () => ({ text: '威嚇された信者たちは悲鳴を上げて散っていった。', deltas: { sanity: 3 } }) },
+          { label: '🔫 武器で威嚇して追い返す', reqTag: 'weapon', noBreak: true, run: () => ({ text: '威嚇された信者たちは悲鳴を上げて散っていった。', deltas: { sanity: 3 } }) },
           { label: '🚧 強化バリケードで扉を固める', reqTag: 'barricade', run: () => ({ text: 'バリケードの前に信者たちは為す術なく去った。', deltas: { sanity: 2 } }) },
           { label: '🤫 何もしない（ひたすら耐える）', run: () => resolveDoNothingRaidOutcome('終末教団の信者たち') }
         ]
@@ -3905,7 +3913,7 @@
         title: '真上の地上を歩き回る足音がする',
         desc: 'ザッ、ザッ……。一晩中、何者かが真上を行ったり来たりしている。',
         choices: [
-          { label: '🔫 武器を握りしめて朝まで警戒する', reqTag: 'weapon', run: () => ({ text: '何も起きなかったが、一睡もできなかった。', deltas: { hp: -2, sanity: -3 } }) },
+          { label: '🔫 武器を握りしめて朝まで警戒する', reqTag: 'weapon', noBreak: true, run: () => ({ text: '何も起きなかったが、一睡もできなかった。', deltas: { hp: -2, sanity: -3 } }) },
           { label: '🔦 懐中電灯をつけたまま過ごす', reqTag: 'light', run: () => ({ text: '明かりに少し救われたが、足音は朝まで続いた。', deltas: { sanity: -5 } }) },
           { label: '🤫 息を殺して足音を数え続ける', run: () => ({ text: '足音が止まるたびに、心臓が止まりそうになった…。', deltas: { sanity: -12 } }) }
         ]
@@ -6293,7 +6301,8 @@
 
       const outcome = ch.run();
       if (armed) {
-        rollEquipmentBreak();
+        // 威嚇・見せるだけ・待機の選択肢（noBreak）では武器は壊れない
+        if (!ch.noBreak) rollEquipmentBreak();
       } else {
         rollToolBreak(usedDurableUid);
       }
@@ -6358,12 +6367,16 @@
       const brokenLog = currentBrokenItems.length > 0
         ? `（破損: ${currentBrokenItems.map(it => `「${it.name}」`).join('')}が壊れた）`
         : '';
-      addLog(`【${state.day}日目】${state.currentEvent.title} ➔ ${outcome.text}${brokenLog}`);
+      const deltaLog = Object.entries(outcome.deltas || {})
+        .filter(([k, v]) => v !== 0 && deltaLabels[k])
+        .map(([k, v]) => `${deltaLabels[k]}${v > 0 ? '+' : ''}${v}`)
+        .join('/');
+      addLog(`【${state.day}日目】${state.currentEvent.title} ➔ ${outcome.text}${deltaLog ? `（${deltaLog}）` : ''}${brokenLog}`);
 
       refreshAllSurvivalUI();
       if (checkDeathCondition()) return;
 
-      document.getElementById('next-day-label').textContent = `${state.day + 1}日目へ進む`;
+      document.getElementById('next-day-label').textContent = `日記を書いて${state.day + 1}日目へ進む`;
       document.getElementById('next-day-wrap').classList.remove('hidden');
     }
 
@@ -6374,7 +6387,36 @@
       if (deltas.sanity) state.stats.sanity = clamp(state.stats.sanity + deltas.sanity, 0, 100);
     }
 
+    // 進むボタン: ペンの音 → 中央に「〇〇日目」をフェード表示 → 通常画面へ
+    let dayTransitionBusy = false;
     function advanceToNextDay() {
+      if (!state.eventResolved || dayTransitionBusy) return;
+      dayTransitionBusy = true;
+      AudioCtrl.playPen();
+
+      const overlay = document.getElementById('day-transition');
+      const text = document.getElementById('day-transition-text');
+      // 美咲フォントは半角数字が細く小さいため、全角数字で表示する
+      const fullWidthDay = String(state.day + 1).replace(/[0-9]/g, d => String.fromCharCode(d.charCodeAt(0) + 0xFEE0));
+      text.textContent = `${fullWidthDay}日目`;
+      overlay.style.opacity = '0';
+      text.style.opacity = '0';
+      overlay.classList.remove('hidden');
+      // ページ全体にブラーをかけ、その上に文字をフェードで表示
+      requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '1'; text.style.opacity = '1'; }));
+
+      // 文字が出きったら裏で翌日へ進め、オーバーレイを消して通常画面を表示
+      setTimeout(() => {
+        doAdvanceToNextDay();
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          dayTransitionBusy = false;
+        }, 500);
+      }, 1500);
+    }
+
+    function doAdvanceToNextDay() {
       if (!state.eventResolved) return;
 
       state.inventory.forEach(inv => { inv.isNew = false; });
@@ -6412,10 +6454,14 @@
         state.debuffs.forEach(d => {
           const def = DEBUFFS_DEF[d.id];
           if (!def) return;
-          if (def.dailyDeltas.hp) state.stats.hp = clamp(state.stats.hp + Math.round(def.dailyDeltas.hp * dmgMult), 0, 100);
-          if (def.dailyDeltas.water) state.stats.water = clamp(state.stats.water + Math.round(def.dailyDeltas.water * dmgMult), 0, 100);
-          if (def.dailyDeltas.food) state.stats.food = clamp(state.stats.food + Math.round(def.dailyDeltas.food * dmgMult), 0, 100);
-          if (def.dailyDeltas.sanity) state.stats.sanity = clamp(state.stats.sanity + Math.round(def.dailyDeltas.sanity * dmgMult), 0, 100);
+          const debuffParts = [];
+          [['hp', '体力'], ['food', '満腹'], ['water', '水分'], ['sanity', '正気']].forEach(([key, label]) => {
+            if (!def.dailyDeltas[key]) return;
+            const v = Math.round(def.dailyDeltas[key] * dmgMult);
+            state.stats[key] = clamp(state.stats[key] + v, 0, 100);
+            if (v !== 0) debuffParts.push(`${label}${v > 0 ? '+' : ''}${v}`);
+          });
+          if (debuffParts.length > 0) dailyNotes.push(`${def.name}(${debuffParts.join('/')})`);
 
           if (d.id === 'bleeding' && !hasMedicalSupport && Math.random() < 0.15) {
             inflictDebuff('infection');
