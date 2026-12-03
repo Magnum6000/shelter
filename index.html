@@ -727,6 +727,139 @@
     // =========================================================================
     // 3. COMPLETE ITEM DATABASE (WITH COST, TIER, DUAL FOOD+WATER, SKILL BOOKS)
     // =========================================================================
+    
+    // =========================================================================
+    // CUSTOM VECTOR SVG ITEM ICON ENGINE (75+ Dedicated Survivor Icons)
+    // =========================================================================
+    const CUSTOM_SVG_SHAPES = {
+      // --- 飲み物 ---
+      natural_water: `<rect x="8" y="6" width="8" height="15" rx="2" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" rx="0.8" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/><path d="M8 11h8M8 15h8" stroke="#bae6fd" stroke-width="1.2"/>`,
+      mineral_water: `<rect x="9" y="6" width="6" height="15" rx="2" fill="#0ea5e9" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.6"/><rect x="10.5" y="3" width="3" height="3" rx="0.6" fill="#38bdf8"/><path d="M9 12h6" stroke="#e0f2fe" stroke-width="1.4"/>`,
+      sports_drink: `<rect x="8.5" y="6" width="7" height="15" rx="2" fill="#06b6d4" fill-opacity="0.28" stroke="#22d3ee" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" fill="#0891b2"/><path d="M12.5 9.5l-2.5 4h2.5l-1 4 3-4.5h-2.5z" fill="#fde047"/>`,
+      ors_drink: `<rect x="8" y="6" width="8" height="15" rx="2" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" fill="#059669"/><path d="M12 10.5v5M9.5 13h5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>`,
+      vegetable_juice: `<rect x="7.5" y="5" width="9" height="16" rx="1.5" fill="#ea580c" fill-opacity="0.32" stroke="#fb923c" stroke-width="1.6"/><path d="M7.5 8.5h9" stroke="#fed7aa" stroke-width="1.2"/><circle cx="12" cy="14" r="3" fill="#ef4444"/><path d="M12 11c-1-1.5-2-1.5-2.5-1M12 11c1-1.5 2-1.5 2.5-1" stroke="#4ade80" stroke-width="1.3" stroke-linecap="round"/>`,
+      canned_coffee: `<rect x="8" y="6" width="8" height="13" rx="1.5" fill="#78350f" fill-opacity="0.6" stroke="#d97706" stroke-width="1.6"/><path d="M8 9.5h8M8 15.5h8" stroke="#fbbf24" stroke-width="1.2"/><path d="M10.5 3.5c0-1 1-1.5 1-2.5M13.5 3.5c0-1 1-1.5 1-2.5" stroke="#d6d3d1" stroke-width="1.2" stroke-linecap="round"/>`,
+      green_tea: `<rect x="8.5" y="6" width="7" height="15" rx="2" fill="#16a34a" fill-opacity="0.32" stroke="#4ade80" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" fill="#15803d"/><path d="M12 16c-2.5-1.5-2.5-4.5 0-6 2.5 1.5 2.5 4.5 0 6z" fill="#86efac"/>`,
+      milk_pack: `<path d="M8 8l4-4 4 4v13H8V8z" fill="#f8fafc" fill-opacity="0.22" stroke="#f1f5f9" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 8h8M8 13h8" stroke="#38bdf8" stroke-width="1.4"/>`,
+
+      // --- 食べ物 ---
+      canned_peach: `<ellipse cx="12" cy="7" rx="6.5" ry="2.2" fill="#f9a8d4" fill-opacity="0.4" stroke="#f472b6" stroke-width="1.5"/><path d="M5.5 7v10c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V7" fill="#ec4899" fill-opacity="0.2" stroke="#f472b6" stroke-width="1.5"/><circle cx="12" cy="13" r="2.6" fill="#fda4af"/>`,
+      canned_fruit: `<ellipse cx="12" cy="7" rx="6.5" ry="2.2" fill="#fde047" fill-opacity="0.4" stroke="#facc15" stroke-width="1.5"/><path d="M5.5 7v10c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V7" fill="#eab308" fill-opacity="0.2" stroke="#facc15" stroke-width="1.5"/><circle cx="10.5" cy="13" r="1.5" fill="#fb7185"/><circle cx="13.8" cy="12.5" r="1.5" fill="#fb923c"/>`,
+      mandarin_can: `<ellipse cx="12" cy="7" rx="6.5" ry="2.2" fill="#fdba74" fill-opacity="0.4" stroke="#fb923c" stroke-width="1.5"/><path d="M5.5 7v10c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V7" fill="#f97316" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.5"/><circle cx="12" cy="13" r="2.6" fill="#fb923c"/>`,
+      hardtack: `<ellipse cx="12" cy="7" rx="6.5" ry="2.2" fill="#d97706" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M5.5 7v10c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V7" fill="#92400e" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><rect x="9.5" y="10.8" width="5" height="4.5" rx="0.8" fill="#fde68a"/><circle cx="11" cy="12.2" r="0.5" fill="#78350f"/><circle cx="13" cy="12.2" r="0.5" fill="#78350f"/><circle cx="11" cy="14" r="0.5" fill="#78350f"/><circle cx="13" cy="14" r="0.5" fill="#78350f"/>`,
+      cup_noodle: `<path d="M6.5 8h11l-1.5 11H8L6.5 8z" fill="#ef4444" fill-opacity="0.28" stroke="#f87171" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="12" cy="8" rx="5.5" ry="1.6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/><path d="M7.3 12.5h9.4" stroke="#fca5a5" stroke-width="1.3"/>`,
+      retort_curry: `<rect x="6" y="4.5" width="12" height="15" rx="1.5" fill="#b45309" fill-opacity="0.4" stroke="#f59e0b" stroke-width="1.6"/><path d="M6 7.5h12" stroke="#fcd34d" stroke-width="1.1" stroke-dasharray="2 1.5"/><circle cx="12" cy="13.5" r="3" fill="#d97706"/>`,
+      mackerel_can: `<rect x="5" y="8" width="14" height="8.5" rx="3" fill="#0284c7" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.6"/><path d="M8.5 12.2c2-1.8 5-1.8 7 0-2 1.8-5 1.8-7 0z" fill="#bae6fd"/><path d="M15.5 12.2l1.8-1.5v3l-1.8-1.5z" fill="#bae6fd"/>`,
+      yakitori_can: `<ellipse cx="12" cy="8" rx="6.5" ry="2.2" fill="#78350f" fill-opacity="0.5" stroke="#d97706" stroke-width="1.5"/><path d="M5.5 8v8c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V8" fill="#451a03" fill-opacity="0.45" stroke="#d97706" stroke-width="1.5"/><path d="M8 13.5l8-1.5" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>`,
+      corned_beef: `<path d="M6.5 6h11l1 12h-13l1-12z" fill="#dc2626" fill-opacity="0.35" stroke="#f87171" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.2 10.5h11.6M6 14.5h12" stroke="#fca5a5" stroke-width="1.2"/>`,
+      chocolate: `<rect x="6.5" y="4.5" width="11" height="15" rx="1.2" fill="#78350f" stroke="#d97706" stroke-width="1.5"/><path d="M12 4.5v15M6.5 9.5h11M6.5 14.5h11" stroke="#b45309" stroke-width="1.3"/><path d="M6.5 13l11-2v8.5h-11V13z" fill="#ef4444" fill-opacity="0.85"/>`,
+      calorie_bar: `<rect x="5" y="8" width="14" height="8" rx="1.5" fill="#facc15" fill-opacity="0.28" stroke="#fde047" stroke-width="1.6"/><rect x="8" y="10" width="8" height="4" rx="0.6" fill="#fef08a"/>`,
+      fd_misosoup: `<rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="#d97706" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M9 12h6M10.5 9.5v5M13.5 9.5v5" stroke="#fde68a" stroke-width="1.2"/>`,
+      yokan: `<rect x="5.5" y="8.5" width="13" height="7.5" rx="1" fill="#4c1d95" fill-opacity="0.65" stroke="#c084fc" stroke-width="1.6"/><path d="M9.5 8.5v7.5M14.5 8.5v7.5" stroke="#e9d5ff" stroke-width="1.1"/>`,
+      mixed_nuts: `<path d="M6.5 6h11l-1 13h-9l-1-13z" fill="#b45309" fill-opacity="0.35" stroke="#f59e0b" stroke-width="1.5"/><ellipse cx="10.5" cy="13" rx="1.6" ry="2.2" fill="#fde68a"/><ellipse cx="13.8" cy="12.5" rx="1.5" ry="2" fill="#d97706"/>`,
+      pack_rice: `<rect x="5.5" y="6.5" width="13" height="11" rx="2" fill="#f8fafc" fill-opacity="0.22" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" fill="#ffffff" fill-opacity="0.85"/>`,
+      beef_jerky: `<path d="M6.5 6h11v12h-11V6z" fill="#7f1d1d" fill-opacity="0.45" stroke="#f87171" stroke-width="1.5"/><path d="M9.5 9.5c1.5 1 1 3 0 4.5M13.5 9c1.5 1.2 1 3.5 0 5" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>`,
+      dog_food_can: `<ellipse cx="12" cy="7.5" rx="6.5" ry="2" fill="#d97706" fill-opacity="0.4" stroke="#fbbf24" stroke-width="1.5"/><path d="M5.5 7.5v9c0 1.1 2.9 2 6.5 2s6.5-0.9 6.5-2v-9" fill="#92400e" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M9 13h6" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="12.3" r="1" fill="#fde68a"/><circle cx="8.5" cy="13.7" r="1" fill="#fde68a"/><circle cx="15.5" cy="12.3" r="1" fill="#fde68a"/><circle cx="15.5" cy="13.7" r="1" fill="#fde68a"/>`,
+      cat_food_can: `<ellipse cx="12" cy="8.5" rx="6.5" ry="2" fill="#0d9488" fill-opacity="0.4" stroke="#2dd4bf" stroke-width="1.5"/><path d="M5.5 8.5v7.5c0 1.1 2.9 2 6.5 2s6.5-0.9 6.5-2V8.5" fill="#115e59" fill-opacity="0.35" stroke="#2dd4bf" stroke-width="1.5"/><circle cx="12" cy="13" r="2" fill="#99f6e4"/><path d="M10.2 11.4l0.6-1.4 1 1M13.8 11.4l-0.6-1.4-1 1" stroke="#99f6e4" stroke-width="1.2"/>`,
+
+      // --- 要調理食材 ---
+      musenmai: `<rect x="6" y="5" width="12" height="14" rx="2" fill="#fef3c7" fill-opacity="0.25" stroke="#fde68a" stroke-width="1.6"/><path d="M12 8.5v7M10 10.5l2-1.5 2 1.5M10 13.5l2-1.5 2 1.5" stroke="#facc15" stroke-width="1.4" stroke-linecap="round"/>`,
+      bagged_ramen: `<rect x="5.5" y="6" width="13" height="12" rx="1.5" fill="#ea580c" fill-opacity="0.35" stroke="#fb923c" stroke-width="1.6"/><path d="M8 10.5c1.5-1 2.5 1 4 0s2.5 1 4 0M8 13.5c1.5-1 2.5 1 4 0s2.5 1 4 0" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>`,
+      alpha_rice: `<path d="M6 6h12l-1 12H7L6 6z" fill="#3b82f6" fill-opacity="0.28" stroke="#60a5fa" stroke-width="1.6"/><path d="M9.5 14l2.5-5 2.5 5M10.3 12.5h3.4" stroke="#dbeafe" stroke-width="1.5" stroke-linecap="round"/>`,
+      dry_pasta: `<rect x="8" y="4.5" width="8" height="15" rx="1.2" fill="#eab308" fill-opacity="0.25" stroke="#facc15" stroke-width="1.5"/><path d="M10 5v14M12 5v14M14 5v14" stroke="#fde047" stroke-width="1.3"/>`,
+      oatmeal: `<rect x="6.5" y="5.5" width="11" height="13" rx="2" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.5"/><path d="M8.5 13c0 2 1.5 3 3.5 3s3.5-1 3.5-3H8.5z" fill="#fef3c7"/>`,
+      wild_meat: `<path d="M8 14c-1.5-2.5 0-6.5 3.5-7.5 3-0.8 5.5 1.5 5 4.5-0.4 2.5-2.5 3.5-4.5 4L8 14z" fill="#dc2626" fill-opacity="0.55" stroke="#fca5a5" stroke-width="1.5"/><path d="M8 14l-2.8 2.8M4.5 16l1.5 1.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/><circle cx="12.5" cy="10.5" r="1.2" fill="#fecaca"/>`,
+      edible_mushroom: `<path d="M5.5 12.5c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5H5.5z" fill="#d97706" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/><path d="M10 12.5v5.5c0 0.8 0.9 1.2 2 1.2s2-0.4 2-1.2v-5.5" fill="#fef3c7" stroke="#fde68a" stroke-width="1.4"/>`,
+      dried_fish: `<path d="M5 12c3.5-3.5 8.5-3.5 11.5 0-3 3.5-8 3.5-11.5 0z" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="1.6"/><path d="M16.5 12l2.5-2.5v5L16.5 12z" fill="#7dd3fc"/><circle cx="8" cy="11.5" r="0.8" fill="#f8fafc"/>`,
+
+      // --- 調理器具・熱源 ---
+      cassette_stove: `<rect x="4.5" y="11" width="15" height="7" rx="1.5" fill="#475569" stroke="#94a3b8" stroke-width="1.6"/><path d="M7.5 11V9h9v2" stroke="#cbd5e1" stroke-width="1.5"/><path d="M12 5c-1.5 1.8-1.5 3.2 0 4 1.5-0.8 1.5-2.2 0-4z" fill="#f97316" stroke="#fde047" stroke-width="0.8"/>`,
+      gas_canister: `<rect x="8.5" y="7" width="7" height="13" rx="1.5" fill="#eab308" fill-opacity="0.35" stroke="#facc15" stroke-width="1.6"/><path d="M10.5 7V5h3v2M12 5V3.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 11h7" stroke="#ef4444" stroke-width="1.5"/>`,
+      mess_tin: `<rect x="5" y="8" width="11" height="8" rx="1.8" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><path d="M16 10.5h3.5v3H16" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 10.5h11" stroke="#f8fafc" stroke-width="1.2"/>`,
+      pocket_stove: `<path d="M6 17l2-5h8l2 5H6z" fill="#64748b" fill-opacity="0.4" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.5c-1.8 2.2-1.8 4 0 5 1.8-1 1.8-2.8 0-5z" fill="#fb923c" stroke="#fef08a" stroke-width="0.9"/>`,
+      solid_fuel: `<ellipse cx="12" cy="14" rx="5.5" ry="3" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="1.5"/><path d="M12 6.5c-1.5 2-1.5 3.5 0 4.5 1.5-1 1.5-2.5 0-4.5z" fill="#60a5fa"/>`,
+      oil_lighter: `<rect x="8" y="9" width="8" height="10" rx="1.5" fill="#d97706" fill-opacity="0.4" stroke="#fbbf24" stroke-width="1.6"/><path d="M8 9l3-3.5h4L13 9" stroke="#fde68a" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3.5c-1.2 1.4-1.2 2.4 0 3.2 1.2-0.8 1.2-1.8 0-3.2z" fill="#f97316"/>`,
+      water_purifier: `<rect x="8.5" y="5" width="7" height="12" rx="1.5" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.6"/><path d="M12 17v3.5M12 3v2" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 9.5h7M8.5 13h7" stroke="#bae6fd" stroke-width="1.2"/>`,
+      purify_tablets: `<rect x="6" y="7" width="12" height="10" rx="2" fill="#e2e8f0" fill-opacity="0.2" stroke="#94a3b8" stroke-width="1.5"/><circle cx="9.5" cy="10.2" r="1.2" fill="#38bdf8"/><circle cx="14.5" cy="10.2" r="1.2" fill="#38bdf8"/><circle cx="9.5" cy="13.8" r="1.2" fill="#38bdf8"/><circle cx="14.5" cy="13.8" r="1.2" fill="#38bdf8"/>`,
+
+      // --- 医療・防護 ---
+      first_aid_kit: `<rect x="4.5" y="7" width="15" height="12" rx="2" fill="#dc2626" fill-opacity="0.38" stroke="#f87171" stroke-width="1.6"/><path d="M9 7V5.2c0-0.7 0.5-1.2 1.2-1.2h3.6c0.7 0 1.2 0.5 1.2 1.2V7" stroke="#fca5a5" stroke-width="1.5"/><path d="M12 10v6M9 13h6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`,
+      bandage: `<rect x="5" y="9" width="14" height="6" rx="3" transform="rotate(-25 12 12)" fill="#fde68a" fill-opacity="0.35" stroke="#fcd34d" stroke-width="1.6"/><rect x="10" y="10" width="4" height="4" rx="0.6" transform="rotate(-25 12 12)" fill="#fef3c7"/>`,
+      antibiotics: `<rect x="7" y="9" width="10" height="6" rx="3" transform="rotate(-35 12 12)" fill="#ef4444" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.6"/><path d="M10.2 10.2l3.6 3.6" stroke="#ffffff" stroke-width="1.6"/>`,
+      iodine: `<circle cx="12" cy="12" r="7.5" fill="#eab308" fill-opacity="0.22" stroke="#facc15" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="#fde047"/><path d="M12 8.5l-1.8 2.2h3.6L12 8.5zM8.8 14l2.4-1-1.6-2.2-0.8 3.2zM15.2 14l-0.8-3.2-1.6 2.2 2.4 1z" fill="#fde047"/>`,
+      stomach_med: `<rect x="6.5" y="6" width="11" height="12" rx="2" fill="#16a34a" fill-opacity="0.32" stroke="#4ade80" stroke-width="1.6"/><path d="M12 9v6M9 12h6" stroke="#bbf7d0" stroke-width="1.8" stroke-linecap="round"/>`,
+      alcohol_disinfect: `<rect x="8" y="8" width="8" height="12" rx="1.8" fill="#06b6d4" fill-opacity="0.3" stroke="#22d3ee" stroke-width="1.6"/><path d="M10.5 8V5.5h3V8M9.5 5.5h5.5" stroke="#a5f3fc" stroke-width="1.6" stroke-linecap="round"/><path d="M12 11.5v4M10 13.5h4" stroke="#ffffff" stroke-width="1.5"/>`,
+      hazmat_suit: `<path d="M7 10c0-3 2.2-5.5 5-5.5s5 2.5 5 5.5v4.5c0 2.5-2.2 4.5-5 4.5s-5-2-5-4.5V10z" fill="#eab308" fill-opacity="0.3" stroke="#facc15" stroke-width="1.6"/><rect x="8.8" y="8.5" width="6.4" height="3.2" rx="1.2" fill="#38bdf8" fill-opacity="0.55" stroke="#bae6fd" stroke-width="1.1"/><circle cx="9.8" cy="15" r="1.4" fill="#475569" stroke="#cbd5e1" stroke-width="1.1"/><circle cx="14.2" cy="15" r="1.4" fill="#475569" stroke="#cbd5e1" stroke-width="1.1"/>`,
+      winter_coat: `<path d="M8 5l4-1.5L16 5l3 4-2.5 2-1.5-2v10H9V9l-1.5 2L5 9l3-4z" fill="#1d4ed8" fill-opacity="0.4" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 4.5V19" stroke="#bfdbfe" stroke-width="1.3"/>`,
+
+      // --- 学習書 ---
+      book_botany: `<rect x="5.5" y="4.5" width="13" height="15" rx="1.8" fill="#15803d" fill-opacity="0.4" stroke="#4ade80" stroke-width="1.6"/><path d="M8.5 4.5v15" stroke="#86efac" stroke-width="1.3"/><path d="M13.5 14.5c-2-1-2-3.5 0-5 2 1.5 2 4 0 5z" fill="#bbf7d0"/>`,
+      book_diy: `<rect x="5.5" y="4.5" width="13" height="15" rx="1.8" fill="#b45309" fill-opacity="0.4" stroke="#fbbf24" stroke-width="1.6"/><path d="M8.5 4.5v15" stroke="#fde68a" stroke-width="1.3"/><path d="M11.5 9.5l4 4M14.5 9.5l-3 3" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>`,
+      book_medical: `<rect x="5.5" y="4.5" width="13" height="15" rx="1.8" fill="#be123c" fill-opacity="0.4" stroke="#fb7185" stroke-width="1.6"/><path d="M8.5 4.5v15" stroke="#fecdd3" stroke-width="1.3"/><path d="M13.5 9.5v5M11 12h5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>`,
+      book_combat: `<rect x="5.5" y="4.5" width="13" height="15" rx="1.8" fill="#7f1d1d" fill-opacity="0.45" stroke="#f87171" stroke-width="1.6"/><path d="M8.5 4.5v15" stroke="#fca5a5" stroke-width="1.3"/><path d="M11.5 14.5l4-5M15.5 14.5l-4-5" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>`,
+      book_scavenge: `<rect x="5.5" y="4.5" width="13" height="15" rx="1.8" fill="#0369a1" fill-opacity="0.4" stroke="#38bdf8" stroke-width="1.6"/><path d="M8.5 4.5v15" stroke="#bae6fd" stroke-width="1.3"/><circle cx="13.5" cy="12" r="2.5" stroke="#e0f2fe" stroke-width="1.4"/><path d="M13.5 10.5v1.5l1 1" stroke="#fde047" stroke-width="1.2"/>`,
+      book_cooking: `<rect x="5.5" y="4.5" width="13" height="15" rx="1.8" fill="#c2410c" fill-opacity="0.4" stroke="#fb923c" stroke-width="1.6"/><path d="M8.5 4.5v15" stroke="#fed7aa" stroke-width="1.3"/><circle cx="13.5" cy="12" r="2.4" fill="#fde68a"/>`,
+
+      // --- 武器 ---
+      wooden_sword: `<path d="M5 19l3.5-3.5M7.2 14.2l2.6 2.6M8.5 15.5L18.5 5.5l1 1-10 10" stroke="#d97706" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`,
+      iron_pipe: `<path d="M6 18L17.5 6.5M15.5 4.5l4 4" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/><path d="M6.5 17.5L17 7" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round"/>`,
+      survival_knife: `<path d="M5.5 18.5l4-4M8.2 13.2l2.6 2.6M9.5 14.5L18.5 5.5c0.8 2.2-0.2 4.8-2.2 6.8l-4.5 4.5" fill="#cbd5e1" fill-opacity="0.35" stroke="#f1f5f9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+      metal_bat: `<path d="M5.5 18.5l2-2M7.5 16.5L17.5 5c1-0.8 2.3 0.5 1.5 1.5L7.5 16.5z" fill="#94a3b8" fill-opacity="0.45" stroke="#e2e8f0" stroke-width="1.7" stroke-linejoin="round"/>`,
+      hand_axe: `<path d="M6.5 18.5l9.5-9.5" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><path d="M13 6.5l5 5c1.5-1.8 1.5-4.5 0-6.2-1.7-1.5-4.4-1.5-6.2 0l1.2 1.2z" fill="#cbd5e1" fill-opacity="0.55" stroke="#f8fafc" stroke-width="1.6" stroke-linejoin="round"/>`,
+      crossbow: `<path d="M6 18L18 6M7 8c4-3 8-2 10 2s1 7-2 10" stroke="#cbd5e1" stroke-width="1.7" stroke-linecap="round"/><path d="M7 8l8 10" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 1.5"/>`,
+      stun_gun: `<rect x="6.5" y="9" width="11" height="6.5" rx="1.5" fill="#1e293b" stroke="#60a5fa" stroke-width="1.6"/><path d="M17.5 10.5h2.5M17.5 14h2.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 10.2l-2 2.3h2l-0.8 2.3 2.5-2.6h-2z" fill="#fde047"/>`,
+      shotgun: `<path d="M4 15.5l4-2.5h12v2.2H11l-3.5 2.5L4 15.5z" fill="#78350f" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 11.2h11.5" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>`,
+      hunting_rifle: `<path d="M3.5 15.5l4.5-2.5h12.5v1.8H11l-4 2.7-3.5-2z" fill="#92400e" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/><rect x="10.5" y="9" width="5.5" height="2" rx="0.8" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.1"/>`,
+      assault_rifle: `<path d="M4 14.5l3.5-2.5h12.5v2.2h-4.5l-1 3.8h-2.5l0.6-3.8H8.5L5.5 16.8 4 14.5z" fill="#334155" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 9.8h4v2.2h-4z" fill="#64748b"/>`,
+
+      // --- 工具・生活・娯楽 ---
+      crowbar: `<path d="M6.5 18.5L15.5 9.5c1.5-1.5 3.5-1.2 4.5 0.5l-2 1.5M6.5 18.5l-1.5-2 2-1.5" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+      wrench: `<path d="M7.5 16.5l7.5-7.5a3.5 3.5 0 0 1 4.5-4.5l-2 2 1.5 1.5 2-2a3.5 3.5 0 0 1-4.5 4.5L9 18a1.5 1.5 0 0 1-1.5-1.5z" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/>`,
+      duct_tape: `<circle cx="12" cy="12" r="7" fill="#64748b" fill-opacity="0.45" stroke="#cbd5e1" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>`,
+      craft_parts: `<circle cx="12" cy="12" r="3.5" stroke="#fbbf24" stroke-width="1.8"/><path d="M12 5.5v2.2M12 16.3v2.2M5.5 12h2.2M16.3 12h2.2M7.4 7.4l1.6 1.6M15 15l1.6 1.6M16.6 7.4L15 9M9 15l-1.6 1.6" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>`,
+      flashlight: `<path d="M5 14l7.5-7.5 3.5 1.5 2 2-7.5 7.5L5 14z" fill="#475569" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 6.5l3-2M18 9l2.5-0.5M14 5l0.5-2.5" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>`,
+      spare_batteries: `<rect x="7" y="7" width="10" height="12" rx="1.8" fill="#16a34a" fill-opacity="0.35" stroke="#4ade80" stroke-width="1.6"/><rect x="10" y="4.5" width="4" height="2.5" rx="0.6" fill="#86efac"/><path d="M12 10v3M10.5 11.5h3M10.5 15.5h3" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>`,
+      portable_radio: `<rect x="5" y="8" width="14" height="10" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.6"/><path d="M7 8l10-3.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="13.5" r="2.2" stroke="#38bdf8" stroke-width="1.4"/><path d="M13.5 11.5h3.5M13.5 14.5h3.5" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>`,
+      transceiver: `<rect x="7.5" y="8" width="9" height="11.5" rx="1.8" fill="#1e293b" stroke="#34d399" stroke-width="1.6"/><path d="M10 8V3.5" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round"/><rect x="9.5" y="10.2" width="5" height="3" rx="0.6" fill="#10b981" fill-opacity="0.45"/><path d="M13 5c1.5 0.5 2.5 1.5 3 3" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/>`,
+      cloth_rag: `<path d="M6 8c3-1.5 5 1.5 8 0s4 1 4 1v7c-2-1-4 1.5-7 0s-5 1-5 1V8z" fill="#e2e8f0" fill-opacity="0.3" stroke="#f8fafc" stroke-width="1.5" stroke-linejoin="round"/>`,
+      playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
+      paperback_book: `<path d="M5 6.5c2.5-1 5 0 7 1.5 2-1.5 4.5-2.5 7-1.5v11.5c-2.5-1-5 0-7 1.5-2-1.5-4.5-2.5-7-1.5V6.5z" fill="#38bdf8" fill-opacity="0.22" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8v11.5" stroke="#bae6fd" stroke-width="1.4"/>`,
+      music_player: `<rect x="7" y="5" width="10" height="14" rx="2" fill="#6366f1" fill-opacity="0.32" stroke="#a5b4fc" stroke-width="1.6"/><rect x="9" y="7" width="6" height="4.5" rx="0.8" fill="#c7d2fe" fill-opacity="0.45"/><circle cx="12" cy="15" r="2.2" stroke="#e0e7ff" stroke-width="1.4"/>`,
+
+      // --- クラフト完成品 ---
+      crafted_onigiri: `<path d="M12 5.5L5.5 17.5h13L12 5.5z" fill="#f8fafc" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/><rect x="9.5" y="13.2" width="5" height="4.3" rx="0.6" fill="#1e293b"/>`,
+      crafted_hot_ramen: `<path d="M5 12h14c0 4-3 6.5-7 6.5S5 16 5 12z" fill="#ef4444" fill-opacity="0.45" stroke="#f87171" stroke-width="1.6"/><path d="M6.5 9.5c2-1 3.5 1 5.5 0s3.5 1 5.5 0" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/><path d="M7 6.5l10-1.5" stroke="#fcd34d" stroke-width="1.4" stroke-linecap="round"/>`,
+      crafted_steak: `<ellipse cx="12" cy="13" rx="6.8" ry="4.5" fill="#991b1b" fill-opacity="0.65" stroke="#f87171" stroke-width="1.6"/><path d="M8.5 11.5l3 3M11.5 11l3 3M14 11.5l2 2" stroke="#fecaca" stroke-width="1.3" stroke-linecap="round"/>`,
+      crafted_mushroom_saute: `<ellipse cx="12" cy="14.5" rx="7" ry="3.2" fill="#d97706" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M8.5 13c0-2 1.5-3.2 3.5-3.2s3.5 1.2 3.5 3.2H8.5z" fill="#fde68a"/>`,
+      crafted_clean_water: `<path d="M12 4.5c-3.5 4.5-5.5 7.5-5.5 10.5a5.5 5.5 0 0 0 11 0c0-3-2-6-5.5-10.5z" fill="#38bdf8" fill-opacity="0.45" stroke="#7dd3fc" stroke-width="1.6"/><path d="M10 15.5a2.2 2.2 0 0 0 2 2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>`,
+      crafted_med_bandage: `<rect x="5" y="9" width="14" height="6" rx="3" transform="rotate(-25 12 12)" fill="#34d399" fill-opacity="0.35" stroke="#6ee7b7" stroke-width="1.6"/><path d="M12 10v4M10 12h4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>`,
+      crafted_spear: `<path d="M5 19L16.5 7.5" stroke="#d97706" stroke-width="2.1" stroke-linecap="round"/><path d="M14.5 6.5l5-2-2 5-3-3z" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.4" stroke-linejoin="round"/>`,
+      barricade: `<path d="M6 6v13M18 6v13M4.5 9h15M4.5 14.5h15" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/><path d="M7 9l4 5.5M13 9l4 5.5" stroke="#fde047" stroke-width="1.4"/>`
+    };
+
+    const RECIPE_RESULT_MAP = {
+      rec_onigiri: 'crafted_onigiri',
+      rec_ramen: 'crafted_hot_ramen',
+      rec_alpha_rice: 'pack_rice',
+      rec_steak: 'crafted_steak',
+      rec_mushroom: 'crafted_mushroom_saute',
+      rec_med_bandage: 'crafted_med_bandage',
+      rec_spear: 'crafted_spear',
+      rec_barricade: 'barricade'
+    };
+
+    function getItemIconHtml(idOrItem, sizeClass = 'w-6 h-6') {
+      const id = typeof idOrItem === 'string'
+        ? (RECIPE_RESULT_MAP[idOrItem] || idOrItem)
+        : (idOrItem?.resultId || idOrItem?.id || '');
+      const fallback = (typeof idOrItem === 'object' && idOrItem?.icon) ? idOrItem.icon : '📦';
+      const svgInner = CUSTOM_SVG_SHAPES[id];
+      if (!svgInner) {
+        return `<span class="inline-flex items-center justify-center ${sizeClass} text-lg leading-none select-none">${fallback}</span>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" class="inline-block shrink-0 ${sizeClass} align-middle" aria-hidden="true">${svgInner}</svg>`;
+    }
+
     const ITEMS_DB = [
       // --- 飲み物 (Drinks) ---
       { id: 'natural_water', name: '天然水（2L）', icon: '💧', cat: '飲み物', tier: 1, cost: 7, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '命を繋ぐ基本の飲料水。水分+28' },
@@ -2330,7 +2463,7 @@
                   : 'bg-stone-950/60 border-stone-900 opacity-45 cursor-not-allowed'
             }">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="text-2xl shrink-0 mt-0.5">${it.icon}</span>
+              <span class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-black text-white">${it.name}</span>
@@ -2438,7 +2571,7 @@
         return `
           <button onclick="removeOneDraftItem('${id}')"
             class="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/60 text-amber-200 text-xs hover:bg-red-950/60 cursor-pointer">
-            <span>${it.icon} ${it.name}${cnt > 1 ? ` ×${cnt}` : ''}</span>
+            <span class="inline-flex items-center gap-1">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}${cnt > 1 ? ` ×${cnt}` : ''}</span></span>
             <span class="text-amber-400 font-bold ml-0.5">−</span>
           </button>
         `;
@@ -2703,7 +2836,7 @@
             inv.isNew ? 'bg-amber-950/35 border-amber-500/80' : 'bg-black/65 border-stone-800'
           }">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="text-xl shrink-0">${it.icon}</span>
+              <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs sm:text-sm font-bold text-white">${it.name}</span>
@@ -2789,7 +2922,7 @@
 
       const cureMsg = cured.length > 0 ? `（${cured.join('・')}を治療！）` : '';
       addLog(`【${state.day}日目】「${it.name}」を使用した。${cookBonusText}${compBonusText}${cureMsg}`);
-      showToast(`${it.icon} ${it.name}を使用！${cookBonusText}${compBonusText}${cureMsg}`);
+      showToast(`【使用】${it.name}！${cookBonusText}${compBonusText}${cureMsg}`);
 
       refreshAllSurvivalUI();
       checkDeathCondition();
@@ -2840,7 +2973,7 @@
           }">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2.5">
-                <span class="text-2xl">${rec.icon}</span>
+                <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(rec, 'w-6 h-6')}</span>
                 <div>
                   <div class="text-sm font-black text-white">${rec.name}</div>
                   <p class="text-xs text-stone-400 mt-0.5">${rec.desc}</p>
@@ -3254,7 +3387,7 @@
         lootBox.classList.remove('hidden');
         document.getElementById('outcome-loot-items').innerHTML = currentAcquiredItems.map(it => `
           <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold">
-            ${it.icon} ${it.name} +1
+            <span class="inline-flex items-center gap-1">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name} +1</span></span>
           </span>
         `).join('');
       } else {
@@ -3349,7 +3482,7 @@
         if (!giveItem || !recItem) continue;
 
         offers.push({
-          label: `🤝 ${giveItem.icon} ${giveItem.name} ×1 を渡す ➔ ${recItem.icon} ${recItem.name} ×1 を獲得`,
+          label: `🤝 【${giveItem.name} ×1】を渡す ➔ 【${recItem.name} ×1】を獲得`,
           reqAny: [giveId],
           consumeOne: [giveId],
           run: () => {
@@ -3531,7 +3664,7 @@
         lootBox.classList.remove('hidden');
         document.getElementById('outcome-loot-items').innerHTML = currentAcquiredItems.map(it => `
           <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold">
-            ${it.icon} ${it.name} +1
+            <span class="inline-flex items-center gap-1">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name} +1</span></span>
           </span>
         `).join('');
       } else {
