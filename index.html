@@ -590,6 +590,9 @@
                 <div id="gambler-status-text" class="text-xs font-bold text-stone-300 text-center min-h-[18px]">
                   「表（天使）」なら賭けた物資がすべて2倍！「裏（悪魔）」ならすべて没収だ…
                 </div>
+                <!-- イカサマコイン：持っていれば次の1回だけ両面とも表のコインにすり替えられる -->
+                <button id="gambler-cheat-toggle" type="button" onclick="toggleTrickCoin()"
+                  class="hidden items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-black cursor-pointer transition"></button>
               </div>
 
               <!-- Stake Selection -->
@@ -1538,6 +1541,7 @@
       gold_ring: `<ellipse cx="12" cy="14.5" rx="6.5" ry="6" stroke="#facc15" stroke-width="2.4"/><ellipse cx="12" cy="14.5" rx="4.3" ry="3.9" stroke="#a16207" stroke-width="0.9"/><path d="M9.5 6.5L12 3.5l2.5 3L12 9z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.1" stroke-linejoin="round"/>`,
       candy: `<circle cx="12" cy="12" r="4.5" fill="#ec4899" fill-opacity="0.55" stroke="#f9a8d4" stroke-width="1.6"/><path d="M7.5 12L3.5 9v6zM16.5 12l4-3v6z" fill="#f472b6" fill-opacity="0.45" stroke="#f9a8d4" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1-1 3-1 4 .5" stroke="#fdf2f8" stroke-width="1.1" stroke-linecap="round"/>`,      gambler_silver_coin: `<circle cx="12" cy="12" r="8.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
       maneki_neko: `<path d="M6.6 12.4C5.5 15 5.3 19 6 22.6h12c.7-3.6.5-7.6-.6-10.2z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7" stroke-linejoin="round"/><ellipse cx="12" cy="10.3" rx="5.1" ry="3.7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/><path d="M8.3 6.8V3.1c0-1.2.8-1.8 1.9-1.4l1.8.8 1.8-.8c1.1-.4 1.9.2 1.9 1.4v3.7z" fill="#5b3417" stroke="#2e1a0b" stroke-width="0.5" stroke-linejoin="round"/><path d="M8.3 5.1Q12 6.7 15.7 5.1" stroke="#dc2626" stroke-width="1"/><path d="M5.2 4.6c.6 1.3 3.6 1.7 6.8 1.7s6.2-.4 6.8-1.7c.3.9-.3 1.9-1.5 2.2-1.4.4-3.3.5-5.3.5s-3.9-.1-5.3-.5C5.5 6.5 4.9 5.5 5.2 4.6z" fill="#6b3e1c" stroke="#2e1a0b" stroke-width="0.5" stroke-linejoin="round"/><circle cx="10" cy="9.8" r="1.15" fill="#facc15" stroke="#1c1917" stroke-width="0.4"/><circle cx="14" cy="9.8" r="1.15" fill="#facc15" stroke="#1c1917" stroke-width="0.4"/><ellipse cx="10" cy="9.6" rx="0.75" ry="0.85" fill="#1c1917"/><ellipse cx="14" cy="9.6" rx="0.75" ry="0.85" fill="#1c1917"/><path d="M11.5 11.2h1l-.5.5z" fill="#f9a8d4"/><path d="M11.4 12.2l.6-.4.6.4" stroke="#dc2626" stroke-width="0.35" stroke-linecap="round"/><path d="M8.6 10.9l-2-.3M8.6 11.5l-2 .2M15.4 10.9l2-.3M15.4 11.5l2 .2" stroke="#64748b" stroke-width="0.25" stroke-linecap="round"/><path d="M7.5 13.1q4.5 1.5 9 0" stroke="#dc2626" stroke-width="1.1" stroke-linecap="round"/><path d="M8.7 13.8q3.3 3.2 6.6 0q-3.3 1-6.6 0z" fill="#15803d" stroke="#166534" stroke-width="0.3"/><circle cx="12" cy="14.8" r="0.75" fill="#facc15" stroke="#a16207" stroke-width="0.3"/><path d="M3.4 5.4c0-1.1.8-1.7 1.7-1.7s1.7.6 1.7 1.7v6.4c.6 1 1.3 1.9 2 2.6-1.6.6-3.4.4-4.4-.6-.7-.6-1-1.4-1-2.3z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7" stroke-linejoin="round"/><path d="M4.3 4.6v.9M5.1 4.4v1M5.9 4.6v.9" stroke="#dc2626" stroke-width="0.4" stroke-linecap="round"/><ellipse cx="12.9" cy="19.2" rx="2.6" ry="3.3" fill="#eab308" stroke="#a16207" stroke-width="0.6"/><path d="M11.8 17.3h2.2M12.9 16.8v1.6M11.9 19.2h2M12.1 20.4l1.6.8M13.7 20.4l-1.6.8" stroke="#1c1917" stroke-width="0.45" stroke-linecap="round"/><ellipse cx="15.9" cy="18" rx="1.3" ry="1.1" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>`,
+      trick_coin: `<circle cx="12" cy="12" r="10.4" fill="#d97706" stroke="#fef08a" stroke-width="1.4"/><circle cx="12" cy="12" r="8.8" fill="#facc15" stroke="#b45309" stroke-width="0.5"/><circle cx="9.2" cy="8.6" r="2.4" fill="#fef9c3" opacity="0.55"/><g transform="translate(4.8 4.4) scale(0.6)"><ellipse cx="12" cy="4.4" rx="3.2" ry="1.1" stroke="#451a03" stroke-width="1.6"/><path d="M9.4 12.6C6.8 10.8 4 11 2.6 12.8c1.3.3 2.2.9 2.6 1.7-1 .1-1.7.6-2 1.4 1.4-.1 2.6.3 3.4 1.1.2-1.2 1.2-2.2 2.6-2.6z" fill="#451a03" fill-opacity="0.8"/><path d="M9.4 12.6C6.8 10.8 4 11 2.6 12.8c1.3.3 2.2.9 2.6 1.7-1 .1-1.7.6-2 1.4 1.4-.1 2.6.3 3.4 1.1.2-1.2 1.2-2.2 2.6-2.6z" fill="#451a03" fill-opacity="0.8" transform="matrix(-1 0 0 1 24 0)"/><circle cx="12" cy="8.4" r="2.4" fill="#451a03"/><path d="M12 11.2c-1.9 0-3 1.2-3.3 3.2L8 20h8l-.7-5.6c-.3-2-1.4-3.2-3.3-3.2z" fill="#451a03"/></g>`,
       lucky_clover: `<path d="M12 10.5c.4 4 1.6 8 4.5 11.5" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"/>${[0, 90, 180, 270].map((deg, i) => `<g transform="rotate(${deg} 12 10)"><path d="M12 10C9.2 8.6 7 6.3 7.7 4 8.3 2.1 10.8 1.9 12 3.8 13.2 1.9 15.7 2.1 16.3 4 17 6.3 14.8 8.6 12 10z" fill="${i % 2 ? '#16a34a' : '#22c55e'}" stroke="#bbf7d0" stroke-width="0.8" stroke-linejoin="round"/><path d="M12 9.2V4.8" stroke="#dcfce7" stroke-width="0.6" stroke-linecap="round" opacity="0.8"/></g>`).join('')}<circle cx="12" cy="10" r="1" fill="#dcfce7"/>`,
       rosary: `<circle cx="12" cy="8" r="5" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 2.4"/><path d="M12 13v2.5" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 15.5v6M9.5 17.8h5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
       burn_ointment: `<rect x="4.5" y="9" width="12" height="6" rx="1.5" transform="rotate(-35 10.5 12)" fill="#f8fafc" fill-opacity="0.25" stroke="#e2e8f0" stroke-width="1.5"/><rect x="15.4" y="4.4" width="3.6" height="4.2" rx="0.9" transform="rotate(-35 17.2 6.5)" fill="#38bdf8" fill-opacity="0.7" stroke="#bae6fd" stroke-width="1.2"/><path d="M10.5 10.7v2.8M9.1 12.1h2.8" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" transform="rotate(-35 10.5 12.1)"/><path d="M4.5 18.5c1.2-.6 2.4-.6 3.6 0" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
@@ -1927,6 +1931,7 @@
       { id: 'worn_compass', unique: true, name: '使い込まれた方位磁石', icon: '🧭', cat: '工具', tier: 3, cost: 999, usable: false, noTrade: true, desc: '瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
       { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
       { id: 'maneki_neko', unique: true, name: '幸運の招き猫', icon: '🐱', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '持っているとギャンブルで勝ちやすくなる' },
+      { id: 'trick_coin', unique: true, name: 'イカサマコイン', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '両面とも表のコイン。コインフリップで使うと、一度だけ必ず表が出る' },
       { id: 'lucky_clover', name: '幸運のクローバー', icon: '🍀', cat: '生活', tier: 1, cost: 5, usable: false, desc: '持っているとギャンブルで少しだけ勝ちやすくなる' },
       { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
       { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
@@ -6647,6 +6652,7 @@
     }
 
     function resetGamblerCoin() {
+      setCoinBackToFront(false);
       const coin = document.getElementById('gambler-coin');
       coin.classList.remove('animate-coin-win', 'animate-coin-lose');
       coin.style.transform = 'rotateY(0deg)';
@@ -6853,6 +6859,43 @@
         }).join('');
         doubleCtrls.classList.toggle('hidden', gamble.flipping || gamble.wins === 0);
       }
+      renderTrickCoinToggle();
+    }
+
+    // イカサマコイン：コインフリップで、次の1回だけ両面とも表のコインにすり替える（使うとなくなる）
+    function renderTrickCoinToggle() {
+      const btn = document.getElementById('gambler-cheat-toggle');
+      const canUse = gamble && gamble.mode !== 'wheel' && !gamble.flipping && hasItem('trick_coin')
+        && (!gamble.pot || gamble.wins > 0);
+      if (!canUse) {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+        return;
+      }
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+      const on = !!gamble.useTrick;
+      btn.className = btn.className.replace(/\b(bg|border|text)-(amber|stone)-\S+/g, '').trim();
+      btn.classList.add(...(on
+        ? ['bg-amber-500', 'border-amber-200', 'text-black']
+        : ['bg-stone-900', 'border-amber-500/70', 'text-amber-300']));
+      btn.innerHTML = `${getItemIconHtml('trick_coin', 'w-5 h-5')}<span>${on ? 'イカサマコインを使う（次の1回は必ず表）' : 'イカサマコインを使う'}</span>`;
+    }
+
+    function toggleTrickCoin() {
+      if (!gamble || gamble.flipping || !hasItem('trick_coin')) return;
+      gamble.useTrick = !gamble.useTrick;
+      renderTrickCoinToggle();
+    }
+
+    // コインの裏面を、イカサマのときは表（天使）と同じ絵柄・色にする
+    function setCoinBackToFront(on) {
+      const back = document.querySelector('#gambler-coin .coin-back');
+      const front = document.querySelector('#gambler-coin .coin-front');
+      if (!back.dataset.orig) back.dataset.orig = back.innerHTML;
+      back.innerHTML = on ? front.innerHTML : back.dataset.orig;
+      back.style.background = on ? 'radial-gradient(circle at 30% 30%, #fde047, #d97706 65%, #78350f)' : '';
+      back.style.borderColor = on ? '#fef08a' : '';
     }
 
     function playCoinSpinSound() {
@@ -6878,8 +6921,13 @@
       }
 
       gamble.flipping = true;
+      // イカサマコインを使うと必ず表（コインは使うとなくなる）
+      const usedTrick = !!gamble.useTrick && hasItem('trick_coin');
+      gamble.useTrick = false;
+      if (usedTrick) consumeById('trick_coin', 1);
+      setCoinBackToFront(usedTrick);
       // 幸運の招き猫で+20ポイント、幸運のクローバーで+8ポイント（両方で勝率78%）
-      const win = Math.random() < 0.5 + getGambleLuckBonus();
+      const win = usedTrick || Math.random() < 0.5 + getGambleLuckBonus();
 
       const coin = document.getElementById('gambler-coin');
       coin.style.transform = '';
@@ -6891,7 +6939,9 @@
       toss.classList.add('animate-coin-toss');
       playCoinSpinSound();
 
-      document.getElementById('gambler-status-text').textContent = '銀貨が宙を舞っている……！';
+      document.getElementById('gambler-status-text').textContent = usedTrick
+        ? 'こっそり両面とも表のコインにすり替えた……！'
+        : '銀貨が宙を舞っている……！';
       renderGamblerPanel();
 
       setTimeout(() => {
@@ -6948,6 +6998,7 @@
       const pot = gamble.pot;
       const wins = gamble.wins;
       gamble = null;
+      renderTrickCoinToggle();
       Object.entries(pot).forEach(([id, n]) => {
         for (let i = 0; i < n; i++) grantItem(id);
       });
@@ -7029,6 +7080,7 @@
     // 勝負が終わったあと、倍プッシュ・勝ち逃げのボタンを隠す
     function renderGamblerPanelDone() {
       document.getElementById('gambler-double-controls').classList.add('hidden');
+      renderTrickCoinToggle();
     }
 
     // 賭博師のコインの受け渡し（2枚までは受け取れる。3枚目は特殊エンディングへの誘い）
@@ -7102,6 +7154,7 @@
       if (!gamble || gamble.pot || gamble.flipping) return;
       const isWheel = gamble.mode === 'wheel';
       gamble = null;
+      renderTrickCoinToggle();
       finalizeEventOutcome({
         text: isWheel
           ? '「回さない？つまらない奴だ」賭博師はホイールを担いで闇の中へ消えていった。'
@@ -7115,9 +7168,9 @@
     // =========================================================================
     // 16. GAS-MASK TRADER SHOP (ガスマスク姿の行商人の買い物)
     // =========================================================================
-    // 毎回7品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
-    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'solar_lantern', 'maneki_neko', 'trader_map', 'big_backpack', 'bulletproof_vest'];
-    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, solar_lantern: 1, maneki_neko: 1, trader_map: 2, big_backpack: 1, bulletproof_vest: 1 };
+    // 毎回8品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
+    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'solar_lantern', 'maneki_neko', 'trick_coin', 'trader_map', 'big_backpack', 'bulletproof_vest'];
+    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, solar_lantern: 1, maneki_neko: 1, trick_coin: 1, trader_map: 2, big_backpack: 1, bulletproof_vest: 1 };
     // おつりに使う食べ物（キャンディー以外）：ペットフードを除く 4〜8pt の食べ物
     const SHOP_CHANGE_FOOD_MIN = 4;
     const SHOP_CHANGE_FOOD_MAX = 8;
