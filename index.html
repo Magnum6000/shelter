@@ -227,6 +227,24 @@
       animation: goldChoicePulse 2s ease-in-out infinite;
     }
     .gold-choice:hover { filter: brightness(1.12); }
+    /* 仲間になりたそうにしているイベント：イベントの枠を緑に光らせる */
+    #event-card.recruit-glow {
+      border-color: #34d399 !important;
+      animation: recruitCardPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes recruitCardPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(52, 211, 153, 0.45); }
+      50% { box-shadow: 0 0 24px rgba(52, 211, 153, 0.9), 0 0 46px rgba(52, 211, 153, 0.35); }
+    }
+    /* 探索中の死の危険：イベントの枠を赤く光らせる */
+    #event-card.danger-glow {
+      border-color: #ef4444 !important;
+      animation: dangerCardPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes dangerCardPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 26px rgba(239, 68, 68, 0.9), 0 0 50px rgba(239, 68, 68, 0.35); }
+    }
     @keyframes goldChoicePulse {
       0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.55); }
       50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.95), 0 0 42px rgba(251, 191, 36, 0.4); }
@@ -296,6 +314,7 @@
   <audio id="audio-pen" src="./pen.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-recruit" src="./recruit.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-gate" src="./gate.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-danger" src="./danger.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -402,7 +421,7 @@
 
       <!-- Filter & Search -->
       <div class="bg-stone-900/85 border border-stone-800 rounded-2xl p-2.5 space-y-2">
-        <div id="draft-cat-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        <div id="draft-cat-tabs" class="flex flex-wrap gap-1.5 pb-1"></div>
         <div class="flex gap-2">
           <input id="draft-search" type="text" oninput="renderDraftGrid()" placeholder="アイテム名・効果で検索..."
             class="flex-1 min-h-[42px] bg-black/75 border border-stone-700 rounded-xl px-3 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-500" />
@@ -518,7 +537,7 @@
 
       <!-- TAB 1: DAILY EVENT -->
       <div id="tab-event" class="space-y-3">
-        <div class="bg-stone-900 border-2 border-stone-700 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
+        <div id="event-card" class="bg-stone-900 border-2 border-stone-700 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
           <div class="flex items-center justify-between border-b border-stone-800 pb-2">
             <span id="event-category-badge" class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-950 text-amber-300 border border-amber-700/60">
               シェルター日常
@@ -527,6 +546,10 @@
 
           <h2 id="event-title" class="text-base sm:text-xl font-black text-white leading-snug"></h2>
           <p id="event-desc" class="text-sm text-stone-300 leading-relaxed whitespace-pre-line"></p>
+          <!-- 選んだ後の出来事：イベント文の下に区切り線をはさんで続ける -->
+          <div id="outcome-text-wrap" class="hidden pt-3 border-t border-stone-700 animate-fade-in">
+            <p id="outcome-body" class="text-sm text-stone-100 leading-relaxed"></p>
+          </div>
 
           <!-- Multi-Step Exploration Planner -->
           <div id="exploration-planner" class="hidden space-y-3 pt-1">
@@ -623,29 +646,66 @@
             </div>
           </div>
 
+          <!-- ガスマスク姿の行商人：買い物パネル -->
+          <div id="shop-panel" class="hidden space-y-3 pt-1 animate-fade-in">
+            <div class="bg-gradient-to-b from-teal-950/50 via-stone-950 to-black border-2 border-teal-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
+              <div class="flex items-center justify-between border-b border-teal-900/60 pb-2 gap-2">
+                <span class="text-sm font-black text-teal-300">トレード</span>
+                <span id="shop-bought-count" class="text-sm font-mono-num text-amber-400 font-bold shrink-0"></span>
+              </div>
+              <div id="shop-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+              <div id="shop-product-detail" class="hidden bg-black/70 border border-teal-500/40 rounded-xl p-3 text-sm text-stone-300 leading-relaxed"></div>
+
+              <div id="shop-pay-area" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-stone-300">支払いに出す物資を選ぶ（物資の価値＝pt）:</span>
+                  <button type="button" onclick="shopClearPayment()"
+                    class="min-h-[32px] px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-[11px] font-bold text-stone-300 cursor-pointer">
+                    クリア
+                  </button>
+                </div>
+                <div id="shop-pay-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+                <div id="shop-pay-status" class="text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-stone-800">
+                <button id="btn-shop-buy" type="button" onclick="executeShopTrade()" disabled
+                  class="min-h-[48px] px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 disabled:bg-stone-800 disabled:text-stone-500 border border-teal-300 disabled:border-stone-700 text-black font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed">
+                  取引する
+                </button>
+                <button type="button" onclick="leaveShop()"
+                  class="min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs sm:text-sm cursor-pointer">
+                  店を出る
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Standard Event Choices -->
           <div id="event-choices-list" class="space-y-2.5 pt-1"></div>
 
           <!-- Event Outcome Box -->
-          <div id="event-outcome-box" class="hidden p-3.5 rounded-xl bg-black/85 border border-stone-600 space-y-2.5 animate-fade-in">
-            <div id="outcome-header" class="text-xs font-black text-amber-400">▶ 行動結果</div>
-            <p id="outcome-body" class="text-sm text-stone-200 leading-relaxed"></p>
-            <div id="outcome-deltas" class="flex flex-wrap gap-1.5 text-xs font-mono-num"></div>
-
-            <!-- Highlighted Acquired Items Box -->
-            <div id="outcome-loot-box" class="hidden mt-2 p-3 rounded-xl bg-amber-950/50 border-2 border-amber-500/80 loot-glow space-y-1.5">
-              <div class="text-xs font-black text-amber-300">✨ 新たに手に入れたアイテム（アイテムタブに追加済）</div>
-              <div id="outcome-loot-items" class="flex flex-wrap gap-1.5"></div>
+          <div id="event-outcome-box" class="hidden flex flex-col gap-2.5 animate-fade-in">
+            <!-- ステータスの増減と入手したアイテム（同じ枠） -->
+            <div id="outcome-main-box" class="p-3.5 rounded-xl bg-black/85 border border-stone-600 flex flex-col gap-3">
+              <div id="outcome-status-box" class="space-y-2">
+                <div id="outcome-header" class="text-xs font-black text-amber-400">▶ ステータス</div>
+                <div id="outcome-deltas" class="flex flex-wrap gap-1.5 text-xs font-mono-num"></div>
+              </div>
+              <div id="outcome-loot-box" class="hidden space-y-2">
+                <div class="text-xs font-black text-amber-400">▶ 入手したアイテム</div>
+                <div id="outcome-loot-items" class="flex flex-wrap gap-1.5"></div>
+              </div>
             </div>
 
             <!-- Broken Items Box -->
-            <div id="outcome-broken-box" class="hidden mt-2 p-3 rounded-xl bg-red-950/50 border-2 border-red-500/80 space-y-1.5">
+            <div id="outcome-broken-box" class="hidden p-3 rounded-xl bg-red-950/50 border-2 border-red-500/80 space-y-1.5">
               <div class="text-xs font-black text-red-300">⚠️ 壊れてしまったアイテム（物資から失われました）</div>
               <div id="outcome-broken-items" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <!-- Highlighted Recruited Companion/Pet Box -->
-            <div id="outcome-companion-box" class="hidden mt-2 p-3 rounded-xl bg-emerald-950/50 border-2 border-emerald-500/80 space-y-1">
+            <div id="outcome-companion-box" class="hidden p-3 rounded-xl bg-emerald-950/50 border-2 border-emerald-500/80 space-y-1">
               <div id="outcome-companion-title" class="text-xs font-black text-emerald-300">新たな仲間が加わった！</div>
               <div id="outcome-companion-detail" class="text-xs text-emerald-100"></div>
             </div>
@@ -707,17 +767,17 @@
           <h3 class="text-sm font-black text-amber-400">🎒 シェルター保管庫（所持品一覧）</h3>
           <span class="text-[11px] text-stone-400">✨ NEW は最近入手したアイテム</span>
         </div>
-        <div id="bag-cat-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        <div id="bag-cat-tabs" class="flex flex-wrap gap-1.5 pb-1"></div>
         <div id="bag-items-list" class="space-y-2"></div>
       </div>
 
       <!-- TAB: EQUIPMENT (頭・体・手) -->
       <div id="tab-equip" class="hidden bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 gap-2 flex-wrap">
-          <h3 class="text-sm font-black text-amber-400">🛡️ 装備（頭・体・手）</h3>
+          <h3 class="text-sm font-black text-amber-400">🛡️ 装備（頭・顔・体・手・背中）</h3>
           <span id="equip-armament-label" class="text-[11px] font-bold text-amber-300"></span>
         </div>
-        <p class="text-[11px] text-stone-400 leading-relaxed">枠をタップして装備するアイテムを選びます。武装レベルは手に持った武器で決まり、戦闘や探索で壊れるのも手の武器です（頭・体の装備は壊れません）。</p>
+        <p class="text-[11px] text-stone-400 leading-relaxed">枠をタップして装備するアイテムを選びます。武装レベルは手に持った武器で決まり、戦闘や探索で壊れるのも手の武器です（頭・顔・体・背中の装備は壊れません）。</p>
         <div id="equip-figure" class="relative w-full max-w-md mx-auto" style="aspect-ratio: 4 / 3;"></div>
         <div id="equip-picker" class="space-y-2"></div>
       </div>
@@ -1278,6 +1338,7 @@
       playPen() { this.playClip('audio-pen', 'door', 0.6); },
       playRecruit() { this.playClip('audio-recruit', 'rare', 1.0); },
       playGate() { this.playClip('audio-gate', 'door', 1.0); },
+      playDanger() { this.playClip('audio-danger', 'door', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -1457,7 +1518,20 @@
       worn_compass: `<circle cx="12" cy="12.5" r="8" fill="#a16207" fill-opacity="0.35" stroke="#facc15" stroke-width="1.6"/><circle cx="12" cy="12.5" r="5.8" fill="#1c1917" stroke="#fde68a" stroke-width="1"/><path d="M12 7.5l1.8 5h-3.6z" fill="#ef4444"/><path d="M12 17.5l-1.8-5h3.6z" fill="#e2e8f0"/><circle cx="12" cy="12.5" r=".9" fill="#facc15"/><path d="M12 2.5v2" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>`,
       unit_patch: `<path d="M12 3l7.5 3v6c0 4.3-3.2 7.6-7.5 9-4.3-1.4-7.5-4.7-7.5-9V6z" fill="#3f6212" fill-opacity="0.6" stroke="#a3e635" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.2l5.6 2.2v4.6c0 3.3-2.4 5.9-5.6 7-3.2-1.1-5.6-3.7-5.6-7V7.4z" stroke="#d9f99d" stroke-width="0.8" stroke-dasharray="1.2 1"/><path d="M12 8.3l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.13-2.15 1.13.4-2.4-1.75-1.7 2.4-.35z" fill="#fde047"/><path d="M9 16.2l3 1.5 3-1.5" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`,
       gambler_copper_coin: `<circle cx="12" cy="12" r="8.5" fill="#b45309" fill-opacity="0.45" stroke="#fb923c" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#fdba74" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#431407" stroke="#fdba74" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#fdba74" stroke-width="1.4" stroke-linecap="round"/>`,
-      gambler_silver_coin: `<circle cx="12" cy="12" r="8.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
+      // 頭に付ける明かりと、洞窟で手に入る水
+      headlight: `<path d="M4 13.5c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round"/><rect x="8.5" y="11" width="7" height="5" rx="1.4" fill="#44403c" stroke="#d6d3d1" stroke-width="1.4"/><circle cx="12" cy="13.5" r="1.6" fill="#fef08a"/><path d="M10 18.5l-1.5 2.5M12 19v3M14 18.5l1.5 2.5" stroke="#fde047" stroke-width="1.3" stroke-linecap="round"/>`,
+      cave_water: `<path d="M12 3.5c-3 4.2-5.5 7.4-5.5 10.5a5.5 5.5 0 0 0 11 0c0-3.1-2.5-6.3-5.5-10.5z" fill="#0e7490" fill-opacity="0.45" stroke="#67e8f9" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5" stroke="#cffafe" stroke-width="1.3" stroke-linecap="round"/><path d="M3 21h18" stroke="#78716c" stroke-width="1.6" stroke-linecap="round"/>`,
+      // 背中に装備する持ち込み品（ショルダーバッグ・バックパック）
+      shoulder_bag: `<path d="M7 12L14.5 3.5" stroke="#d6d3d1" stroke-width="1.6" stroke-linecap="round"/><path d="M17 12L14.5 3.5" stroke="#d6d3d1" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="11" width="14" height="9.5" rx="2" fill="#78350f" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/><path d="M5 14.5h14" stroke="#fbbf24" stroke-width="1.2"/><rect x="10.5" y="13.5" width="3" height="2.5" rx="0.6" fill="#fde68a"/>`,
+      field_backpack: `<path d="M7.5 9a4.5 4.5 0 0 1 9 0v10.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5z" fill="#0369a1" fill-opacity="0.4" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 6V4.8a2 2 0 0 1 4 0V6" stroke="#bae6fd" stroke-width="1.4"/><rect x="9.5" y="13.5" width="5" height="4" rx="1" fill="#0c4a6e" stroke="#bae6fd" stroke-width="1.1"/>`,
+      // ガスマスクの行商人の品物・換金用の指輪・おつりの飴
+      big_backpack: `<path d="M7 9a5 5 0 0 1 10 0v10.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z" fill="#65a30d" fill-opacity="0.4" stroke="#bef264" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 6.2V4.5a2.5 2.5 0 0 1 5 0v1.7" stroke="#d9f99d" stroke-width="1.4"/><rect x="9" y="13" width="6" height="4.5" rx="1" fill="#365314" stroke="#d9f99d" stroke-width="1.2"/><path d="M7 12h10" stroke="#d9f99d" stroke-width="1.2"/>`,
+      bulletproof_vest: `<path d="M8 3.5l-3 2.5v13.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V6l-3-2.5c-.5 2-2 3-4 3s-3.5-1-4-3z" fill="#334155" fill-opacity="0.65" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 11h8M8 15h8" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><path d="M12 6.5V20" stroke="#64748b" stroke-width="1.1"/>`,
+      solar_lantern: `<path d="M9 3.5h6" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><path d="M10 3.5v2.5M14 3.5v2.5" stroke="#fde68a" stroke-width="1.2"/><rect x="7.5" y="6" width="9" height="13" rx="2.2" fill="#f59e0b" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.6"/><circle cx="12" cy="12.5" r="2.6" fill="#fef3c7"/><path d="M7.5 9.5h9M7.5 16h9" stroke="#fbbf24" stroke-width="1"/><path d="M9.5 21h5" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>`,
+      trader_map: `<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="#a16207" fill-opacity="0.35" stroke="#fcd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.5v13" stroke="#fcd34d" stroke-width="1"/><path d="M6 13.5c2-1 3.5 1.5 6 0s3.5-3 6-2" stroke="#fef3c7" stroke-width="1.2" stroke-dasharray="1.4 1.2" stroke-linecap="round"/><path d="M16.5 9.2l1.6 1.6M18.1 9.2l-1.6 1.6" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>`,
+      panacea: `<rect x="7.5" y="3.5" width="9" height="3" rx="1" fill="#e2e8f0" stroke="#f8fafc" stroke-width="1.2"/><path d="M8.5 6.5h7v12.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z" fill="#14b8a6" fill-opacity="0.4" stroke="#5eead4" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10.5v6M9 13.5h6" stroke="#f0fdfa" stroke-width="1.8" stroke-linecap="round"/>`,
+      gold_ring: `<ellipse cx="12" cy="14.5" rx="6.5" ry="6" stroke="#facc15" stroke-width="2.4"/><ellipse cx="12" cy="14.5" rx="4.3" ry="3.9" stroke="#a16207" stroke-width="0.9"/><path d="M9.5 6.5L12 3.5l2.5 3L12 9z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.1" stroke-linejoin="round"/>`,
+      candy: `<circle cx="12" cy="12" r="4.5" fill="#ec4899" fill-opacity="0.55" stroke="#f9a8d4" stroke-width="1.6"/><path d="M7.5 12L3.5 9v6zM16.5 12l4-3v6z" fill="#f472b6" fill-opacity="0.45" stroke="#f9a8d4" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1-1 3-1 4 .5" stroke="#fdf2f8" stroke-width="1.1" stroke-linecap="round"/>`,      gambler_silver_coin: `<circle cx="12" cy="12" r="8.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
       rosary: `<circle cx="12" cy="8" r="5" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 2.4"/><path d="M12 13v2.5" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 15.5v6M9.5 17.8h5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
       burn_ointment: `<rect x="4.5" y="9" width="12" height="6" rx="1.5" transform="rotate(-35 10.5 12)" fill="#f8fafc" fill-opacity="0.25" stroke="#e2e8f0" stroke-width="1.5"/><rect x="15.4" y="4.4" width="3.6" height="4.2" rx="0.9" transform="rotate(-35 17.2 6.5)" fill="#38bdf8" fill-opacity="0.7" stroke="#bae6fd" stroke-width="1.2"/><path d="M10.5 10.7v2.8M9.1 12.1h2.8" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" transform="rotate(-35 10.5 12.1)"/><path d="M4.5 18.5c1.2-.6 2.4-.6 3.6 0" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
       playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
@@ -1707,6 +1781,7 @@
     const ITEMS_DB = [
       // --- 飲み物 (Drinks) ---
       { id: 'natural_water', name: '天然水（2L）', icon: '💧', cat: '飲み物', tier: 1, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 28 }, desc: '命を繋ぐ基本の飲料水。水分+28（飲むと空のペットボトルが残る）' },
+      { id: 'cave_water', name: '洞窟の天然水', icon: '💧', cat: '飲み物', tier: 1, cost: 999, usable: true, tradeValue: 7, tags: ['water_source'], effect: { water: 28 }, desc: '洞窟の奥からくんだ澄んだ湧き水。水分+28' },
       { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 18 }, desc: '飲みやすいペットボトル水。水分+18（飲むと空のペットボトルが残る）' },
       { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5' },
       { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6' },
@@ -1757,16 +1832,17 @@
       { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
       { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
       { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
-      { id: 'iodine', consumable: true, name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
+      { id: 'iodine', consumable: true, name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
       { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
-      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '医療・防護', tier: 3, cost: 14, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐や危険エリア探索での被曝・ガス被害を大幅軽減。装備して探索すると放射線症を防ぐ' },
-      { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '医療・防護', tier: 2, cost: 8, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '核の冬の寒波イベントでの体力・満腹減少を無効化' },
+      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 10, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などでの被曝を防ぐ。体に装備して探索すると放射線症を防ぐ' },
+      { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '防具・バッグ', tier: 2, cost: 6, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '核の冬の寒波イベントでの体力・満腹減少を無効化' },
       { id: 'painkiller', name: '鎮痛剤', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, effect: { hp: 12, sanity: 5 }, desc: '歯痛・捻挫・発熱の痛みを抑える。体力+12 / 正気+5' },
       { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する' },
       { id: 'vitamin_tabs', name: 'マルチビタミン錠', icon: '🍬', cat: '医療・防護', tier: 1, cost: 4, usable: true, effect: { hp: 10, sanity: 2 }, desc: '地下生活で不足しがちな栄養を補う。体力+10 / 正気+2' },
-      { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '医療・防護', tier: 1, cost: 4, usable: false, equipSlot: 'head', desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る。装備して探索すると肺炎を防ぐ' },
+      { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '防具・バッグ', tier: 1, cost: 4, usable: false, equipSlot: 'face', desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る。顔に装備して探索すると肺炎を防ぐ' },
+      { id: 'headlight', name: 'ヘッドライト', icon: '🔦', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, tags: ['light'], batteryMax: 3, equipSlot: 'head', desc: '頭につけるLEDライト。3回使うとバッテリーが切れる。' },
 
       // --- 学習書 (Skill Books for Solo Survivors) ---
       { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'botany', effect: { sanity: 4 }, desc: '「菌類・野草鑑定」を習得！きのこイベントで安全に食料採取可能に' },
@@ -1789,32 +1865,34 @@
       { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, equipSlot: 'hand', desc: '軍事施設で敵兵を襲うか、鍵付きガンケースを開けて入手する最強の銃。あらゆる襲撃・危険探索の生還率を激増させる' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
-      { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '工具・生活・娯楽', tier: 1, cost: 2, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
-      { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具・生活・娯楽', tier: 2, cost: 9, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, equipSlot: 'hand', desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮' },
-      { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
-      { id: 'duct_tape', consumable: true, name: '強力ガムテープ', icon: '🧻', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
-      { id: 'craft_parts', consumable: true, name: '工作パーツ詰め合わせ', icon: '⚙️', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: 'バリケードや強化装備のクラフト材料' },
-      { id: 'flashlight', name: 'LED懐中電灯', icon: '🔦', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['light'], desc: '停電時のパニック防止＆暗所探索の事故を防ぐ' },
-      { id: 'spare_batteries', consumable: true, name: '予備乾電池パック', icon: '🔋', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['power'], desc: '電子機器やライトの電源維持に役立つ' },
-      { id: 'portable_radio', name: '携帯ラジオ', icon: '📻', cat: '工具・生活・娯楽', tier: 2, cost: 7, usable: false, tags: ['comms'], desc: '外部放送の受信や無線傍受イベントに役立つ' },
-      { id: 'transceiver', name: '軍用トランシーバー', icon: '📡', cat: '工具・生活・娯楽', tier: 2, cost: 9, usable: false, tags: ['comms'], desc: '外部の生存者交信や偵察無線傍受に役立つ' },
-      { id: 'cloth_rag', consumable: true, name: '清潔な布・包帯用生地', icon: '🧣', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: '止血包帯やマスクのクラフト素材' },
-      { id: 'playing_cards', name: 'トランプ', icon: '🃏', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 10 }, desc: '使用すると気分転換で正気+10（仲間・ペットがいると効果UP！）' },
-      { id: 'paperback_book', name: '長編文庫本', icon: '📖', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '物語に没頭して孤独を忘れる。正気+12（仲間がいるとさらにUP）' },
-      { id: 'music_player', name: '携帯音楽プレイヤー', icon: '🎧', cat: '工具・生活・娯楽', tier: 2, cost: 7, usable: true, entertainment: true, effect: { sanity: 16 }, desc: 'お気に入りの曲で心を癒やす。正気+16（仲間がいるとさらにUP）' },
-      { id: 'sketchbook', name: 'スケッチブックと鉛筆', icon: '✏️', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 11 }, desc: '絵や日記で心を整理する。正気+11（仲間がいるとさらにUP）' },
-      { id: 'rope', name: '登山用ロープ（10m）', icon: '🪢', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '縦穴への降下や流木の引き寄せなどに使える丈夫なロープ' },
-      { id: 'fire_extinguisher', name: '消火器', icon: '🚒', cat: '工具・生活・娯楽', tier: 1, cost: 6, usable: false, desc: '配電盤やコンロの火災を一瞬で鎮火できる（使うと空になる）' },
-      { id: 'sewing_kit', name: '裁縫セット', icon: '🧵', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, tags: ['tool'], desc: '破れた衣類や靴の補修に使える' },
-      { id: 'veg_seeds', name: '野菜の種セット', icon: '🌱', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: '溜め水とクラフトすると「水耕栽培の葉物野菜」を育てられる' },
-      { id: 'fishing_kit', name: '釣り具セット', icon: '🎣', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '増水した川や水路で魚を釣り上げられる' },
-      { id: 'soap', consumable: true, name: '固形石鹸', icon: '🧼', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: 'シラミ・カビ・汚れた貯水タンクなど衛生トラブルに役立つ' },
-      { id: 'geiger_counter', name: 'ガイガーカウンター', icon: '📟', cat: '工具・生活・娯楽', tier: 2, cost: 8, usable: false, desc: '放射線量を測定し、灰や線量急上昇のイベントで安全を確保できる' },
-      { id: 'tarp', name: 'ブルーシート', icon: '🟦', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, desc: '雨漏りや雹を防ぎ、雨水を効率よく集められる' },
-      { id: 'mystery_key', name: 'なにかの鍵', icon: '🗝️', cat: '工具・生活・娯楽', tier: 2, cost: 10, usable: false, noTrade: true, desc: '用途不明の小さな鍵' },
-      { id: 'gun_case', name: '鍵付きガンケース', icon: '🧳', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, desc: '軍事施設で見つけた頑丈な施錠ケース。中に銃が入っているようだが、専用の鍵がないと開けられない' },
-      { id: 'rat_trap', name: 'ネズミ捕り', icon: '🪤', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: 'ネズミや害獣による食料被害を防ぐ' },
-      { id: 'bug_spray', name: '殺虫スプレー', icon: '🪳', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, desc: '害虫を一掃できる。使うたびに1本消費する' },
+      { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '生活', tier: 1, cost: 2, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
+      { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具', tier: 2, cost: 9, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, equipSlot: 'hand', desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮' },
+      { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
+      { id: 'duct_tape', consumable: true, name: '強力ガムテープ', icon: '🧻', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
+      { id: 'craft_parts', consumable: true, name: '工作パーツ詰め合わせ', icon: '⚙️', cat: '工具', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: 'バリケードや強化装備のクラフト材料' },
+      { id: 'flashlight', name: 'LED懐中電灯', icon: '🔦', cat: '工具', tier: 1, cost: 5, usable: false, tags: ['light'], batteryMax: 3, equipSlot: 'hand', desc: '停電時のパニック防止＆暗所探索の事故を防ぐ。手に装備すると洞窟を探索できる。3回使うとバッテリーが切れ、クラフトでバッテリーパックを入れると戻る' },
+      { id: 'shoulder_bag', name: 'ショルダーバッグ', icon: '👜', cat: '防具・バッグ', tier: 1, cost: 15, usable: false, equipSlot: 'back', lootBonus: 1, desc: '肩から提げる小ぶりのカバン。背中に装備すると、外部探索で持ち帰る物資が1個増える' },
+      { id: 'field_backpack', name: 'バックパック', icon: '🎒', cat: '防具・バッグ', tier: 2, cost: 25, usable: false, equipSlot: 'back', lootBonus: 2, desc: '登山用の丈夫なリュック。背中に装備すると、外部探索で持ち帰る物資が2個増える' },
+      { id: 'spare_batteries', consumable: true, name: 'バッテリーパック', icon: '🔋', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['power'], desc: '電子機器の電源に使える。クラフトで懐中電灯・ヘッドライトに入れるとバッテリーが満タンに戻る' },
+      { id: 'portable_radio', name: '携帯ラジオ', icon: '📻', cat: '工具', tier: 2, cost: 7, usable: false, tags: ['comms'], desc: '外部放送の受信や無線傍受イベントに役立つ' },
+      { id: 'transceiver', name: '軍用トランシーバー', icon: '📡', cat: '工具', tier: 2, cost: 9, usable: false, tags: ['comms'], desc: '外部の生存者交信や偵察無線傍受に役立つ' },
+      { id: 'cloth_rag', consumable: true, name: '清潔な布・包帯用生地', icon: '🧣', cat: '生活', tier: 1, cost: 3, usable: false, desc: '止血包帯やマスクのクラフト素材' },
+      { id: 'playing_cards', name: 'トランプ', icon: '🃏', cat: '娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 10 }, desc: '使用すると気分転換で正気+10（仲間・ペットがいると効果UP！）' },
+      { id: 'paperback_book', name: '長編文庫本', icon: '📖', cat: '娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '物語に没頭して孤独を忘れる。正気+12（仲間がいるとさらにUP）' },
+      { id: 'music_player', name: '携帯音楽プレイヤー', icon: '🎧', cat: '娯楽', tier: 2, cost: 7, usable: true, entertainment: true, effect: { sanity: 16 }, desc: 'お気に入りの曲で心を癒やす。正気+16（仲間がいるとさらにUP）' },
+      { id: 'sketchbook', name: 'スケッチブックと鉛筆', icon: '✏️', cat: '娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 11 }, desc: '絵や日記で心を整理する。正気+11（仲間がいるとさらにUP）' },
+      { id: 'rope', name: '登山用ロープ（10m）', icon: '🪢', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '縦穴への降下や流木の引き寄せなどに使える丈夫なロープ' },
+      { id: 'fire_extinguisher', name: '消火器', icon: '🚒', cat: '工具', tier: 1, cost: 6, usable: false, desc: '配電盤やコンロの火災を一瞬で鎮火できる（使うと空になる）' },
+      { id: 'sewing_kit', name: '裁縫セット', icon: '🧵', cat: '生活', tier: 1, cost: 3, usable: false, tags: ['tool'], desc: '破れた衣類や靴の補修に使える' },
+      { id: 'veg_seeds', name: '野菜の種セット', icon: '🌱', cat: '生活', tier: 1, cost: 3, usable: false, desc: '溜め水とクラフトすると「水耕栽培の葉物野菜」を育てられる' },
+      { id: 'fishing_kit', name: '釣り具セット', icon: '🎣', cat: '生活', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '増水した川や水路で魚を釣り上げられる' },
+      { id: 'soap', consumable: true, name: '固形石鹸', icon: '🧼', cat: '生活', tier: 1, cost: 3, usable: false, desc: 'シラミ・カビ・汚れた貯水タンクなど衛生トラブルに役立つ' },
+      { id: 'geiger_counter', name: 'ガイガーカウンター', icon: '📟', cat: '工具', tier: 2, cost: 8, usable: false, desc: '放射線量を測定し、灰や線量急上昇のイベントで安全を確保できる' },
+      { id: 'tarp', name: 'ブルーシート', icon: '🟦', cat: '生活', tier: 1, cost: 4, usable: false, desc: '雨漏りや雹を防ぎ、雨水を効率よく集められる' },
+      { id: 'mystery_key', name: 'なにかの鍵', icon: '🗝️', cat: '工具', tier: 2, cost: 10, usable: false, noTrade: true, desc: '用途不明の小さな鍵' },
+      { id: 'gun_case', name: '鍵付きガンケース', icon: '🧳', cat: '工具', tier: 3, cost: 999, usable: false, desc: '軍事施設で見つけた頑丈な施錠ケース。中に銃が入っているようだが、専用の鍵がないと開けられない' },
+      { id: 'rat_trap', name: 'ネズミ捕り', icon: '🪤', cat: '工具', tier: 1, cost: 3, usable: false, desc: 'ネズミや害獣による食料被害を防ぐ' },
+      { id: 'bug_spray', name: '殺虫スプレー', icon: '🪳', cat: '生活', tier: 1, cost: 4, usable: false, desc: '害虫を一掃できる。使うたびに1本消費する' },
 
       // --- クラフト専用アイテム (Crafted Outputs) ---
       { id: 'crafted_onigiri', name: '炊きたて塩おにぎり', icon: '🍙', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 42, sanity: 10 }, desc: 'ふっくら温かいご飯。満腹+42 / 正気+10' },
@@ -1823,23 +1901,32 @@
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
       { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
-      { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '医療・防護', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.9, desc: 'これをかぶれば守れる命もある' },
-      { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
+      { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.9, desc: 'これをかぶれば守れる命もある' },
+      { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
       { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時治療' },
       { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: 'リーチと威力を高めた自作槍' },
-      { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: 'シェルター扉の防御力を高め襲撃被害を防ぐ' },
+      { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: 'シェルター扉の防御力を高め襲撃被害を防ぐ' },
 
       // --- 感謝の小箱 専用アイテム（外の生存者を助けたお礼として届く） ---
-      { id: 'teddy_bear', name: 'テディベア', icon: '🧸', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '子どもが大切にしていたくまのぬいぐるみ。抱きしめると心が和らぐ。正気+12（仲間がいるとさらにUP）' },
-      { id: 'cat_plush', name: '猫のぬいぐるみ', icon: '🐈', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: 'ふわふわの猫のぬいぐるみ。そばに置くと孤独が薄れる。正気+12（仲間がいるとさらにUP）' },
-      { id: 'handmade_charm', unique: true, name: '手作りのお守り', icon: '🧧', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: 'フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
-      { id: 'worn_compass', unique: true, name: '使い込まれた方位磁石', icon: '🧭', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
-      { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
-      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
-      { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
-      { id: 'gambler_silver_coin', unique: true, name: '賭博師の銀貨', icon: '🪙', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた2枚目のコイン。持っていると賭博師が訪れやすくなる（銅貨と合わせると効果が重なる）' }
-    ];
+      { id: 'teddy_bear', name: 'テディベア', icon: '🧸', cat: '娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '子どもが大切にしていたくまのぬいぐるみ。抱きしめると心が和らぐ。正気+12（仲間がいるとさらにUP）' },
+      { id: 'cat_plush', name: '猫のぬいぐるみ', icon: '🐈', cat: '娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: 'ふわふわの猫のぬいぐるみ。そばに置くと孤独が薄れる。正気+12（仲間がいるとさらにUP）' },
+      { id: 'handmade_charm', unique: true, name: '手作りのお守り', icon: '🧧', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: 'フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
+      { id: 'worn_compass', unique: true, name: '使い込まれた方位磁石', icon: '🧭', cat: '工具', tier: 3, cost: 999, usable: false, noTrade: true, desc: '瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
+      { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
+      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
+      { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
+      { id: 'gambler_silver_coin', unique: true, name: '賭博師の銀貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた2枚目のコイン。持っていると賭博師が訪れやすくなる（銅貨と合わせると効果が重なる）' },
+      // ガスマスクの行商人だけが売る品物（shopPrice＝値段pt）。拾うことも持ち込むこともできない
+      { id: 'big_backpack', unique: true, name: '大容量バックパック', icon: '🎒', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'back', lootBonus: 3, shopPrice: 50, desc: '行商人から買った頑丈な大型ザック。背中に装備すると、外部探索で持ち帰る物資が3個増える' },
+      { id: 'bulletproof_vest', unique: true, name: '防弾ベスト', icon: '🦺', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'body', deathRateMult: 0.8, shopPrice: 50, desc: '体に装備すると、襲撃・戦闘・探索で命を落とす危険が2割減る' },
+      { id: 'solar_lantern', unique: true, name: 'ソーラーランタン', icon: '🏮', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 20, desc: 'やさしい灯りのランタン。持っていると毎朝 正気+1' },
+      { id: 'trader_map', unique: true, name: '行商人の地図', icon: '🗺️', cat: '工具', tier: 3, cost: 999, usable: true, noTrade: true, unlocksLocation: true, shopPrice: 30, desc: '行商人が書き込んだ手描きの地図。使うと、まだ行けない探索先を1つ解放する' },
+      { id: 'panacea', name: '万病治療薬', icon: '💊', cat: '医療・防護', tier: 3, cost: 999, usable: true, cureAll: true, effect: { hp: 35, sanity: 5 }, shopPrice: 20, desc: '行商人が仕入れた特効薬。体力+35回復＆すべての状態異常を完全治療！' },
+      // 換金用：空き家の探索でまれに見つかる。ガスマスクの行商人への支払いで100pt分になる（ギャンブルにも賭けられる）
+      { id: 'gold_ring', name: '古びた金の指輪', icon: '💍', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 100, desc: '空き家の奥で見つけた金の指輪。ガスマスクの行商人への支払いに出すと100pt分になる' },
+      // おつり用：行商人がおつりの端数分として渡す飴（1pt）
+      { id: 'candy', name: 'キャンディー', icon: '🍬', cat: '食べ物', tier: 1, cost: 999, usable: true, tradeValue: 1, effect: { food: 1, sanity: 1 }, desc: '行商人がおつり代わりにくれる飴玉。満腹+1 / 正気+1' }    ];
 
     // =========================================================================
     // 4. CRAFTING RECIPES (ALL VISIBLE IN CRAFT TAB)
@@ -1972,6 +2059,33 @@
           { type: 'item', id: 'gun_case', count: 1, consume: true, label: '鍵付きガンケース ×1' },
           { type: 'item', id: 'mystery_key', count: 1, consume: true, label: 'なにかの鍵 ×1' }
         ]
+      },
+      // ライトのバッテリー交換：新しいアイテムは作らず、バッテリーの減ったライトを満タンに戻す（持っていないと表示しない）
+      {
+        id: 'rec_recharge_flashlight',
+        name: 'LED懐中電灯のバッテリー交換',
+        icon: '🔦',
+        resultId: 'flashlight',
+        rechargeId: 'flashlight',
+        hiddenUntilItem: 'flashlight',
+        desc: 'バッテリーパックを入れて、LED懐中電灯のバッテリーを満タンに戻す',
+        reqs: [
+          { type: 'item', id: 'flashlight', count: 1, consume: false, label: 'バッテリーが減ったLED懐中電灯' },
+          { type: 'item', id: 'spare_batteries', count: 1, consume: true, label: 'バッテリーパック ×1' }
+        ]
+      },
+      {
+        id: 'rec_recharge_headlight',
+        name: 'ヘッドライトのバッテリー交換',
+        icon: '🔦',
+        resultId: 'headlight',
+        rechargeId: 'headlight',
+        hiddenUntilItem: 'headlight',
+        desc: 'バッテリーパックを入れて、ヘッドライトのバッテリーを満タンに戻す',
+        reqs: [
+          { type: 'item', id: 'headlight', count: 1, consume: false, label: 'バッテリーが減ったヘッドライト' },
+          { type: 'item', id: 'spare_batteries', count: 1, consume: true, label: 'バッテリーパック ×1' }
+        ]
       }
     ];
 
@@ -2053,7 +2167,7 @@
         isHuman: true,
         survivalMod: 0.14,
         combatPower: 1,
-        exploreDeathMod: 0.5,
+        exploreTier: 3,
         specialtyLabel: '生還率高め / 食料・水・日用品の大量調達が得意',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 探索で食料・水の持ち帰り量が大幅UP / 定期物資調達あり'
       },
@@ -2065,7 +2179,7 @@
         isHuman: true,
         survivalMod: 0.08,
         combatPower: 1,
-        exploreDeathMod: 0.7,
+        exploreTier: 2,
         specialtyLabel: '生還率標準 / 工具・パーツ・燃料調達＆罠解除が得意',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 設備トラブルを自動修復 / クラフト作成数+1個ボーナス'
       },
@@ -2078,7 +2192,7 @@
         isHuman: true,
         survivalMod: 0.02,
         combatPower: 0,
-        exploreDeathMod: 1.0,
+        exploreTier: 1,
         specialtyLabel: '戦闘は苦手だが希少な医薬品（救急キット・抗生物質等）の発見率が抜群',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / デバフのスリップダメージ半減＆治癒期間短縮・医療イベント活躍'
       },
@@ -2090,7 +2204,7 @@
         isHuman: true,
         survivalMod: 0.22,
         combatPower: 3,
-        exploreDeathMod: 0.1,
+        exploreTier: 4,
         specialtyLabel: '生還率最高クラス / 軍事施設・生存者コロニー強襲＆狩猟のエース',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 防衛力強化 / 探索・コロニー戦闘での戦利品と勝率を激増'
       },
@@ -2103,7 +2217,7 @@
         isHuman: true,
         survivalMod: 0.10,
         combatPower: 1,
-        exploreDeathMod: 0.7,
+        exploreTier: 2,
         specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
       },
@@ -2118,7 +2232,7 @@
         isHuman: true,
         survivalMod: 0.06,
         combatPower: 0,
-        exploreDeathMod: 0.9,
+        exploreTier: 1,
         specialtyLabel: '戦闘は苦手だが無線の扱いはお手の物 / 通信機器がなくても無線を聞き取れる',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 無線機器がなくても無線傍受イベントで通信できる / 無線傍受イベントが起きやすくなる'
       },
@@ -2129,7 +2243,7 @@
         isHuman: false,
         survivalMod: 0.16,
         combatPower: 2,
-        exploreDeathMod: 0.3,
+        exploreTier: 1,
         specialtyLabel: '生還率高め / 嗅覚で隠れ物資や野生肉を発見＆襲撃警戒',
         buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 襲撃・戦闘の生存率UP / 単独偵察で食料・肉を持ち帰る'
       },
@@ -2140,7 +2254,7 @@
         isHuman: false,
         survivalMod: 0.12,
         combatPower: 0,
-        exploreDeathMod: 0.6,
+        exploreTier: 1,
         specialtyLabel: '身軽で隠密性抜群 / 住宅街・廃墟の隙間から小物を発見',
         buffText: '【ペット: 消費増加なし】毎朝 正気+3 / ネズミ・害虫による食料減少被害を完全無効化'
       },
@@ -2151,7 +2265,7 @@
         isHuman: false,
         survivalMod: 0.10,
         combatPower: 0,
-        exploreDeathMod: 0.8,
+        exploreTier: 1,
         specialtyLabel: '狭いダクトや瓦礫の隙間から医療品・電池を発見',
         buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 閉所ストレス障害を軽減・予防'
       }
@@ -2168,7 +2282,7 @@
         riskBadge: '危険度: 低',
         lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸',
         baseRisk: 0.06,
-        exploreDeath: 0.20,
+        exploreDeath: 0.15,
         lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap'],
         baseDeltas: {}
       },
@@ -2201,7 +2315,7 @@
         riskBadge: '危険度: 中',
         lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・空のペットボトル・ロープ・消火器・ブルーシート・ネズミ捕り・殺虫スプレー・野菜の種・DIYマニュアル',
         baseRisk: 0.15,
-        exploreDeath: 0.35,
+        exploreDeath: 0.30,
         lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'spare_batteries', 'gas_canister', 'iron_pipe', 'empty_bottle', 'book_diy', 'rope', 'fire_extinguisher', 'tarp', 'rat_trap', 'bug_spray', 'veg_seeds', 'dust_mask'],
         baseDeltas: {}
       },
@@ -2212,7 +2326,7 @@
         riskBadge: '危険度: 低',
         lootHint: '各種学習本・長編文庫本・スケッチブック・トランプ',
         baseRisk: 0.06,
-        exploreDeath: 0.20,
+        exploreDeath: 0.50,
         lootPool: ['book_botany', 'book_diy', 'book_medical', 'book_combat', 'book_scavenge', 'book_cooking', 'paperback_book', 'sketchbook', 'playing_cards'],
         baseDeltas: {}
       },
@@ -2223,7 +2337,7 @@
         riskBadge: '危険度: 高（ハイリスク・ハイリターン）',
         lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・防護服・無線機・ガイガーカウンター・戦闘術教本 ／ 敵兵を襲えば軍用ライフルを奪取',
         baseRisk: 0.32,
-        exploreDeath: 0.90,
+        exploreDeath: 0.60,
         isHighRad: true,
         isMilitary: true,
         lootPool: ['shotgun', 'hunting_rifle', 'gun_case', 'military_helmet', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment'],
@@ -2238,15 +2352,29 @@
         riskBadge: '特殊（友好取引 or 武装強襲）',
         lootHint: '友好取引で安全交換 ／ 武器・ハンター・戦闘術で「強襲」して大量奪取も可能！',
         baseRisk: 0.14,
-        exploreDeath: 0.15,
+        exploreDeath: 0.35,
         isColony: true,
         lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'natural_water', 'canned_peach', 'painkiller', 'fishing_kit'],
+        baseDeltas: {}
+      },
+      {
+        // 明かり（懐中電灯・ヘッドライトなど）を装備していないと入れない。持ち帰れるのは洞窟の天然水だけ
+        id: 'loc_cave',
+        name: '地下洞窟',
+        icon: '🕳️',
+        riskBadge: '危険度: 中',
+        lootHint: '洞窟の天然水',
+        baseRisk: 0.14,
+        exploreDeath: 0.20,
+        requiresLight: true,
+        lootPool: ['cave_water'],
         baseDeltas: {}
       }
     ];
 
     // 初期は「住宅街の空き家」のみ。以降この順番で解放される
     const UNLOCKABLE_LOCATION_ORDER = [
+      'loc_cave',
       'loc_supermarket',
       'loc_hardware',
       'loc_colony',
@@ -2592,22 +2720,19 @@
 
       // --- RANDOMIZED ITEM-FOR-ITEM WANDERING TRADER EVENTS ---
       {
-        id: 'vis_merchant_1', cat: '来訪者・取引', isDynamicTrader: true,
+        id: 'vis_merchant_1', cat: '来訪者・取引', isShopTrader: true,
         title: 'ガスマスク姿の行商人が扉をノックした',
         desc: '「珍しい物資を持ってきたぜ。余ってる物資と交換しないか？」行商人がバックパックを広げている。',
-        choices: []
-      },
-      {
-        id: 'vis_water_peddler', cat: '来訪者・取引', isDynamicTrader: true,
-        title: '荒野の物々交換商人の訪問',
-        desc: '「物資の融通が必要なら声をかけてくれ。現物同士の等価交換だ！」',
-        choices: []
-      },
-      {
-        id: 'vis_food_peddler', cat: '来訪者・取引', isDynamicTrader: true,
-        title: '流しのトレード屋が扉越しに取引を持ちかけてきた',
-        desc: '「いい装備や食料を持ってるぜ。そっちの余剰物資とトレードしよう！」',
-        choices: []
+        choices: [
+          { label: '🛒 扉を開けて取引する', openShop: true },
+          {
+            label: '👋 取引せずに扉を閉める',
+            run: () => ({
+              text: '取引を断り、扉を閉めた。扉の向こうで行商人が「気が変わったらまた来な」とガスマスク越しにくぐもった声で笑い、去っていった。',
+              deltas: {}
+            })
+          }
+        ]
       },
 
       // --- RAIDER & WILD ANIMAL HOWLING EVENTS ---
@@ -2739,7 +2864,7 @@
             run: () => ({ text: 'お腹を満たした子どもは元気にお礼を言って避難所の方へ走っていった。', deltas: { sanity: 6 } })
           },
           {
-            label: '👀 周囲に大人が潜んでいないか確認して見守る',
+            label: '😔 かわいそうだが、今の自分にはどうしてやることもできない',
             run: () => ({ text: 'しばらくすると捜索していた保護者が現れ、子どもを連れて帰っていった。', deltas: { sanity: 2 } })
           }
         ]
@@ -3088,7 +3213,8 @@
         title: '高濃度放射線嵐が地域一帯を通過中！',
         desc: 'ガイガー警報が鳴り響いている。換気弁を閉じてやり過ごす必要がある。',
         choices: [
-          { label: '😷 防護服・マスクまたはヨウ素剤で完全防御', reqAny: ['hazmat_suit', 'iodine'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
+          { label: '😷 防護服・防毒マスクで完全防御', reqAny: ['hazmat_suit'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
+          { label: '☢️ ヨウ素剤を服用して防御', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: 'ヨウ素剤を服用し、嵐を無傷で乗り切った。', deltas: { sanity: 3 } }) },
           { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、被曝を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
           { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { const days = inflictDebuff('radiation'); return { text: `隙間から入り込んだ微量の放射線で「放射線症（${days}日間）」になってしまった…。ヨウ素剤で治療しよう。`, deltas: { hp: -5, sanity: -6 } }; } }
         ]
@@ -3381,7 +3507,7 @@
         title: '床板の下に釘で打ち付けられた収納を発見',
         desc: '歩くたびに軋む床板の下に、前任者が隠したらしい木箱がある。',
         choices: [
-          { label: '🦯 鋼鉄製バールで一気にこじ開ける', reqAny: ['crowbar'], run: () => { grantItem('corned_beef'); grantItem('spare_batteries'); return { text: '中からコンビーフ缶と予備乾電池パックが出てきた！', deltas: { sanity: 4 } }; } },
+          { label: '🦯 鋼鉄製バールで一気にこじ開ける', reqAny: ['crowbar'], run: () => { grantItem('corned_beef'); grantItem('spare_batteries'); return { text: '中からコンビーフ缶とバッテリーパックパックが出てきた！', deltas: { sanity: 4 } }; } },
           { label: '🔪 ナイフ / 手斧で隙間を広げて開ける', reqAny: ['survival_knife', 'hand_axe'], run: () => { grantItem('corned_beef'); return { text: '苦労して開けると、コンビーフ缶が入っていた！', deltas: { sanity: 3 } }; } },
           { label: '🧠 素手で無理やり引き剥がす', run: () => { if (Math.random() < 0.5) { grantItem('mixed_nuts'); return { text: '爪を痛めたが、ミックスナッツの袋を取り出せた。', deltas: { hp: -4, sanity: 1 } }; } return { text: '指を痛めただけで、板はびくともしなかった…。', deltas: { hp: -4, sanity: -3 } }; } }
         ]
@@ -3391,7 +3517,7 @@
         title: '唯一の壁掛け時計が止まってしまった',
         desc: '昼夜のない地下で、時計だけが時間の手がかりだった。秒針がぴくりとも動かない。',
         choices: [
-          { label: '🔋 予備乾電池を入れ替えて動かす', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '再び時を刻み始めた音に、心から安堵した。', deltas: { sanity: 5 } }) },
+          { label: '🔋 バッテリーパックを入れ替えて動かす', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '再び時を刻み始めた音に、心から安堵した。', deltas: { sanity: 5 } }) },
           { label: '📅 体内時計を頼りに日付だけは記録する', run: () => ({ text: '今が朝なのか夜なのか、わからなくなってきた…。', deltas: { sanity: -5 } }) }
         ]
       },
@@ -3465,7 +3591,7 @@
         title: '倉庫の奥に古い縦穴の点検口を見つけた',
         desc: '覗き込むと、数メートル下に旧設備の資材置き場らしき空間が見える。',
         choices: [
-          { label: '🪢 登山用ロープを結んで慎重に降りる', reqAny: ['rope'], run: () => { grantItem('canned_fruit'); grantItem('spare_batteries'); return { text: '底の資材置き場からミックスフルーツ缶と予備乾電池パックを回収した！', deltas: { sanity: 4 } }; } },
+          { label: '🪢 登山用ロープを結んで慎重に降りる', reqAny: ['rope'], run: () => { grantItem('canned_fruit'); grantItem('spare_batteries'); return { text: '底の資材置き場からミックスフルーツ缶とバッテリーパックパックを回収した！', deltas: { sanity: 4 } }; } },
           { label: '🔦 懐中電灯で底を照らして観察する', reqTag: 'light', run: () => ({ text: '物資らしき箱が見えたが、降りる手段がない…。', deltas: { sanity: -1 } }) },
           { label: '🚪 危ないので点検口を閉じておく', run: () => ({ text: '落下事故を防ぐため、点検口を塞いだ。', deltas: {} }) }
         ]
@@ -3476,7 +3602,7 @@
         desc: '電源の落ちた古い冷蔵庫の中で、何かが腐敗しているようだ。',
         choices: [
           { label: '🧴 アルコール消毒液で中を除菌する', reqAny: ['alcohol_disinfect'], run: () => ({ text: '臭いの元を断ち、清潔な収納スペースが一つ増えた！', deltas: { sanity: 3 } }) },
-          { label: '🥽 防塵マスク / 防護服をつけて掃除する', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: '臭いに耐えながら中身を処分し、すっきりした。', deltas: { sanity: 2 } }) },
+          { label: '🥽 防塵マスクをつけて掃除する', reqAny: ['dust_mask'], run: () => ({ text: '臭いに耐えながら中身を処分し、すっきりした。', deltas: { sanity: 2 } }) },
           { label: '🧹 息を止めて素手で片付ける', run: () => ({ text: '吐き気をこらえながらなんとか片付けた…。', deltas: { hp: -4, sanity: -4 } }) }
         ]
       },
@@ -3571,7 +3697,7 @@
         desc: '悪臭が漂い始めている。衛生的にも精神的にも最悪の事態だ。',
         choices: [
           { label: '🛠️ 応急設備修理 / エンジニア / レンチで排水管を分解清掃する', reqAny: ['diy_repair', 'engineer', 'wrench'], run: () => ({ text: '詰まりを取り除き、排水が元通りになった！', deltas: { sanity: 2 } }) },
-          { label: '🥽 防塵マスクをつけて手作業で詰まりを取る', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: '臭いに耐えながら詰まりを解消した。', deltas: { sanity: -2 } }) },
+          { label: '🥽 防塵マスクをつけて手作業で詰まりを取る', reqAny: ['dust_mask'], run: () => ({ text: '臭いに耐えながら詰まりを解消した。', deltas: { sanity: -2 } }) },
           { label: '🤢 悪臭に耐えながら素手で処理する', run: () => ({ text: '最悪の作業だった…。しばらく食欲が湧かない。', deltas: { hp: -3, sanity: -9 } }) }
         ]
       },
@@ -3611,7 +3737,7 @@
         title: '照明がチカチカと不規則に点滅し始めた',
         desc: '点いたり消えたりを繰り返す照明が、神経を逆撫でする。',
         choices: [
-          { label: '🔋 予備乾電池で非常灯に切り替える', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '安定した明かりを確保し、ほっとした。', deltas: { sanity: 3 } }) },
+          { label: '🔋 バッテリーパックで非常灯に切り替える', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '安定した明かりを確保し、ほっとした。', deltas: { sanity: 3 } }) },
           { label: '🛠️ 応急設備修理 / エンジニアで接触不良を直す', reqAny: ['diy_repair', 'engineer'], run: () => ({ text: '配線の接触不良を見つけて修理した！', deltas: { sanity: 3 } }) },
           { label: '🛌 目を閉じて我慢する', run: () => ({ text: '点滅が瞼越しに伝わり、一睡もできなかった。', deltas: { sanity: -6 } }) }
         ]
@@ -3665,7 +3791,7 @@
         choices: [
           { label: '🧴 アルコール消毒液で徹底除去する', reqAny: ['alcohol_disinfect'], run: () => ({ text: 'カビを根こそぎ除去し、空気が澄んだ！', deltas: { sanity: 3 } }) },
           { label: '🧼 固形石鹸と布でこすり落とす', reqAny: ['soap'], run: () => ({ text: '時間はかかったが、壁はきれいになった。', deltas: { hp: -1, sanity: 2 } }) },
-          { label: '🥽 防塵マスクをつけて削り落とす', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: '胞子を吸い込まずにカビを削り落とせた。', deltas: { sanity: 1 } }) },
+          { label: '🥽 防塵マスクをつけて削り落とす', reqAny: ['dust_mask'], run: () => ({ text: '胞子を吸い込まずにカビを削り落とせた。', deltas: { sanity: 1 } }) },
           { label: '🧹 そのまま雑巾で拭き取る', run: () => ({ text: '胞子を吸い込んでしまい、咳が止まらない…。', deltas: { hp: -6, sanity: -4 } }) }
         ]
       },
@@ -3675,7 +3801,7 @@
         desc: '白い結晶がこびりつき、刺激臭がする。素手で触るのは危険だ。',
         choices: [
           { label: '🧼 固形石鹸 / 布で慎重に拭き取る', reqAny: ['soap', 'cloth_rag'], run: () => ({ text: '安全に清掃し、機器も無事だった。', deltas: { sanity: 1 } }) },
-          { label: '🔋 予備乾電池に入れ替えて機器を復活させる', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '新しい電池で機器が再び動き出した！', deltas: { sanity: 3 } }) },
+          { label: '🔋 バッテリーパックに入れ替えて機器を復活させる', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '新しい電池で機器が再び動き出した！', deltas: { sanity: 3 } }) },
           { label: '🧠 素手でつまみ出す', run: () => ({ text: '指先がひりひりと痛む…。', deltas: { hp: -3, sanity: -2 } }) }
         ]
       },
@@ -3755,7 +3881,7 @@
         title: '白衣を羽織った薬剤師が電池を探している',
         desc: '「医療機器を動かすのに電池が要るんです。代わりに睡眠導入剤を差し上げます」',
         choices: [
-          { label: '🔋 予備乾電池を1つ渡して睡眠導入剤をもらう', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => { grantItem('sleeping_pills'); return { text: '「睡眠導入剤」を手に入れた！眠れない夜の助けになる。', deltas: { sanity: 3 } }; } },
+          { label: '🔋 バッテリーパックを1つ渡して睡眠導入剤をもらう', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => { grantItem('sleeping_pills'); return { text: '「睡眠導入剤」を手に入れた！眠れない夜の助けになる。', deltas: { sanity: 3 } }; } },
           { label: '👋 電池は手放せないと断る', run: () => ({ text: '薬剤師は肩を落として去っていった。', deltas: { sanity: -1 } }) }
         ]
       },
@@ -3764,7 +3890,7 @@
         title: '獲物を担いだ猟師が取引を持ちかけてきた',
         desc: '「肉なら余ってる。工具か電池があれば交換しよう」',
         choices: [
-          { label: '⚙️ 工作パーツ / ガムテープ / 予備乾電池を1つ渡して肉をもらう', reqAny: ['craft_parts', 'duct_tape', 'spare_batteries'], consumeOne: ['craft_parts', 'duct_tape', 'spare_batteries'], run: () => { grantItem('wild_meat'); grantItem('wild_meat'); return { text: '「狩猟した野生肉」を2つ手に入れた！熱源で焼けば最高のご馳走だ。', deltas: { sanity: 3 } }; } },
+          { label: '⚙️ 工作パーツ / ガムテープ / バッテリーパックを1つ渡して肉をもらう', reqAny: ['craft_parts', 'duct_tape', 'spare_batteries'], consumeOne: ['craft_parts', 'duct_tape', 'spare_batteries'], run: () => { grantItem('wild_meat'); grantItem('wild_meat'); return { text: '「狩猟した野生肉」を2つ手に入れた！熱源で焼けば最高のご馳走だ。', deltas: { sanity: 3 } }; } },
           { label: '👋 生肉は扱いきれないので断る', run: () => ({ text: '猟師は無言でうなずき、去っていった。', deltas: {} }) }
         ]
       },
@@ -3840,7 +3966,7 @@
         title: '手描きの地図を売り歩く地図職人',
         desc: '「最新の安全ルート入りだ。電池か本と交換しよう」',
         choices: [
-          { label: '🔋 予備乾電池 / 長編文庫本を1つ渡して地図をもらう', reqAny: ['spare_batteries', 'paperback_book'], consumeOne: ['spare_batteries', 'paperback_book'], run: () => { const unlocked = unlockNextLocation(); if (unlocked) return { text: `地図に新たな探索ロケーション【${unlocked.icon} ${unlocked.name}】が記されていた！`, deltas: { sanity: 4 } }; grantItem('canned_fruit'); return { text: '既知のルートばかりだったので、代わりにミックスフルーツ缶をもらった。', deltas: { sanity: 2 } }; } },
+          { label: '🔋 バッテリーパック / 長編文庫本を1つ渡して地図をもらう', reqAny: ['spare_batteries', 'paperback_book'], consumeOne: ['spare_batteries', 'paperback_book'], run: () => { const unlocked = unlockNextLocation(); if (unlocked) return { text: `地図に新たな探索ロケーション【${unlocked.icon} ${unlocked.name}】が記されていた！`, deltas: { sanity: 4 } }; grantItem('canned_fruit'); return { text: '既知のルートばかりだったので、代わりにミックスフルーツ缶をもらった。', deltas: { sanity: 2 } }; } },
           { label: '👋 地図は必要ないと断る', run: () => ({ text: '職人は次のシェルターへ向かった。', deltas: {} }) }
         ]
       },
@@ -3867,7 +3993,7 @@
         desc: '「レンチを失くしちまってな。代わりに測定器か電池を渡すぜ」',
         choices: [
           { label: '🔧 モンキーレンチを渡してガイガーカウンターをもらう', reqAny: ['wrench'], consumeOne: ['wrench'], run: () => { grantItem('geiger_counter'); return { text: '「ガイガーカウンター」を手に入れた！放射線の脅威を数値で把握できる。', deltas: { sanity: 3 } }; } },
-          { label: '⚙️ 工作パーツを渡して予備乾電池をもらう', reqAny: ['craft_parts'], consumeOne: ['craft_parts'], run: () => { grantItem('spare_batteries'); grantItem('spare_batteries'); return { text: '「予備乾電池パック」を2つ手に入れた！', deltas: { sanity: 2 } }; } },
+          { label: '⚙️ 工作パーツを渡してバッテリーパックをもらう', reqAny: ['craft_parts'], consumeOne: ['craft_parts'], run: () => { grantItem('spare_batteries'); grantItem('spare_batteries'); return { text: '「バッテリーパックパック」を2つ手に入れた！', deltas: { sanity: 2 } }; } },
           { label: '👋 工具は手放せないと断る', run: () => ({ text: '機械工は「だよな」と笑って去っていった。', deltas: {} }) }
         ]
       },
@@ -3984,7 +4110,7 @@
         title: '偵察ドローンがシェルター上空を旋回している',
         desc: '誰かがこの辺りを監視している。見つかれば次は襲撃かもしれない。',
         choices: [
-          { label: '🏹 コンパウンドボウ / 猟銃で撃ち落とす', reqAny: ['crossbow', 'hunting_rifle'], armed: true, run: () => { grantItem('spare_batteries'); grantItem('craft_parts'); return { text: 'ドローンを撃墜！残骸から予備乾電池と工作パーツを回収した！', deltas: { sanity: 4 } }; } },
+          { label: '🏹 コンパウンドボウ / 猟銃で撃ち落とす', reqAny: ['crossbow', 'hunting_rifle'], armed: true, run: () => { grantItem('spare_batteries'); grantItem('craft_parts'); return { text: 'ドローンを撃墜！残骸からバッテリーパックと工作パーツを回収した！', deltas: { sanity: 4 } }; } },
           { label: '📡 無線機で操縦電波の発信源を逆探知する', reqTag: 'comms', run: () => { const unlocked = unlockNextLocation(); if (unlocked) return { text: `発信源を突き止め、新たな探索ロケーション【${unlocked.icon} ${unlocked.name}】を発見した！`, deltas: { sanity: 3 } }; return { text: '発信源は既知のエリアだった。警戒を強めておこう。', deltas: { sanity: 1 } }; } },
           { label: '🤫 気配を消して見つからないよう祈る', run: () => ({ text: 'ドローンは去ったが、監視されている不安が消えない。', deltas: { sanity: -5 } }) }
         ]
@@ -3996,7 +4122,7 @@
         title: '視界を奪うほどの猛烈な砂嵐が到来',
         desc: '細かい砂塵が換気口から侵入し、部屋の空気がざらついている。',
         choices: [
-          { label: '🥽 防塵マスク / 防護服で呼吸器を守る', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: 'マスクのおかげで砂塵を吸い込まずに済んだ！', deltas: { sanity: 2 } }) },
+          { label: '🥽 防塵マスクで呼吸器を守る', reqAny: ['dust_mask'], run: () => ({ text: 'マスクのおかげで砂塵を吸い込まずに済んだ！', deltas: { sanity: 2 } }) },
           { label: '🧻 ガムテープ / 布で換気口を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '砂塵の侵入を食い止めた。', deltas: { sanity: 1 } }) },
           { label: '😮‍💨 口を手で覆って耐える', run: () => ({ text: '砂を吸い込み、喉と肺が痛む…。', deltas: { hp: -6, sanity: -3 } }) }
         ]
@@ -4027,7 +4153,7 @@
         title: '目と喉を刺す酸性の霧が立ち込めた',
         desc: '黄色がかった霧が地表を覆い、換気口から刺激臭が流れ込んでくる。',
         choices: [
-          { label: '🥽 防塵マスク / 防護服を着用する', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: '呼吸器を守り、霧が晴れるまで無事に過ごせた。', deltas: { sanity: 1 } }) },
+          { label: '🥽 防塵マスクを着用する', reqAny: ['dust_mask'], run: () => ({ text: '呼吸器を守り、霧が晴れるまで無事に過ごせた。', deltas: { sanity: 1 } }) },
           { label: '🧻 ガムテープで換気口を塞ぐ', reqAny: ['duct_tape'], run: () => ({ text: '霧の侵入は防げたが、空気がこもってしまった。', deltas: { hp: -2, sanity: -2 } }) },
           { label: '😮‍💨 濡らした手ぬぐいで口を押さえる', run: () => ({ text: '目と喉がひりつき、咳が止まらない。', deltas: { hp: -7, sanity: -3 } }) }
         ]
@@ -4321,7 +4447,7 @@
         title: '乾いた咳がずっと止まらない',
         desc: '地下の埃っぽい空気のせいだろうか。咳をするたびに胸が痛む。',
         choices: [
-          { label: '🥽 防塵マスクをつけて過ごす', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: '埃を吸わなくなり、咳が落ち着いてきた。', deltas: { hp: 2 } }) },
+          { label: '🥽 防塵マスクをつけて過ごす', reqAny: ['dust_mask'], run: () => ({ text: '埃を吸わなくなり、咳が落ち着いてきた。', deltas: { hp: 2 } }) },
           { label: '🍯 蜂蜜をなめて喉を潤す', reqAny: ['honey'], consumeOne: ['honey'], eatItem: true, run: () => ({ text: '甘い蜂蜜が喉を癒やし、咳が和らいだ。', deltas: { hp: 3, sanity: 2 } }) },
           { label: '💊 抗生物質を飲む', reqAny: ['antibiotics'], consumeOne: ['antibiotics'], run: () => ({ text: '炎症が治まり、咳もすっかり止まった！', deltas: { hp: 6 } }) },
           { label: '😮‍💨 咳をこらえて過ごす', run: () => { if (Math.random() < 0.35) { const d = inflictDebuff('infection'); return { text: `咳がこじれて「感染症（${d}日間）」を発症してしまった…。`, deltas: { hp: -7, sanity: -3 } }; } return { text: '咳で体力を消耗し、夜もよく眠れなかった。', deltas: { hp: -5, sanity: -3 } }; } }
@@ -4337,8 +4463,9 @@
       desc: '頭上からローター音が響き、鉄扉のスピーカーから力強い声が届く！\n「こちら国家災害救助隊！シェルター内の生存者を確認した！放射線レベルは安全圏まで低下している。今すぐ扉を開けて地上の復興拠点へ脱出するか、それともここに残り続けるか選択せよ！」',
       choices: [
         {
-          label: '🚁 救助隊と共に地上へ脱出する（脱出エンディングへ）',
+          label: '🚁 救助隊と共に地上へ脱出する（エンディングへ）',
           isRescueEscape: true,
+          goldGlow: true,
           run: () => ({ text: '100日間の過酷な地下生活を生き抜き、ついに地上の光のもとへ生還した！', deltas: {} })
         },
         {
@@ -4368,7 +4495,7 @@
       resultType: 'death',
       stats: { hp: 100, food: 75, water: 75, sanity: 85 },
       inventory: [],
-      equipment: { head: null, body: null, hand: null },
+      equipment: { head: null, face: null, body: null, hand: null, back: null },
       skills: [],
       unlockedLocations: ['loc_house'],
       debuffs: [],
@@ -4380,6 +4507,7 @@
       pendingThanks: [],
       chloeChain: null,
       colonyOfferDone: false,
+      shopStock: null,
       logs: [],
       deathCause: '',
       expStep: 0,
@@ -4436,16 +4564,18 @@
     }
 
     // =========================================================================
-    // 装備（頭・体・手）
+    // 装備（頭・顔・体・手・背中）
     // =========================================================================
     const EQUIP_SLOTS = [
       { id: 'head', label: '頭', emptyText: '何も着けていない' },
+      { id: 'face', label: '顔', emptyText: '何も着けていない' },
       { id: 'body', label: '体', emptyText: '何も着ていない' },
-      { id: 'hand', label: '手', emptyText: '素手' }
+      { id: 'hand', label: '手', emptyText: '素手' },
+      { id: 'back', label: '背中', emptyText: '何も背負っていない' }
     ];
 
     function ensureEquipmentState() {
-      if (!state.equipment) state.equipment = { head: null, body: null, hand: null };
+      if (!state.equipment) state.equipment = { head: null, face: null, body: null, hand: null, back: null };
       return state.equipment;
     }
 
@@ -4469,9 +4599,56 @@
 
     function hasEquippedTag(tag) {
       return EQUIP_SLOTS.some(s => {
-        const it = getEquippedItem(s.id);
-        return !!(it && (it.tags || []).includes(tag));
+        const inv = getEquippedInv(s.id);
+        const it = inv ? getItemDef(inv.id) : null;
+        return !!(it && (it.tags || []).includes(tag) && !isBatteryEmpty(inv));
       });
+    }
+
+    // =========================================================================
+    // 懐中電灯・ヘッドライトのバッテリー（最大3回。0になっても壊れず、クラフトでバッテリーパックを入れると満タンに戻る）
+    // =========================================================================
+    function getBatteryCharge(inv) {
+      const it = inv ? getItemDef(inv.id) : null;
+      if (!it || !it.batteryMax) return null;
+      return inv.charge ?? it.batteryMax;
+    }
+
+    function isBatteryEmpty(inv) {
+      const c = getBatteryCharge(inv);
+      return c !== null && c <= 0;
+    }
+
+    // 明かりとして使えるライト（装備中を優先、なければ所持品から）。バッテリー切れは除く
+    function findUsableLightInv(equippedOnly = false, onlyId = null) {
+      const isLight = inv => {
+        const it = inv ? getItemDef(inv.id) : null;
+        return !!(it && (it.tags || []).includes('light') && !isBatteryEmpty(inv) && (!onlyId || inv.id === onlyId));
+      };
+      const equipped = ['head', 'hand'].map(s => getEquippedInv(s)).find(isLight);
+      if (equipped || equippedOnly) return equipped || null;
+      return state.inventory.find(isLight) || null;
+    }
+
+    // ライトを1回使う。使ったことを伝える一文を返す（バッテリーのないライトなら空文字）
+    function drainLightBattery(inv) {
+      const c = getBatteryCharge(inv);
+      if (c === null) return '';
+      inv.charge = Math.max(0, c - 1);
+      const name = getItemDef(inv.id).name;
+      return inv.charge > 0
+        ? `（🔋 ${name}のバッテリーが少し減った）`
+        : `（🪫 ${name}のバッテリーが切れた）`;
+    }
+
+    // アイテムのアイコンの下に出す赤いバッテリーゲージ
+    function getBatteryGaugeHtml(inv, widthCls = 'w-7') {
+      const c = getBatteryCharge(inv);
+      if (c === null) return '';
+      const max = getItemDef(inv.id).batteryMax;
+      return `<span class="flex gap-px ${widthCls} h-1.5 mt-0.5" title="バッテリー ${c}/${max}">${
+        Array.from({ length: max }, (_, i) => `<span class="flex-1 rounded-[1px] ${i < c ? 'bg-red-500' : 'bg-stone-700'}"></span>`).join('')
+      }</span>`;
     }
 
     function equipItem(uid) {
@@ -4522,6 +4699,18 @@
       { label: '武装レベル：ティア5', deathRate: 0.03 }
     ];
 
+    // 軍事施設の死亡率（武器ティア1〜5）：どのティアでも他の場所の通常探索より危険にする
+    // 通常探索は工具・スキルでさらに下がる。敵兵を襲うのは通常探索の4/3倍
+    const MILITARY_NORMAL_DEATH = [0.60, 0.40, 0.28, 0.18, 0.12];
+    const MILITARY_ASSAULT_DEATH = MILITARY_NORMAL_DEATH.map(r => r * 4 / 3);
+
+    // 軍事施設以外の通常探索・取引：武器・工具・スキルで下がった危険度の量から、死亡率を何割に下げるかを決める
+    // どの場所でも同じ割合で下がる（武器ティア2で3/4、3で1/2、4で1/4、5で下限の0.03/0.16）ので、解放順の死亡率の並びが崩れない
+    const DEATH_REF_RISK = 0.16;
+    function getDeathReductionRatio(reduction) {
+      return Math.max(0.03, Math.min(DEATH_REF_RISK, DEATH_REF_RISK - reduction)) / DEATH_REF_RISK;
+    }
+
     // 武器ティアの色分け（2緑 / 3青 / 4赤 / 5金）
     const WEAPON_TIER_STYLE = {
       1: { text: 'text-stone-300', border: 'border-stone-600', bg: 'bg-stone-800/80' },
@@ -4546,10 +4735,14 @@
       return ARMAMENT_LEVELS[getArmamentLevel()].deathRate;
     }
 
-    // 頭に装備したアイテムによる死亡率の倍率（軍用ヘルメット＝1割減）
+    // 装備したアイテムによる死亡率の倍率（頭：軍用ヘルメット＝1割減、体：防弾ベスト＝2割減。重ねて効く）
     function getEquippedDeathRateMult() {
-      const head = getEquippedItem('head');
-      return head && head.deathRateMult ? head.deathRateMult : 1;
+      let mult = 1;
+      ['head', 'body'].forEach(slot => {
+        const eq = getEquippedItem(slot);
+        if (eq && eq.deathRateMult) mult *= eq.deathRateMult;
+      });
+      return mult;
     }
 
     function computeInternalDeathProbability(choice) {
@@ -4609,7 +4802,7 @@
       if (tag === 'warm_fire') return hasItem('oil_lighter') || !!findFireSet();
       return state.inventory.some(inv => {
         const it = ITEMS_DB.find(i => i.id === inv.id);
-        return it && it.tags && it.tags.includes(tag);
+        return it && it.tags && it.tags.includes(tag) && !isBatteryEmpty(inv);
       });
     }
 
@@ -4801,13 +4994,16 @@
     function rollEquipmentBreak() {
       const handInv = getEquippedInv('hand');
       if (!handInv) return null;
+      // 懐中電灯など武器ではない物を手に持っているときは、戦闘・探索で壊れない
+      const handItem = getItemDef(handInv.id);
+      if (!handItem || !(handItem.weaponTier || (handItem.tags || []).includes('weapon'))) return null;
       if (Math.random() >= getWeaponBreakChance(handInv.id)) return null;
       return breakInventoryItemByUid(handInv.uid);
     }
 
-    // 頭・体に装備するアイテム（防具・マスク・服）は壊れない
+    // 頭・顔・体・背中に装備するアイテム（防具・マスク・服・バックパック）は壊れない
     function isUnbreakableWear(it) {
-      return !!(it && (it.equipSlot === 'head' || it.equipSlot === 'body'));
+      return !!(it && ['head', 'face', 'body', 'back'].includes(it.equipSlot));
     }
 
     // 食品・飲み物以外のアイテムを消費せずに使った場合: 壊れることがある
@@ -4819,7 +5015,8 @@
       // 携帯ラジオ・トランシーバー（comms）はイベントで使っても壊れない
       // 小箱の記念品（unique）も壊れない
       // カセットコンロ（noBreak）も壊れない
-      if (!it || it.unique || it.noBreak || isFoodOrDrink(it) || isUnbreakableWear(it) || (it.tags || []).includes('comms')) return null;
+      // 懐中電灯・ヘッドライト（batteryMax）は壊れず、代わりにバッテリーが減る
+      if (!it || it.unique || it.noBreak || it.batteryMax || isFoodOrDrink(it) || isUnbreakableWear(it) || (it.tags || []).includes('comms')) return null;
       if (Math.random() >= (it.breakRate ?? 0.25)) return null;
       return breakInventoryItemByUid(uid);
     }
@@ -4909,7 +5106,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const DRAFT_CATEGORIES = ['すべて', '飲み物', '食べ物', '要調理食材', '調理器具・熱源', '医療・防護', '学習書', '武器', '工具・生活・娯楽'];
+    const DRAFT_CATEGORIES = ['すべて', '飲み物', '食べ物', '要調理食材', '調理器具・熱源', '医療・防護', '学習書', '武器', '防具・バッグ', '工具', '生活', '娯楽'];
 
     function getUsedBudget() {
       return state.selectedDraftIds.reduce((sum, id) => {
@@ -4966,7 +5163,7 @@
                   : 'bg-stone-950/60 border-stone-900 opacity-45 cursor-not-allowed'
             }">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>
+              <span class="shrink-0 mt-0.5 flex flex-col items-center"><span class="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>${getBatteryGaugeHtml({ id: it.id }, 'w-8')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-black ${tierSt ? tierSt.text : 'text-white'}">${it.name}</span>
@@ -5119,7 +5316,7 @@
         id,
         isNew: false
       }));
-      state.equipment = { head: null, body: null, hand: null };
+      state.equipment = { head: null, face: null, body: null, hand: null, back: null };
       autoEquipBest();
       state.skills = [];
       state.unlockedLocations = ['loc_house'];
@@ -5130,6 +5327,7 @@
       state.pendingThanks = [];
       state.chloeChain = null;
       state.colonyOfferDone = false;
+      state.shopStock = null;
       state.deathCause = '';
       state.logs = [];
 
@@ -5194,16 +5392,20 @@
           </g>
           <g stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3">
             <path d="M218 42 L282 34"/>
-            <path d="M212 150 L282 142"/>
+            <path d="M214 70 L282 92"/>
+            <path d="M212 150 L282 150"/>
             <path d="M128 196 L104 184"/>
+            <path d="M172 112 L104 64"/>
           </g>
-          <g fill="#f59e0b"><circle cx="218" cy="42" r="3.5"/><circle cx="212" cy="150" r="3.5"/><circle cx="128" cy="196" r="3.5"/></g>
+          <g fill="#f59e0b"><circle cx="218" cy="42" r="3.5"/><circle cx="214" cy="70" r="3.5"/><circle cx="212" cy="150" r="3.5"/><circle cx="128" cy="196" r="3.5"/><circle cx="172" cy="112" r="3.5"/></g>
         </svg>`;
 
       const boxPos = {
         head: 'left:70%; top:2%; width:29%;',
-        body: 'left:70%; top:38%; width:29%;',
-        hand: 'left:0%; top:52%; width:27%;'
+        face: 'left:70%; top:24%; width:29%;',
+        body: 'left:70%; top:44%; width:29%;',
+        hand: 'left:0%; top:52%; width:27%;',
+        back: 'left:0%; top:12%; width:27%;'
       };
 
       const boxes = EQUIP_SLOTS.map(s => {
@@ -5218,7 +5420,7 @@
             <div class="text-[10px] font-black text-amber-400">${s.label}</div>
             ${it ? `
               <div class="flex items-center gap-1 mt-0.5">
-                <span class="shrink-0">${getItemIconHtml(it, 'w-5 h-5')}</span>
+                <span class="shrink-0 flex flex-col items-center">${getItemIconHtml(it, 'w-5 h-5')}${getBatteryGaugeHtml(getEquippedInv(s.id), 'w-5')}</span>
                 <span class="text-[10px] sm:text-[11px] font-bold leading-tight ${tierStyle ? tierStyle.text : 'text-white'}">${it.name}</span>
               </div>
               ${it.weaponTier ? `<div class="mt-0.5">${getWeaponTierBadgeHtml(it)}</div>` : ''}
@@ -5236,8 +5438,9 @@
         const it = getItemDef(inv.id);
         if (!it || it.equipSlot !== equipPickerSlot) return false;
         if (current && inv.uid === current.uid) return false;
-        if (seen.has(inv.id)) return false;
-        seen.add(inv.id);
+        const key = getBatteryCharge(inv) !== null ? `${inv.id}:${getBatteryCharge(inv)}` : inv.id;  // ライトは残量ごとに分ける
+        if (seen.has(key)) return false;
+        seen.add(key);
         return true;
       });
       candidates.sort((a, b) => (getItemDef(b.id).weaponTier || 0) - (getItemDef(a.id).weaponTier || 0));
@@ -5254,12 +5457,12 @@
           ? `<div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">${current ? 'ほかに装備できるアイテムはありません。' : '装備できるアイテムを持っていません。'}</div>`
           : candidates.map(inv => {
               const it = getItemDef(inv.id);
-              const cnt = state.inventory.filter(x => x.id === inv.id).length;
+              const cnt = state.inventory.filter(x => x.id === inv.id && getBatteryCharge(x) === getBatteryCharge(inv) && !(current && x.uid === current.uid)).length;
               const st = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
               return `
                 <button type="button" data-se="none" onclick="equipItem('${inv.uid}')"
                   class="w-full min-h-[50px] text-left p-2.5 rounded-xl border ${st ? st.border : 'border-stone-700'} bg-stone-800/90 hover:bg-stone-700 flex items-center gap-2.5 cursor-pointer transition">
-                  <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(it, 'w-6 h-6')}</span>
+                  <span class="shrink-0 flex flex-col items-center"><span class="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(it, 'w-6 h-6')}</span>${getBatteryGaugeHtml(inv, 'w-8')}</span>
                   <span class="min-w-0 flex-1">
                     <span class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-sm font-black ${st ? st.text : 'text-white'}">${it.name}${cnt > 1 ? ` ×${cnt}` : ''}</span>
@@ -5344,6 +5547,7 @@
 
       if (state.phase === 'survival') renderEventChoices();
       if (state.phase === 'survival' && gamble && !gamble.pot && !gamble.flipping) renderGamblerPanel();
+      if (state.phase === 'survival' && shop && !state.eventResolved) renderShopPanel();
     }
 
     function renderStatusTab() {
@@ -5437,7 +5641,7 @@
     // 12. BAG / INVENTORY TAB
     // =========================================================================
     function renderBagTab() {
-      const cats = ['すべて', '飲み物', '食べ物', '要調理食材', '調理器具・熱源', '医療・防護', '学習書', '武器', '工具・生活・娯楽'];
+      const cats = ['すべて', '飲み物', '食べ物', '要調理食材', '調理器具・熱源', '医療・防護', '学習書', '武器', '防具・バッグ', '工具', '生活', '娯楽'];
       document.getElementById('bag-cat-tabs').innerHTML = cats.map(c => {
         const active = state.bagCategory === c;
         return `
@@ -5468,7 +5672,9 @@
       const stackByKey = {};
       filtered.forEach(inv => {
         const eq = isEquippedUid(inv.uid);
-        const key = eq ? `eq:${inv.uid}` : inv.id;
+        // バッテリーのあるライトは残量ごとに分けて表示する
+        const charge = getBatteryCharge(inv);
+        const key = eq ? `eq:${inv.uid}` : (charge !== null ? `${inv.id}:${charge}` : inv.id);
         if (!stackByKey[key]) {
           stackByKey[key] = { inv, count: 0, isNew: false, equipped: eq };
           stacks.push(stackByKey[key]);
@@ -5499,7 +5705,7 @@
         return `
           <div class="p-3 rounded-xl border flex items-center justify-between gap-2.5 ${cardClass}">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md border ${it.unique ? 'bg-amber-900/60 border-amber-400/70' : 'bg-stone-900/90 border-stone-800'}">${getItemIconHtml(it, 'w-5 h-5')}</span>
+              <span class="shrink-0 flex flex-col items-center"><span class="flex items-center justify-center w-7 h-7 rounded-md border ${it.unique ? 'bg-amber-900/60 border-amber-400/70' : 'bg-stone-900/90 border-stone-800'}">${getItemIconHtml(it, 'w-5 h-5')}</span>${getBatteryGaugeHtml(inv)}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs sm:text-sm font-bold ${nameClass}">${it.name}</span>
@@ -5540,6 +5746,21 @@
       if (!it || !it.usable) return;
 
       const effectCopy = { ...(it.effect || {}) };
+
+      // 行商人の地図：まだ行けない探索先を1つ解放する（全部解放済みなら使わずに残す）
+      if (it.unlocksLocation) {
+        currentUnlockedLocations = [];
+        const loc = unlockNextLocation();
+        if (!loc) {
+          showToast('🗺️ もう地図で新しく行ける場所はないようだ');
+          return;
+        }
+        state.inventory.splice(idx, 1);
+        addLog(`【${state.day}日目】「${it.name}」を広げ、新たな探索先【${loc.icon} ${loc.name}】への道を見つけた！`);
+        showToast(`🗺️ 新しい探索先【${loc.icon} ${loc.name}】が解放されました！`);
+        refreshAllSurvivalUI();
+        return;
+      }
 
       if (it.grantsSkill) {
         const skillDef = SKILLS_DEF[it.grantsSkill];
@@ -5586,7 +5807,7 @@
       }
 
       applyStatDeltas(effectCopy);
-      const curesToRun = [...(it.cure || [])];
+      const curesToRun = it.cureAll ? Object.keys(DEBUFFS_DEF) : [...(it.cure || [])];
       if (it.entertainment) curesToRun.push('claustrophobia');
       const cured = cureDebuffs(curesToRun);
       state.inventory.splice(idx, 1);
@@ -5654,10 +5875,18 @@
       setTabBadge('nav-bag-badge', countReadableBooks());
     }
 
+    // バッテリー交換レシピで使う、いちばんバッテリーが減っているライト（満タンなら null）
+    function findRechargeTarget(itemId) {
+      const max = getItemDef(itemId).batteryMax;
+      const cands = state.inventory.filter(inv => inv.id === itemId && getBatteryCharge(inv) < max);
+      cands.sort((a, b) => getBatteryCharge(a) - getBatteryCharge(b));
+      return cands[0] || null;
+    }
+
     function checkRecipeStatus(rec) {
       const reqDetails = rec.reqs.map(r => {
         let met = false;
-        if (r.type === 'item') met = hasItem(r.id);
+        if (r.type === 'item') met = (rec.rechargeId && r.id === rec.rechargeId) ? !!findRechargeTarget(r.id) : hasItem(r.id);
         if (r.type === 'tag') met = hasTag(r.tag);
         return { ...r, met };
       });
@@ -5723,6 +5952,19 @@
       if (!rec) return;
       const { canCraft } = checkRecipeStatus(rec);
       if (!canCraft) return;
+
+      // バッテリー交換：バッテリーパックを1個使い、いちばん減っているライトを満タンに戻す
+      if (rec.rechargeId) {
+        const target = findRechargeTarget(rec.rechargeId);
+        if (!target) return;
+        consumeById('spare_batteries', 1);
+        const it = getItemDef(target.id);
+        target.charge = it.batteryMax;
+        addLog(`【${state.day}日目・クラフト】「${it.name}」にバッテリーパックを入れ、バッテリーが満タンになった。`);
+        showToast(`🔋 ${it.name}のバッテリーが満タンになりました！`);
+        refreshAllSurvivalUI();
+        return;
+      }
 
       // 消費しない道具（調理器具・熱源・浄水器など）を特定しておく
       const toolUids = [];
@@ -5800,7 +6042,7 @@
               ? '【廃墟探索術 習得済】発見物資UP＆トラップ回避（所持武器・防具をフル活用）'
               : 'バランス型（所持武器・防具・学習スキルをフル活用して探索）'
           },
-          ...state.companions.map(cid => {
+          ...state.companions.filter(cid => cid !== 'dog' && cid !== 'cat').map(cid => {  // 犬と猫は探索に派遣できない
             const c = COMPANIONS_DEF[cid];
             return {
               id: cid,
@@ -5839,9 +6081,12 @@
 
         const availableLocs = EXPLORATION_LOCATIONS.filter(loc => state.unlockedLocations.includes(loc.id));
 
-        optCont.innerHTML = availableLocs.map(loc => `
-          <button onclick="selectExplorationLocation('${loc.id}')"
-            class="w-full min-h-[56px] text-left p-3.5 rounded-xl bg-stone-800/95 hover:bg-stone-700 border border-stone-600 hover:border-amber-400 transition flex items-center justify-between gap-2 cursor-pointer">
+        optCont.innerHTML = availableLocs.map(loc => {
+          // 洞窟などは明かりを装備していないと行けない
+          const locked = loc.requiresLight && !hasEquippedTag('light');
+          return `
+          <button onclick="selectExplorationLocation('${loc.id}')" ${locked ? 'disabled' : ''}
+            class="w-full min-h-[56px] text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${locked ? 'bg-stone-950/60 border-stone-900 cursor-not-allowed opacity-60' : 'bg-stone-800/95 hover:bg-stone-700 border-stone-600 hover:border-amber-400 cursor-pointer'}">
             <div class="flex items-start gap-2.5">
               <span class="text-2xl shrink-0">${loc.icon}</span>
               <div>
@@ -5850,11 +6095,13 @@
                   <span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300">${loc.riskBadge}</span>
                 </div>
                 <div class="text-xs text-stone-400 mt-0.5">狙える物資: ${loc.lootHint}</div>
+                ${locked ? `<div class="text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${['head', 'hand'].some(s => isBatteryEmpty(getEquippedInv(s))) ? '装備中のライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' : '明かり（懐中電灯・ヘッドライトなど）の装備が必要'}</div>` : ''}
               </div>
             </div>
-            <span class="text-amber-400 text-xs font-bold shrink-0">出発 ➔</span>
+            <span class="text-amber-400 text-xs font-bold shrink-0">${locked ? '' : '出発 ➔'}</span>
           </button>
-        `).join('');
+        `;
+        }).join('');
 
         navCont.innerHTML = `
           <button onclick="state.expStep = 1; renderExplorationStep();"
@@ -5926,8 +6173,9 @@
     }
 
     function selectExplorationLocation(locId) {
-      state.expLocationId = locId;
       const loc = EXPLORATION_LOCATIONS.find(l => l.id === locId);
+      if (loc && loc.requiresLight && !hasEquippedTag('light')) return;
+      state.expLocationId = locId;
       if (loc && loc.isColony) {
         state.expStep = 3;
         renderExplorationStep();
@@ -5972,7 +6220,120 @@
       });
     }
 
-    function resolveExplorationMission(loc, mode) {
+    // 探索中の死の危険：場所（と行動）ごとの気配の文章と2択。どちらが正解かは毎回ランダム
+    // safe＝切り抜けたときの文、dead＝命を落としたときの文（死因として【場所名】の後に続く）
+    const EXPLORATION_DANGERS = {
+      loc_house: {
+        text: '二階の奥の部屋を物色していると、階下で床板がきしむ音がした。誰かが階段を上がってくる…。',
+        choices: [
+          { label: '🚪 クローゼットに身を潜めて息を殺す', safe: '息を殺してやり過ごすと、足音はやがて遠ざかっていった。', dead: '隠れていたところを見つかり、空き家にいた何者かに襲われて命を落とした。' },
+          { label: '🪟 窓から屋根づたいに外へ抜け出す', safe: '窓から屋根づたいに抜け出し、気づかれずに空き家を離れた。', dead: '屋根づたいに逃げる途中で足を踏み外し、転落して命を落とした。' }
+        ]
+      },
+      loc_supermarket: {
+        text: '倒れた陳列棚の奥で缶詰をかき集めていると、入口の方から複数の足音と話し声が近づいてきた。物資を狙う別の一団らしい。',
+        choices: [
+          { label: '🛒 棚の陰にしゃがみ込み、通り過ぎるのを待つ', safe: '足音は別の通路へ遠ざかっていった。気づかれずに済んだようだ。', dead: '棚の陰に潜んでいたところを見つかり、物資を狙う一団に襲われて命を落とした。' },
+          { label: '🚪 裏の搬入口から一気に駆け出す', safe: '搬入口から外へ飛び出し、追っ手を振り切った。', dead: '搬入口の先で待ち伏せていた一団に捕まり、命を落とした。' }
+        ]
+      },
+      loc_hospital: {
+        text: '薬品棚を漁っていると、暗い病棟の奥から低いうめき声と、何かを引きずる音が近づいてきた。',
+        choices: [
+          { label: '🩺 ナースステーションのカウンター裏に隠れる', safe: '音はしばらく廊下を行き来したあと、病棟の奥へ消えていった。', dead: 'カウンター裏に隠れていたところを見つかり、病棟に潜んでいた何者かに襲われて命を落とした。' },
+          { label: '🏃 非常階段を駆け下りて外へ逃げる', safe: '非常階段を駆け下り、病院の外まで逃げ切った。', dead: '崩れかけた非常階段が足元から抜け落ち、転落して命を落とした。' }
+        ]
+      },
+      loc_hardware: {
+        text: '資材の山を崩しながら工具を探していると、頭上の鉄骨がぎしりと鳴り、天井から砂がぱらぱらと落ちてきた。',
+        choices: [
+          { label: '🧱 太い柱の陰に身を寄せて揺れが収まるのを待つ', safe: '揺れはやがて収まった。柱の陰でやり過ごせたようだ。', dead: '柱ごと崩れ落ちてきた鉄骨の下敷きになり、命を落とした。' },
+          { label: '🏃 出口に向かって一直線に走る', safe: '背後で鉄骨が崩れ落ちる轟音を聞きながら、間一髪で外へ飛び出した。', dead: '出口へ走る途中で崩れてきた資材に巻き込まれ、命を落とした。' }
+        ]
+      },
+      loc_library: {
+        text: '静まり返った書架の間で本を選んでいると、奥の閲覧室から誰かがページをめくる音がした。ここをねぐらにしている者がいるらしい。',
+        choices: [
+          { label: '📚 書架の間を音を立てずに引き返す', safe: '気配に気づかれることなく、図書館の外へ抜け出せた。', dead: '引き返す途中で本の山を崩してしまい、物音に気づいた住人に襲われて命を落とした。' },
+          { label: '🗣️ 敵意がないことを声に出して伝える', safe: '返事はなく、閲覧室の気配はふっと消えた。何事もなく探索を終えられた。', dead: '声をかけた直後、閲覧室から飛び出してきた何者かに襲われ、命を落とした。' }
+        ]
+      },
+      loc_military: {
+        text: '検問所のバリケードを越えたところで、監視塔のサーチライトがこちらへゆっくりと向きを変え始めた。',
+        choices: [
+          { label: '🪖 土嚢の陰に伏せて光が過ぎるのを待つ', safe: '光は土嚢の上をなめるように通り過ぎていった。見つからずに済んだ。', dead: '土嚢の陰に伏せていたところを光に捉えられ、監視塔からの銃撃で命を落とした。' },
+          { label: '🏃 光が届く前に倉庫の中へ走り込む', safe: '光が届く寸前に倉庫へ滑り込み、見つからずに済んだ。', dead: '倉庫へ走る途中で光に捉えられ、監視塔からの銃撃で命を落とした。' }
+        ]
+      },
+      'loc_military:assault': {
+        text: '巡回中の敵兵に奇襲を仕掛けた直後、思っていたより多くの兵が物陰から現れ、一斉に銃口をこちらへ向けた。',
+        choices: [
+          { label: '🔫 遮蔽物から撃ち返して押し切る', safe: '激しい撃ち合いの末、敵兵を退けることができた。', dead: '敵兵との撃ち合いの中で被弾し、命を落とした。' },
+          { label: '💨 煙に紛れて側面へ回り込む', safe: '煙に紛れて側面へ回り込み、敵兵の隙を突いて切り抜けた。', dead: '側面へ回り込んだ先で別の兵に見つかり、銃撃を受けて命を落とした。' }
+        ]
+      },
+      'loc_colony:trade': {
+        text: '交易の品を見せ合っていると、キャンプの男たちが目配せを交わし、じりじりと周りを取り囲み始めた。どうも様子がおかしい。',
+        choices: [
+          { label: '🤝 笑顔を崩さず、取引を早めに切り上げる', safe: '何食わぬ顔で取引を終えると、男たちも手出しはしてこなかった。', dead: '背を向けた瞬間に男たちに襲いかかられ、命を落とした。' },
+          { label: '🏃 荷物を抱えてキャンプから走って逃げる', safe: '包囲が閉じる前に走り抜け、キャンプから逃げ切った。', dead: '逃げ出したところを取り囲まれ、命を落とした。' }
+        ]
+      },
+      'loc_colony:raid': {
+        text: 'キャンプへ踏み込んだ瞬間、見張りの鐘が鳴り響き、武器を持った住人たちが四方から駆けつけてきた。',
+        choices: [
+          { label: '⚔️ 物資の倉庫へ一気に突っ込む', safe: '混乱の隙を突いて倉庫を押さえ、住人たちを退けた。', dead: '倉庫へ突っ込んだところを住人たちに囲まれ、命を落とした。' },
+          { label: '🛡️ 入口の柵を盾にして迎え撃つ', safe: '柵を盾に迎え撃ち、住人たちを押し返した。', dead: '柵を突破してきた住人たちに押し切られ、命を落とした。' }
+        ]
+      },
+      loc_cave: {
+        text: '洞窟の奥へ進むと、足元を流れる水音が急に大きくなり、天井から細かい石がぱらぱらと降ってきた。',
+        choices: [
+          { label: '🪨 岩壁のくぼみに身を寄せる', safe: '落石はすぐに収まった。くぼみに身を寄せてやり過ごせた。', dead: '降り注ぐ落石に巻き込まれ、命を落とした。' },
+          { label: '🏃 来た道を急いで引き返す', safe: '来た道を駆け戻り、崩落の前に洞窟の入口まで逃げ延びた。', dead: '引き返す途中で足を滑らせ、増水した地下水流に呑まれて命を落とした。' }
+        ]
+      }
+    };
+
+    function getExplorationDanger(loc, mode) {
+      return EXPLORATION_DANGERS[`${loc.id}:${mode}`] || EXPLORATION_DANGERS[loc.id] || EXPLORATION_DANGERS.loc_house;
+    }
+
+    // 2択の中身：正解はランダムで1つ。不正解なら必ず死亡、正解でも元の死亡率が5割を超える場所では少し死ぬ可能性が残る
+    // lethal＝危険が起きたときの死亡率（元の死亡率 ÷ 危険が起きる確率）。正解でも死ぬ確率 = 2×lethal − 1（0未満なら0）
+    let explorationDanger = null;
+    function startExplorationDanger(loc, mode, lethal) {
+      explorationDanger = { locId: loc.id, mode, lethal, correctIdx: Math.random() < 0.5 ? 0 : 1 };
+      const def = getExplorationDanger(loc, mode);
+      document.getElementById('exploration-planner').classList.remove('hidden');
+      document.getElementById('exp-step-indicator').textContent = `⚠️ ${loc.name}で危険が迫っている…`;
+      document.getElementById('event-card').classList.add('danger-glow');
+      AudioCtrl.playDanger();
+      document.getElementById('exp-options-container').innerHTML = `
+        <p class="text-sm text-red-200 leading-relaxed pb-1">${def.text}</p>
+        ${def.choices.map((ch, idx) => `
+          <button type="button" onclick="chooseExplorationDanger(${idx})"
+            class="w-full min-h-[50px] text-left px-4 py-3 rounded-xl border bg-stone-800/95 hover:bg-stone-700 border-stone-600 hover:border-red-400 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
+            ${ch.label}
+          </button>`).join('')}
+      `;
+      document.getElementById('exp-nav-container').innerHTML = '';
+    }
+
+    function chooseExplorationDanger(idx) {
+      if (!explorationDanger || state.eventResolved) return;
+      const { locId, mode, lethal, correctIdx } = explorationDanger;
+      explorationDanger = null;
+      document.getElementById('event-card').classList.remove('danger-glow');
+      const loc = EXPLORATION_LOCATIONS.find(l => l.id === locId);
+      const ch = getExplorationDanger(loc, mode).choices[idx];
+      const lethalEvenIfCorrect = Math.max(0, 2 * lethal - 1);
+      const died = idx !== correctIdx || Math.random() < lethalEvenIfCorrect;
+      resolveExplorationMission(loc, mode, { died, note: ch.safe, deathText: ch.dead });
+    }
+
+    // dangerResult：死の危険の2択を選んだ後に呼び直すときの結果 { died, note, deathText }
+    function resolveExplorationMission(loc, mode, dangerResult = null) {
       document.getElementById('exploration-planner').classList.add('hidden');
       currentAcquiredItems = [];
       currentUnlockedLocations = [];
@@ -5995,8 +6356,8 @@
       if (handItem && (handItem.tags || []).includes('tool')) risk -= 0.04;
       if (hasSkill('scavenging')) risk -= 0.07;
       if (hasSkill('combat_tactics') && (loc.id === 'loc_military' || mode === 'raid')) risk -= 0.09;
-      if (loc.isHighRad && (wearingSuit || hasItem('iodine'))) risk -= 0.14;
 
+      const rawRisk = risk;
       if (mode === 'raid') {
         risk = Math.max(0.08, 0.34 - ((armTier - 1) * 0.05) - (comp ? comp.combatPower * 0.06 : 0) - (hasSkill('combat_tactics') ? 0.08 : 0));
       } else {
@@ -6006,31 +6367,59 @@
       const roll = Math.random();
 
       // 死亡判定
-      // ・プレイヤー：コロニー強襲／敵兵襲撃は武装レベル（手の武器）の死亡率。
-      //   通常探索・友好取引は場所ごとの死亡率（exploreDeath＝素手・補正なしの最大値）を、装備やスキルで下がった危険度の割合に応じて引き下げる
-      // ・仲間：装備はできず、場所ごとの死亡率 × 仲間ごとの倍率（戦闘時は素手の死亡率 × 倍率）
+      // ・軍事施設：武器ティアごとの表で決める（どのティアでも他の場所の通常探索より危険、敵兵襲撃は通常探索の4/3倍）
+      //   プレイヤーの通常探索は、武器以外（工具・スキル）で下がった危険度の割合だけさらに引き下げる
+      // ・プレイヤー：コロニー強襲は武装レベル（手の武器）の死亡率の1.5倍。
+      //   通常探索・友好取引は場所ごとの死亡率（exploreDeath＝素手・補正なしの最大値。解放順に高くなる）を、装備やスキルで下がった危険度の量に応じて引き下げる
+      // ・仲間：装備はできないが、仲間ごとに決まった武器ティア（exploreTier）を持ったプレイヤーと同じ死亡率（スキル・防具・工具の効果はなし）
+      const compTier = comp ? (comp.exploreTier || 1) : 1;
+      const armLevel = isPlayer ? getArmamentLevel() : compTier - 1;
       let deathRate;
-      if (isPlayer) {
-        deathRate = (mode === 'raid' || mode === 'assault')
-          ? getCombatDeathRate()
-          : (loc.exploreDeath || 0) * (risk / loc.baseRisk);
+      if (loc.id === 'loc_military') {
+        const base = mode === 'assault' ? MILITARY_ASSAULT_DEATH[armLevel] : MILITARY_NORMAL_DEATH[armLevel];
+        if (isPlayer) {
+          const riskNoWeapon = Math.max(0.03, Math.min(0.65, rawRisk + (armTier - 1) * 0.04));
+          deathRate = base * (mode === 'assault' ? 1 : riskNoWeapon / loc.baseRisk) * getEquippedDeathRateMult();
+        } else {
+          deathRate = base;
+        }
+      } else if (isPlayer) {
+        deathRate = mode === 'raid'
+          ? getCombatDeathRate() * 1.5
+          : (loc.exploreDeath || 0) * getDeathReductionRatio(loc.baseRisk - rawRisk);
         deathRate *= getEquippedDeathRateMult();
       } else {
-        const mod = comp.exploreDeathMod !== undefined ? comp.exploreDeathMod : 1;
-        deathRate = (mode === 'raid' || mode === 'assault')
-          ? ARMAMENT_LEVELS[0].deathRate * mod
-          : (loc.exploreDeath || 0) * mod;
+        deathRate = mode === 'raid'
+          ? ARMAMENT_LEVELS[armLevel].deathRate * 1.5
+          : (loc.exploreDeath || 0) * getDeathReductionRatio((compTier - 1) * 0.04);
       }
-      const diedInCombat = Math.random() < deathRate;
+      deathRate = Math.min(1, deathRate);
+      // プレイヤー：いきなり死なせず、まず死の危険を匂わせて2択を出す（間違えると死亡）
+      // 危険が起きる確率と2択の結果を合わせて、死亡率が今まで（deathRate）と同じになるようにする
+      let diedInCombat = false;
+      let dangerNote = '';
+      if (isPlayer) {
+        if (dangerResult) {
+          diedInCombat = dangerResult.died;
+          dangerNote = dangerResult.note || '';
+        } else if (deathRate > 0) {
+          const encounterChance = Math.min(1, deathRate * 2);
+          if (Math.random() < encounterChance) {
+            startExplorationDanger(loc, mode, deathRate / encounterChance);
+            return;
+          }
+        }
+      } else {
+        diedInCombat = Math.random() < deathRate;
+      }
 
       if (diedInCombat) {
         if (isPlayer) {
-          const battleName = mode === 'raid' ? '生存者コロニー強襲戦' : mode === 'assault' ? '敵兵との銃撃戦' : '危険地帯探索';
           if (tryCharmRevive()) {
-            finalizeEventOutcome({ text: `${loc.name}での${battleName}で致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめてシェルターへ戻った。`, deltas: {} });
+            finalizeEventOutcome({ text: `${loc.name}で致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめてシェルターへ戻った。`, deltas: {} });
             return;
           }
-          triggerDeath(`【${loc.name}】での${battleName}で激しい銃撃と崩壊に巻き込まれ、命を落とした。`);
+          triggerDeath(`【${loc.name}】で${dangerResult.deathText}`);
           return;
         } else {
           state.companions = state.companions.filter(c => c !== agentId);
@@ -6043,28 +6432,31 @@
         }
       }
 
+      // ケガのしやすさはどの場所・行動でも一律20%（武器のティアなどでは変わらない。戦闘術を習得していれば15%）
+      const injuryRisk = hasSkill('combat_tactics') ? 0.15 : 0.20;
       let injuryNote = '';
-      if (roll < risk) {
+      if (roll < injuryRisk) {
         if (isPlayer) {
-          if (loc.isHighRad && !wearingSuit) {
-            const d = inflictDebuff('radiation');
-            injuryNote = `（※探索中に高濃度放射線を浴び、「放射線症（${d}日間）」を発症した！）`;
-          } else {
-            const d = inflictDebuff('bleeding');
-            injuryNote = `（※瓦礫や敵との接触で負傷し、「出血（${d}日間）」状態になった！）`;
-          }
+          const d = inflictDebuff('bleeding');
+          injuryNote = `（※瓦礫や敵との接触で負傷し、「出血（${d}日間）」状態になった！）`;
         } else {
           injuryNote = `（※${agentName}は負傷しながらも必死に任務を遂行し、無事生還した！）`;
         }
       }
 
-      // プレイヤーが外へ出た場合：防護服を着ていないと20%で放射線症、マスクをしていないと20%で肺炎
+      // 暗い場所（地下洞窟）の探索では、装備中のライトのバッテリーを1回分使う
+      if (loc.requiresLight) {
+        const lightInv = findUsableLightInv(true);
+        if (lightInv) injuryNote += drainLightBattery(lightInv);
+      }
+
+      // プレイヤーが外へ出た場合：防護服を着ていないと20%で放射線症、顔に防塵マスクをしていないと20%で肺炎
       if (isPlayer) {
         if (!wearingSuit && Math.random() < 0.2) {
           const d = inflictDebuff('radiation');
           injuryNote += `（※防護服なしで外気の放射性物質を浴び、「放射線症（${d}日間）」を発症した！）`;
         }
-        if (!getEquippedItem('head') && Math.random() < 0.2) {
+        if ((getEquippedItem('face') || {}).id !== 'dust_mask' && Math.random() < 0.2) {
           const d = inflictDebuff('pneumonia');
           injuryNote += `（※マスクなしで粉塵や灰を吸い込み、「肺炎（${d}日間）」にかかってしまった！）`;
         }
@@ -6078,11 +6470,15 @@
       if (agentId === 'dog' || agentId === 'cat' || agentId === 'small_animal') lootCount += 1;
       if (hasSkill('scavenging')) lootCount += 1;
       if (hasItem('worn_compass')) lootCount += 1;
+      const backItem = getEquippedItem('back');
+      if (backItem && backItem.lootBonus) lootCount += backItem.lootBonus;
       if (mode === 'raid') lootCount += 2;
 
       for (let i = 0; i < lootCount; i++) {
         grantItem(pickLootFromLocation(loc));
       }
+      // 住宅街の空き家では、まれに行商人への支払いに使える金の指輪が見つかる
+      if (loc.id === 'loc_house' && Math.random() < 0.05) grantItem('gold_ring');
 
       if (agentId === 'medic' && Math.random() < 0.65) {
         grantItem(Math.random() < 0.5 ? 'first_aid_kit' : 'antibiotics');
@@ -6095,7 +6491,7 @@
       if (mode === 'raid') {
         deltas.sanity = -4;
       }
-      if (roll < risk && isPlayer) {
+      if (roll < injuryRisk && isPlayer) {
         deltas.hp = (deltas.hp || 0) - 8;
       }
 
@@ -6123,12 +6519,14 @@
         grantItem('assault_rifle');
       }
       // 自分でコロニーに出向いて友好取引をした場合のみ：20%で合流者が「ついて行ってもいいか？」と声をかけてくる
+      // 死の危険を切り抜けた場合は、その様子を先に書く
+      const dangerPrefix = dangerNote ? `${dangerNote} ` : '';
       if (mode === 'trade' && isPlayer && !state.companions.includes('neighbor') && Math.random() < 0.2) {
-        showNeighborJoinRequest(actionTitle, `${actionTitle}${extraDiscoveryNote} ${injuryNote}`, deltas);
+        showNeighborJoinRequest(actionTitle, `${dangerPrefix}${actionTitle}${extraDiscoveryNote} ${injuryNote}`, deltas);
         return;
       }
       finalizeEventOutcome({
-        text: `${actionTitle}${extraDiscoveryNote} ${injuryNote}`,
+        text: `${dangerPrefix}${actionTitle}${extraDiscoveryNote} ${injuryNote}`,
         deltas
       });
     }
@@ -6697,45 +7095,268 @@
     }
 
     // =========================================================================
-    // 16. RANDOMIZED ITEM-FOR-ITEM TRADER GENERATOR
+    // 16. GAS-MASK TRADER SHOP (ガスマスク姿の行商人の買い物)
     // =========================================================================
-    function buildDynamicTraderChoices() {
-      const ownedIds = [...new Set(state.inventory.map(inv => inv.id))]
-        .filter(id => { const d = ITEMS_DB.find(x => x.id === id); return d && !d.unique && !d.noTrade; });
-      const rewardCandidates = ITEMS_DB.filter(it => it.cost >= 5 && it.cost <= 18 && !it.noTrade && it.id !== 'dog_food_can' && it.id !== 'cat_food_can');
+    // 毎回6品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
+    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'solar_lantern', 'trader_map', 'big_backpack', 'bulletproof_vest'];
+    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, solar_lantern: 1, trader_map: 2, big_backpack: 1, bulletproof_vest: 1 };
+    // おつりに使う食べ物（キャンディー以外）：ペットフードを除く 4〜8pt の食べ物
+    const SHOP_CHANGE_FOOD_MIN = 4;
+    const SHOP_CHANGE_FOOD_MAX = 8;
 
-      const choices = [];
-      if (ownedIds.length > 0) {
-        const shuffledOwned = ownedIds.sort(() => Math.random() - 0.5).slice(0, 2);
-        shuffledOwned.forEach(giveId => {
-          const giveItem = ITEMS_DB.find(x => x.id === giveId);
-          if (!giveItem) return;
-          const validRewards = rewardCandidates.filter(r => r.id !== giveId && Math.abs(r.cost - giveItem.cost) <= 5);
-          const rewardPool = validRewards.length > 0 ? validRewards : rewardCandidates.filter(r => r.id !== giveId);
-          const getItem = rewardPool[Math.floor(Math.random() * rewardPool.length)];
-          if (!getItem) return;
+    // shop = { selected: 商品id | null, pay: {itemId: 個数}, bought: [商品id...] }
+    let shop = null;
 
-          choices.push({
-            label: `🔄 自分の「${giveItem.name}」×1 を渡す ➔ 行商人の「${getItem.name}」×1 を受け取る`,
-            reqAny: [giveItem.id],
-            consumeOne: [giveItem.id],
-            run: () => {
-              grantItem(getItem.id);
-              return {
-                text: `「${giveItem.name}」と引き換えに「${getItem.name}」を手に入れた！フェアな物々交換が成立した。`,
-                deltas: { sanity: 3 }
-              };
-            }
-          });
-        });
-      }
+    function ensureShopStock() {
+      if (!state.shopStock) state.shopStock = { ...SHOP_INITIAL_STOCK };
+      return state.shopStock;
+    }
 
-      choices.push({
-        label: '👋 今回は交換を見送って扉を閉める',
-        run: () => ({ text: '行商人は「また次の機会にな」と言って立ち去った。', deltas: {} })
+    // 在庫数（無制限の品は Infinity）
+    function getShopStock(id) {
+      const stock = ensureShopStock();
+      return id in stock ? stock[id] : Infinity;
+    }
+
+    // 支払いに出したときの価値（pt）。指輪などは専用の値、ふつうの物資は持ち込みコストと同じ
+    function getShopValue(it) {
+      if (!it || it.unique || it.noTrade) return 0;
+      if (typeof it.tradeValue === 'number') return it.tradeValue;
+      return it.cost < 999 ? it.cost : 0;
+    }
+
+    // 支払いに出せる所持品（装備中の物は除く）
+    function getShopPayableCounts() {
+      const equippedUids = Object.values(ensureEquipmentState()).filter(Boolean);
+      const counts = {};
+      const order = [];
+      state.inventory.forEach(inv => {
+        if (equippedUids.includes(inv.uid)) return;
+        const def = getItemDef(inv.id);
+        if (getShopValue(def) <= 0) return;
+        if (!(inv.id in counts)) {
+          counts[inv.id] = 0;
+          order.push(inv.id);
+        }
+        counts[inv.id]++;
+      });
+      order.sort((a, b) => getShopValue(getItemDef(b)) - getShopValue(getItemDef(a)));
+      return { counts, order };
+    }
+
+    function getShopPaidTotal() {
+      return Object.entries(shop ? shop.pay : {}).reduce((sum, [id, n]) => sum + getShopValue(getItemDef(id)) * n, 0);
+    }
+
+    // 行商人の品物がすべて売り切れたか（売り切れたら行商人はもう来ない）
+    function isShopSoldOut() {
+      return SHOP_PRODUCTS.every(id => getShopStock(id) <= 0);
+    }
+
+    function startShopEvent() {
+      ensureShopStock();
+      shop = { selected: null, pay: {}, bought: [] };
+      document.getElementById('event-choices-list').classList.add('hidden');
+      document.getElementById('shop-panel').classList.remove('hidden');
+      renderShopPanel();
+    }
+
+    function selectShopProduct(id) {
+      if (!shop || getShopStock(id) <= 0) return;
+      shop.selected = shop.selected === id ? null : id;
+      shop.pay = {};
+      renderShopPanel();
+    }
+
+    function adjustShopPayment(id, delta) {
+      if (!shop || !shop.selected) return;
+      const { counts } = getShopPayableCounts();
+      const price = getItemDef(shop.selected).shopPrice;
+      // 足りたらそれ以上は出せない（減らすのは自由）
+      if (delta > 0 && getShopPaidTotal() >= price) return;
+      const next = clamp((shop.pay[id] || 0) + delta, 0, counts[id] || 0);
+      if (next === 0) delete shop.pay[id];
+      else shop.pay[id] = next;
+      renderShopPanel();
+    }
+
+    function shopClearPayment() {
+      if (!shop) return;
+      shop.pay = {};
+      renderShopPanel();
+    }
+
+    function renderShopPanel() {
+      if (!shop) return;
+      const { counts, order } = getShopPayableCounts();
+      // 支払い選択中にアイテムを使った場合は所持数に合わせて補正
+      Object.keys(shop.pay).forEach(id => {
+        const n = Math.min(shop.pay[id], counts[id] || 0);
+        if (n > 0) shop.pay[id] = n;
+        else delete shop.pay[id];
       });
 
-      return choices;
+      document.getElementById('shop-bought-count').textContent = shop.bought.length > 0 ? `購入: ${shop.bought.length}品` : '';
+
+      document.getElementById('shop-product-grid').innerHTML = SHOP_PRODUCTS.map(id => {
+        const it = getItemDef(id);
+        const stock = getShopStock(id);
+        const soldOut = stock <= 0;
+        const sel = shop.selected === id;
+        const stockLabel = soldOut ? '在庫切れ' : (stock === Infinity ? '在庫あり' : `残り${stock}`);
+        const frame = soldOut
+          ? 'bg-stone-950 border-stone-800 opacity-50 cursor-not-allowed'
+          : sel ? 'bg-teal-900/50 border-teal-300 cursor-pointer' : 'bg-black/60 border-stone-700 hover:border-teal-500 cursor-pointer';
+        return `
+          <button type="button" onclick="selectShopProduct('${id}')" ${soldOut ? 'disabled' : ''}
+            class="relative flex flex-col items-center gap-1 p-2 rounded-xl border-2 text-center transition ${frame}">
+            <span class="flex items-center justify-center w-11 h-11 rounded-lg bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-8 h-8')}</span>
+            <span class="text-sm font-bold text-white leading-tight">${it.name}</span>
+            <span class="text-sm font-black font-mono-num text-amber-300">${it.shopPrice}pt</span>
+            <span class="text-xs font-bold ${soldOut ? 'text-red-400' : 'text-stone-400'}">${stockLabel}</span>
+          </button>
+        `;
+      }).join('');
+
+      const detailEl = document.getElementById('shop-product-detail');
+      const payArea = document.getElementById('shop-pay-area');
+      const buyBtn = document.getElementById('btn-shop-buy');
+      if (!shop.selected) {
+        detailEl.classList.remove('hidden');
+        detailEl.innerHTML = '「さあ、どれにする？支払いは物資でいい。物資ごとに値打ち(pt)をつけてやる」<br><span class="text-stone-500">品物を選ぶと、支払いに出す物資を選べます。</span>';
+        payArea.classList.add('hidden');
+        buyBtn.disabled = true;
+        return;
+      }
+
+      const product = getItemDef(shop.selected);
+      const price = product.shopPrice;
+      detailEl.classList.remove('hidden');
+      detailEl.innerHTML = `<span class="font-black text-teal-200">${product.name}（${price}pt）</span><br>${product.desc}`;
+      payArea.classList.remove('hidden');
+
+      const paid = getShopPaidTotal();
+      const enough = paid >= price;
+      const listEl = document.getElementById('shop-pay-list');
+      if (order.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-stone-500 text-center py-4 border border-dashed border-stone-800 rounded-xl">支払いに出せる物資を持っていない…</div>';
+      } else {
+        listEl.innerHTML = order.map(id => {
+          const it = getItemDef(id);
+          const n = shop.pay[id] || 0;
+          const canAdd = !enough && n < counts[id];
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${n > 0 ? 'bg-teal-950/40 border-teal-500/70' : 'bg-black/60 border-stone-800'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${it.name}</div>
+                  <div class="text-xs text-stone-400 font-mono-num">${getShopValue(it)}pt ／ 所持 ${counts[id]}個</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="adjustShopPayment('${id}', -1)" ${n > 0 ? '' : 'disabled'}
+                  class="w-8 h-8 rounded-lg border text-base font-black leading-none flex items-center justify-center ${n > 0 ? 'bg-stone-800 border-stone-600 text-teal-300 cursor-pointer' : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'}">−</button>
+                <span class="w-8 text-center text-sm font-black font-mono-num ${n > 0 ? 'text-teal-300' : 'text-stone-500'}">${n}</span>
+                <button type="button" onclick="adjustShopPayment('${id}', 1)" ${canAdd ? '' : 'disabled'}
+                  class="w-8 h-8 rounded-lg border text-base font-black leading-none flex items-center justify-center ${canAdd ? 'bg-teal-500 border-teal-300 text-black cursor-pointer' : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'}">＋</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const statusEl = document.getElementById('shop-pay-status');
+      if (!enough) {
+        statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800 text-stone-300';
+        statusEl.textContent = `支払い ${paid}pt ／ ${price}pt（あと${price - paid}pt）`;
+      } else {
+        statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-teal-950/60 border border-teal-500/60 text-teal-200';
+        statusEl.textContent = paid > price
+          ? `支払い ${paid}pt ／ ${price}pt（おつり${paid - price}pt分を食料で受け取る）`
+          : `支払い ${paid}pt ／ ${price}pt（ぴったり）`;
+      }
+      buyBtn.disabled = !enough;
+    }
+
+    // おつりの食料を決める：高い食べ物から詰めて、端数はキャンディー(1pt)で合わせる
+    function buildShopChange(amount) {
+      const foods = ITEMS_DB.filter(it => it.cat === '食べ物' && it.usable && !it.unique && !it.noTrade
+        && it.cost >= SHOP_CHANGE_FOOD_MIN && it.cost <= SHOP_CHANGE_FOOD_MAX
+        && it.id !== 'dog_food_can' && it.id !== 'cat_food_can');
+      const result = [];
+      let left = amount;
+      while (left >= SHOP_CHANGE_FOOD_MIN) {
+        const fit = foods.filter(f => f.cost <= left);
+        if (fit.length === 0) break;
+        const best = Math.max(...fit.map(f => f.cost));
+        const cands = fit.filter(f => f.cost === best);
+        const pick = cands[Math.floor(Math.random() * cands.length)];
+        result.push(pick.id);
+        left -= pick.cost;
+      }
+      for (let i = 0; i < left; i++) result.push('candy');
+      return result;
+    }
+
+    function executeShopTrade() {
+      if (!shop || !shop.selected || state.eventResolved) return;
+      const product = getItemDef(shop.selected);
+      if (getShopStock(product.id) <= 0) return;
+      const paid = getShopPaidTotal();
+      if (paid < product.shopPrice) return;
+
+      // 支払い（装備中でない物から渡す）
+      const equippedUids = Object.values(ensureEquipmentState()).filter(Boolean);
+      Object.entries(shop.pay).forEach(([id, n]) => {
+        let left = n;
+        for (let i = state.inventory.length - 1; i >= 0 && left > 0; i--) {
+          const inv = state.inventory[i];
+          if (inv.id === id && !equippedUids.includes(inv.uid)) {
+            state.inventory.splice(i, 1);
+            left--;
+          }
+        }
+      });
+
+      grantItem(product.id);
+      if (product.id in ensureShopStock()) state.shopStock[product.id]--;
+      const changeIds = buildShopChange(paid - product.shopPrice);
+      changeIds.forEach(id => grantItem(id));
+      shop.bought.push(product.id);
+      shop.pay = {};
+      if (getShopStock(product.id) <= 0) shop.selected = null;
+
+      AudioCtrl.playCoin();
+      const changeText = changeIds.length > 0 ? `（おつり：${describeItemCounts(countIds(changeIds))}）` : '';
+      addLog(`【${state.day}日目・取引】ガスマスクの行商人から「${product.name}」を${product.shopPrice}pt分の物資で買った。${changeText}`);
+      showToast(`🛒 「${product.name}」を手に入れた！${changeText}`);
+      refreshAllSurvivalUI();
+      renderShopPanel();
+    }
+
+    function countIds(ids) {
+      const map = {};
+      ids.forEach(id => { map[id] = (map[id] || 0) + 1; });
+      return map;
+    }
+
+    function leaveShop() {
+      if (!shop || state.eventResolved) return;
+      const bought = shop.bought;
+      shop = null;
+      if (bought.length === 0) {
+        finalizeEventOutcome({
+          text: '何も買わずに行商人を見送った。「気が変わったらまた来な」行商人はガスマスク越しにくぐもった声で笑い、廃墟の奥へ去っていった。',
+          deltas: {}
+        });
+        return;
+      }
+      const names = describeItemCounts(countIds(bought));
+      finalizeEventOutcome({
+        text: `行商人と取引し、${names}を手に入れた。「まいど。いい取引だったぜ」行商人はバックパックを背負い直し、廃墟の奥へ去っていった。`,
+        deltas: { sanity: 3 }
+      });
     }
 
     // =========================================================================
@@ -6827,6 +7448,64 @@
       const modal = document.getElementById('charm-revive-modal');
       modal.classList.remove('hidden');
       AudioCtrl.playCharm();
+    }
+
+    // 食べ物・飲み物をまとめた選択肢（「板チョコ / 羊羹 / 桃缶を1つ渡す」など）は、手持ちの品ごとに選択肢を分けて選べるようにする
+    // 文言は「（品名）＋ まとめ部分の後ろの動作」にする（例：「板チョコレートを渡して励ます」）
+    function buildPerItemLabel(label, itemName) {
+      const body = label.replace(/^[^\p{L}\p{N}（(]+/u, '');
+      const listEnd = Math.max(body.lastIndexOf('/'), body.lastIndexOf('）'));
+      let pos = listEnd;
+      // 「缶コーヒーや緑茶で〜」のように「や」でつないだまとめ（動作の部分の「や」は対象外）
+      const firstParticle = body.search(/[をで]/);
+      if (pos === -1 && body.includes('や') && body.indexOf('や') < firstParticle) pos = body.indexOf('や');
+      const rest = body.slice(Math.max(pos, 0));
+      const m = rest.match(/[をで]/);
+      if (!m) return `${itemName}を使う`;
+      return itemName + rest.slice(m.index).replace(/^を(1つ|1本|ひとつ)/, 'を');
+    }
+
+    function expandFoodChoices(choices) {
+      const result = [];
+      choices.forEach(ch => {
+        let ids = null;
+        if (!ch.feedItem && Array.isArray(ch.consumeOne) && ch.consumeOne.length > 1
+          && ch.consumeOne.every(id => isFoodOrDrink(getItemDef(id)))) {
+          ids = ch.consumeOne;
+        } else if (!ch.feedItem && ch.consumeOneTag) {
+          const tagged = ITEMS_DB.filter(it => (it.tags || []).includes(ch.consumeOneTag));
+          if (tagged.length > 0 && tagged.every(isFoodOrDrink)) ids = tagged.map(it => it.id);
+        }
+        if (!ids) { result.push(ch); return; }
+        const held = ids.filter(id => hasItem(id));
+        if (held.length === 0) { result.push(ch); return; }
+        held.forEach(id => {
+          const it = getItemDef(id);
+          const { reqTag, consumeOneTag, ...rest } = ch;
+          result.push({ ...rest, label: buildPerItemLabel(ch.label, it.name), iconItem: id, reqAny: [id], consumeOne: [id] });
+        });
+      });
+      return result;
+    }
+
+    // 明かりを使う選択肢：使えるライトを2種類以上持っているときは、ライトごとに選択肢を分けてどれを使うか選べるようにする
+    function expandLightChoices(choices) {
+      const result = [];
+      choices.forEach(ch => {
+        if (ch.reqTag !== 'light' || isArmedChoice(ch)) { result.push(ch); return; }
+        const held = [...new Set(state.inventory
+          .filter(inv => { const it = getItemDef(inv.id); return it && (it.tags || []).includes('light') && !isBatteryEmpty(inv); })
+          .map(inv => inv.id))];
+        if (held.length < 2) { result.push(ch); return; }
+        const body = ch.label.replace(/^[^\p{L}\p{N}（(]+/u, '');
+        held.forEach(id => {
+          const it = getItemDef(id);
+          const label = /懐中電灯|明かり/.test(body) ? body.replace(/(LED)?懐中電灯|明かり/, it.name) : `${it.name}で${body}`;
+          const { reqTag, ...rest } = ch;
+          result.push({ ...rest, label, iconItem: id, reqAny: [id], lightItem: id });
+        });
+      });
+      return result;
     }
 
     // ペットに餌を与える選択肢：手持ちの与えられるアイテムごとに選択肢を分け、どれを与えるか選べるようにする
@@ -7003,13 +7682,18 @@
       currentBrokenItems = [];
 
       document.getElementById('event-outcome-box').classList.add('hidden');
+      document.getElementById('outcome-text-wrap').classList.add('hidden');
       document.getElementById('next-day-wrap').classList.add('hidden');
       document.getElementById('exploration-planner').classList.add('hidden');
       document.getElementById('gambler-panel').classList.add('hidden');
       document.getElementById('gambler-lose-next').classList.add('hidden');
       pendingGambleLoss = null;
+      document.getElementById('shop-panel').classList.add('hidden');
       document.getElementById('event-choices-list').classList.remove('hidden');
       gamble = null;
+      shop = null;
+      explorationDanger = null;
+      document.getElementById('event-card').classList.remove('danger-glow');
 
       let ev = null;
       let thanksGroup = null;
@@ -7032,7 +7716,8 @@
         // すでにシェルターにいる仲間・ペットの加入イベントは発生させない
         // クロエの1回目は、交信が続いている間と仲間になったあとは出さない
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits))
-          && !(e.isChloeSignal && (state.chloeChain || state.companions.includes('radio_girl')));
+          && !(e.isChloeSignal && (state.chloeChain || state.companions.includes('radio_girl')))
+          && !(e.isShopTrader && isShopSoldOut());
         // 一巡制は廃止：毎日すべてのイベントからランダムに抽選（同じイベントの再発生あり、ただし前日と同じイベントは除く）
         const lastEventId = state.usedEventIds[state.usedEventIds.length - 1];
         const pool = EVENTS_100.filter(e => isEligible(e) && e.id !== lastEventId);
@@ -7052,24 +7737,22 @@
           }
         });
         // 闇の賭博師だけは通常の抽選から外し、1日あたり2.5%で別枠として出す（賭博師のコイン1枚につき+2.5%、最大2枚で7.5%）
+        // ガスマスク姿の行商人（買い物）も通常の抽選から外し、賭博師と同じ1日あたり2.5%で別枠として出す
         const gambler = pool.find(e => e.isGamblerEvent);
-        const otherPool = weightedPool.filter(e => !e.isGamblerEvent);
-        const finalPool = otherPool.length > 0 ? otherPool : pool.filter(e => !e.isGamblerEvent);
-        ev = (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins())))
-          ? gambler
-          : finalPool[Math.floor(Math.random() * finalPool.length)];
+        const trader = pool.find(e => e.isShopTrader);
+        const isSpecial = e => e.isGamblerEvent || e.isShopTrader;
+        const otherPool = weightedPool.filter(e => !isSpecial(e));
+        const finalPool = otherPool.length > 0 ? otherPool : pool.filter(e => !isSpecial(e));
+        if (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins()))) ev = gambler;
+        else if (trader && Math.random() < 0.025) ev = trader;
+        else ev = finalPool[Math.floor(Math.random() * finalPool.length)];
         state.usedEventIds.push(ev.id);
-      }
-
-      if (ev.isDynamicTrader) {
-        ev = {
-          ...ev,
-          choices: buildDynamicTraderChoices()
-        };
       }
 
       if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
       if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
+      if (ev.choices) ev = { ...ev, choices: expandFoodChoices(ev.choices) };
+      if (ev.choices) ev = { ...ev, choices: expandLightChoices(ev.choices) };
       // 無線の少女クロエがいれば、ラジオ・トランシーバーがなくても無線傍受イベントで通信できる選択肢が増える
       if (state.companions.includes('radio_girl') && ev.cat === '無線傍受・探索' && !hasTag('comms')) {
         const commsIdx = (ev.choices || []).findIndex(c => c.reqTag === 'comms');
@@ -7082,6 +7765,8 @@
       }
 
       state.currentEvent = ev;
+      document.getElementById('event-card').classList.toggle('recruit-glow', !!ev.recruits);
+      document.getElementById('event-card').classList.remove('danger-glow');
       // 仲間になりたそうにしているイベントは専用の音だけを鳴らす（ノック音は鳴らさない）
       if (ev.recruits) AudioCtrl.playRecruit();
       else if (isVisitorEvent(ev)) AudioCtrl.playKnock();
@@ -7113,7 +7798,7 @@
     // 選択肢の表示（スキル習得・アイテム使用・クラフト後にも条件を再判定して描き直す）
     function renderEventChoices() {
       const ev = state.currentEvent;
-      if (!ev || state.eventResolved || ev.isExplorationTrigger || ev.isGamblerEvent || !ev.choices) return;
+      if (!ev || state.eventResolved || ev.isExplorationTrigger || ev.isGamblerEvent || shop || !ev.choices) return;
       const choicesEl = document.getElementById('event-choices-list');
       choicesEl.innerHTML = ev.choices.map((ch, idx) => {
         const check = evaluateChoiceCondition(ch);
@@ -7122,6 +7807,8 @@
             class="w-full min-h-[50px] text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-2 ${
               check.ok && ch.goldGlow
                 ? 'gold-choice cursor-pointer'
+                : check.ok && ch.openShop
+                ? 'bg-gradient-to-b from-teal-950/50 via-stone-950 to-black hover:border-teal-300 border-teal-500/60 text-teal-100 cursor-pointer'
                 : check.ok && ch.recruitChoice
                 ? 'bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white cursor-pointer'
                 : check.ok
@@ -7163,11 +7850,15 @@
             rad_resist: '防護服・防毒マスク',
             cold_resist: '極寒用防寒着',
             comms: '携帯ラジオまたはトランシーバー',
-            light: 'LED懐中電灯',
+            light: 'LED懐中電灯またはヘッドライト',
             cat_food: 'キャットフード / サバ缶 / 牛乳',
             dog_food: 'ドッグフード / ジャーキー / サバ缶 / 焼き鳥缶 / コンビーフ',
             water_source: '飲料水系アイテム'
           };
+          // ライトは持っているがバッテリーが切れている場合は、その旨を出す
+          if (ch.reqTag === 'light' && state.inventory.some(inv => isBatteryEmpty(inv))) {
+            return { ok: false, reason: 'ライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' };
+          }
           return { ok: false, reason: `${tagNames[ch.reqTag] || ch.reqTag}が必要` };
         }
       }
@@ -7193,6 +7884,12 @@
       if (!ch) return;
       const check = evaluateChoiceCondition(ch);
       if (!check.ok) return;
+
+      // ガスマスク姿の行商人：「取引する」を選ぶとトレード画面を開く
+      if (ch.openShop) {
+        startShopEvent();
+        return;
+      }
 
       if (ch.isGamblerEnding) {
         // 100日脱出と同じく、門を開ける音でリザルトへ
@@ -7226,7 +7923,9 @@
 
       const armed = isArmedChoice(ch);
       const specialTag = ch.reqTag && SPECIAL_TAGS.includes(ch.reqTag) ? ch.reqTag : null;
-      const usedDurableUid = (armed || specialTag) ? null : findUsedDurableItemUid(ch);
+      // 明かりを使う選択肢：ライトのバッテリーを1回分使う（装備中のライトを優先）
+      const lightInv = !armed && (ch.lightItem || ch.reqTag === 'light') ? findUsableLightInv(false, ch.lightItem) : null;
+      const usedDurableUid = (armed || specialTag || lightInv) ? null : findUsedDurableItemUid(ch);
 
       // 自分で飲食する選択肢（eatItem）は、食べた・飲んだアイテムを記録しておく
       let eatenId = null;
@@ -7285,6 +7984,8 @@
         if (!ch.noBreak) rollEquipmentBreak();
       } else if (specialTag) {
         useSpecialTag(specialTag);
+      } else if (lightInv) {
+        outcome.text = `${outcome.text}${drainLightBattery(lightInv)}`;
       } else {
         useDurableItem(usedDurableUid);
       }
@@ -7300,30 +8001,41 @@
 
       document.getElementById('event-choices-list').classList.add('hidden');
       document.getElementById('gambler-panel').classList.add('hidden');
+      document.getElementById('shop-panel').classList.add('hidden');
 
       // 勝負が終わったあとは、持ちかけてきた時のタイトル・ルール説明を終わった後の文言に差し替える
       if (outcome.afterTitle) document.getElementById('event-title').textContent = outcome.afterTitle;
       if (outcome.afterDesc) document.getElementById('event-desc').textContent = outcome.afterDesc;
 
+      // 出来事の文章はイベント文の下に続けて表示し、結果欄には増減・アイテム・仲間だけを出す
       const outBox = document.getElementById('event-outcome-box');
-      outBox.classList.remove('hidden');
       lastOutcomeText = outcome.text;
       document.getElementById('outcome-body').innerHTML = renderOutcomeBodyHtml(outcome.text);
+      document.getElementById('outcome-text-wrap').classList.toggle('hidden', !outcome.text);
 
       const deltaLabels = { hp: '体力', food: '満腹', water: '水分', sanity: '正気' };
-      const deltaChips = Object.entries(outcome.deltas || {})
-        .filter(([, v]) => v !== 0)
-        .map(([k, v]) => {
-          const pos = v > 0;
-          return `<span class="px-2 py-0.5 rounded bg-stone-900 border ${pos ? 'border-emerald-700 text-emerald-300' : 'border-red-800 text-red-300'}">${deltaLabels[k]} ${pos ? '+' : ''}${v}</span>`;
+      // 上の「毎日の消耗」と同じ形・書き方（「満腹 -5」）で、増えたら緑・減ったら赤
+      const deltaChips = ['hp', 'food', 'water', 'sanity']
+        .filter(k => outcome.deltas && outcome.deltas[k])
+        .map(k => {
+          const v = outcome.deltas[k];
+          const cls = v > 0 ? 'border-emerald-700/70 text-emerald-300' : 'border-red-700/70 text-red-300';
+          return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-stone-900/80 border ${cls} font-bold leading-none">${deltaLabels[k]} ${formatSignedNumber(v)}</span>`;
         });
       document.getElementById('outcome-deltas').innerHTML = deltaChips.join('');
 
       const lootBox = document.getElementById('outcome-loot-box');
       if (currentAcquiredItems.length > 0) {
         lootBox.classList.remove('hidden');
-        document.getElementById('outcome-loot-items').innerHTML = currentAcquiredItems.map(it =>
-          `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold ${it.unique ? 'rainbow-badge' : 'bg-amber-500/20 border-amber-400 text-amber-200'}">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`
+        // 同じアイテムを複数手に入れたときは「×個数」でまとめる（手に入れた順）
+        const lootStacks = [];
+        currentAcquiredItems.forEach(it => {
+          const s = lootStacks.find(x => x.it.id === it.id);
+          if (s) s.n++;
+          else lootStacks.push({ it, n: 1 });
+        });
+        document.getElementById('outcome-loot-items').innerHTML = lootStacks.map(({ it, n }) =>
+          `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold ${it.unique ? 'rainbow-badge' : 'bg-amber-500/20 border-amber-400 text-amber-200'}">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}${n > 1 ? ` ×${n}` : ''}</span></span>`
         ).join('');
       } else {
         lootBox.classList.add('hidden');
@@ -7350,6 +8062,11 @@
       } else {
         compBox.classList.add('hidden');
       }
+      document.getElementById('outcome-status-box').classList.toggle('hidden', deltaChips.length === 0);
+      document.getElementById('outcome-main-box').classList.toggle('hidden', deltaChips.length === 0 && currentAcquiredItems.length === 0);
+      const hasResultDetails = deltaChips.length > 0 || currentAcquiredItems.length > 0
+        || currentBrokenItems.length > 0 || currentRecruitedCompanions.length > 0;
+      outBox.classList.toggle('hidden', !hasResultDetails);
 
       const brokenLog = currentBrokenItems.length > 0
         ? `（破損: ${currentBrokenItems.map(it => `「${it.name}」`).join('')}が壊れた）`
@@ -7510,6 +8227,10 @@
       if (hasItem('rosary')) {
         state.stats.sanity = clamp(state.stats.sanity + 2, 0, 100);
         dailyNotes.push('ロザリオの祈り(正気+2)');
+      }
+      if (hasItem('solar_lantern')) {
+        state.stats.sanity = clamp(state.stats.sanity + 1, 0, 100);
+        dailyNotes.push('ソーラーランタンの灯り(正気+1)');
       }
 
       if (dailyNotes.length > 0) {
