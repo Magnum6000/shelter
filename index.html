@@ -5396,7 +5396,24 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(inv => {
+      // 同じアイテムは1枚のカードにまとめて「×個数」で表示する（装備中の物だけは別のカードにする）
+      const equipped = ensureEquipmentState();
+      const isEquippedUid = uid => EQUIP_SLOTS.some(sl => equipped[sl.id] === uid);
+      const stacks = [];
+      const stackByKey = {};
+      filtered.forEach(inv => {
+        const eq = isEquippedUid(inv.uid);
+        const key = eq ? `eq:${inv.uid}` : inv.id;
+        if (!stackByKey[key]) {
+          stackByKey[key] = { inv, count: 0, isNew: false, equipped: eq };
+          stacks.push(stackByKey[key]);
+        }
+        stackByKey[key].count++;
+        if (inv.isNew) stackByKey[key].isNew = true;
+      });
+
+      listEl.innerHTML = stacks.map(stack => {
+        const inv = stack.inv;
         const it = ITEMS_DB.find(i => i.id === inv.id);
         let actionBtnLabel = '使用する';
         let actionBtnClass = 'bg-sky-700 hover:bg-sky-600 border-sky-500';
@@ -5412,7 +5429,7 @@
         // ユニークアイテム（感謝の小箱でまれに手に入る記念品4種）はゴールドの枠と光で目立たせる
         const cardClass = it.unique
           ? 'unique-item-card bg-amber-950/45 border-amber-400'
-          : (inv.isNew ? 'bg-amber-950/35 border-amber-500/80' : 'bg-black/65 border-stone-800');
+          : 'bg-black/65 border-stone-800';
         const nameClass = it.unique ? 'text-amber-200' : (it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier].text : 'text-white');
         return `
           <div class="p-3 rounded-xl border flex items-center justify-between gap-2.5 ${cardClass}">
@@ -5421,8 +5438,9 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs sm:text-sm font-bold ${nameClass}">${it.name}</span>
+                  ${stack.count > 1 ? `<span class="px-1.5 rounded bg-stone-800 border border-stone-600 text-stone-200 text-[11px] font-black">×${stack.count}</span>` : ''}
                   ${getWeaponTierBadgeHtml(it)}
-                  ${inv.isNew ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-black text-[10px] font-black">NEW</span>' : ''}
+                  ${stack.isNew ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-black text-[10px] font-black">NEW</span>' : ''}
                 </div>
                 <p class="text-[11px] text-stone-400 mt-0.5 leading-snug">${it.desc}</p>
               </div>
@@ -5433,7 +5451,7 @@
                 ${actionBtnLabel}
               </button>
             ` : `
-              ${EQUIP_SLOTS.some(s => ensureEquipmentState()[s.id] === inv.uid) ? `
+              ${stack.equipped ? `
                 <span class="px-2 py-1 rounded-lg bg-amber-950/60 border border-amber-600/70 text-[10px] font-bold text-amber-300 shrink-0">
                   装備中
                 </span>
