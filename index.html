@@ -207,7 +207,6 @@
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./door.mp3" preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-rare" src="./rare.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-eat" src="./eat.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-drink" src="./drink.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-heal" src="./heal.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -220,6 +219,7 @@
   <audio id="audio-charm" src="./charm.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-pen" src="./pen.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-recruit" src="./recruit.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-gate" src="./gate.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -868,6 +868,7 @@
     // =========================================================================
     // 1. AUDIO CONTROLLER (Web Audio API Sub-Gains + Autoplay Unlock + SE Fallback)
     // =========================================================================
+    const AUDIO_SETTINGS_KEY = 'shelter-audio-settings';
     const AudioCtrl = {
       volume: 0.7,
       muted: false,
@@ -1018,7 +1019,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit', 'audio-gate'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -1078,9 +1079,26 @@
         this.ensureContext();
         this.syncElements();
         this.updateUI();
+        this.saveSettings();
         if (!this.muted && this.volume > 0) {
           this.unlockAndStartBgm();
         }
+      },
+
+      // 音量とミュートをブラウザに保存し、次に開いたときも同じ設定で始める
+      saveSettings() {
+        try {
+          localStorage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify({ volume: this.volume, muted: this.muted }));
+        } catch (_) {}
+      },
+
+      loadSettings() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(AUDIO_SETTINGS_KEY) || 'null');
+          if (!saved) return;
+          if (typeof saved.volume === 'number') this.volume = Math.max(0, Math.min(1, saved.volume));
+          if (typeof saved.muted === 'boolean') this.muted = saved.muted;
+        } catch (_) {}
       },
 
       toggleMute() {
@@ -1095,6 +1113,7 @@
         }
         this.syncElements();
         this.updateUI();
+        this.saveSettings();
       },
 
       syncElements() {
@@ -1120,7 +1139,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit', 'audio-gate'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -1163,7 +1182,6 @@
       },
 
       playDoor() { this.playClip('audio-door', 'door', 0.3); },
-      playRare() { this.playClip('audio-rare', 'rare', 1.15); },
       playEat() { this.playClip('audio-eat', 'eat', 1.15); },
       playDrink() { this.playClip('audio-drink', 'drink', 1.15); },
       playHeal() { this.playClip('audio-heal', 'heal', 1.15); },
@@ -1175,6 +1193,7 @@
       playCharm() { this.playClip('audio-charm', 'rare', 1.0); },
       playPen() { this.playClip('audio-pen', 'door', 0.6); },
       playRecruit() { this.playClip('audio-recruit', 'rare', 1.0); },
+      playGate() { this.playClip('audio-gate', 'door', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -1201,6 +1220,9 @@
     function closeVolumePanel() {
       document.getElementById('volume-popover').classList.add('hidden');
     }
+    // 前回保存した音量・ミュートを読み込んで表示に反映する
+    AudioCtrl.loadSettings();
+    AudioCtrl.updateUI();
     function setMasterVolume(v) { AudioCtrl.setVolume(v); }
     function toggleMute() { AudioCtrl.toggleMute(); }
     document.addEventListener('click', closeVolumePanel);
@@ -2127,7 +2149,7 @@
     // 7. DISTINCT EVENTS
     // =========================================================================
     const EVENTS_100 = [
-      // --- RARE EVENTS (Triggers ./rare.mp3; halved spawn probability) ---
+      // --- RARE EVENTS (halved spawn probability) ---
       {
         id: 'rare_military_drop', cat: '特別イベント', rare: true,
         title: '軍用輸送機による緊急救援物資投下！',
@@ -4172,12 +4194,12 @@
     // Special Day 100 Rescue Arrival Event
     const DAY_100_RESCUE_EVENT = {
       id: 'day_100_rescue',
-      cat: '運命の100日目 // 救助隊到着',
+      cat: '救助',
       title: '上空に政府救助隊のヘリコプターが飛来！',
       desc: '頭上からローター音が響き、鉄扉のスピーカーから力強い声が届く！\n「こちら国家災害救助隊！シェルター内の生存者を確認した！放射線レベルは安全圏まで低下している。今すぐ扉を開けて地上の復興拠点へ脱出するか、それともここに残り続けるか選択せよ！」',
       choices: [
         {
-          label: '🚁 救助隊と共に地上へ脱出する（100日生還クリア・希望のエンディングへ）',
+          label: '🚁 救助隊と共に地上へ脱出する（脱出エンディングへ）',
           isRescueEscape: true,
           run: () => ({ text: '100日間の過酷な地下生活を生き抜き、ついに地上の光のもとへ生還した！', deltas: {} })
         },
@@ -6005,9 +6027,7 @@
         ]
       };
       state.eventResolved = false;
-      const catBadge = document.getElementById('event-category-badge');
-      catBadge.textContent = state.currentEvent.cat;
-      catBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500 text-black shadow';
+      applyEventCategoryBadge(state.currentEvent);
       document.getElementById('event-title').textContent = state.currentEvent.title;
       document.getElementById('event-desc').textContent = state.currentEvent.desc;
       document.getElementById('event-choices-list').classList.remove('hidden');
@@ -6307,12 +6327,10 @@
         if (win) {
           Object.keys(gamble.pot).forEach(id => { gamble.pot[id] *= 2; });
           gamble.wins++;
-          AudioCtrl.playRare();
           document.getElementById('gambler-status-text').textContent =
             `「表」だ！賭け場の物資が2倍になった！（${gamble.wins}連勝）さらに倍プッシュするか、勝ち逃げするか…`;
           renderGamblerPanel();
         } else {
-          AudioCtrl.playFallbackSe('door', 0.8);
           document.getElementById('gambler-status-text').textContent = '「裏」だ……！賭けた物資はすべて没収された。';
           const lost = describeItemCounts(gamble.pot);
           const wins = gamble.wins;
@@ -6369,7 +6387,6 @@
         const pot = gamble.pot;
         gamble.flipping = false;
         if (result.mult === 0) {
-          AudioCtrl.playFallbackSe('door', 0.8);
           document.getElementById('gambler-status-text').textContent = '「0」に止まった……！賭けた物資はすべて没収された。';
           const lost = describeItemCounts(pot);
           gamble = null;
@@ -6383,7 +6400,6 @@
           const m = result.mult;
           const payout = {};
           Object.entries(pot).forEach(([id, n]) => { payout[id] = n * m; });
-          AudioCtrl.playRare();
           document.getElementById('gambler-status-text').textContent = `「×${m}」に止まった！賭けた物資が${m}倍になって返ってくる！`;
           gamble = null;
           setTimeout(() => {
@@ -6600,6 +6616,35 @@
       document.getElementById('charm-revive-modal').classList.add('hidden');
     }
 
+    // イベントのカテゴリーバッジ（表示名と色）
+    const EVENT_BADGE_SOLID = 'px-2.5 py-0.5 rounded-md text-xs font-black shadow ';
+    const EVENT_BADGE_SOFT = 'px-2.5 py-0.5 rounded-md text-xs font-black border ';
+    const EVENT_CAT_BADGE_COLORS = {
+      '設備トラブル': 'bg-orange-600 text-white border-orange-400',
+      '天候・放射線': 'bg-orange-600 text-white border-orange-400',
+      '健康・衛生': 'bg-orange-600 text-white border-orange-400',
+      '精神・孤独': 'bg-orange-600 text-white border-orange-400',
+      '外部探索（派遣）': 'bg-emerald-950 text-emerald-300 border-emerald-700/60',
+      '無線傍受・探索': 'bg-blue-950 text-blue-300 border-blue-700/60',
+      '襲撃・警戒': 'bg-red-950 text-red-300 border-red-700/60'
+    };
+    function applyEventCategoryBadge(ev) {
+      const catBadge = document.getElementById('event-category-badge');
+      let text = ev.cat;
+      let cls = EVENT_BADGE_SOFT + (EVENT_CAT_BADGE_COLORS[ev.cat] || 'bg-amber-950 text-amber-300 border-amber-700/60');
+      if (ev.id === 'day_100_rescue') {
+        text = '救助'; cls = EVENT_BADGE_SOLID + 'bg-yellow-400 text-black';
+      } else if (ev.isGamblerEvent) {
+        text = 'ギャンブル'; cls = EVENT_BADGE_SOLID + 'bg-purple-600 text-white';
+      } else if (ev.recruits || ev.cat === '仲間') {
+        text = '仲間'; cls = EVENT_BADGE_SOLID + 'bg-emerald-500 text-black';
+      } else if (ev.rare) {
+        text = 'レアイベント'; cls = EVENT_BADGE_SOLID + 'bg-pink-500 text-white';
+      }
+      catBadge.textContent = text;
+      catBadge.className = cls;
+    }
+
     function triggerDailyEvent() {
       state.eventResolved = false;
       currentAcquiredItems = [];
@@ -6638,8 +6683,13 @@
             weightedPool.push(item);
           }
         });
-        const finalPool = weightedPool.length > 0 ? weightedPool : pool;
-        ev = finalPool[Math.floor(Math.random() * finalPool.length)];
+        // 闇の賭博師だけは通常の抽選から外し、1日あたり2.5%で別枠として出す
+        const gambler = pool.find(e => e.isGamblerEvent);
+        const otherPool = weightedPool.filter(e => !e.isGamblerEvent);
+        const finalPool = otherPool.length > 0 ? otherPool : pool.filter(e => !e.isGamblerEvent);
+        ev = (gambler && Math.random() < 0.025)
+          ? gambler
+          : finalPool[Math.floor(Math.random() * finalPool.length)];
         state.usedEventIds.push(ev.id);
       }
 
@@ -6660,12 +6710,7 @@
       if (ev.recruits) AudioCtrl.playRecruit();
       else if (isVisitorEvent(ev)) AudioCtrl.playKnock();
 
-      const catBadge = document.getElementById('event-category-badge');
-      // 仲間が増えるイベントはレア扱いだが、バッジは「仲間」とだけ表示する
-      catBadge.textContent = ev.recruits ? ev.cat : ev.rare ? `✨ ${ev.cat}（レア）` : ev.cat;
-      catBadge.className = ev.rare
-        ? 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500 text-black shadow'
-        : 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-950 text-amber-300 border border-amber-700/60';
+      applyEventCategoryBadge(ev);
 
       document.getElementById('event-title').textContent = ev.title;
       document.getElementById('event-desc').textContent = ev.desc;
@@ -6682,7 +6727,6 @@
           document.getElementById('event-title').textContent = ev.wheelTitle;
           document.getElementById('event-desc').textContent = ev.wheelDesc;
         }
-        AudioCtrl.playRare();
         startGamblerEvent(mode);
         return;
       }
@@ -6771,6 +6815,8 @@
       if (!check.ok) return;
 
       if (ch.isRescueEscape) {
+        // 脱出を選んだら門を開ける音を鳴らす
+        AudioCtrl.playGate();
         triggerRescueVictory();
         return;
       }
@@ -6877,8 +6923,6 @@
 
       const lootBox = document.getElementById('outcome-loot-box');
       if (currentAcquiredItems.length > 0) {
-        // 仲間が加わったときは効果音を鳴らさない
-        if (currentRecruitedCompanions.length === 0) AudioCtrl.playRare();
         lootBox.classList.remove('hidden');
         document.getElementById('outcome-loot-items').innerHTML = currentAcquiredItems.map(it =>
           `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`
@@ -7129,7 +7173,15 @@
     function renderResultScreenCommon() {
       preloadResultImageFonts();
       document.getElementById('phase-survival').classList.add('hidden');
-      document.getElementById('phase-result').classList.remove('hidden');
+      // リザルト画面はフェードでゆっくり表示する（クリア・死亡どちらも）
+      const resultEl = document.getElementById('phase-result');
+      resultEl.style.transition = 'none';
+      resultEl.style.opacity = '0';
+      resultEl.classList.remove('hidden');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        resultEl.style.transition = 'opacity 2.5s ease';
+        resultEl.style.opacity = '1';
+      }));
 
       const badges = [];
       state.companions.forEach(cid => {
@@ -7172,7 +7224,6 @@
     }
 
     function triggerRescueVictory() {
-      AudioCtrl.playRare();
       state.phase = 'result';
       state.resultType = 'rescue';
 
