@@ -999,9 +999,7 @@
 ……気がつくと、まだ息をしていた。
 
 お守りは役目を終えたように、光の粒となって静かにほどけていった。
-「こんどは、まもってあげたよ」——そんな声が、聞こえた気がした。</p>
-      <p id="charm-revive-extra" class="hidden text-sm text-stone-200 leading-relaxed text-left"></p>
-      <div class="text-xs font-bold text-emerald-300">体力50で復活した</div>
+「こんどは、まもってあげたよ」——そんな声が、聞こえた気がした。</p>      <div class="text-xs font-bold text-emerald-300">体力50で復活した</div>
       <button onclick="closeCharmReviveModal()" class="w-full min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black transition cursor-pointer">もう一度、生きる</button>
     </div>
   </div>
@@ -1494,7 +1492,7 @@
       iodine: `<circle cx="12" cy="12" r="7.5" fill="#eab308" fill-opacity="0.22" stroke="#facc15" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="#fde047"/><path d="M12 8.5l-1.8 2.2h3.6L12 8.5zM8.8 14l2.4-1-1.6-2.2-0.8 3.2zM15.2 14l-0.8-3.2-1.6 2.2 2.4 1z" fill="#fde047"/>`,
       stomach_med: `<rect x="6.5" y="6" width="11" height="12" rx="2" fill="#16a34a" fill-opacity="0.32" stroke="#4ade80" stroke-width="1.6"/><path d="M12 9v6M9 12h6" stroke="#bbf7d0" stroke-width="1.8" stroke-linecap="round"/>`,
       alcohol_disinfect: `<rect x="8" y="8" width="8" height="12" rx="1.8" fill="#06b6d4" fill-opacity="0.3" stroke="#22d3ee" stroke-width="1.6"/><path d="M10.5 8V5.5h3V8M9.5 5.5h5.5" stroke="#a5f3fc" stroke-width="1.6" stroke-linecap="round"/><path d="M12 11.5v4M10 13.5h4" stroke="#ffffff" stroke-width="1.5"/>`,
-      hazmat_suit: `<path d="M7 10c0-3 2.2-5.5 5-5.5s5 2.5 5 5.5v4.5c0 2.5-2.2 4.5-5 4.5s-5-2-5-4.5V10z" fill="#eab308" fill-opacity="0.3" stroke="#facc15" stroke-width="1.6"/><rect x="8.8" y="8.5" width="6.4" height="3.2" rx="1.2" fill="#38bdf8" fill-opacity="0.55" stroke="#bae6fd" stroke-width="1.1"/><circle cx="9.8" cy="15" r="1.4" fill="#475569" stroke="#cbd5e1" stroke-width="1.1"/><circle cx="14.2" cy="15" r="1.4" fill="#475569" stroke="#cbd5e1" stroke-width="1.1"/>`,
+      hazmat_suit: `<path d="M7 8h10l3 7-1.8.8-1.7-3.6V21.5h-3.7v-6h-1.6v6H7.2V12.2l-1.7 3.6L3.7 15z" fill="#e7e5e4" fill-opacity="0.85" stroke="#fafaf9" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8.6V5.6a4 3.9 0 0 1 8 0v3z" fill="#e7e5e4" fill-opacity="0.9" stroke="#fafaf9" stroke-width="1.3" stroke-linejoin="round"/><rect x="9.2" y="4.6" width="5.6" height="2.7" rx="1.2" fill="#38bdf8" fill-opacity="0.6" stroke="#bae6fd" stroke-width="0.9"/><circle cx="4.6" cy="15.4" r="1.1" fill="#44403c" stroke="#a8a29e" stroke-width="0.7"/><circle cx="19.4" cy="15.4" r="1.1" fill="#44403c" stroke="#a8a29e" stroke-width="0.7"/><rect x="7" y="20.2" width="4.3" height="1.9" rx="0.6" fill="#44403c" stroke="#a8a29e" stroke-width="0.7"/><rect x="12.7" y="20.2" width="4.3" height="1.9" rx="0.6" fill="#44403c" stroke="#a8a29e" stroke-width="0.7"/><circle cx="12" cy="11.3" r="2" fill="#facc15"/><path d="M11.7 10.78L11.2 9.91A1.6 1.6 0 0 1 12.8 9.91L12.3 10.78A0.6 0.6 0 0 0 11.7 10.78ZM12.6 11.3L13.6 11.3A1.6 1.6 0 0 1 12.8 12.69L12.3 11.82A0.6 0.6 0 0 0 12.6 11.3ZM11.7 11.82L11.2 12.69A1.6 1.6 0 0 1 10.4 11.3L11.4 11.3A0.6 0.6 0 0 0 11.7 11.82Z" fill="#1c1917"/><circle cx="12" cy="11.3" r="0.4" fill="#1c1917"/>`,
       winter_coat: `<path d="M8 5l4-1.5L16 5l3 4-2.5 2-1.5-2v10H9V9l-1.5 2L5 9l3-4z" fill="#1d4ed8" fill-opacity="0.4" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 4.5V19" stroke="#bfdbfe" stroke-width="1.3"/>`,
 
       // --- 学習書 ---
@@ -1837,8 +1835,8 @@
       { id: 'mixed_nuts', name: 'ミックスナッツ大袋', icon: '🥜', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 22, hp: 3 }, desc: '良質な脂質とミネラル。満腹+22 / 体力+3' },
       { id: 'pack_rice', name: 'レトルトパックご飯', icon: '🍚', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 22 }, desc: 'そのままでも食べられる白米パック。満腹+22' },
       { id: 'beef_jerky', name: 'ビーフジャーキー', icon: '🥩', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['dog_food'], effect: { food: 20, water: -3 }, desc: '野良犬の餌付けに最適！満腹+20' },
-      { id: 'dog_food_can', name: 'ドッグフード缶', icon: '🐕', cat: '食べ物', tier: 1, cost: 4, usable: true, tags: ['dog_food'], effect: { food: 12, sanity: -6 }, desc: '犬の餌付け確定アイテム。緊急時は人間も食べられる' },
-      { id: 'cat_food_can', name: 'キャットフード缶', icon: '🐈', cat: '食べ物', tier: 1, cost: 4, usable: true, tags: ['cat_food'], effect: { food: 12, sanity: -6 }, desc: '猫の餌付け確定アイテム。緊急時は人間の食料にもなる' },
+      { id: 'dog_food_can', name: 'ドッグフード缶', icon: '🐕', cat: '食べ物', tier: 1, cost: 4, usable: true, tags: ['dog_food'], effect: { food: 12, sanity: -6 }, desc: '犬の餌付けアイテム。緊急時は人間も食べられる' },
+      { id: 'cat_food_can', name: 'キャットフード缶', icon: '🐈', cat: '食べ物', tier: 1, cost: 4, usable: true, tags: ['cat_food'], effect: { food: 12, sanity: -6 }, desc: '猫の餌付けアイテム。緊急時は人間の食料にもなる' },
       { id: 'honey', name: '蜂蜜ボトル', icon: '🍯', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 14, hp: 4, sanity: 6 }, desc: '腐らない天然の甘味。やけど・咳のイベントでも役立つ。満腹+14 / 体力+4 / 正気+6' },
 
       // --- 要調理食材 (Raw Ingredients) ---
@@ -1866,7 +1864,7 @@
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
       { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
-      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 10, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などでの被曝を防ぐ。体に装備して探索すると放射線症を防ぐ' },
+      { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 10, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などでの被曝を防ぐ。体に装備して探索すると放射線症を防ぐ' },
       { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '防具・バッグ', tier: 2, cost: 6, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '核の冬の寒波イベントでの体力・満腹減少を無効化' },
       { id: 'painkiller', name: '鎮痛剤', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, effect: { hp: 12, sanity: 5 }, desc: '歯痛・捻挫・発熱の痛みを抑える。体力+12 / 正気+5' },
       { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する' },
@@ -1946,13 +1944,13 @@
       { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
       { id: 'maneki_neko', unique: true, name: '幸運の招き猫', icon: '🐱', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '持っているとギャンブルで勝ちやすくなる' },
       { id: 'trick_coin', unique: true, name: 'イカサマコイン', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '両面とも表のコイン。コインフリップで使うと、一度だけ必ず表が出る' },
-      { id: 'lucky_clover', name: '幸運のクローバー', icon: '🍀', cat: '生活', tier: 1, cost: 5, usable: false, desc: '持っているとギャンブルで少しだけ勝ちやすくなる' },
+      { id: 'lucky_clover', name: '幸運のクローバー', icon: '🍀', cat: '生活', tier: 1, cost: 5, draftMax: 1, usable: false, desc: '持っているとギャンブルで少しだけ勝ちやすくなる' },
       { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
       { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
       { id: 'gambler_silver_coin', unique: true, name: '賭博師の銀貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた2枚目のコイン。持っていると賭博師が訪れやすくなる（銅貨と合わせると効果が重なる）' },
       // ガスマスクの行商人だけが売る品物（shopPrice＝値段pt）。拾うことも持ち込むこともできない
       { id: 'big_backpack', unique: true, name: '大容量バックパック', icon: '🎒', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'back', lootBonus: 3, shopPrice: 50, desc: '行商人から買った頑丈な大型ザック。背中に装備すると、外部探索で持ち帰る物資が3個増える' },
-      { id: 'bulletproof_vest', unique: true, name: '防弾ベスト', icon: '🦺', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'body', deathRateMult: 0.8, shopPrice: 50, desc: '体に装備すると、襲撃・戦闘・探索で命を落とす危険が2割減る' },
+      { id: 'bulletproof_vest', unique: true, name: '防弾ベスト', icon: '🦺', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'body', deathRateMult: 0.7, shopPrice: 50, desc: '体に装備すると、襲撃・戦闘・探索で命を落とす確率を大きく減らせる' },
       { id: 'solar_lantern', unique: true, name: 'ソーラーランタン', icon: '🏮', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 20, desc: 'やさしい灯りのランタン。持っていると毎朝 正気+1' },
       { id: 'trader_map', unique: true, name: '行商人の地図', icon: '🗺️', cat: '工具', tier: 3, cost: 999, usable: true, noTrade: true, unlocksLocation: true, shopPrice: 30, desc: '行商人が書き込んだ手描きの地図。使うと、まだ行けない探索先を1つ解放する' },
       { id: 'panacea', name: '万病治療薬', icon: '💊', cat: '医療・防護', tier: 3, cost: 999, usable: true, cureAll: true, effect: { hp: 35, sanity: 5 }, shopPrice: 20, desc: '行商人が仕入れた特効薬。体力+35回復＆すべての状態異常を完全治療！' },
@@ -3300,7 +3298,7 @@
         title: '高濃度放射線嵐が地域一帯を通過中！',
         desc: 'ガイガー警報が鳴り響いている。換気弁を閉じてやり過ごす必要がある。',
         choices: [
-          { label: '😷 防護服・防毒マスクで完全防御', reqAny: ['hazmat_suit'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
+          { label: '😷 防護服で完全防御', reqAny: ['hazmat_suit'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
           { label: '☢️ ヨウ素剤を服用して防御', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: 'ヨウ素剤を服用し、嵐を無傷で乗り切った。', deltas: { sanity: 3 } }) },
           { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、被曝を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
           { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { const days = inflictDebuff('radiation'); return { text: `隙間から入り込んだ微量の放射線で「放射線症（${days}日間）」になってしまった…。ヨウ素剤で治療しよう。`, deltas: { hp: -5, sanity: -6 } }; } }
@@ -4804,13 +4802,14 @@
       return ARMAMENT_LEVELS[getArmamentLevel()].deathRate;
     }
 
-    // 装備したアイテムによる死亡率の倍率（頭：軍用ヘルメット＝1割減、体：防弾ベスト＝2割減。重ねて効く）
+    // プレイヤーの死亡率の倍率（頭：軍用ヘルメット＝1割減、体：防弾ベスト＝3割減、戦闘術＝1割減。重ねて効く）
     function getEquippedDeathRateMult() {
       let mult = 1;
       ['head', 'body'].forEach(slot => {
         const eq = getEquippedItem(slot);
         if (eq && eq.deathRateMult) mult *= eq.deathRateMult;
       });
+      if (hasSkill('combat_tactics')) mult *= 0.9;
       return mult;
     }
 
@@ -4971,8 +4970,13 @@
     }
 
     // 結果文の中の「【アイコン 場所名】」を、新たに解放されたロケーションのバナーに置き換える
+    // 結果文の中で改行したい位置に入れる記号（結果画面では <br> になる）
+    const OUTCOME_LINE_BREAK = ' ';
+    // 結果文の中で赤文字にしたい部分を囲む記号
+    const OUTCOME_RED_OPEN = '', OUTCOME_RED_CLOSE = '';
     function renderOutcomeBodyHtml(text) {
-      let html = escapeHtml(text);
+      let html = escapeHtml(text).split(OUTCOME_LINE_BREAK).join('<br>')
+        .split(OUTCOME_RED_OPEN).join('<span class="text-red-400 font-bold">').split(OUTCOME_RED_CLOSE).join('</span>');
       currentUnlockedLocations.forEach(loc => {
         const token = escapeHtml(`【${loc.icon} ${loc.name}】`);
         const banner = `<span class="inline-flex items-center gap-1 mx-0.5 px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-100 text-xs font-bold align-middle" style="box-shadow: 0 0 8px rgba(56,189,248,0.45);">${escapeHtml(loc.icon)}<span>${escapeHtml(loc.name)}</span></span>`;
@@ -5223,6 +5227,7 @@
       grid.innerHTML = available.map(it => {
         const count = state.selectedDraftIds.filter(id => id === it.id).length;
         const canAfford = remBudget >= it.cost;
+        const atMax = it.draftMax != null && count >= it.draftMax;
         const tierSt = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
 
         return `
@@ -5257,10 +5262,10 @@
                       ? 'bg-stone-800 border-stone-600 text-amber-300 hover:bg-red-950/60 cursor-pointer'
                       : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'
                   }">−</button>
-                <button type="button" onclick="event.stopPropagation(); addDraftItem('${it.id}')" ${canAfford ? '' : 'disabled'}
+                <button type="button" onclick="event.stopPropagation(); addDraftItem('${it.id}')" ${canAfford && !atMax ? '' : 'disabled'}
                   aria-label="${it.name}を1つ増やす"
                   class="w-8 h-8 rounded-lg border text-base font-black leading-none flex items-center justify-center transition ${
-                    canAfford
+                    canAfford && !atMax
                       ? 'bg-amber-500 border-amber-300 text-black hover:bg-amber-400 cursor-pointer'
                       : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'
                   }">＋</button>
@@ -5274,6 +5279,10 @@
     function addDraftItem(id) {
       const it = ITEMS_DB.find(i => i.id === id);
       if (!it) return;
+      if (it.draftMax != null && state.selectedDraftIds.filter(x => x === id).length >= it.draftMax) {
+        showToast(`⚠️ ${it.name}は${it.draftMax}個までしか持ち込めません`);
+        return;
+      }
       if (getUsedBudget() + it.cost > 100) {
         showToast(`⚠️ 残り予算が足りません（必要: ${it.cost}pt）`);
         return;
@@ -5310,7 +5319,8 @@
       while (getUsedBudget() < 95 && guard < 40) {
         guard++;
         const pick = pool[Math.floor(Math.random() * pool.length)];
-        if (getUsedBudget() + pick.cost <= 100) state.selectedDraftIds.push(pick.id);
+        const atMax = pick.draftMax != null && state.selectedDraftIds.filter(x => x === pick.id).length >= pick.draftMax;
+        if (!atMax && getUsedBudget() + pick.cost <= 100) state.selectedDraftIds.push(pick.id);
       }
       updateDraftUI();
       renderDraftGrid();
@@ -6187,7 +6197,7 @@
         `;
       } else if (state.expStep === 3) {
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
-        const canRaid = (state.expAgentId === 'player' && getEquippedWeaponTier() >= 2) || state.expAgentId === 'guard' || state.expAgentId === 'dog' || hasSkill('combat_tactics');
+        const canRaid = (state.expAgentId === 'player' && getEquippedWeaponTier() >= 2) || state.expAgentId === 'guard' || state.expAgentId === 'dog';
         stepInd.textContent = `生存者コロニー到着：【${agentName}】の方針を選択`;
 
         optCont.innerHTML = `
@@ -6204,7 +6214,7 @@
             </button>
           ` : `
             <div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">
-              🔒 武器を装備していない（または武装した仲間・戦闘スキルがない）ため「強襲」は選択できません。
+              🔒 武器ティア2以上を装備していないため「強襲」は選択できません。
             </div>
           `}
         `;
@@ -6431,7 +6441,6 @@
       if (comp) risk -= comp.survivalMod;
       if (handItem && (handItem.tags || []).includes('tool')) risk -= 0.04;
       if (hasSkill('scavenging')) risk -= 0.07;
-      if (hasSkill('combat_tactics') && (loc.id === 'loc_military' || mode === 'raid')) risk -= 0.09;
 
       const rawRisk = risk;
       if (mode === 'raid') {
@@ -6511,7 +6520,8 @@
       }
 
       // ケガのしやすさはどの場所・行動でも一律20%（武器のティアなどでは変わらない。戦闘術を習得していれば15%）
-      const injuryRisk = hasSkill('combat_tactics') ? 0.15 : 0.20;
+      // コロニーで友好取引だけして帰る場合はケガをしない
+      const injuryRisk = mode === 'trade' ? 0 : (hasSkill('combat_tactics') ? 0.15 : 0.20);
       let injuryNote = '';
       if (roll < injuryRisk) {
         if (isPlayer) {
@@ -6591,7 +6601,8 @@
             : `${agentName}は「${loc.name}」の探索を成功させ、物資を持ち帰った！`;
 
       // 装備が壊れるのはプレイヤー自身が持って出た場合のみ（仲間は装備しない）
-      if (isPlayer) rollEquipmentBreak();
+      // コロニーで友好取引だけして帰る場合は装備が壊れない
+      if (isPlayer && mode !== 'trade') rollEquipmentBreak();
       // 敵兵を襲って生き残れば軍用ライフルを必ず奪取（奪った直後に壊れないよう破損判定の後に付与）
       if (mode === 'assault') {
         grantItem('assault_rifle');
@@ -7617,11 +7628,8 @@
     }
 
     // 手作りのお守り：持っていれば一度だけ死の淵から復活（体力50、満腹・水分・正気は29以下なら30に）
-    function tryCharmRevive(extraText) {
+    function tryCharmRevive() {
       if (!hasItem('handmade_charm')) return false;
-      const extraEl = document.getElementById('charm-revive-extra');
-      extraEl.textContent = extraText || '';
-      extraEl.classList.toggle('hidden', !extraText);
       consumeById('handmade_charm', 1);
       state.stats.hp = 50;
       ['food', 'water', 'sanity'].forEach(k => { if (state.stats[k] <= 29) state.stats[k] = 30; });
@@ -8060,7 +8068,7 @@
             cook_fire: 'カセットコンロ＋ガスボンベ',
             warm_fire: 'オイルライター または カセットコンロ＋ガスボンベ',
             purifier: '浄水器または浄水タブレット',
-            rad_resist: '防護服・防毒マスク',
+            rad_resist: '防護服',
             cold_resist: '極寒用防寒着',
             comms: '携帯ラジオまたはトランシーバー',
             light: 'LED懐中電灯またはヘッドライト',
@@ -8162,10 +8170,10 @@
       const deathProb = computeInternalDeathProbability(ch);
       if (deathProb > 0 && Math.random() < deathProb) {
         // 行商人の襲撃で返り討ちにあってお守りで復活した場合は、行商人がもう居ないことを書き添え、正気-10
-        if (tryCharmRevive(ch.traderRaid ? 'そこには行商人の姿はもうなかった。' : '')) {
+        if (tryCharmRevive()) {
           // 行商人は立ち去った：在庫を0にして、このランではもう来ないようにする
           if (ch.traderRaid) { const stock = ensureShopStock(); SHOP_PRODUCTS.forEach(id => { stock[id] = 0; }); }
-          finalizeEventOutcome({ text: '致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめた。', deltas: ch.traderRaid ? { sanity: -10 } : {} });
+          finalizeEventOutcome({ text: '致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめた。' + (ch.traderRaid ? OUTCOME_LINE_BREAK + 'そこには行商人の姿はもうなかった。' + OUTCOME_RED_OPEN + 'もう二度と来ることはないだろう……' + OUTCOME_RED_CLOSE : ''), deltas: ch.traderRaid ? { sanity: -10 } : {} });
           return;
         }
         triggerDeath(ch.deathMsg || '危険な選択の代償として、致命傷を負い力尽きた。');
