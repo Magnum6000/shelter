@@ -201,6 +201,39 @@
         linear-gradient(to top, #070d1c 0%, #0f2240 22%, #1e4a7a 45%, #4f86b8 62%, #f3d27a 82%, #fff3c4 92%, #ffffff 100%) !important;
       background-attachment: fixed !important;
     }
+    /* 伝説の賭博師エンディングへ向かう選択肢: 金色で光らせる */
+    .gold-choice {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 45%, #f59e0b 100%) !important;
+      border-color: #fcd34d !important;
+      color: #fffbeb !important;
+      animation: goldChoicePulse 2s ease-in-out infinite;
+    }
+    .gold-choice:hover { filter: brightness(1.12); }
+    @keyframes goldChoicePulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.95), 0 0 42px rgba(251, 191, 36, 0.4); }
+    }
+    /* 伝説の賭博師リザルト：カードの中も、金貨を受け取る選択肢と同じ金のグラデーションにする */
+    #result-card-box.gold-card {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 45%, #f59e0b 100%);
+    }
+    /* 金の背景では灰色の文字が読みにくいので明るくする */
+    #result-card-box.gold-card .text-stone-300,
+    #result-card-box.gold-card .text-stone-400,
+    #result-card-box.gold-card .text-stone-500 { color: #fef3c7 !important; }
+    /* 伝説の賭博師リザルト：カード外側のページ背景（金の光と金貨の山） */
+    body.gambler-page {
+      background-color: #1c1206 !important;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23fde68a'/><stop offset='0.5' stop-color='%23f59e0b'/><stop offset='1' stop-color='%23b45309'/></linearGradient></defs><g opacity='0.5'><ellipse cx='606' cy='86' rx='22.4' ry='8.1' fill='%2378350f'/><ellipse cx='606' cy='83' rx='22.4' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='606' cy='83' rx='13.4' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.51'><ellipse cx='610' cy='89' rx='22.3' ry='8' fill='%2378350f'/><ellipse cx='610' cy='86' rx='22.3' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='610' cy='86' rx='13.4' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.55'><ellipse cx='673' cy='117' rx='18.8' ry='6.8' fill='%2378350f'/><ellipse cx='673' cy='114' rx='18.8' ry='6.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='673' cy='114' rx='11.3' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.55'><ellipse cx='580' cy='119' rx='20.5' ry='7.4' fill='%2378350f'/><ellipse cx='580' cy='116' rx='20.5' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='580' cy='116' rx='12.3' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.57'><ellipse cx='703' cy='129' rx='19.8' ry='7.1' fill='%2378350f'/><ellipse cx='703' cy='126' rx='19.8' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='703' cy='126' rx='11.9' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.58'><ellipse cx='708' cy='138' rx='18.6' ry='6.7' fill='%2378350f'/><ellipse cx='708' cy='135' rx='18.6' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='708' cy='135' rx='11.2' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.59'><ellipse cx='603' cy='142' rx='23.6' ry='8.5' fill='%2378350f'/><ellipse cx='603' cy='139' rx='23.6' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='603' cy='139' rx='14.2' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.59'><ellipse cx='763' cy='143' rx='21.2' ry='7.6' fill='%2378350f'/><ellipse cx='763' cy='140' rx='21.2' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='763' cy='140' rx='12.7' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.59'><ellipse cx='610' cy='144' rx='20' ry='7.2' fill='%2378350f'/><ellipse cx='610' cy='141' rx='20' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='610' cy='141' rx='12' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.59'><ellipse cx='507' cy='146' rx='19.2' ry='6.9' fill='%2378350f'/><ellipse cx='507' cy='143' rx='19.2' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='507' cy='143' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.6'><ellipse cx='721' cy='150' rx='22.7' ry='8.2' fill='%2378350f'/><ellipse cx='721' cy='147' rx='22.7' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='721' cy='147' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.6'><ellipse cx='613' cy='152' rx='22.6' ry='8.1' fill='%2378350f'/><ellipse cx='613' cy='149' rx='22.6' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='613' cy='149' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.6'><ellipse cx='638' cy='153' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='638' cy='150' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='638' cy='150' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.61'><ellipse cx='649' cy='161' rx='19.4' ry='7' fill='%2378350f'/><ellipse cx='649' cy='158' rx='19.4' ry='7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='649' cy='158' rx='11.6' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.64'><ellipse cx='635' cy='175' rx='20' ry='7.2' fill='%2378350f'/><ellipse cx='635' cy='172' rx='20' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='635' cy='172' rx='12' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.64'><ellipse cx='502' cy='175' rx='19.1' ry='6.9' fill='%2378350f'/><ellipse cx='502' cy='172' rx='19.1' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='502' cy='172' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.64'><ellipse cx='464' cy='178' rx='17.7' ry='6.4' fill='%2378350f'/><ellipse cx='464' cy='175' rx='17.7' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='464' cy='175' rx='10.6' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.64'><ellipse cx='819' cy='181' rx='18.4' ry='6.6' fill='%2378350f'/><ellipse cx='819' cy='178' rx='18.4' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='819' cy='178' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.64'><ellipse cx='584' cy='181' rx='19.6' ry='7.1' fill='%2378350f'/><ellipse cx='584' cy='178' rx='19.6' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='584' cy='178' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.65'><ellipse cx='734' cy='186' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='734' cy='183' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='734' cy='183' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.66'><ellipse cx='864' cy='193' rx='22.7' ry='8.2' fill='%2378350f'/><ellipse cx='864' cy='190' rx='22.7' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='864' cy='190' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.66'><ellipse cx='600' cy='194' rx='19.1' ry='6.9' fill='%2378350f'/><ellipse cx='600' cy='191' rx='19.1' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='600' cy='191' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.67'><ellipse cx='741' cy='197' rx='19.3' ry='6.9' fill='%2378350f'/><ellipse cx='741' cy='194' rx='19.3' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='741' cy='194' rx='11.6' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.67'><ellipse cx='484' cy='199' rx='22.3' ry='8' fill='%2378350f'/><ellipse cx='484' cy='196' rx='22.3' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='484' cy='196' rx='13.4' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.67'><ellipse cx='376' cy='201' rx='22.9' ry='8.2' fill='%2378350f'/><ellipse cx='376' cy='198' rx='22.9' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='376' cy='198' rx='13.7' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.67'><ellipse cx='788' cy='201' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='788' cy='198' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='788' cy='198' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.68'><ellipse cx='1025' cy='205' rx='23.4' ry='8.4' fill='%2378350f'/><ellipse cx='1025' cy='202' rx='23.4' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1025' cy='202' rx='14' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.68'><ellipse cx='830' cy='205' rx='17.5' ry='6.3' fill='%2378350f'/><ellipse cx='830' cy='202' rx='17.5' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='830' cy='202' rx='10.5' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.68'><ellipse cx='516' cy='208' rx='23.2' ry='8.4' fill='%2378350f'/><ellipse cx='516' cy='205' rx='23.2' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='516' cy='205' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.68'><ellipse cx='945' cy='208' rx='19.7' ry='7.1' fill='%2378350f'/><ellipse cx='945' cy='205' rx='19.7' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='945' cy='205' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.69'><ellipse cx='330' cy='209' rx='21' ry='7.6' fill='%2378350f'/><ellipse cx='330' cy='206' rx='21' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='330' cy='206' rx='12.6' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.69'><ellipse cx='367' cy='210' rx='17' ry='6.1' fill='%2378350f'/><ellipse cx='367' cy='207' rx='17' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='367' cy='207' rx='10.2' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.7'><ellipse cx='437' cy='217' rx='21.7' ry='7.8' fill='%2378350f'/><ellipse cx='437' cy='214' rx='21.7' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='437' cy='214' rx='13' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.7'><ellipse cx='866' cy='217' rx='20.2' ry='7.3' fill='%2378350f'/><ellipse cx='866' cy='214' rx='20.2' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='866' cy='214' rx='12.1' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.7'><ellipse cx='839' cy='219' rx='19' ry='6.8' fill='%2378350f'/><ellipse cx='839' cy='216' rx='19' ry='6.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='839' cy='216' rx='11.4' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.7'><ellipse cx='968' cy='222' rx='17.8' ry='6.4' fill='%2378350f'/><ellipse cx='968' cy='219' rx='17.8' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='968' cy='219' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='601' cy='224' rx='16.4' ry='5.9' fill='%2378350f'/><ellipse cx='601' cy='221' rx='16.4' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='601' cy='221' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='322' cy='225' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='322' cy='222' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='322' cy='222' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='1063' cy='225' rx='17.7' ry='6.4' fill='%2378350f'/><ellipse cx='1063' cy='222' rx='17.7' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1063' cy='222' rx='10.6' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='440' cy='226' rx='18.7' ry='6.7' fill='%2378350f'/><ellipse cx='440' cy='223' rx='18.7' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='440' cy='223' rx='11.2' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='254' cy='226' rx='22.2' ry='8' fill='%2378350f'/><ellipse cx='254' cy='223' rx='22.2' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='254' cy='223' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='697' cy='226' rx='21.9' ry='7.9' fill='%2378350f'/><ellipse cx='697' cy='223' rx='21.9' ry='7.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='697' cy='223' rx='13.1' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='1087' cy='228' rx='19.2' ry='6.9' fill='%2378350f'/><ellipse cx='1087' cy='225' rx='19.2' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1087' cy='225' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.71'><ellipse cx='979' cy='229' rx='20.4' ry='7.3' fill='%2378350f'/><ellipse cx='979' cy='226' rx='20.4' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='979' cy='226' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.72'><ellipse cx='494' cy='233' rx='23.6' ry='8.5' fill='%2378350f'/><ellipse cx='494' cy='230' rx='23.6' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='494' cy='230' rx='14.2' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.72'><ellipse cx='721' cy='234' rx='19.5' ry='7' fill='%2378350f'/><ellipse cx='721' cy='231' rx='19.5' ry='7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='721' cy='231' rx='11.7' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.72'><ellipse cx='196' cy='234' rx='16.7' ry='6' fill='%2378350f'/><ellipse cx='196' cy='231' rx='16.7' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='196' cy='231' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.72'><ellipse cx='885' cy='235' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='885' cy='232' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='885' cy='232' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.72'><ellipse cx='373' cy='235' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='373' cy='232' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='373' cy='232' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.72'><ellipse cx='269' cy='235' rx='17.5' ry='6.3' fill='%2378350f'/><ellipse cx='269' cy='232' rx='17.5' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='269' cy='232' rx='10.5' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.73'><ellipse cx='301' cy='240' rx='18.2' ry='6.6' fill='%2378350f'/><ellipse cx='301' cy='237' rx='18.2' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='301' cy='237' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.73'><ellipse cx='784' cy='242' rx='16.5' ry='5.9' fill='%2378350f'/><ellipse cx='784' cy='239' rx='16.5' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='784' cy='239' rx='9.9' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.74'><ellipse cx='1038' cy='244' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='1038' cy='241' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1038' cy='241' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.74'><ellipse cx='520' cy='244' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='520' cy='241' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='520' cy='241' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.74'><ellipse cx='211' cy='244' rx='21.2' ry='7.6' fill='%2378350f'/><ellipse cx='211' cy='241' rx='21.2' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='211' cy='241' rx='12.7' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.74'><ellipse cx='254' cy='246' rx='23' ry='8.3' fill='%2378350f'/><ellipse cx='254' cy='243' rx='23' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='254' cy='243' rx='13.8' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.75'><ellipse cx='1016' cy='253' rx='19.9' ry='7.2' fill='%2378350f'/><ellipse cx='1016' cy='250' rx='19.9' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1016' cy='250' rx='11.9' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.75'><ellipse cx='120' cy='253' rx='23.3' ry='8.4' fill='%2378350f'/><ellipse cx='120' cy='250' rx='23.3' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='120' cy='250' rx='14' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.75'><ellipse cx='129' cy='253' rx='17.6' ry='6.3' fill='%2378350f'/><ellipse cx='129' cy='250' rx='17.6' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='129' cy='250' rx='10.6' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.75'><ellipse cx='482' cy='255' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='482' cy='252' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='482' cy='252' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.75'><ellipse cx='414' cy='256' rx='21.4' ry='7.7' fill='%2378350f'/><ellipse cx='414' cy='253' rx='21.4' ry='7.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='414' cy='253' rx='12.8' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='947' cy='257' rx='22.4' ry='8.1' fill='%2378350f'/><ellipse cx='947' cy='254' rx='22.4' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='947' cy='254' rx='13.4' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='114' cy='257' rx='22.5' ry='8.1' fill='%2378350f'/><ellipse cx='114' cy='254' rx='22.5' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='114' cy='254' rx='13.5' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='536' cy='258' rx='16.5' ry='5.9' fill='%2378350f'/><ellipse cx='536' cy='255' rx='16.5' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='536' cy='255' rx='9.9' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='503' cy='259' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='503' cy='256' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='503' cy='256' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='1044' cy='260' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='1044' cy='257' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1044' cy='257' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='81' cy='260' rx='17.4' ry='6.3' fill='%2378350f'/><ellipse cx='81' cy='257' rx='17.4' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='81' cy='257' rx='10.4' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='864' cy='260' rx='22.3' ry='8' fill='%2378350f'/><ellipse cx='864' cy='257' rx='22.3' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='864' cy='257' rx='13.4' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.76'><ellipse cx='1168' cy='263' rx='24' ry='8.6' fill='%2378350f'/><ellipse cx='1168' cy='260' rx='24' ry='8.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1168' cy='260' rx='14.4' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='564' cy='264' rx='18.5' ry='6.7' fill='%2378350f'/><ellipse cx='564' cy='261' rx='18.5' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='564' cy='261' rx='11.1' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='904' cy='264' rx='19.4' ry='7' fill='%2378350f'/><ellipse cx='904' cy='261' rx='19.4' ry='7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='904' cy='261' rx='11.6' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='71' cy='264' rx='20.4' ry='7.3' fill='%2378350f'/><ellipse cx='71' cy='261' rx='20.4' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='71' cy='261' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='915' cy='265' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='915' cy='262' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='915' cy='262' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='200' cy='266' rx='18.7' ry='6.7' fill='%2378350f'/><ellipse cx='200' cy='263' rx='18.7' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='200' cy='263' rx='11.2' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='557' cy='266' rx='16.6' ry='6' fill='%2378350f'/><ellipse cx='557' cy='263' rx='16.6' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='557' cy='263' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='1108' cy='267' rx='23.2' ry='8.4' fill='%2378350f'/><ellipse cx='1108' cy='264' rx='23.2' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1108' cy='264' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='577' cy='267' rx='17' ry='6.1' fill='%2378350f'/><ellipse cx='577' cy='264' rx='17' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='577' cy='264' rx='10.2' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='691' cy='268' rx='18.2' ry='6.6' fill='%2378350f'/><ellipse cx='691' cy='265' rx='18.2' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='691' cy='265' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='252' cy='268' rx='23.6' ry='8.5' fill='%2378350f'/><ellipse cx='252' cy='265' rx='23.6' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='252' cy='265' rx='14.2' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='199' cy='268' rx='18.1' ry='6.5' fill='%2378350f'/><ellipse cx='199' cy='265' rx='18.1' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='199' cy='265' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='1150' cy='269' rx='22.4' ry='8.1' fill='%2378350f'/><ellipse cx='1150' cy='266' rx='22.4' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1150' cy='266' rx='13.4' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.77'><ellipse cx='407' cy='269' rx='19.2' ry='6.9' fill='%2378350f'/><ellipse cx='407' cy='266' rx='19.2' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='407' cy='266' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.78'><ellipse cx='102' cy='271' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='102' cy='268' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='102' cy='268' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.78'><ellipse cx='112' cy='271' rx='22.6' ry='8.1' fill='%2378350f'/><ellipse cx='112' cy='268' rx='22.6' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='112' cy='268' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.78'><ellipse cx='567' cy='272' rx='19.8' ry='7.1' fill='%2378350f'/><ellipse cx='567' cy='269' rx='19.8' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='567' cy='269' rx='11.9' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.78'><ellipse cx='425' cy='276' rx='16' ry='5.8' fill='%2378350f'/><ellipse cx='425' cy='273' rx='16' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='425' cy='273' rx='9.6' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.78'><ellipse cx='145' cy='276' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='145' cy='273' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='145' cy='273' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='873' cy='278' rx='17.9' ry='6.4' fill='%2378350f'/><ellipse cx='873' cy='275' rx='17.9' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='873' cy='275' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='704' cy='278' rx='20.6' ry='7.4' fill='%2378350f'/><ellipse cx='704' cy='275' rx='20.6' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='704' cy='275' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='195' cy='279' rx='19.6' ry='7.1' fill='%2378350f'/><ellipse cx='195' cy='276' rx='19.6' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='195' cy='276' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='166' cy='280' rx='18.7' ry='6.7' fill='%2378350f'/><ellipse cx='166' cy='277' rx='18.7' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='166' cy='277' rx='11.2' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='340' cy='280' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='340' cy='277' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='340' cy='277' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='1002' cy='283' rx='23.3' ry='8.4' fill='%2378350f'/><ellipse cx='1002' cy='280' rx='23.3' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1002' cy='280' rx='14' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.79'><ellipse cx='625' cy='283' rx='21.8' ry='7.8' fill='%2378350f'/><ellipse cx='625' cy='280' rx='21.8' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='625' cy='280' rx='13.1' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.8'><ellipse cx='281' cy='285' rx='22.6' ry='8.1' fill='%2378350f'/><ellipse cx='281' cy='282' rx='22.6' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='281' cy='282' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.8'><ellipse cx='526' cy='285' rx='23.5' ry='8.5' fill='%2378350f'/><ellipse cx='526' cy='282' rx='23.5' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='526' cy='282' rx='14.1' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.8'><ellipse cx='1062' cy='286' rx='21.4' ry='7.7' fill='%2378350f'/><ellipse cx='1062' cy='283' rx='21.4' ry='7.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1062' cy='283' rx='12.8' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.8'><ellipse cx='1021' cy='287' rx='17.9' ry='6.4' fill='%2378350f'/><ellipse cx='1021' cy='284' rx='17.9' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1021' cy='284' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.8'><ellipse cx='735' cy='287' rx='22.9' ry='8.2' fill='%2378350f'/><ellipse cx='735' cy='284' rx='22.9' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='735' cy='284' rx='13.7' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.8'><ellipse cx='540' cy='290' rx='19.8' ry='7.1' fill='%2378350f'/><ellipse cx='540' cy='287' rx='19.8' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='540' cy='287' rx='11.9' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='998' cy='292' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='998' cy='289' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='998' cy='289' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='739' cy='293' rx='20' ry='7.2' fill='%2378350f'/><ellipse cx='739' cy='290' rx='20' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='739' cy='290' rx='12' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='751' cy='294' rx='20.2' ry='7.3' fill='%2378350f'/><ellipse cx='751' cy='291' rx='20.2' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='751' cy='291' rx='12.1' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='237' cy='294' rx='23' ry='8.3' fill='%2378350f'/><ellipse cx='237' cy='291' rx='23' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='237' cy='291' rx='13.8' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='249' cy='294' rx='19.5' ry='7' fill='%2378350f'/><ellipse cx='249' cy='291' rx='19.5' ry='7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='249' cy='291' rx='11.7' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='1059' cy='295' rx='23.5' ry='8.5' fill='%2378350f'/><ellipse cx='1059' cy='292' rx='23.5' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1059' cy='292' rx='14.1' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='255' cy='296' rx='23.2' ry='8.4' fill='%2378350f'/><ellipse cx='255' cy='293' rx='23.2' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='255' cy='293' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='1056' cy='296' rx='20.4' ry='7.3' fill='%2378350f'/><ellipse cx='1056' cy='293' rx='20.4' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1056' cy='293' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='664' cy='297' rx='18.3' ry='6.6' fill='%2378350f'/><ellipse cx='664' cy='294' rx='18.3' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='664' cy='294' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='80' cy='297' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='80' cy='294' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='80' cy='294' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.81'><ellipse cx='739' cy='297' rx='21.1' ry='7.6' fill='%2378350f'/><ellipse cx='739' cy='294' rx='21.1' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='739' cy='294' rx='12.7' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.82'><ellipse cx='1026' cy='300' rx='21.4' ry='7.7' fill='%2378350f'/><ellipse cx='1026' cy='297' rx='21.4' ry='7.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1026' cy='297' rx='12.8' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.82'><ellipse cx='527' cy='301' rx='21.2' ry='7.6' fill='%2378350f'/><ellipse cx='527' cy='298' rx='21.2' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='527' cy='298' rx='12.7' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.82'><ellipse cx='635' cy='302' rx='21.7' ry='7.8' fill='%2378350f'/><ellipse cx='635' cy='299' rx='21.7' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='635' cy='299' rx='13' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.82'><ellipse cx='69' cy='303' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='69' cy='300' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='69' cy='300' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.82'><ellipse cx='480' cy='303' rx='17.8' ry='6.4' fill='%2378350f'/><ellipse cx='480' cy='300' rx='17.8' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='480' cy='300' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.82'><ellipse cx='104' cy='304' rx='16.4' ry='5.9' fill='%2378350f'/><ellipse cx='104' cy='301' rx='16.4' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='104' cy='301' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.83'><ellipse cx='779' cy='305' rx='20.3' ry='7.3' fill='%2378350f'/><ellipse cx='779' cy='302' rx='20.3' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='779' cy='302' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.83'><ellipse cx='1144' cy='309' rx='19.6' ry='7.1' fill='%2378350f'/><ellipse cx='1144' cy='306' rx='19.6' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1144' cy='306' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.83'><ellipse cx='2' cy='309' rx='19.6' ry='7.1' fill='%2378350f'/><ellipse cx='2' cy='306' rx='19.6' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='2' cy='306' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.83'><ellipse cx='39' cy='310' rx='17.4' ry='6.3' fill='%2378350f'/><ellipse cx='39' cy='307' rx='17.4' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='39' cy='307' rx='10.4' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.83'><ellipse cx='212' cy='310' rx='20.6' ry='7.4' fill='%2378350f'/><ellipse cx='212' cy='307' rx='20.6' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='212' cy='307' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.84'><ellipse cx='1040' cy='311' rx='20.6' ry='7.4' fill='%2378350f'/><ellipse cx='1040' cy='308' rx='20.6' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1040' cy='308' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.84'><ellipse cx='466' cy='311' rx='18.1' ry='6.5' fill='%2378350f'/><ellipse cx='466' cy='308' rx='18.1' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='466' cy='308' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.84'><ellipse cx='595' cy='313' rx='19.6' ry='7.1' fill='%2378350f'/><ellipse cx='595' cy='310' rx='19.6' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='595' cy='310' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.84'><ellipse cx='58' cy='313' rx='22.5' ry='8.1' fill='%2378350f'/><ellipse cx='58' cy='310' rx='22.5' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='58' cy='310' rx='13.5' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.84'><ellipse cx='18' cy='316' rx='16.2' ry='5.8' fill='%2378350f'/><ellipse cx='18' cy='313' rx='16.2' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='18' cy='313' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.84'><ellipse cx='5' cy='316' rx='23' ry='8.3' fill='%2378350f'/><ellipse cx='5' cy='313' rx='23' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='5' cy='313' rx='13.8' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.85'><ellipse cx='537' cy='319' rx='22.7' ry='8.2' fill='%2378350f'/><ellipse cx='537' cy='316' rx='22.7' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='537' cy='316' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.85'><ellipse cx='1183' cy='321' rx='21.6' ry='7.8' fill='%2378350f'/><ellipse cx='1183' cy='318' rx='21.6' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1183' cy='318' rx='13' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='255' cy='326' rx='23.5' ry='8.5' fill='%2378350f'/><ellipse cx='255' cy='323' rx='23.5' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='255' cy='323' rx='14.1' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='85' cy='327' rx='20.7' ry='7.5' fill='%2378350f'/><ellipse cx='85' cy='324' rx='20.7' ry='7.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='85' cy='324' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='89' cy='327' rx='16.7' ry='6' fill='%2378350f'/><ellipse cx='89' cy='324' rx='16.7' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='89' cy='324' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='534' cy='327' rx='17.5' ry='6.3' fill='%2378350f'/><ellipse cx='534' cy='324' rx='17.5' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='534' cy='324' rx='10.5' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='444' cy='329' rx='23.2' ry='8.4' fill='%2378350f'/><ellipse cx='444' cy='326' rx='23.2' ry='8.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='444' cy='326' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='1060' cy='329' rx='23.9' ry='8.6' fill='%2378350f'/><ellipse cx='1060' cy='326' rx='23.9' ry='8.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1060' cy='326' rx='14.3' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.86'><ellipse cx='101' cy='330' rx='22.7' ry='8.2' fill='%2378350f'/><ellipse cx='101' cy='327' rx='22.7' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='101' cy='327' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='955' cy='332' rx='22' ry='7.9' fill='%2378350f'/><ellipse cx='955' cy='329' rx='22' ry='7.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='955' cy='329' rx='13.2' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='41' cy='332' rx='18.2' ry='6.6' fill='%2378350f'/><ellipse cx='41' cy='329' rx='18.2' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='41' cy='329' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='329' cy='334' rx='17.1' ry='6.2' fill='%2378350f'/><ellipse cx='329' cy='331' rx='17.1' ry='6.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='329' cy='331' rx='10.3' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='897' cy='335' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='897' cy='332' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='897' cy='332' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='741' cy='336' rx='23.9' ry='8.6' fill='%2378350f'/><ellipse cx='741' cy='333' rx='23.9' ry='8.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='741' cy='333' rx='14.3' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='325' cy='336' rx='18.3' ry='6.6' fill='%2378350f'/><ellipse cx='325' cy='333' rx='18.3' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='325' cy='333' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='1112' cy='336' rx='19.7' ry='7.1' fill='%2378350f'/><ellipse cx='1112' cy='333' rx='19.7' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1112' cy='333' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='331' cy='337' rx='16.7' ry='6' fill='%2378350f'/><ellipse cx='331' cy='334' rx='16.7' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='331' cy='334' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='354' cy='337' rx='22.8' ry='8.2' fill='%2378350f'/><ellipse cx='354' cy='334' rx='22.8' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='354' cy='334' rx='13.7' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='16' cy='337' rx='23.1' ry='8.3' fill='%2378350f'/><ellipse cx='16' cy='334' rx='23.1' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='16' cy='334' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.87'><ellipse cx='582' cy='337' rx='22.2' ry='8' fill='%2378350f'/><ellipse cx='582' cy='334' rx='22.2' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='582' cy='334' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='857' cy='338' rx='20.6' ry='7.4' fill='%2378350f'/><ellipse cx='857' cy='335' rx='20.6' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='857' cy='335' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='1177' cy='338' rx='20.5' ry='7.4' fill='%2378350f'/><ellipse cx='1177' cy='335' rx='20.5' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1177' cy='335' rx='12.3' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='1019' cy='338' rx='18.2' ry='6.6' fill='%2378350f'/><ellipse cx='1019' cy='335' rx='18.2' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1019' cy='335' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='1048' cy='339' rx='19.9' ry='7.2' fill='%2378350f'/><ellipse cx='1048' cy='336' rx='19.9' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1048' cy='336' rx='11.9' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='1096' cy='340' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='1096' cy='337' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1096' cy='337' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='1159' cy='341' rx='23' ry='8.3' fill='%2378350f'/><ellipse cx='1159' cy='338' rx='23' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1159' cy='338' rx='13.8' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='668' cy='341' rx='22.8' ry='8.2' fill='%2378350f'/><ellipse cx='668' cy='338' rx='22.8' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='668' cy='338' rx='13.7' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='181' cy='341' rx='19.9' ry='7.2' fill='%2378350f'/><ellipse cx='181' cy='338' rx='19.9' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='181' cy='338' rx='11.9' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='114' cy='342' rx='18.7' ry='6.7' fill='%2378350f'/><ellipse cx='114' cy='339' rx='18.7' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='114' cy='339' rx='11.2' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='1033' cy='342' rx='16.8' ry='6' fill='%2378350f'/><ellipse cx='1033' cy='339' rx='16.8' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1033' cy='339' rx='10.1' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.88'><ellipse cx='908' cy='343' rx='23.6' ry='8.5' fill='%2378350f'/><ellipse cx='908' cy='340' rx='23.6' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='908' cy='340' rx='14.2' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='607' cy='345' rx='19.1' ry='6.9' fill='%2378350f'/><ellipse cx='607' cy='342' rx='19.1' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='607' cy='342' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='934' cy='345' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='934' cy='342' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='934' cy='342' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='427' cy='345' rx='16.3' ry='5.9' fill='%2378350f'/><ellipse cx='427' cy='342' rx='16.3' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='427' cy='342' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='36' cy='345' rx='21.7' ry='7.8' fill='%2378350f'/><ellipse cx='36' cy='342' rx='21.7' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='36' cy='342' rx='13' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='712' cy='346' rx='17.9' ry='6.4' fill='%2378350f'/><ellipse cx='712' cy='343' rx='17.9' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='712' cy='343' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='162' cy='347' rx='20.2' ry='7.3' fill='%2378350f'/><ellipse cx='162' cy='344' rx='20.2' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='162' cy='344' rx='12.1' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='540' cy='348' rx='21.1' ry='7.6' fill='%2378350f'/><ellipse cx='540' cy='345' rx='21.1' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='540' cy='345' rx='12.7' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='16' cy='349' rx='22.6' ry='8.1' fill='%2378350f'/><ellipse cx='16' cy='346' rx='22.6' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='16' cy='346' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='1090' cy='350' rx='17.4' ry='6.3' fill='%2378350f'/><ellipse cx='1090' cy='347' rx='17.4' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1090' cy='347' rx='10.4' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='36' cy='350' rx='19.2' ry='6.9' fill='%2378350f'/><ellipse cx='36' cy='347' rx='19.2' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='36' cy='347' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.89'><ellipse cx='197' cy='351' rx='22.4' ry='8.1' fill='%2378350f'/><ellipse cx='197' cy='348' rx='22.4' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='197' cy='348' rx='13.4' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.9'><ellipse cx='1022' cy='352' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='1022' cy='349' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1022' cy='349' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.9'><ellipse cx='783' cy='353' rx='16.6' ry='6' fill='%2378350f'/><ellipse cx='783' cy='350' rx='16.6' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='783' cy='350' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.9'><ellipse cx='941' cy='354' rx='19.4' ry='7' fill='%2378350f'/><ellipse cx='941' cy='351' rx='19.4' ry='7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='941' cy='351' rx='11.6' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.9'><ellipse cx='102' cy='354' rx='22' ry='7.9' fill='%2378350f'/><ellipse cx='102' cy='351' rx='22' ry='7.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='102' cy='351' rx='13.2' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.9'><ellipse cx='651' cy='356' rx='16.6' ry='6' fill='%2378350f'/><ellipse cx='651' cy='353' rx='16.6' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='651' cy='353' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.9'><ellipse cx='769' cy='358' rx='18.8' ry='6.8' fill='%2378350f'/><ellipse cx='769' cy='355' rx='18.8' ry='6.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='769' cy='355' rx='11.3' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='1042' cy='360' rx='20' ry='7.2' fill='%2378350f'/><ellipse cx='1042' cy='357' rx='20' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1042' cy='357' rx='12' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='324' cy='360' rx='21.1' ry='7.6' fill='%2378350f'/><ellipse cx='324' cy='357' rx='21.1' ry='7.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='324' cy='357' rx='12.7' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='683' cy='361' rx='20.5' ry='7.4' fill='%2378350f'/><ellipse cx='683' cy='358' rx='20.5' ry='7.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='683' cy='358' rx='12.3' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='129' cy='361' rx='23' ry='8.3' fill='%2378350f'/><ellipse cx='129' cy='358' rx='23' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='129' cy='358' rx='13.8' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='25' cy='361' rx='21.7' ry='7.8' fill='%2378350f'/><ellipse cx='25' cy='358' rx='21.7' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='25' cy='358' rx='13' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='309' cy='361' rx='17.7' ry='6.4' fill='%2378350f'/><ellipse cx='309' cy='358' rx='17.7' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='309' cy='358' rx='10.6' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='472' cy='361' rx='20' ry='7.2' fill='%2378350f'/><ellipse cx='472' cy='358' rx='20' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='472' cy='358' rx='12' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='428' cy='364' rx='20.8' ry='7.5' fill='%2378350f'/><ellipse cx='428' cy='361' rx='20.8' ry='7.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='428' cy='361' rx='12.5' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='395' cy='364' rx='17.8' ry='6.4' fill='%2378350f'/><ellipse cx='395' cy='361' rx='17.8' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='395' cy='361' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='223' cy='365' rx='20.7' ry='7.5' fill='%2378350f'/><ellipse cx='223' cy='362' rx='20.7' ry='7.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='223' cy='362' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='3' cy='365' rx='19.6' ry='7.1' fill='%2378350f'/><ellipse cx='3' cy='362' rx='19.6' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='3' cy='362' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.91'><ellipse cx='844' cy='365' rx='23.1' ry='8.3' fill='%2378350f'/><ellipse cx='844' cy='362' rx='23.1' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='844' cy='362' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='793' cy='366' rx='21.3' ry='7.7' fill='%2378350f'/><ellipse cx='793' cy='363' rx='21.3' ry='7.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='793' cy='363' rx='12.8' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='341' cy='366' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='341' cy='363' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='341' cy='363' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='1035' cy='367' rx='22.6' ry='8.1' fill='%2378350f'/><ellipse cx='1035' cy='364' rx='22.6' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1035' cy='364' rx='13.6' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='28' cy='367' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='28' cy='364' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='28' cy='364' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='560' cy='368' rx='23.1' ry='8.3' fill='%2378350f'/><ellipse cx='560' cy='365' rx='23.1' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='560' cy='365' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='38' cy='368' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='38' cy='365' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='38' cy='365' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='250' cy='370' rx='16.3' ry='5.9' fill='%2378350f'/><ellipse cx='250' cy='367' rx='16.3' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='250' cy='367' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='55' cy='370' rx='16.3' ry='5.9' fill='%2378350f'/><ellipse cx='55' cy='367' rx='16.3' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='55' cy='367' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='1164' cy='371' rx='16.6' ry='6' fill='%2378350f'/><ellipse cx='1164' cy='368' rx='16.6' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1164' cy='368' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='824' cy='371' rx='20.1' ry='7.2' fill='%2378350f'/><ellipse cx='824' cy='368' rx='20.1' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='824' cy='368' rx='12.1' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='87' cy='372' rx='18' ry='6.5' fill='%2378350f'/><ellipse cx='87' cy='369' rx='18' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='87' cy='369' rx='10.8' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='134' cy='372' rx='19.7' ry='7.1' fill='%2378350f'/><ellipse cx='134' cy='369' rx='19.7' ry='7.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='134' cy='369' rx='11.8' ry='3.9' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='115' cy='372' rx='18.1' ry='6.5' fill='%2378350f'/><ellipse cx='115' cy='369' rx='18.1' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='115' cy='369' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.92'><ellipse cx='212' cy='372' rx='18.8' ry='6.8' fill='%2378350f'/><ellipse cx='212' cy='369' rx='18.8' ry='6.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='212' cy='369' rx='11.3' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.93'><ellipse cx='63' cy='373' rx='22.4' ry='8.1' fill='%2378350f'/><ellipse cx='63' cy='370' rx='22.4' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='63' cy='370' rx='13.4' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.93'><ellipse cx='297' cy='374' rx='23.9' ry='8.6' fill='%2378350f'/><ellipse cx='297' cy='371' rx='23.9' ry='8.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='297' cy='371' rx='14.3' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.93'><ellipse cx='1180' cy='374' rx='17.6' ry='6.3' fill='%2378350f'/><ellipse cx='1180' cy='371' rx='17.6' ry='6.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1180' cy='371' rx='10.6' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.93'><ellipse cx='391' cy='375' rx='20.3' ry='7.3' fill='%2378350f'/><ellipse cx='391' cy='372' rx='20.3' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='391' cy='372' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.93'><ellipse cx='751' cy='377' rx='16.4' ry='5.9' fill='%2378350f'/><ellipse cx='751' cy='374' rx='16.4' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='751' cy='374' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='1018' cy='379' rx='23.5' ry='8.5' fill='%2378350f'/><ellipse cx='1018' cy='376' rx='23.5' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1018' cy='376' rx='14.1' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='889' cy='379' rx='23.1' ry='8.3' fill='%2378350f'/><ellipse cx='889' cy='376' rx='23.1' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='889' cy='376' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='1111' cy='379' rx='22.8' ry='8.2' fill='%2378350f'/><ellipse cx='1111' cy='376' rx='22.8' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1111' cy='376' rx='13.7' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='196' cy='379' rx='20.3' ry='7.3' fill='%2378350f'/><ellipse cx='196' cy='376' rx='20.3' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='196' cy='376' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='656' cy='380' rx='20.9' ry='7.5' fill='%2378350f'/><ellipse cx='656' cy='377' rx='20.9' ry='7.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='656' cy='377' rx='12.5' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='1109' cy='381' rx='18.3' ry='6.6' fill='%2378350f'/><ellipse cx='1109' cy='378' rx='18.3' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1109' cy='378' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='1156' cy='381' rx='18.4' ry='6.6' fill='%2378350f'/><ellipse cx='1156' cy='378' rx='18.4' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1156' cy='378' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='843' cy='382' rx='16.6' ry='6' fill='%2378350f'/><ellipse cx='843' cy='379' rx='16.6' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='843' cy='379' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='803' cy='383' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='803' cy='380' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='803' cy='380' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='482' cy='385' rx='16.2' ry='5.8' fill='%2378350f'/><ellipse cx='482' cy='382' rx='16.2' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='482' cy='382' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='1126' cy='385' rx='19.1' ry='6.9' fill='%2378350f'/><ellipse cx='1126' cy='382' rx='19.1' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1126' cy='382' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='542' cy='385' rx='16.1' ry='5.8' fill='%2378350f'/><ellipse cx='542' cy='382' rx='16.1' ry='5.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='542' cy='382' rx='9.7' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.94'><ellipse cx='219' cy='385' rx='20.7' ry='7.5' fill='%2378350f'/><ellipse cx='219' cy='382' rx='20.7' ry='7.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='219' cy='382' rx='12.4' ry='4.1' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='164' cy='386' rx='21.5' ry='7.7' fill='%2378350f'/><ellipse cx='164' cy='383' rx='21.5' ry='7.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='164' cy='383' rx='12.9' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='21' cy='386' rx='17.9' ry='6.4' fill='%2378350f'/><ellipse cx='21' cy='383' rx='17.9' ry='6.4' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='21' cy='383' rx='10.7' ry='3.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='1079' cy='387' rx='19.3' ry='6.9' fill='%2378350f'/><ellipse cx='1079' cy='384' rx='19.3' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1079' cy='384' rx='11.6' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='302' cy='388' rx='22.5' ry='8.1' fill='%2378350f'/><ellipse cx='302' cy='385' rx='22.5' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='302' cy='385' rx='13.5' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='190' cy='388' rx='23.9' ry='8.6' fill='%2378350f'/><ellipse cx='190' cy='385' rx='23.9' ry='8.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='190' cy='385' rx='14.3' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='289' cy='388' rx='19.2' ry='6.9' fill='%2378350f'/><ellipse cx='289' cy='385' rx='19.2' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='289' cy='385' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='1120' cy='388' rx='16.5' ry='5.9' fill='%2378350f'/><ellipse cx='1120' cy='385' rx='16.5' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1120' cy='385' rx='9.9' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='381' cy='389' rx='19.2' ry='6.9' fill='%2378350f'/><ellipse cx='381' cy='386' rx='19.2' ry='6.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='381' cy='386' rx='11.5' ry='3.8' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='1153' cy='390' rx='16.7' ry='6' fill='%2378350f'/><ellipse cx='1153' cy='387' rx='16.7' ry='6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1153' cy='387' rx='10' ry='3.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='808' cy='390' rx='18.1' ry='6.5' fill='%2378350f'/><ellipse cx='808' cy='387' rx='18.1' ry='6.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='808' cy='387' rx='10.9' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='733' cy='390' rx='17' ry='6.1' fill='%2378350f'/><ellipse cx='733' cy='387' rx='17' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='733' cy='387' rx='10.2' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='549' cy='391' rx='17.3' ry='6.2' fill='%2378350f'/><ellipse cx='549' cy='388' rx='17.3' ry='6.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='549' cy='388' rx='10.4' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='392' cy='391' rx='22' ry='7.9' fill='%2378350f'/><ellipse cx='392' cy='388' rx='22' ry='7.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='392' cy='388' rx='13.2' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='103' cy='391' rx='16.9' ry='6.1' fill='%2378350f'/><ellipse cx='103' cy='388' rx='16.9' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='103' cy='388' rx='10.1' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.95'><ellipse cx='753' cy='391' rx='23.5' ry='8.5' fill='%2378350f'/><ellipse cx='753' cy='388' rx='23.5' ry='8.5' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='753' cy='388' rx='14.1' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.96'><ellipse cx='825' cy='393' rx='17' ry='6.1' fill='%2378350f'/><ellipse cx='825' cy='390' rx='17' ry='6.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='825' cy='390' rx='10.2' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.96'><ellipse cx='1113' cy='394' rx='20.4' ry='7.3' fill='%2378350f'/><ellipse cx='1113' cy='391' rx='20.4' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1113' cy='391' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.96'><ellipse cx='870' cy='396' rx='18.8' ry='6.8' fill='%2378350f'/><ellipse cx='870' cy='393' rx='18.8' ry='6.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='870' cy='393' rx='11.3' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.96'><ellipse cx='304' cy='397' rx='23.1' ry='8.3' fill='%2378350f'/><ellipse cx='304' cy='394' rx='23.1' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='304' cy='394' rx='13.9' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.96'><ellipse cx='19' cy='398' rx='22.3' ry='8' fill='%2378350f'/><ellipse cx='19' cy='395' rx='22.3' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='19' cy='395' rx='13.4' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.96'><ellipse cx='1163' cy='398' rx='23.9' ry='8.6' fill='%2378350f'/><ellipse cx='1163' cy='395' rx='23.9' ry='8.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1163' cy='395' rx='14.3' ry='4.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.97'><ellipse cx='320' cy='400' rx='18.4' ry='6.6' fill='%2378350f'/><ellipse cx='320' cy='397' rx='18.4' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='320' cy='397' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.97'><ellipse cx='466' cy='400' rx='23' ry='8.3' fill='%2378350f'/><ellipse cx='466' cy='397' rx='23' ry='8.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='466' cy='397' rx='13.8' ry='4.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.97'><ellipse cx='721' cy='402' rx='22.2' ry='8' fill='%2378350f'/><ellipse cx='721' cy='399' rx='22.2' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='721' cy='399' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.97'><ellipse cx='218' cy='404' rx='16.5' ry='5.9' fill='%2378350f'/><ellipse cx='218' cy='401' rx='16.5' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='218' cy='401' rx='9.9' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='1159' cy='406' rx='20.2' ry='7.3' fill='%2378350f'/><ellipse cx='1159' cy='403' rx='20.2' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1159' cy='403' rx='12.1' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='974' cy='406' rx='21.8' ry='7.8' fill='%2378350f'/><ellipse cx='974' cy='403' rx='21.8' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='974' cy='403' rx='13.1' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='1020' cy='407' rx='22.9' ry='8.2' fill='%2378350f'/><ellipse cx='1020' cy='404' rx='22.9' ry='8.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1020' cy='404' rx='13.7' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='331' cy='408' rx='16.3' ry='5.9' fill='%2378350f'/><ellipse cx='331' cy='405' rx='16.3' ry='5.9' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='331' cy='405' rx='9.8' ry='3.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='288' cy='409' rx='18.5' ry='6.7' fill='%2378350f'/><ellipse cx='288' cy='406' rx='18.5' ry='6.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='288' cy='406' rx='11.1' ry='3.7' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='80' cy='411' rx='22.2' ry='8' fill='%2378350f'/><ellipse cx='80' cy='408' rx='22.2' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='80' cy='408' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.98'><ellipse cx='950' cy='412' rx='20.4' ry='7.3' fill='%2378350f'/><ellipse cx='950' cy='409' rx='20.4' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='950' cy='409' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.99'><ellipse cx='436' cy='414' rx='20.1' ry='7.2' fill='%2378350f'/><ellipse cx='436' cy='411' rx='20.1' ry='7.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='436' cy='411' rx='12.1' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.99'><ellipse cx='135' cy='415' rx='18.4' ry='6.6' fill='%2378350f'/><ellipse cx='135' cy='412' rx='18.4' ry='6.6' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='135' cy='412' rx='11' ry='3.6' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.99'><ellipse cx='334' cy='416' rx='22.1' ry='8' fill='%2378350f'/><ellipse cx='334' cy='413' rx='22.1' ry='8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='334' cy='413' rx='13.3' ry='4.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.99'><ellipse cx='327' cy='418' rx='20.3' ry='7.3' fill='%2378350f'/><ellipse cx='327' cy='415' rx='20.3' ry='7.3' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='327' cy='415' rx='12.2' ry='4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='0.99'><ellipse cx='259' cy='419' rx='17.1' ry='6.2' fill='%2378350f'/><ellipse cx='259' cy='416' rx='17.1' ry='6.2' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='259' cy='416' rx='10.3' ry='3.4' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='1'><ellipse cx='200' cy='420' rx='21.7' ry='7.8' fill='%2378350f'/><ellipse cx='200' cy='417' rx='21.7' ry='7.8' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='200' cy='417' rx='13' ry='4.3' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='1'><ellipse cx='987' cy='421' rx='21.5' ry='7.7' fill='%2378350f'/><ellipse cx='987' cy='418' rx='21.5' ry='7.7' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='987' cy='418' rx='12.9' ry='4.2' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g><g opacity='1'><ellipse cx='1149' cy='421' rx='22.5' ry='8.1' fill='%2378350f'/><ellipse cx='1149' cy='418' rx='22.5' ry='8.1' fill='url(%23g)' stroke='%2392400e' stroke-width='1.2'/><ellipse cx='1149' cy='418' rx='13.5' ry='4.5' fill='none' stroke='%23fef3c7' stroke-opacity='0.6' stroke-width='1'/></g></svg>"),
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(253, 230, 138, 0.55) 0%, rgba(245, 158, 11, 0.25) 45%, rgba(245, 158, 11, 0) 80%),
+        linear-gradient(to top, #451a03 0%, #2a1505 35%, #120b05 70%, #0c0a09 100%) !important;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat !important;
+      background-position: 0 0, center bottom, center top, center !important;
+      background-size: auto, 100% auto, 100% 100%, 100% 100% !important;
+      background-attachment: fixed !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
@@ -536,6 +569,12 @@
                   </button>
                 </div>
               </div>
+
+              <!-- 負けたときは、クリックしてから結果へ進む -->
+              <button id="gambler-lose-next" type="button" onclick="proceedGambleLoss()"
+                class="hidden w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-500 text-stone-100 font-black text-sm cursor-pointer">
+                結果を見る
+              </button>
             </div>
           </div>
 
@@ -1372,6 +1411,8 @@
       handmade_charm: `<path d="M8 7.5h8l1 11.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19z" fill="#ef4444" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7.5c1-1.5 2.5-2 4-2s3 .5 4 2" stroke="#fca5a5" stroke-width="1.5"/><path d="M12 5.5V2.5M10.5 3l1.5-.8 1.5.8" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/><path d="M12 11.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="#fde047"/>`,
       worn_compass: `<circle cx="12" cy="12.5" r="8" fill="#a16207" fill-opacity="0.35" stroke="#facc15" stroke-width="1.6"/><circle cx="12" cy="12.5" r="5.8" fill="#1c1917" stroke="#fde68a" stroke-width="1"/><path d="M12 7.5l1.8 5h-3.6z" fill="#ef4444"/><path d="M12 17.5l-1.8-5h3.6z" fill="#e2e8f0"/><circle cx="12" cy="12.5" r=".9" fill="#facc15"/><path d="M12 2.5v2" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>`,
       unit_patch: `<path d="M12 3l7.5 3v6c0 4.3-3.2 7.6-7.5 9-4.3-1.4-7.5-4.7-7.5-9V6z" fill="#3f6212" fill-opacity="0.6" stroke="#a3e635" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.2l5.6 2.2v4.6c0 3.3-2.4 5.9-5.6 7-3.2-1.1-5.6-3.7-5.6-7V7.4z" stroke="#d9f99d" stroke-width="0.8" stroke-dasharray="1.2 1"/><path d="M12 8.3l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.13-2.15 1.13.4-2.4-1.75-1.7 2.4-.35z" fill="#fde047"/><path d="M9 16.2l3 1.5 3-1.5" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+      gambler_copper_coin: `<circle cx="12" cy="12" r="8.5" fill="#b45309" fill-opacity="0.45" stroke="#fb923c" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#fdba74" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#431407" stroke="#fdba74" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#fdba74" stroke-width="1.4" stroke-linecap="round"/>`,
+      gambler_silver_coin: `<circle cx="12" cy="12" r="8.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
       rosary: `<circle cx="12" cy="8" r="5" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 2.4"/><path d="M12 13v2.5" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 15.5v6M9.5 17.8h5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
       burn_ointment: `<rect x="4.5" y="9" width="12" height="6" rx="1.5" transform="rotate(-35 10.5 12)" fill="#f8fafc" fill-opacity="0.25" stroke="#e2e8f0" stroke-width="1.5"/><rect x="15.4" y="4.4" width="3.6" height="4.2" rx="0.9" transform="rotate(-35 17.2 6.5)" fill="#38bdf8" fill-opacity="0.7" stroke="#bae6fd" stroke-width="1.2"/><path d="M10.5 10.7v2.8M9.1 12.1h2.8" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" transform="rotate(-35 10.5 12.1)"/><path d="M4.5 18.5c1.2-.6 2.4-.6 3.6 0" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
       playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
@@ -1750,7 +1791,9 @@
       { id: 'handmade_charm', unique: true, name: '手作りのお守り', icon: '🧧', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: 'フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
       { id: 'worn_compass', unique: true, name: '使い込まれた方位磁石', icon: '🧭', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
       { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
-      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' }
+      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
+      { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
+      { id: 'gambler_silver_coin', unique: true, name: '賭博師の銀貨', icon: '🪙', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた2枚目のコイン。持っていると賭博師が訪れやすくなる（銅貨と合わせると効果が重なる）' }
     ];
 
     // =========================================================================
@@ -5008,7 +5051,7 @@
       document.getElementById('phase-title').classList.add('hidden');
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page');
+      document.body.classList.remove('rescue-page', 'gambler-page');
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
 
@@ -6074,10 +6117,13 @@
     // gamble = { stake: {itemId: 個数}, pot: {itemId: 個数} | null, wins: 連勝数, flipping: bool }
     let gamble = null;
 
+    // 賭けに出せる所持品（お守りやコインなどのユニークアイテムは賭けられない）
     function getOwnedItemCounts() {
       const counts = {};
       const order = [];
       state.inventory.forEach(inv => {
+        const def = ITEMS_DB.find(x => x.id === inv.id);
+        if (def && (def.unique || def.noTrade)) return;
         if (!(inv.id in counts)) {
           counts[inv.id] = 0;
           order.push(inv.id);
@@ -6105,15 +6151,19 @@
     }
 
     // --- フォーチュンホイール ---
-    // 円周360°を倍率ごとに配分: 0倍=180°(50%) / 2倍=144°(40%) / 5倍=25.2°(7%) / 10倍=10.8°(3%)
+    // 円周360°を倍率ごとに配分: 0倍=169.2°(47%) / 2倍=151.2°(42%) / 5倍=28.8°(8%) / ?=10.8°(3%)
+    // ×2と×5を合わせた勝ちの確率はコインフリップと同じ50%。「?」は賭けた物資がそのまま戻る
+    // どのマスも「0」で挟み、当たりのマス同士が隣り合わないように並べる
     const GAMBLER_WHEEL_SEGMENTS = [
-      { mult: 0, deg: 36 }, { mult: 2, deg: 36 }, { mult: 0, deg: 36 }, { mult: 2, deg: 36 },
-      { mult: 0, deg: 36 }, { mult: 5, deg: 25.2 }, { mult: 10, deg: 10.8 }, { mult: 0, deg: 36 },
-      { mult: 2, deg: 36 }, { mult: 0, deg: 36 }, { mult: 2, deg: 36 }
+      { mult: 0, deg: 33.84 }, { mult: 2, deg: 50.4 }, { mult: 0, deg: 33.84 }, { mult: 5, deg: 28.8 },
+      { mult: 0, deg: 33.84 }, { mult: 2, deg: 50.4 }, { mult: 0, deg: 33.84 }, { mult: 1, bonus: true, deg: 10.8 },
+      { mult: 0, deg: 33.84 }, { mult: 2, deg: 50.4 }
     ];
     const GAMBLER_WHEEL_STYLE = {
       0: { fill: '#1c1917', stroke: '#57534e', text: '#f87171', label: '0' },
       2: { fill: '#6d28d9', stroke: '#a78bfa', text: '#f5f3ff', label: '×2' },
+      3: { fill: '#0e7490', stroke: '#67e8f9', text: '#ecfeff', label: '×3' },
+      bonus: { fill: '#16a34a', stroke: '#86efac', text: '#f0fdf4', label: '?' },
       5: { fill: '#d97706', stroke: '#fcd34d', text: '#1c1917', label: '×5' },
       10: { fill: '#facc15', stroke: '#fef9c3', text: '#1c1917', label: '×10' }
     };
@@ -6128,11 +6178,11 @@
       let start = 0;
       let html = `<circle r="98" fill="#0c0a09" stroke="#a16207" stroke-width="3"/>`;
       GAMBLER_WHEEL_SEGMENTS.forEach(seg => {
-        const s = GAMBLER_WHEEL_STYLE[seg.mult];
+        const s = GAMBLER_WHEEL_STYLE[seg.bonus ? 'bonus' : seg.mult];
         const end = start + seg.deg;
         const mid = start + seg.deg / 2;
         html += `<path d="M0 0 L${pt(start, R)} A${R} ${R} 0 0 1 ${pt(end, R)} Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.2"/>`;
-        const fs = seg.mult === 10 ? 10 : seg.mult === 5 ? 13 : 15;
+        const fs = seg.bonus ? 13 : seg.mult === 10 ? 8 : seg.mult === 5 ? 14 : seg.mult === 3 ? 14 : 15;
         html += `<text transform="rotate(${mid}) translate(0 -62) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" fill="${s.text}" font-family="'Noto Sans JP', sans-serif">${s.label}</text>`;
         start = end;
       });
@@ -6160,12 +6210,12 @@
         if (r < start + seg.deg) {
           // マスの境目ぎりぎりに止まって見えないよう、演出上の停止位置はマスの内側に寄せる
           const frac = (r - start) / seg.deg;
-          return { mult: seg.mult, angle: start + seg.deg * (0.12 + 0.76 * frac) };
+          return { mult: seg.mult, bonus: !!seg.bonus, angle: start + seg.deg * (0.12 + 0.76 * frac) };
         }
         start += seg.deg;
       }
       const last = GAMBLER_WHEEL_SEGMENTS[GAMBLER_WHEEL_SEGMENTS.length - 1];
-      return { mult: last.mult, angle: 360 - last.deg / 2 };
+      return { mult: last.mult, bonus: !!last.bonus, angle: 360 - last.deg / 2 };
     }
 
     function playWheelSpinSound() {
@@ -6327,6 +6377,15 @@
         if (win) {
           Object.keys(gamble.pot).forEach(id => { gamble.pot[id] *= 2; });
           gamble.wins++;
+          // 5連勝したら勝負は終わり。賭け場の物資と賭博師のコインがもらえる
+          if (gamble.wins >= 5) {
+            const pot = gamble.pot;
+            document.getElementById('gambler-status-text').textContent = '「表」だ！ついに5連勝……！賭博師が勝負を打ち切った。';
+            gamble = null;
+            renderGamblerPanelDone();
+            resolveGamblerCoinReward('coin', pot);
+            return;
+          }
           document.getElementById('gambler-status-text').textContent =
             `「表」だ！賭け場の物資が2倍になった！（${gamble.wins}連勝）さらに倍プッシュするか、勝ち逃げするか…`;
           renderGamblerPanel();
@@ -6335,16 +6394,28 @@
           const lost = describeItemCounts(gamble.pot);
           const wins = gamble.wins;
           gamble = null;
-          setTimeout(() => {
-            finalizeEventOutcome({
-              text: wins > 0
-                ? `${wins}連勝の勢いで倍プッシュしたが、無情にもコインは「裏」。賭け場の物資（${lost}）はすべて賭博師に持ち去られた……。`
-                : `コインは「裏」。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
-              deltas: { sanity: -8 }
-            });
-          }, 900);
+          showGambleLoseNext({
+            text: wins > 0
+              ? `${wins}連勝の勢いで倍プッシュしたが、無情にもコインは「裏」。賭け場の物資（${lost}）はすべて賭博師に持ち去られた……。`
+              : `コインは「裏」。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
+            deltas: { sanity: -8 }
+          });
         }
       }, 1500);
+    }
+
+    // 負けた画面を見せたまま待ち、「結果を見る」を押したら行動結果へ進む
+    let pendingGambleLoss = null;
+    function showGambleLoseNext(outcome) {
+      pendingGambleLoss = outcome;
+      document.getElementById('gambler-lose-next').classList.remove('hidden');
+    }
+    function proceedGambleLoss() {
+      if (!pendingGambleLoss) return;
+      const outcome = pendingGambleLoss;
+      pendingGambleLoss = null;
+      document.getElementById('gambler-lose-next').classList.add('hidden');
+      finalizeEventOutcome(outcome);
     }
 
     function cashOutGamble() {
@@ -6390,12 +6461,15 @@
           document.getElementById('gambler-status-text').textContent = '「0」に止まった……！賭けた物資はすべて没収された。';
           const lost = describeItemCounts(pot);
           gamble = null;
-          setTimeout(() => {
-            finalizeEventOutcome({
-              text: `ホイールは無情にも「0」で停止。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
-              deltas: { sanity: -8 }
-            });
-          }, 900);
+          showGambleLoseNext({
+            text: `ホイールは無情にも「0」で停止。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
+            deltas: { sanity: -8 }
+          });
+        } else if (result.bonus) {
+          // 緑の「?」: 賭けた物資はそのまま戻り、賭博師のコインがもらえる
+          document.getElementById('gambler-status-text').textContent = '緑の「?」に止まった！賭けた物資はそのまま返ってくる……！';
+          gamble = null;
+          resolveGamblerCoinReward('wheel', pot);
         } else {
           const m = result.mult;
           const payout = {};
@@ -6415,6 +6489,76 @@
       }, 4400);
     }
 
+    function countGamblerCoins() {
+      return state.inventory.filter(inv => inv.id === 'gambler_copper_coin' || inv.id === 'gambler_silver_coin').length;
+    }
+
+    // 勝負が終わったあと、倍プッシュ・勝ち逃げのボタンを隠す
+    function renderGamblerPanelDone() {
+      document.getElementById('gambler-double-controls').classList.add('hidden');
+    }
+
+    // 賭博師のコインの受け渡し（2枚までは受け取れる。3枚目は特殊エンディングへの誘い）
+    function resolveGamblerCoinReward(source, pot) {
+      setTimeout(() => {
+        if (countGamblerCoins() >= 2) {
+          showGamblerEndingOffer(source, pot);
+          return;
+        }
+        Object.entries(pot).forEach(([id, n]) => {
+          for (let i = 0; i < n; i++) grantItem(id);
+        });
+        const isFirst = countGamblerCoins() === 0;
+        const coinId = isFirst ? 'gambler_copper_coin' : 'gambler_silver_coin';
+        const coinWord = isFirst ? '銅貨' : '銀貨';
+        const coinName = ITEMS_DB.find(x => x.id === coinId).name;
+        grantItem(coinId);
+        const extra = isFirst ? '' : '「銅貨、銀貨……次は何が出るかな」と、賭博師は意味ありげに笑った。';
+        const text = source === 'wheel'
+          ? `ホイールは緑の「?」で停止！賭博師は「ほう、珍しい目が出たな」と笑い、賭けた物資（${describeItemCounts(pot)}）を返すと、${coinWord}を1枚こちらへ弾いてよこした。「${coinName}」を手に入れた！${extra}`
+          : `5連勝！賭博師は目を細め「ここまで勝たれたのは久しぶりだ」と勝負を打ち切った。賭け場の物資（${describeItemCounts(pot)}）を持ち帰り、さらに${coinWord}を1枚受け取った。「${coinName}」を手に入れた！${extra}`;
+        finalizeEventOutcome({ text, deltas: { sanity: 5 } });
+      }, 900);
+    }
+
+    // 3枚目のコイン: 伝説の賭博師エンディングへ向かうか選ぶ（断ればゲーム続行）
+    function showGamblerEndingOffer(source, pot) {
+      const opening = source === 'wheel'
+        ? 'ホイールは再び緑の「?」で止まった。'
+        : '5連勝が決まった瞬間、賭博師は勝負を打ち切った。';
+      state.currentEvent = {
+        id: 'gambler_ending_offer', cat: 'ギャンブル',
+        title: '「金貨を受け取る覚悟はあるか？」',
+        desc: `${opening}賭博師は懐から眩い金貨を取り出し、低く笑う。\n「銅貨、銀貨、そして金貨。3枚揃えた者は、もう地下の人間じゃない。こちら側だ。……俺と一緒に来るかい？」`,
+        choices: [
+          {
+            label: '🎩 金貨を受け取り、賭博師と共に行く（伝説の賭博師エンディングへ）',
+            isGamblerEnding: true,
+            goldGlow: true
+          },
+          {
+            label: '👋 金貨は受け取らず、シェルターに残る',
+            run: () => {
+              Object.entries(pot).forEach(([id, n]) => {
+                for (let i = 0; i < n; i++) grantItem(id);
+              });
+              return {
+                text: `「そうか、まだ地下に未練があるか」賭博師は金貨を懐にしまい、闇の中へ消えていった。${source === 'wheel' ? '賭けた物資' : '賭け場の物資'}（${describeItemCounts(pot)}）は手元に残った。`,
+                deltas: {}
+              };
+            }
+          }
+        ]
+      };
+      state.eventResolved = false;
+      document.getElementById('gambler-panel').classList.add('hidden');
+      applyEventCategoryBadge(state.currentEvent);
+      document.getElementById('event-title').textContent = state.currentEvent.title;
+      document.getElementById('event-desc').textContent = state.currentEvent.desc;
+      document.getElementById('event-choices-list').classList.remove('hidden');
+      renderEventChoices();
+    }
+
     function declineGamble() {
       if (!gamble || gamble.pot || gamble.flipping) return;
       const isWheel = gamble.mode === 'wheel';
@@ -6431,7 +6575,8 @@
     // 16. RANDOMIZED ITEM-FOR-ITEM TRADER GENERATOR
     // =========================================================================
     function buildDynamicTraderChoices() {
-      const ownedIds = [...new Set(state.inventory.map(inv => inv.id))];
+      const ownedIds = [...new Set(state.inventory.map(inv => inv.id))]
+        .filter(id => { const d = ITEMS_DB.find(x => x.id === id); return d && !d.unique && !d.noTrade; });
       const rewardCandidates = ITEMS_DB.filter(it => it.cost >= 5 && it.cost <= 18 && !it.noTrade && it.id !== 'dog_food_can' && it.id !== 'cat_food_can');
 
       const choices = [];
@@ -6634,7 +6779,7 @@
       let cls = EVENT_BADGE_SOFT + (EVENT_CAT_BADGE_COLORS[ev.cat] || 'bg-amber-950 text-amber-300 border-amber-700/60');
       if (ev.id === 'day_100_rescue') {
         text = '救助'; cls = EVENT_BADGE_SOLID + 'bg-yellow-400 text-black';
-      } else if (ev.isGamblerEvent) {
+      } else if (ev.isGamblerEvent || ev.cat === 'ギャンブル') {
         text = 'ギャンブル'; cls = EVENT_BADGE_SOLID + 'bg-purple-600 text-white';
       } else if (ev.recruits || ev.cat === '仲間') {
         text = '仲間'; cls = EVENT_BADGE_SOLID + 'bg-emerald-500 text-black';
@@ -6656,6 +6801,8 @@
       document.getElementById('next-day-wrap').classList.add('hidden');
       document.getElementById('exploration-planner').classList.add('hidden');
       document.getElementById('gambler-panel').classList.add('hidden');
+      document.getElementById('gambler-lose-next').classList.add('hidden');
+      pendingGambleLoss = null;
       document.getElementById('event-choices-list').classList.remove('hidden');
       gamble = null;
 
@@ -6683,11 +6830,11 @@
             weightedPool.push(item);
           }
         });
-        // 闇の賭博師だけは通常の抽選から外し、1日あたり2.5%で別枠として出す
+        // 闇の賭博師だけは通常の抽選から外し、1日あたり2.5%で別枠として出す（賭博師のコイン1枚につき+2.5%、最大2枚で7.5%）
         const gambler = pool.find(e => e.isGamblerEvent);
         const otherPool = weightedPool.filter(e => !e.isGamblerEvent);
         const finalPool = otherPool.length > 0 ? otherPool : pool.filter(e => !e.isGamblerEvent);
-        ev = (gambler && Math.random() < 0.025)
+        ev = (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins())))
           ? gambler
           : finalPool[Math.floor(Math.random() * finalPool.length)];
         state.usedEventIds.push(ev.id);
@@ -6744,7 +6891,9 @@
         return `
           <button onclick="selectEventChoice(${idx})" ${check.ok ? '' : 'disabled'}
             class="w-full min-h-[50px] text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-2 ${
-              check.ok
+              check.ok && ch.goldGlow
+                ? 'gold-choice cursor-pointer'
+                : check.ok
                 ? 'bg-stone-800/95 hover:bg-stone-700 active:bg-stone-600 border-stone-600 hover:border-amber-400 text-white cursor-pointer'
                 : 'bg-stone-950/60 border-stone-900 text-stone-600 cursor-not-allowed'
             }">
@@ -6813,6 +6962,13 @@
       if (!ch) return;
       const check = evaluateChoiceCondition(ch);
       if (!check.ok) return;
+
+      if (ch.isGamblerEnding) {
+        // 100日脱出と同じく、門を開ける音でリザルトへ
+        AudioCtrl.playGate();
+        triggerGamblerEnding();
+        return;
+      }
 
       if (ch.isRescueEscape) {
         // 脱出を選んだら門を開ける音を鳴らす
@@ -7148,6 +7304,7 @@
     }
 
     function getSurvivalRank(days, isRescue) {
+      if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
       if (isRescue) return '称号: 100日生還の英雄';
       if (days >= 400) return '称号: 地下世界の神話';
       if (days >= 300) return '称号: 地下世界の伝説';
@@ -7230,6 +7387,7 @@
       const card = document.getElementById('result-card-box');
       card.className = 'white-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
+      document.body.classList.remove('gambler-page');
       document.body.classList.add('rescue-page');
 
       const badge = document.getElementById('result-badge');
@@ -7255,6 +7413,55 @@
       renderResultScreenCommon();
     }
 
+    // 特殊エンディング: 銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去る
+    function triggerGamblerEnding() {
+      state.phase = 'result';
+      state.resultType = 'gambler';
+
+      const card = document.getElementById('result-card-box');
+      card.className = 'gold-frame gold-card rounded-3xl p-5 sm:p-8 text-center space-y-4';
+      document.getElementById('result-rescue-bg').classList.add('hidden');
+      document.body.classList.remove('rescue-page');
+      document.body.classList.add('gambler-page');
+
+      const badge = document.getElementById('result-badge');
+      badge.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black tracking-widest uppercase';
+      badge.textContent = 'LEGEND // 伝説の賭博師';
+
+      document.getElementById('result-heading').textContent = '銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った';
+      document.getElementById('result-submessage').textContent =
+        '鉄扉を背に、金貨を指で弄びながら闇の中へと歩き出した。シェルターで生き延びることより、自らの運命に人生すら"賭ける"ことを選んだのだ。';
+
+      document.getElementById('result-days-display').innerHTML = `${state.day} <span class="text-lg text-amber-300">日目に伝説となる</span>`;
+      document.getElementById('result-rank-text').textContent = getSurvivalRank(state.day, false);
+
+      const detailBox = document.getElementById('result-detail-box');
+      detailBox.className = 'bg-amber-950/35 border border-amber-600/70 rounded-2xl p-4 text-left';
+      const detailLabel = document.getElementById('result-detail-label');
+      detailLabel.className = 'text-xs font-bold text-amber-300 mb-1';
+      detailLabel.textContent = '【賭博師の記録】';
+      document.getElementById('result-detail-text').textContent =
+        `${state.day}日目、闇の賭博師から金貨を受け取り、シェルターを去った。以来、荒野のどこかで「金貨を弾く謎の賭博師」の噂がささやかれるようになったという。`;
+
+      addLog(`【${state.day}日目・特殊エンド】賭博師の金貨を受け取り、闇の賭博師と共に地下を去った。`);
+      preloadGamblerPileImage();
+      renderResultScreenCommon();
+    }
+
+    // 背景の金貨の山（CSSと同じ絵）を、保存画像に描けるよう画像として読み込む
+    let gamblerPileImage = null;
+    function preloadGamblerPileImage() {
+      if (gamblerPileImage) return;
+      const bg = getComputedStyle(document.body).backgroundImage || '';
+      const m = bg.match(/url\("(data:image\/svg\+xml[^"]*)"\)/);
+      if (!m) return;
+      // CSS用に一部だけ記号を置き換えた形なので、画像用に元へ戻してからきちんとエンコードし直す
+      const raw = decodeURIComponent(m[1].replace(/^data:image\/svg\+xml;utf8,/, ''));
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
+      gamblerPileImage = img;
+    }
+
     function triggerDeath(causeText) {
       state.phase = 'result';
       state.resultType = 'death';
@@ -7264,7 +7471,7 @@
       const card = document.getElementById('result-card-box');
       card.className = 'bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page');
+      document.body.classList.remove('rescue-page', 'gambler-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
@@ -7303,6 +7510,9 @@
     }
 
     function buildSharePostText() {
+      if (state.resultType === 'gambler') {
+        return `【SHELTER - 地下シェルターでの極限サバイバル】\n${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……\n称号: 伝説の賭博師\n#SHELTER`;
+      }
       const isRescue = state.resultType === 'rescue';
       const days = isRescue ? 100 : Math.max(0, state.day - 1);
 
@@ -7355,7 +7565,8 @@
 
     function downloadResultImage() {
       const isRescue = state.resultType === 'rescue';
-      const days = isRescue ? 100 : Math.max(0, state.day - 1);
+      const isGambler = state.resultType === 'gambler';
+      const days = isRescue ? 100 : isGambler ? state.day : Math.max(0, state.day - 1);
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 675;
@@ -7363,7 +7574,7 @@
 
       const grad = ctx.createLinearGradient(0, 0, 1200, 675);
       grad.addColorStop(0, '#0c0a09');
-      grad.addColorStop(0.5, isRescue ? '#1c1917' : '#180c0c');
+      grad.addColorStop(0.5, isRescue ? '#1c1917' : isGambler ? '#1f1406' : '#180c0c');
       grad.addColorStop(1, '#09090b');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1200, 675);
@@ -7385,8 +7596,27 @@
         for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
       }
 
+      // 伝説の賭博師: リザルト画面と同じ背景（暗い茶から下に向かって琥珀色＋上から金の光＋金貨の山＋横線）
+      if (isGambler) {
+        const base = ctx.createLinearGradient(0, 675, 0, 0);
+        [[0, '#451a03'], [0.35, '#2a1505'], [0.7, '#120b05'], [1, '#0c0a09']].forEach(([o, c]) => base.addColorStop(o, c));
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, 1200, 675);
+        const glow = ctx.createRadialGradient(600, 0, 0, 600, 0, 560);
+        glow.addColorStop(0, 'rgba(253, 230, 138, 0.55)');
+        glow.addColorStop(0.45, 'rgba(245, 158, 11, 0.25)');
+        glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 1200, 675);
+        if (gamblerPileImage && gamblerPileImage.complete && gamblerPileImage.naturalWidth > 0) {
+          try { ctx.drawImage(gamblerPileImage, 0, 675 - 420, 1200, 420); } catch (_) {}
+        }
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
+      }
+
       // 外枠: 生還=白 / 100〜399日=金 / 400日以上=レインボー（いずれも光らせる）/ 通常の死亡=赤
-      const frameType = isRescue ? 'white' : days >= 400 ? 'rainbow' : days >= 100 ? 'gold' : 'red';
+      const frameType = isRescue ? 'white' : isGambler ? 'gold' : days >= 400 ? 'rainbow' : days >= 100 ? 'gold' : 'red';
       ctx.save();
       ctx.lineWidth = 6;
       if (frameType === 'rainbow') {
@@ -7414,6 +7644,17 @@
       if (isRescue) {
         ctx.fillStyle = '#1c1917';
         ctx.fill();
+      } else if (isGambler) {
+        // 伝説の賭博師: 金貨を受け取る選択肢と同じ金のグラデーション
+        const goldCard = ctx.createLinearGradient(24, 24, 1176, 651);
+        goldCard.addColorStop(0, '#78350f');
+        goldCard.addColorStop(0.45, '#b45309');
+        goldCard.addColorStop(1, '#f59e0b');
+        const sb = ctx.shadowBlur;
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = goldCard;
+        ctx.fill();
+        ctx.shadowBlur = sb;
       }
       ctx.stroke();
       ctx.restore();
@@ -7432,7 +7673,7 @@
       ctx.save();
       ctx.font = '500 22px "Noto Sans JP", sans-serif';
       if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-      ctx.fillStyle = '#a8a29e';
+      ctx.fillStyle = isGambler ? '#fef3c7' : '#a8a29e';
       ctx.fillText('地下シェルターでの極限サバイバル', 64 + logoW + 20, 96);
       ctx.restore();
 
@@ -7443,7 +7684,7 @@
       ctx.fillText(String(days), 64, 196);
       const daysNumW = ctx.measureText(String(days)).width;
       ctx.font = '700 84px "Noto Sans JP", sans-serif';
-      ctx.fillText(isRescue ? '日間生還達成！' : '日間生存', 64 + daysNumW + 4, 196);
+      ctx.fillText(isRescue ? '日間生還達成！' : isGambler ? '日目に伝説となる' : '日間生存', 64 + daysNumW + 4, 196);
 
       // 称号（画面と同じく金の枠で囲む）
       const rankText = getSurvivalRank(days, isRescue);
@@ -7464,9 +7705,9 @@
       ctx.strokeRect(64, 276, 1072, 352);
 
       let y = 316;
-      ctx.fillStyle = isRescue ? '#6ee7b7' : '#fca5a5';
+      ctx.fillStyle = isRescue ? '#6ee7b7' : isGambler ? '#fcd34d' : '#fca5a5';
       ctx.font = 'bold 22px sans-serif';
-      const statusText = isRescue
+      const statusText = (isRescue || isGambler)
         ? `結末: ${document.getElementById('result-heading').textContent.trim()}`
         : `死因: ${state.deathCause}`;
       wrapCanvasLines(ctx, statusText, 1020).slice(0, 2).forEach(line => {
@@ -7565,7 +7806,7 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page');
+      document.body.classList.remove('rescue-page', 'gambler-page');
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
