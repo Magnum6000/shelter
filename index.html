@@ -180,6 +180,9 @@
         10px 8px 26px rgba(59, 130, 246, 0.45), -10px 8px 26px rgba(168, 85, 247, 0.45);
     }
     /* 100日脱出（生還ルート）: 白の外枠（光らせる） */
+    .unique-item-card {
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.45), inset 0 0 12px rgba(245, 158, 11, 0.15);
+    }
     #result-card-box.white-frame {
       border: 3px solid #f8fafc;
       box-shadow: 0 0 18px rgba(255, 255, 255, 0.6), 0 0 42px rgba(255, 255, 255, 0.3);
@@ -1333,8 +1336,9 @@
       cat_plush: `<path d="M5.5 10l1-5.5 4 3h3l4-3 1 5.5c.8 1.1 1.2 2.3 1.2 3.6 0 4-3.3 6.4-7.7 6.4S4.3 17.6 4.3 13.6c0-1.3.4-2.5 1.2-3.6z" fill="#e5e7eb" fill-opacity="0.35" stroke="#f9a8d4" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9.5" cy="13" r="1" fill="#1c1917"/><circle cx="14.5" cy="13" r="1" fill="#1c1917"/><path d="M11 15.6l1 .8 1-.8" stroke="#f472b6" stroke-width="1.1" stroke-linecap="round"/><path d="M7.2 8.6l1 1M16.8 8.6l-1 1" stroke="#fbcfe8" stroke-width="1" stroke-linecap="round"/>`,
       handmade_charm: `<path d="M8 7.5h8l1 11.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19z" fill="#ef4444" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7.5c1-1.5 2.5-2 4-2s3 .5 4 2" stroke="#fca5a5" stroke-width="1.5"/><path d="M12 5.5V2.5M10.5 3l1.5-.8 1.5.8" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/><path d="M12 11.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="#fde047"/>`,
       worn_compass: `<circle cx="12" cy="12.5" r="8" fill="#a16207" fill-opacity="0.35" stroke="#facc15" stroke-width="1.6"/><circle cx="12" cy="12.5" r="5.8" fill="#1c1917" stroke="#fde68a" stroke-width="1"/><path d="M12 7.5l1.8 5h-3.6z" fill="#ef4444"/><path d="M12 17.5l-1.8-5h3.6z" fill="#e2e8f0"/><circle cx="12" cy="12.5" r=".9" fill="#facc15"/><path d="M12 2.5v2" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>`,
-      dog_tag: `<path d="M7 3.5l4 5M17 3.5l-4 5" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="1 1"/><rect x="6.5" y="8.5" width="11" height="12" rx="3.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="12" cy="10.8" r=".9" fill="#1c1917"/><path d="M9 14h6M9 16.5h4.5" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round"/>`,
+      unit_patch: `<path d="M12 3l7.5 3v6c0 4.3-3.2 7.6-7.5 9-4.3-1.4-7.5-4.7-7.5-9V6z" fill="#3f6212" fill-opacity="0.6" stroke="#a3e635" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.2l5.6 2.2v4.6c0 3.3-2.4 5.9-5.6 7-3.2-1.1-5.6-3.7-5.6-7V7.4z" stroke="#d9f99d" stroke-width="0.8" stroke-dasharray="1.2 1"/><path d="M12 8.3l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.13-2.15 1.13.4-2.4-1.75-1.7 2.4-.35z" fill="#fde047"/><path d="M9 16.2l3 1.5 3-1.5" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`,
       rosary: `<circle cx="12" cy="8" r="5" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 2.4"/><path d="M12 13v2.5" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 15.5v6M9.5 17.8h5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
+      burn_ointment: `<rect x="4.5" y="9" width="12" height="6" rx="1.5" transform="rotate(-35 10.5 12)" fill="#f8fafc" fill-opacity="0.25" stroke="#e2e8f0" stroke-width="1.5"/><rect x="15.4" y="4.4" width="3.6" height="4.2" rx="0.9" transform="rotate(-35 17.2 6.5)" fill="#38bdf8" fill-opacity="0.7" stroke="#bae6fd" stroke-width="1.2"/><path d="M10.5 10.7v2.8M9.1 12.1h2.8" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" transform="rotate(-35 10.5 12.1)"/><path d="M4.5 18.5c1.2-.6 2.4-.6 3.6 0" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
       playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
       paperback_book: `<path d="M5 6.5c2.5-1 5 0 7 1.5 2-1.5 4.5-2.5 7-1.5v11.5c-2.5-1-5 0-7 1.5-2-1.5-4.5-2.5-7-1.5V6.5z" fill="#38bdf8" fill-opacity="0.22" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8v11.5" stroke="#bae6fd" stroke-width="1.4"/>`,
       music_player: `<rect x="7" y="5" width="10" height="14" rx="2" fill="#6366f1" fill-opacity="0.32" stroke="#a5b4fc" stroke-width="1.6"/><rect x="9" y="7" width="6" height="4.5" rx="0.8" fill="#c7d2fe" fill-opacity="0.45"/><circle cx="12" cy="15" r="2.2" stroke="#e0e7ff" stroke-width="1.4"/>`,
@@ -1422,6 +1426,8 @@
       heart: `<path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z" fill="#ef4444" fill-opacity="0.6" stroke="#fca5a5" stroke-width="1.5" stroke-linejoin="round"/>`,
       brain: `<path d="M12 5.5c-1-1.5-4-1.5-4.8.5-2 .2-3 2-2.2 3.8-1.5 1-1.3 3.5.3 4.2-.3 2 1.3 3.5 3.2 3 .8 1.5 2.8 1.5 3.5 0zM12 5.5c1-1.5 4-1.5 4.8.5 2 .2 3 2 2.2 3.8 1.5 1 1.3 3.5-.3 4.2.3 2-1.3 3.5-3.2 3-.8 1.5-2.8 1.5-3.5 0z" fill="#c084fc" fill-opacity="0.35" stroke="#d8b4fe" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 5.5v11.5" stroke="#d8b4fe" stroke-width="1.2"/>`,
       box: `<path d="M4 8l8-4 8 4v8.5l-8 4-8-4z" fill="#b45309" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 8l8 4 8-4M12 12v8.5M8 6l8 4" stroke="#fde68a" stroke-width="1.2" stroke-linejoin="round"/>`,
+      gift: `<rect x="4" y="10" width="16" height="10.5" rx="1.5" fill="#dc2626" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.5"/><rect x="3" y="7" width="18" height="3.5" rx="1" fill="#ef4444" fill-opacity="0.6" stroke="#fca5a5" stroke-width="1.4"/><path d="M12 7v13.5" stroke="#fde047" stroke-width="2"/><path d="M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7zM12 7c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7z" fill="#facc15" fill-opacity="0.5" stroke="#fde047" stroke-width="1.3" stroke-linejoin="round"/>`,
+      play: `<path d="M8 5.5l10 6.5-10 6.5z" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>`,
       sparkle: `<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#fde047" stroke="#fef08a" stroke-width="1" stroke-linejoin="round"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#fcd34d"/>`,
       books: `<rect x="4.5" y="5" width="4" height="14" rx="0.8" fill="#2563eb" fill-opacity="0.4" stroke="#93c5fd" stroke-width="1.3"/><rect x="9.5" y="7" width="4" height="12" rx="0.8" fill="#16a34a" fill-opacity="0.4" stroke="#86efac" stroke-width="1.3"/><path d="M15 7.5l3.5-1 2.5 11.5-3.5 1z" fill="#dc2626" fill-opacity="0.4" stroke="#fca5a5" stroke-width="1.3" stroke-linejoin="round"/>`,
       radiation: `<circle cx="12" cy="12" r="8.5" fill="#facc15" fill-opacity="0.25" stroke="#fde047" stroke-width="1.5"/><circle cx="12" cy="12" r="1.6" fill="#fde047"/><path d="M12 10.2L9.6 6.2a6.5 6.5 0 0 1 4.8 0zM10.4 13l-4.6.2a6.5 6.5 0 0 0 2.4 4.1zM13.6 13l2.2 4.3a6.5 6.5 0 0 0 2.4-4.1z" fill="#fde047"/>`,
@@ -1505,14 +1511,15 @@
       '🍍': 'canned_fruit', '🦠': 'germ', '🥘': 'mess_tin', '❤': 'heart', '🧯': 'gas_canister',
       '🧊': 'solid_fuel', '✅': 'check', '🪵': 'wooden_sword', '🍵': 'green_tea', '🔋': 'spare_batteries',
       '🏆': 'trophy', '🍛': 'retort_curry', '⚔': 'swords', '🥛': 'milk_pack', '🖼': 'picture',
-      '🧘': 'meditate', '🍊': 'mandarin_can', '🧎': 'kneel', '🌀': 'spiral', '🎖': 'medal', '🏭': 'factory',
+      '🧘': 'meditate', '🍊': 'mandarin_can', '🧎': 'kneel', '🌀': 'spiral', '🎖': 'unit_patch', '🏭': 'factory',
       '🏹': 'crossbow', '🍅': 'vegetable_juice', '🚇': 'subway', '🟫': 'yokan', '🪓': 'hand_axe',
       '🐟': 'mackerel_can', '🔍': 'magnifier', '🏕': 'camp', '📝': 'memo', '🌱': 'sprout', '⚙': 'craft_parts',
       '📊': 'chart', '📅': 'calendar', '🏪': 'store', '🌲': 'tree', '🏠': 'house', '🫁': 'lungs', '🐠': 'dried_fish',
       '🍯': 'honey', '💉': 'painkiller', '😴': 'sleeping_pills', '🍬': 'vitamin_tabs', '🥽': 'dust_mask',
       '✏': 'sketchbook', '🪢': 'rope', '🚒': 'fire_extinguisher', '🧵': 'sewing_kit', '🎣': 'fishing_kit',
       '🧼': 'soap', '📟': 'geiger_counter', '🟦': 'tarp', '🪤': 'rat_trap', '🥬': 'fresh_greens',
-      '🗝': 'mystery_key', '🧳': 'gun_case', '🍱': 'military_ration'
+      '🗝': 'mystery_key', '🧳': 'gun_case', '🍱': 'military_ration',
+      '🧸': 'teddy_bear', '🧧': 'handmade_charm', '📿': 'rosary', '🫙': 'burn_ointment', '🎁': 'gift', '▶': 'play'
     };
 
     const EMOJI_PATTERN = new RegExp(
@@ -1633,6 +1640,7 @@
       { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
       { id: 'iodine', name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
+      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
       { id: 'alcohol_disinfect', name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
       { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '医療・防護', tier: 3, cost: 14, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '【体に装備】放射線嵐や危険エリア探索での被曝・ガス被害を大幅軽減。装備して探索すると放射線症を防ぐ' },
       { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '医療・防護', tier: 2, cost: 8, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '【体に装備】核の冬の寒波イベントでの体力・満腹減少を無効化' },
@@ -1694,7 +1702,7 @@
       { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: '【調理品】スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '【調理品】香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
       { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '【精製品】不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
-      { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: '空のペットボトルに貯めた雨水・漏れ水。水分+24 だがそのまま飲むと放射線症や食中毒になる恐れがある。浄水器と合わせてクラフトすると「浄水された水」になる' },
+      { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '医療・防護', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.9, desc: 'これをかぶれば守れる命もある' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, effect: { food: 100, water: 100 }, desc: '【持ち込み不可】軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: '【栽培品】シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
@@ -1705,10 +1713,10 @@
       // --- 感謝の小箱 専用アイテム（外の生存者を助けたお礼として届く） ---
       { id: 'teddy_bear', name: 'テディベア', icon: '🧸', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '子どもが大切にしていたくまのぬいぐるみ。抱きしめると心が和らぐ。正気+12（仲間がいるとさらにUP）' },
       { id: 'cat_plush', name: '猫のぬいぐるみ', icon: '🐈', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: 'ふわふわの猫のぬいぐるみ。そばに置くと孤独が薄れる。正気+12（仲間がいるとさらにUP）' },
-      { id: 'handmade_charm', name: '手作りのお守り', icon: '🧧', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
-      { id: 'worn_compass', name: '使い込まれた方位磁石', icon: '🧭', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
-      { id: 'dog_tag', name: '兵士のドッグタグ', icon: '🏷️', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】「お守り代わりに持っていけ」と託された認識票。持っていると戦闘での死亡率が下がる' },
-      { id: 'rosary', name: 'ロザリオ', icon: '📿', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' }
+      { id: 'handmade_charm', unique: true, name: '手作りのお守り', icon: '🧧', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: 'フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
+      { id: 'worn_compass', unique: true, name: '使い込まれた方位磁石', icon: '🧭', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
+      { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
+      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' }
     ];
 
     // =========================================================================
@@ -1875,6 +1883,15 @@
         dailyDeltas: { hp: -5 },
         cureHint: '滅菌包帯・強化包帯・救急キットで止血可能'
       },
+      burn: {
+        id: 'burn',
+        name: 'やけど',
+        icon: '🔥',
+        cause: '火災の消火中に炎や熱で負傷',
+        dailyEffectText: '毎朝 体力 -4 / 正気 -2（放置すると「感染症」を併発することがある！）',
+        dailyDeltas: { hp: -4, sanity: -2 },
+        cureHint: 'やけど用軟膏でのみ治療可能（日数が経てば自然治癒する）'
+      },
       infection: {
         id: 'infection',
         name: '感染症',
@@ -2018,7 +2035,7 @@
         lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸',
         baseRisk: 0.10,
         exploreDeath: 0.25,
-        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'natural_water', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap'],
+        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'natural_water', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'burn_ointment'],
         baseDeltas: {}
       },
       {
@@ -2029,7 +2046,7 @@
         lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本',
         baseRisk: 0.16,
         exploreDeath: 0.40,
-        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask'],
+        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask', 'burn_ointment'],
         baseDeltas: {}
       },
       {
@@ -2064,7 +2081,7 @@
         exploreDeath: 0.90,
         isHighRad: true,
         isMilitary: true,
-        lootPool: ['shotgun', 'hunting_rifle', 'gun_case', 'military_helmet', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask'],
+        lootPool: ['shotgun', 'hunting_rifle', 'gun_case', 'military_helmet', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment'],
         // ガンケースは他の物資の1/5程度しか出ない
         lootWeights: { gun_case: 0.2 },
         baseDeltas: {}
@@ -2433,6 +2450,11 @@
             run: () => ({ text: '強化バリケードがビクともせず、略奪者たちは諦めて立ち去った！', deltas: { sanity: 2 } })
           },
           {
+            label: '🎖️ 部隊章ワッペンを見せて軍の後ろ盾を示す',
+            reqAny: ['unit_patch'],
+            run: () => ({ text: '扉の隙間から部隊章ワッペンを突きつけると、「軍の連中と繋がってるのか…」と略奪者たちは顔色を変え、そそくさと引き上げていった！', deltas: { sanity: 3 } })
+          },
+          {
             label: '🤫 何もしない（息を潜めて様子を見る）',
             run: () => resolveDoNothingRaidOutcome('略奪者')
           }
@@ -2474,6 +2496,11 @@
             reqAny: ['mackerel_can', 'yakitori_can', 'hardtack'],
             consumeOne: ['mackerel_can', 'yakitori_can', 'hardtack'],
             run: () => ({ text: '缶詰を受け取った連中は満足して立ち去った。命が一番だ。', deltas: { sanity: -4 } })
+          },
+          {
+            label: '🎖️ 部隊章ワッペンを見せて軍の後ろ盾を示す',
+            reqAny: ['unit_patch'],
+            run: () => ({ text: '部隊章ワッペンを見せて「仲間の部隊がすぐに来る」と告げると、強盗団は舌打ちして逃げるように去っていった！', deltas: { sanity: 3 } })
           },
           {
             label: '🤫 何もしない（奥の部屋に隠れて息を殺す）',
@@ -3342,9 +3369,9 @@
         desc: 'バチバチという音とともに、焦げ臭い煙が部屋に充満し始めた！',
         choices: [
           { label: '🚒 消火器で一気に鎮火する', reqAny: ['fire_extinguisher'], consumeOne: ['fire_extinguisher'], run: () => ({ text: '消火剤で瞬時に火を消し止めた！被害は最小限だ。', deltas: { sanity: 2 } }) },
-          { label: '🛠️ 【応急設備修理】ブレーカーを落として配線を処置する', reqSkill: 'diy_repair', run: () => ({ text: '冷静に電源を遮断し、焼けた配線を取り替えた。', deltas: { hp: -2, sanity: 1 } }) },
-          { label: '🧣 清潔な布をかぶせて火を叩き消す', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => ({ text: '手に軽いやけどを負ったが、火は消し止めた。', deltas: { hp: -4, sanity: -2 } }) },
-          { label: '😮‍💨 煙に巻かれながら必死に消火する', run: () => ({ text: '煙を吸い込みながらなんとか消火したが、体へのダメージは大きい。', deltas: { hp: -12, sanity: -8 } }) }
+          { label: '🛠️ 【応急設備修理】ブレーカーを落として配線を処置する', reqSkill: 'diy_repair', run: () => { const d = inflictDebuff('burn'); return { text: `冷静に電源を遮断し、焼けた配線を取り替えた。（※熱で手を焼き、「やけど（${d}日間）」を負った！）`, deltas: { hp: -2, sanity: 1 } }; } },
+          { label: '🧣 清潔な布をかぶせて火を叩き消す', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => { const d = inflictDebuff('burn'); return { text: `火は消し止めたが、手に「やけど（${d}日間）」を負ってしまった！`, deltas: { hp: -4, sanity: -2 } }; } },
+          { label: '😮‍💨 煙に巻かれながら必死に消火する', run: () => { const d = inflictDebuff('burn'); return { text: `煙を吸い込みながらなんとか消火したが、体へのダメージは大きい。（※全身に「やけど（${d}日間）」を負った！）`, deltas: { hp: -12, sanity: -8 } }; } }
         ]
       },
       {
@@ -3354,8 +3381,8 @@
         choices: [
           { label: '🚒 消火器で消し止める', reqAny: ['fire_extinguisher'], consumeOne: ['fire_extinguisher'], run: () => ({ text: '素早い消火で燃え広がりを防いだ！', deltas: { sanity: 1 } }) },
           { label: '💧 飲料水をかけて消火する', reqTag: 'water_source', consumeOneTag: 'water_source', run: () => ({ text: '貴重な水を使ったが、火は完全に消えた。', deltas: { sanity: -1 } }) },
-          { label: '🧣 清潔な布で炎を覆って消す', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => ({ text: '炎を覆って消し止めたが、少しやけどした。', deltas: { hp: -4, sanity: -2 } }) },
-          { label: '🧠 慌てて手で叩き消す', run: () => ({ text: '火は消えたが、両手にやけどを負い、棚の食料も焦げてしまった。', deltas: { hp: -10, food: -8, sanity: -6 } }) }
+          { label: '🧣 清潔な布で炎を覆って消す', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => { const d = inflictDebuff('burn'); return { text: `炎を覆って消し止めたが、手に「やけど（${d}日間）」を負ってしまった！`, deltas: { hp: -4, sanity: -2 } }; } },
+          { label: '🧠 慌てて手で叩き消す', run: () => { const d = inflictDebuff('burn'); return { text: `火は消えたが、両手に「やけど（${d}日間）」を負い、棚の食料も焦げてしまった。`, deltas: { hp: -10, food: -8, sanity: -6 } }; } }
         ]
       },
       {
@@ -3674,6 +3701,7 @@
           { label: '🥋 【護身・戦闘技術】扉を開けた瞬間に奇襲をかける', reqSkill: 'combat_tactics', combat: true, deathMsg: '奇襲は読まれていた。暗闇の乱戦の中で力尽きた。', run: () => { grantItem('crowbar'); return { text: '奇襲で略奪者を蹴散らした！奴らが落とした鋼鉄製バールを回収した！', deltas: { sanity: 5 } }; } },
           { label: '🔫 所持武器で迎え撃つ', reqTag: 'weapon', combat: true, deathMsg: '略奪者たちの数に押し切られ、命を落とした。', run: () => ({ text: '激しい戦闘の末、略奪者を追い払った！', deltas: { hp: -6, sanity: 3 } }) },
           { label: '🚧 強化バリケードで扉を押さえ込む', reqTag: 'barricade', run: () => ({ text: 'バリケードはびくともせず、略奪者は諦めて去った。', deltas: { sanity: 2 } }) },
+          { label: '🎖️ 部隊章ワッペンを見せて軍の後ろ盾を示す', reqAny: ['unit_patch'], run: () => ({ text: '扉越しにワッペンを掲げて部隊の名を叫ぶと、略奪者たちは「軍がいるぞ！」と慌てて闇の中へ散っていった！', deltas: { sanity: 3 } }) },
           { label: '🤫 何もしない（奥で息を潜める）', run: () => resolveDoNothingRaidOutcome('深夜の略奪者') }
         ]
       },
@@ -3735,6 +3763,7 @@
         choices: [
           { label: '🔫 武器を構えて要求をはねつける', reqTag: 'weapon', noBreak: true, combat: true, deathMsg: 'ギャングとの撃ち合いになり、命を落とした。', run: () => ({ text: '本気の構えを見たギャングは舌打ちして去っていった！', deltas: { sanity: 5 } }) },
           { label: '🥫 缶詰（サバ缶 / 焼き鳥缶 / コンビーフ）を1つ差し出す', reqAny: ['mackerel_can', 'yakitori_can', 'corned_beef'], consumeOne: ['mackerel_can', 'yakitori_can', 'corned_beef'], run: () => ({ text: '缶詰を受け取ったギャングは満足して去った。悔しいが命には代えられない。', deltas: { sanity: -4 } }) },
+          { label: '🎖️ 部隊章ワッペンを見せて軍の後ろ盾を示す', reqAny: ['unit_patch'], run: () => ({ text: 'ワッペンを見せつけると、ギャングは「軍の縄張りに手を出すつもりはねえ」と吐き捨てて去っていった！', deltas: { sanity: 3 } }) },
           { label: '🤫 何もしない（無視して籠城する）', run: () => resolveDoNothingRaidOutcome('武装ギャング') }
         ]
       },
@@ -3902,7 +3931,7 @@
         choices: [
           { label: '🟦 ブルーシートで入口を覆って防ぐ', reqAny: ['tarp'], run: () => ({ text: 'シートで雨水の侵入を完全に防いだ！', deltas: { sanity: 2 } }) },
           { label: '🧻 ガムテープ / 布で隙間を塞ぐ', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '多少染み込んだが、被害は抑えられた。', deltas: { hp: -2 } }) },
-          { label: '🪣 流れ込んだ水を必死にかき出す', run: () => ({ text: '刺激臭で目と喉を痛めながら作業した…。', deltas: { hp: -5, sanity: -4 } }) }
+          { label: '🪣 流れ込んだ水を必死にかき出す', run: () => { const d = inflictDebuff('radiation'); return { text: `刺激臭で目と喉を痛めながら作業した…。汚染された雨水を浴び、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -4 } }; } }
         ]
       },
       {
@@ -4320,13 +4349,9 @@
       return head && head.deathRateMult ? head.deathRateMult : 1;
     }
 
-    // 兵士のドッグタグ：持っていると戦闘での死亡率が下がる
-    const DOG_TAG_DEATH_MULT = 0.85;
-
     function computeInternalDeathProbability(choice) {
       const base = choice.combat ? getCombatDeathRate() : (choice.baseDeath || 0);
-      const tagMult = (choice.combat && hasItem('dog_tag')) ? DOG_TAG_DEATH_MULT : 1;
-      return base * getEquippedDeathRateMult() * tagMult;
+      return base * getEquippedDeathRateMult();
     }
 
     function hasItem(id) {
@@ -4487,7 +4512,8 @@
       if (!inv) return null;
       const it = getItemDef(inv.id);
       // 携帯ラジオ・トランシーバー（comms）はイベントで使っても壊れない
-      if (!it || isFoodOrDrink(it) || isUnbreakableWear(it) || (it.tags || []).includes('comms')) return null;
+      // 小箱の記念品（unique）も壊れない
+      if (!it || it.unique || isFoodOrDrink(it) || isUnbreakableWear(it) || (it.tags || []).includes('comms')) return null;
       if (Math.random() >= 0.5) return null;
       return breakInventoryItemByUid(uid);
     }
@@ -5126,15 +5152,18 @@
           actionBtnClass = 'bg-purple-700 hover:bg-purple-600 border-purple-500';
         }
 
+        // ユニークアイテム（感謝の小箱でまれに手に入る記念品4種）はゴールドの枠と光で目立たせる
+        const cardClass = it.unique
+          ? 'unique-item-card bg-amber-950/45 border-amber-400'
+          : (inv.isNew ? 'bg-amber-950/35 border-amber-500/80' : 'bg-black/65 border-stone-800');
+        const nameClass = it.unique ? 'text-amber-200' : (it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier].text : 'text-white');
         return `
-          <div class="p-3 rounded-xl border flex items-center justify-between gap-2.5 ${
-            inv.isNew ? 'bg-amber-950/35 border-amber-500/80' : 'bg-black/65 border-stone-800'
-          }">
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2.5 ${cardClass}">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
+              <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md border ${it.unique ? 'bg-amber-900/60 border-amber-400/70' : 'bg-stone-900/90 border-stone-800'}">${getItemIconHtml(it, 'w-5 h-5')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs sm:text-sm font-bold ${it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier].text : 'text-white'}">${it.name}</span>
+                  <span class="text-xs sm:text-sm font-bold ${nameClass}">${it.name}</span>
                   ${getWeaponTierBadgeHtml(it)}
                   ${inv.isNew ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-black text-[10px] font-black">NEW</span>' : ''}
                 </div>
@@ -5222,17 +5251,13 @@
       const cured = cureDebuffs(curesToRun);
       state.inventory.splice(idx, 1);
 
-      // 未浄水の溜め水: 放射線症・食中毒（重複あり）を発症することがある
+      // 未浄水の溜め水: 必ず放射線症・食中毒（重複あり）のどれかを発症する
       let rawWaterMsg = '';
       if (it.rawWater) {
-        if (Math.random() >= 0.3) {
-          const r2 = Math.random();
-          const hits = r2 < 1 / 3 ? ['radiation'] : r2 < 2 / 3 ? ['food_poisoning'] : ['radiation', 'food_poisoning'];
-          const parts = hits.map(id => `「${DEBUFFS_DEF[id].name}（${inflictDebuff(id)}日間）」`);
-          rawWaterMsg = `（汚れた水にあたり${parts.join('と')}を発症してしまった！）`;
-        } else {
-          rawWaterMsg = '（幸い、体に異変は起きなかった）';
-        }
+        const r2 = Math.random();
+        const hits = r2 < 1 / 3 ? ['radiation'] : r2 < 2 / 3 ? ['food_poisoning'] : ['radiation', 'food_poisoning'];
+        const parts = hits.map(id => `「${DEBUFFS_DEF[id].name}（${inflictDebuff(id)}日間）」`);
+        rawWaterMsg = `（汚れた水にあたり${parts.join('と')}を発症してしまった！）`;
       }
 
       // 水を飲み終えたペットボトルは空容器として手元に残る
@@ -5644,7 +5669,6 @@
           ? getCombatDeathRate()
           : (loc.exploreDeath || 0) * (risk / loc.baseRisk);
         deathRate *= getEquippedDeathRateMult();
-        if ((mode === 'raid' || mode === 'assault') && hasItem('dog_tag')) deathRate *= DOG_TAG_DEATH_MULT;
       } else {
         const mod = comp.exploreDeathMod !== undefined ? comp.exploreDeathMod : 1;
         deathRate = (mode === 'raid' || mode === 'assault')
@@ -6214,7 +6238,7 @@
       },
       soldier: {
         pool: ['military_ration', 'calorie_bar', 'beef_jerky', 'spare_batteries', 'first_aid_kit', 'iodine'],
-        rare: 'dog_tag',
+        rare: 'unit_patch',
         desc: '扉の前に軍用の小箱と、走り書きのメモが置かれていた。「部隊に戻れた。あんたのおかげだ。この恩は忘れない」'
       },
       nun: {
@@ -6255,7 +6279,7 @@
         desc: def.desc,
         choices: [
           {
-            label: '🎁 小箱を開けて受け取る',
+            label: '🎁 小箱を開けて中を確認する',
             run: () => {
               items.forEach(id => grantItem(id));
               const names = items.map(id => `「${ITEMS_DB.find(i => i.id === id).name}」`).join('');
@@ -6653,9 +6677,9 @@
           });
           if (debuffParts.length > 0) dailyNotes.push(`${def.name}(${debuffParts.join('/')})`);
 
-          if (d.id === 'bleeding' && !hasMedicalSupport && Math.random() < 0.15) {
+          if ((d.id === 'bleeding' || d.id === 'burn') && !hasMedicalSupport && Math.random() < 0.15) {
             inflictDebuff('infection');
-            dailyNotes.push('出血の放置により「感染症」を併発！');
+            dailyNotes.push(`${def.name}の放置により「感染症」を併発！`);
           }
           d.daysLeft -= recoveryStep;
         });
