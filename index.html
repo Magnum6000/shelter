@@ -938,7 +938,7 @@
       <div id="pet-name-icon" class="flex justify-center text-4xl"></div>
       <div id="pet-name-title" class="text-lg font-black text-emerald-200"></div>
       <p class="text-sm text-stone-300">名前をつけてあげますか？</p>
-      <input id="pet-name-input" type="text" maxlength="10" placeholder="名前を入力（10文字まで）"
+      <input id="pet-name-input" type="text" maxlength="8" placeholder="名前を入力（8文字まで）"
         class="w-full min-h-[44px] px-3 rounded-xl bg-stone-950 border border-stone-600 focus:border-emerald-400 outline-none text-white text-center font-bold" />
       <div class="grid grid-cols-2 gap-2">
         <button onclick="closePetNameModal(false)" class="min-h-[48px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 font-black transition cursor-pointer">つけない</button>
@@ -2071,6 +2071,7 @@
       },
       medic: {
         id: 'medic',
+        isFemale: true,
         name: '医療従事者',
         fixedName: 'エマ',
         icon: '🩺',
@@ -2095,6 +2096,7 @@
       },
       neighbor: {
         id: 'neighbor',
+        isFemale: true,
         name: '合流者',
         fixedName: 'ケイト',
         icon: '📻',
@@ -2110,6 +2112,7 @@
         id: 'radio_girl',
         name: '無線の少女',
         fixedName: 'クロエ',
+        isFemale: true,
         noNameJoiner: true,
         icon: '📡',
         isHuman: true,
@@ -4642,46 +4645,14 @@
       currentAcquiredItems.push(it);
     }
 
-    // 人間の仲間にはアメリカ人の名前をランダムにつける（同時にいる仲間とは重複しない）
-    const MALE_NAMES = [
-      'ジョン', 'マイク', 'デイビッド', 'クリス', 'ジェームズ', 'ロバート', 'ダニエル', 'マシュー', 'アンドリュー', 'ジョシュア',
-      'ライアン', 'タイラー', 'ブランドン', 'ケビン', 'ジャスティン', 'エリック', 'スティーブ', 'ブライアン', 'ジェイソン', 'トーマス',
-      'ウィリアム', 'チャールズ', 'ジョージ', 'フランク', 'ジャック'
-    ];
-    const FEMALE_NAMES = [
-      'エミリー', 'サラ', 'ジェシカ', 'アシュリー', 'ジェニファー', 'メアリー', 'リンダ', 'エリザベス', 'ケイト', 'レイチェル',
-      'ハンナ', 'ローラ', 'オリビア', 'ソフィア', 'グレース', 'クロエ', 'メーガン', 'アマンダ', 'ニコール', 'ジュリア',
-      'エマ', 'アビゲイル', 'マディソン', 'サマンサ', 'ナタリー'
-    ];
-    const AMERICAN_NAMES = [...MALE_NAMES, ...FEMALE_NAMES];
-
-    // 加入イベントを出す時点で名前（＝性別）を決めておき、セリフの一人称に反映する
-    let pendingCompanionIdentity = null;
-    function prepareCompanionIdentity(compId) {
-      const c = COMPANIONS_DEF[compId];
-      if (!c || !c.isHuman) return;
-      // 人間の仲間は名前が決まっている（スカウトのマイク、無線の少女クロエなど）
-      if (c.fixedName) {
-        pendingCompanionIdentity = { id: compId, name: c.fixedName };
-        return;
-      }
-      const used = Object.values(state.companionNames || {});
-      const fixedNames = Object.values(COMPANIONS_DEF).map(d => d.fixedName).filter(Boolean);
-      const pool = AMERICAN_NAMES.filter(n => !used.includes(n) && !fixedNames.includes(n));
-      pendingCompanionIdentity = { id: compId, name: pool[Math.floor(Math.random() * pool.length)] };
-    }
-
+    // 一人称：男性は「俺」、女性は「私」（人間の仲間ごとに性別が決まっている）
     function isFemaleCompanion(compId) {
-      const n = (state.companionNames && state.companionNames[compId])
-        || (pendingCompanionIdentity && pendingCompanionIdentity.id === compId ? pendingCompanionIdentity.name : null);
-      return FEMALE_NAMES.includes(n);
+      return !!(COMPANIONS_DEF[compId] && COMPANIONS_DEF[compId].isFemale);
     }
 
-    // 一人称：男性は「俺」、女性は「私」
     function companionFirstPerson(compId) {
       return isFemaleCompanion(compId) ? '私' : '俺';
     }
-
     // ペットの名前（犬・猫・フェレット共通、同時にいるペットとは重複しない）
     const PET_NAMES = [
       'マックス', 'ベラ', 'チャーリー', 'ルナ', 'ココ', 'バディ', 'ロッキー', 'デイジー', 'ミロ', 'ルーシー',
@@ -4698,9 +4669,8 @@
         state.companionNames[compId] = pool[Math.floor(Math.random() * pool.length)];
         return;
       }
-      if (!pendingCompanionIdentity || pendingCompanionIdentity.id !== compId) prepareCompanionIdentity(compId);
-      state.companionNames[compId] = pendingCompanionIdentity.name;
-      pendingCompanionIdentity = null;
+      // 人間の仲間は名前が決まっている（スカウトのマイク、無線の少女クロエなど）
+      state.companionNames[compId] = c.fixedName;
     }
 
     // 表示名：「役割の名前」（例：スカウトのマイク、番犬のマックス）
@@ -6175,8 +6145,7 @@
         currentUnlockedLocations = saved.unlocked.slice();
         currentBrokenItems = saved.broken.slice();
       };
-      // 声をかけてくる人の名前（性別）をここで決め、一人称と呼び方に反映する
-      prepareCompanionIdentity('neighbor');
+      // 声をかけてくる合流者の性別を、一人称と呼び方に反映する
       const who = isFemaleCompanion('neighbor') ? '女' : '男';
       const fp = companionFirstPerson('neighbor');
       const askText = `帰り支度をしていると、取引の間ずっと隅で様子を見ていた${who}が近づいてきた。「なあ、ついて行ってもいいか？　${fp}のシェルターはもう駄目になっちまってな。物の目利きと交渉なら役に立てるはずだ」`;
@@ -6896,7 +6865,7 @@
       document.getElementById('pet-name-modal').classList.add('hidden');
       if (!compId) return;
       // 画面にHTMLとして差し込まれる箇所があるため、記号 < > & " ' は取り除く
-      const typed = document.getElementById('pet-name-input').value.replace(/[<>&"']/g, '').trim().slice(0, 10);
+      const typed = document.getElementById('pet-name-input').value.replace(/[<>&"']/g, '').trim().slice(0, 8);
       if (useInput && typed) {
         // 行動結果と日記に出ている仮の名前を、つけた名前に置き換える
         const oldName = getCompName(compId);
@@ -7099,8 +7068,6 @@
         };
       }
 
-      // 人間の仲間の加入イベントは、ここで名前（性別）を決めてセリフに反映する
-      if (ev.recruits) prepareCompanionIdentity(ev.recruits);
       if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
       if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
       // 無線の少女クロエがいれば、ラジオ・トランシーバーがなくても無線傍受イベントで通信できる選択肢が増える
