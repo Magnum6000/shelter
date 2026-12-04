@@ -5320,6 +5320,7 @@
       autoEquipBest();
       state.skills = [];
       state.unlockedLocations = ['loc_house'];
+      state.lastExplorationDay = 0;  // 探索イベントは前回から7〜10日の間に必ず来る（最初は7〜10日目）
       state.debuffs = [];
       state.companions = [];
       state.companionNames = {};
@@ -6468,10 +6469,11 @@
       if (agentId === 'engineer' && loc.id === 'loc_hardware') lootCount += 2;
       if (agentId === 'medic' && loc.id === 'loc_hospital') lootCount += 2;
       if (agentId === 'dog' || agentId === 'cat' || agentId === 'small_animal') lootCount += 1;
-      if (hasSkill('scavenging')) lootCount += 1;
+      // あなたの装備とスキルは、あなた自身が探索に行くときだけ持ち帰る数を増やす（方位磁石は仲間でも効く）
+      if (isPlayer && hasSkill('scavenging')) lootCount += 1;
       if (hasItem('worn_compass')) lootCount += 1;
       const backItem = getEquippedItem('back');
-      if (backItem && backItem.lootBonus) lootCount += backItem.lootBonus;
+      if (isPlayer && backItem && backItem.lootBonus) lootCount += backItem.lootBonus;
       if (mode === 'raid') lootCount += 2;
 
       for (let i = 0; i < lootCount; i++) {
@@ -7740,13 +7742,20 @@
         // ガスマスク姿の行商人（買い物）も通常の抽選から外し、賭博師と同じ1日あたり2.5%で別枠として出す
         const gambler = pool.find(e => e.isGamblerEvent);
         const trader = pool.find(e => e.isShopTrader);
-        const isSpecial = e => e.isGamblerEvent || e.isShopTrader;
+        // 外部探索（派遣）のイベントも通常の抽選から外し、前回から7〜10日の間に必ず1回出す
+        // （7日目1/4・8日目1/3・9日目1/2・10日目は必ず → 7〜10日目のどれかに均等に来る）
+        const isSpecial = e => e.isGamblerEvent || e.isShopTrader || e.isExplorationTrigger;
+        const expPool = pool.filter(e => e.isExplorationTrigger);
+        const daysSinceExp = state.day - (state.lastExplorationDay ?? 0);
+        const expChance = daysSinceExp >= 10 ? 1 : daysSinceExp >= 7 ? 1 / (11 - daysSinceExp) : 0;
         const otherPool = weightedPool.filter(e => !isSpecial(e));
         const finalPool = otherPool.length > 0 ? otherPool : pool.filter(e => !isSpecial(e));
-        if (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins()))) ev = gambler;
+        if (expPool.length > 0 && Math.random() < expChance) ev = expPool[Math.floor(Math.random() * expPool.length)];
+        else if (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins()))) ev = gambler;
         else if (trader && Math.random() < 0.025) ev = trader;
         else ev = finalPool[Math.floor(Math.random() * finalPool.length)];
         state.usedEventIds.push(ev.id);
+        if (ev.isExplorationTrigger) state.lastExplorationDay = state.day;
       }
 
       if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
