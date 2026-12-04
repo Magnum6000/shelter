@@ -219,6 +219,7 @@
   <audio id="audio-heli" src="./heli.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-charm" src="./charm.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-pen" src="./pen.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-recruit" src="./recruit.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -847,6 +848,20 @@
       <button onclick="closeCharmReviveModal()" class="w-full min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black transition cursor-pointer">もう一度、生きる</button>
     </div>
   </div>
+  <!-- ペットが仲間になったときの名前付けポップアップ -->
+  <div id="pet-name-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
+    <div class="max-w-sm w-full rounded-2xl border-2 border-emerald-400 bg-stone-900 p-5 sm:p-6 text-center space-y-4" style="box-shadow: 0 0 24px rgba(52,211,153,0.4);">
+      <div id="pet-name-icon" class="flex justify-center text-4xl"></div>
+      <div id="pet-name-title" class="text-lg font-black text-emerald-200"></div>
+      <p class="text-sm text-stone-300">名前をつけてあげますか？</p>
+      <input id="pet-name-input" type="text" maxlength="10" placeholder="名前を入力（10文字まで）"
+        class="w-full min-h-[44px] px-3 rounded-xl bg-stone-950 border border-stone-600 focus:border-emerald-400 outline-none text-white text-center font-bold" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closePetNameModal(false)" class="min-h-[48px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 font-black transition cursor-pointer">つけない</button>
+        <button onclick="closePetNameModal(true)" class="min-h-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-300 text-black font-black transition cursor-pointer">この名前にする</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-stone-800 border border-amber-500/80 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 max-w-[92vw] text-center"></div>
 
   <script>
@@ -1003,7 +1018,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -1105,7 +1120,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-rare', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
@@ -1159,6 +1174,7 @@
       playHeli() { this.playClip('audio-heli', 'rare', 1.0); },
       playCharm() { this.playClip('audio-charm', 'rare', 1.0); },
       playPen() { this.playClip('audio-pen', 'door', 0.6); },
+      playRecruit() { this.playClip('audio-recruit', 'rare', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -1219,14 +1235,14 @@
         name: '護身・戦闘技術',
         icon: '🥋',
         sourceBook: 'サバイバル戦闘術教本',
-        desc: '警備員がいなくても襲撃・略奪者撃退や危険探索・生存者コロニー戦闘の勝率と生還率を大幅底上げ'
+        desc: 'ハンターがいなくても襲撃・略奪者撃退や危険探索・生存者コロニー戦闘の勝率と生還率を大幅底上げ'
       },
       scavenging: {
         id: 'scavenging',
         name: '廃墟探索術',
         icon: '📙',
         sourceBook: '廃墟探索サバイバル読本',
-        desc: '旅人がいなくても探索時の追加物資発見率が上昇し、トラップ・崩壊事故を回避しやすくなる'
+        desc: 'スカウトがいなくても探索時の追加物資発見率が上昇し、トラップ・崩壊事故を回避しやすくなる'
       },
       survival_cooking: {
         id: 'survival_cooking',
@@ -1618,39 +1634,39 @@
       { id: 'alpha_rice', name: 'アルファ化米', icon: '🥡', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水またはお湯を注ぐだけでふっくらご飯に復元できる' },
       { id: 'dry_pasta', name: '乾燥パスタ麺', icon: '🍝', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '水と熱源で茹でると「満腹パスタ」に調理できる' },
       { id: 'oatmeal', name: 'オートミール袋', icon: '🥣', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水や牛乳と合わせて温めると栄養満点の粥になる' },
-      { id: 'wild_meat', name: '狩猟した野生肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, desc: '【生食厳禁】熱源で焼くか煮込むと極上の肉料理になる' },
+      { id: 'wild_meat', name: '狩猟した野生肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, desc: '熱源で焼くか煮込むと極上の肉料理になる' },
       { id: 'edible_mushroom', name: '採れたて食用きのこ', icon: '🍄', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '熱源で炒めると香り高いきのこソテーになる' },
       { id: 'dried_fish', name: '魚の干物セット', icon: '🐠', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '炙って食べると香ばしく栄養価が跳ね上がる' },
 
       // --- 調理器具・熱源 (Cooking & Heat) ---
-      { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, desc: '【熱源・調理】カセットガスボンベを燃料に、安定した火力で生食材を安全に調理できる' },
+      { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, desc: 'カセットガスボンベを燃料に、安定した火力で生食材を安全に調理できる' },
       { id: 'gas_canister', name: 'カセットガスボンベ', icon: '🧯', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: 'カセットコンロの燃料。火を使うたびに1本消費する' },
-      { id: 'oil_lighter', name: 'オイルライター', icon: '🧨', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: '【着火】暖を取ったり物を燃やしたりできる。調理はできない' },
-      { id: 'water_purifier', name: '携帯用浄水器', icon: '🚰', cat: '調理器具・熱源', tier: 2, cost: 10, usable: false, tags: ['purifier'], breakRate: 0.1, desc: '雨水や結露水を安全な飲み水にろ過できる。丈夫で長く使える' },
+      { id: 'water_purifier', name: '携帯用浄水器', icon: '🚰', cat: '調理器具・熱源', tier: 2, cost: 10, usable: false, tags: ['purifier'], breakRate: 0.3, desc: '雨水や結露水を安全な飲み水にろ過できる' },
       { id: 'purify_tablets', name: '浄水タブレット', icon: '💊', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, tags: ['purifier'], desc: '不衛生な水を殺菌して飲めるようにする。使うたびに1錠消費する' },
+      { id: 'oil_lighter', name: 'オイルライター', icon: '🧨', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: '暖を取ったり物を燃やしたりできる。調理はできない' },
 
       // --- 医療・防護 (Medical & Protection) ---
-      { id: 'first_aid_kit', name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
-      { id: 'bandage', name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
+      { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
+      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
       { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
-      { id: 'iodine', name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
+      { id: 'iodine', consumable: true, name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
-      { id: 'alcohol_disinfect', name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
-      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '医療・防護', tier: 3, cost: 14, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '【体に装備】放射線嵐や危険エリア探索での被曝・ガス被害を大幅軽減。装備して探索すると放射線症を防ぐ' },
-      { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '医療・防護', tier: 2, cost: 8, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '【体に装備】核の冬の寒波イベントでの体力・満腹減少を無効化' },
+      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
+      { id: 'hazmat_suit', name: '防護服・防毒マスク', icon: '😷', cat: '医療・防護', tier: 3, cost: 14, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐や危険エリア探索での被曝・ガス被害を大幅軽減。装備して探索すると放射線症を防ぐ' },
+      { id: 'winter_coat', name: '極寒用防寒着', icon: '🧥', cat: '医療・防護', tier: 2, cost: 8, usable: false, tags: ['cold_resist'], equipSlot: 'body', desc: '核の冬の寒波イベントでの体力・満腹減少を無効化' },
       { id: 'painkiller', name: '鎮痛剤', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, effect: { hp: 12, sanity: 5 }, desc: '歯痛・捻挫・発熱の痛みを抑える。体力+12 / 正気+5' },
       { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する' },
       { id: 'vitamin_tabs', name: 'マルチビタミン錠', icon: '🍬', cat: '医療・防護', tier: 1, cost: 4, usable: true, effect: { hp: 10, sanity: 2 }, desc: '地下生活で不足しがちな栄養を補う。体力+10 / 正気+2' },
-      { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '医療・防護', tier: 1, cost: 4, usable: false, equipSlot: 'head', desc: '【頭に装備】砂嵐・カビ胞子・灰・煙から呼吸器を守る。装備して探索すると肺炎を防ぐ' },
+      { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '医療・防護', tier: 1, cost: 4, usable: false, equipSlot: 'head', desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る。装備して探索すると肺炎を防ぐ' },
 
       // --- 学習書 (Skill Books for Solo Survivors) ---
-      { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'botany', effect: { sanity: 4 }, desc: '【読むとスキル習得】「菌類・野草鑑定」を習得！きのこイベントで安全に食料採取可能に' },
-      { id: 'book_diy', name: 'DIY設備修理マニュアル', icon: '🛠️', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'diy_repair', effect: { sanity: 4 }, desc: '【読むとスキル習得】「応急設備修理」を習得！エンジニア不在でも水漏れ・換気・停電を自力修復可能に' },
-      { id: 'book_medical', name: '家庭の応急処置ハンドブック', icon: '🩺', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'first_aid_skill', effect: { sanity: 4 }, desc: '【読むとスキル習得】「セルフ医療知識」を習得！医療従事者不在でも怪我対処＆デバフダメージ半減' },
-      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '🥋', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 4 }, desc: '【読むとスキル習得】「護身・戦闘技術」を習得！襲撃撃退やコロニー強襲・危険探索の勝率大幅UP' },
-      { id: 'book_scavenge', name: '廃墟探索サバイバル読本', icon: '📙', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'scavenging', effect: { sanity: 4 }, desc: '【読むとスキル習得】「廃墟探索術」を習得！探索での物資発見率UP＆罠・崩壊事故を回避' },
-      { id: 'book_cooking', name: 'サバイバル料理レシピ集', icon: '🍳', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'survival_cooking', effect: { sanity: 4 }, desc: '【読むとスキル習得】「省エネ調理術」を習得！食料・飲料の回復量+4＆カビ食料も安全調理可能に' },
+      { id: 'book_botany', name: '野草・菌類図鑑', icon: '🍄', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'botany', effect: { sanity: 4 }, desc: '「菌類・野草鑑定」を習得！きのこイベントで安全に食料採取可能に' },
+      { id: 'book_diy', name: 'DIY設備修理マニュアル', icon: '🛠️', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'diy_repair', effect: { sanity: 4 }, desc: '「応急設備修理」を習得！エンジニア不在でも水漏れ・換気・停電を自力修復可能に' },
+      { id: 'book_medical', name: '家庭の応急処置ハンドブック', icon: '🩺', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'first_aid_skill', effect: { sanity: 4 }, desc: '「セルフ医療知識」を習得！医療従事者不在でも怪我対処＆デバフダメージ半減' },
+      { id: 'book_combat', name: 'サバイバル戦闘術教本', icon: '🥋', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'combat_tactics', effect: { sanity: 4 }, desc: '「護身・戦闘技術」を習得！襲撃撃退やコロニー強襲・危険探索の勝率大幅UP' },
+      { id: 'book_scavenge', name: '廃墟探索サバイバル読本', icon: '📙', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'scavenging', effect: { sanity: 4 }, desc: '「廃墟探索術」を習得！探索での物資発見率UP＆罠・崩壊事故を回避' },
+      { id: 'book_cooking', name: 'サバイバル料理レシピ集', icon: '🍳', cat: '学習書', tier: 2, cost: 20, usable: true, grantsSkill: 'survival_cooking', effect: { sanity: 4 }, desc: '「省エネ調理術」を習得！食料・飲料の回復量+4＆カビ食料も安全調理可能に' },
 
       // --- 武器 (Weapons) ---
       { id: 'wooden_sword', name: '木刀', icon: '🪵', cat: '武器', tier: 1, cost: 4, usable: false, tags: ['weapon'], weaponTier: 2, equipSlot: 'hand', desc: '素手より遥かにマシな護身具' },
@@ -1662,19 +1678,19 @@
       { id: 'stun_gun', name: '高出力スタンガン', icon: '⚡', cat: '武器', tier: 2, cost: 10, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: '接近した侵入者を一撃で無力化' },
       { id: 'shotgun', name: 'ポンプ式散弾銃', icon: '🔫', cat: '武器', tier: 3, cost: 20, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '圧倒的火力で略奪者や猛獣を撃退' },
       { id: 'hunting_rifle', name: 'スコープ付き猟銃', icon: '🎯', cat: '武器', tier: 3, cost: 21, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '遠距離狙撃で敵を寄せ付けない' },
-      { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, equipSlot: 'hand', desc: '【持ち込み不可】軍事施設で敵兵を襲うか、鍵付きガンケースを開けて入手する最強の銃。あらゆる襲撃・危険探索の生還率を激増させる' },
+      { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, equipSlot: 'hand', desc: '軍事施設で敵兵を襲うか、鍵付きガンケースを開けて入手する最強の銃。あらゆる襲撃・危険探索の生還率を激増させる' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
       { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '工具・生活・娯楽', tier: 1, cost: 2, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
       { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具・生活・娯楽', tier: 2, cost: 9, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, equipSlot: 'hand', desc: '施錠扉や木箱のこじ開け・探索で絶大な効果を発揮' },
       { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
-      { id: 'duct_tape', name: '強力ガムテープ', icon: '🧻', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
-      { id: 'craft_parts', name: '工作パーツ詰め合わせ', icon: '⚙️', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: 'バリケードや強化装備のクラフト材料' },
+      { id: 'duct_tape', consumable: true, name: '強力ガムテープ', icon: '🧻', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
+      { id: 'craft_parts', consumable: true, name: '工作パーツ詰め合わせ', icon: '⚙️', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: 'バリケードや強化装備のクラフト材料' },
       { id: 'flashlight', name: 'LED懐中電灯', icon: '🔦', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['light'], desc: '停電時のパニック防止＆暗所探索の事故を防ぐ' },
-      { id: 'spare_batteries', name: '予備乾電池パック', icon: '🔋', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['power'], desc: '電子機器やライトの電源維持に役立つ' },
+      { id: 'spare_batteries', consumable: true, name: '予備乾電池パック', icon: '🔋', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, tags: ['power'], desc: '電子機器やライトの電源維持に役立つ' },
       { id: 'portable_radio', name: '携帯ラジオ', icon: '📻', cat: '工具・生活・娯楽', tier: 2, cost: 7, usable: false, tags: ['comms'], desc: '外部放送の受信や無線傍受イベントに役立つ' },
       { id: 'transceiver', name: '軍用トランシーバー', icon: '📡', cat: '工具・生活・娯楽', tier: 2, cost: 9, usable: false, tags: ['comms'], desc: '外部の生存者交信や偵察無線傍受に役立つ' },
-      { id: 'cloth_rag', name: '清潔な布・包帯用生地', icon: '🧣', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: '止血包帯やマスクのクラフト素材' },
+      { id: 'cloth_rag', consumable: true, name: '清潔な布・包帯用生地', icon: '🧣', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: '止血包帯やマスクのクラフト素材' },
       { id: 'playing_cards', name: 'トランプ', icon: '🃏', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 10 }, desc: '使用すると気分転換で正気+10（仲間・ペットがいると効果UP！）' },
       { id: 'paperback_book', name: '長編文庫本', icon: '📖', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '物語に没頭して孤独を忘れる。正気+12（仲間がいるとさらにUP）' },
       { id: 'music_player', name: '携帯音楽プレイヤー', icon: '🎧', cat: '工具・生活・娯楽', tier: 2, cost: 7, usable: true, entertainment: true, effect: { sanity: 16 }, desc: 'お気に入りの曲で心を癒やす。正気+16（仲間がいるとさらにUP）' },
@@ -1684,7 +1700,7 @@
       { id: 'sewing_kit', name: '裁縫セット', icon: '🧵', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, tags: ['tool'], desc: '破れた衣類や靴の補修に使える' },
       { id: 'veg_seeds', name: '野菜の種セット', icon: '🌱', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: '溜め水とクラフトすると「水耕栽培の葉物野菜」を育てられる' },
       { id: 'fishing_kit', name: '釣り具セット', icon: '🎣', cat: '工具・生活・娯楽', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '増水した川や水路で魚を釣り上げられる' },
-      { id: 'soap', name: '固形石鹸', icon: '🧼', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: 'シラミ・カビ・汚れた貯水タンクなど衛生トラブルに役立つ' },
+      { id: 'soap', consumable: true, name: '固形石鹸', icon: '🧼', cat: '工具・生活・娯楽', tier: 1, cost: 3, usable: false, desc: 'シラミ・カビ・汚れた貯水タンクなど衛生トラブルに役立つ' },
       { id: 'geiger_counter', name: 'ガイガーカウンター', icon: '📟', cat: '工具・生活・娯楽', tier: 2, cost: 8, usable: false, desc: '放射線量を測定し、灰や線量急上昇のイベントで安全を確保できる' },
       { id: 'tarp', name: 'ブルーシート', icon: '🟦', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, desc: '雨漏りや雹を防ぎ、雨水を効率よく集められる' },
       { id: 'mystery_key', name: 'なにかの鍵', icon: '🗝️', cat: '工具・生活・娯楽', tier: 2, cost: 10, usable: false, noTrade: true, desc: '用途不明の小さな鍵' },
@@ -1693,18 +1709,18 @@
       { id: 'bug_spray', name: '殺虫スプレー', icon: '🪳', cat: '工具・生活・娯楽', tier: 1, cost: 4, usable: false, desc: '害虫を一掃できる。使うたびに1本消費する' },
 
       // --- クラフト専用アイテム (Crafted Outputs) ---
-      { id: 'crafted_onigiri', name: '炊きたて塩おにぎり', icon: '🍙', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 42, sanity: 10 }, desc: '【調理品】ふっくら温かいご飯。満腹+42 / 正気+10' },
-      { id: 'crafted_hot_ramen', name: '熱々サバイバルラーメン', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 38, water: 16, sanity: 12 }, desc: '【調理品】スープまで旨い！満腹+38 / 水分+16 / 正気+12' },
-      { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: '【調理品】スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
-      { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '【調理品】香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
-      { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '【精製品】不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
+      { id: 'crafted_onigiri', name: '炊きたて塩おにぎり', icon: '🍙', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 42, sanity: 10 }, desc: 'ふっくら温かいご飯。満腹+42 / 正気+10' },
+      { id: 'crafted_hot_ramen', name: '熱々サバイバルラーメン', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 38, water: 16, sanity: 12 }, desc: 'スープまで旨い！満腹+38 / 水分+16 / 正気+12' },
+      { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: 'スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
+      { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
+      { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '医療・防護', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.9, desc: 'これをかぶれば守れる命もある' },
-      { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, effect: { food: 100, water: 100 }, desc: '【持ち込み不可】軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
-      { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: '【栽培品】シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
-      { id: 'crafted_med_bandage', name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '【工作医療品】体力+28回復＆「出血」「感染症」を同時治療' },
-      { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: '【工作武器】リーチと威力を高めた自作槍' },
-      { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: '【工作防衛設備】シェルター扉の防御力を高め襲撃被害を防ぐ' },
+      { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
+      { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
+      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時治療' },
+      { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: 'リーチと威力を高めた自作槍' },
+      { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: 'シェルター扉の防御力を高め襲撃被害を防ぐ' },
 
       // --- 感謝の小箱 専用アイテム（外の生存者を助けたお礼として届く） ---
       { id: 'teddy_bear', name: 'テディベア', icon: '🧸', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '子どもが大切にしていたくまのぬいぐるみ。抱きしめると心が和らぐ。正気+12（仲間がいるとさらにUP）' },
@@ -1921,18 +1937,18 @@
     const COMPANIONS_DEF = {
       traveler: {
         id: 'traveler',
-        name: '避難民・旅人（スカウト）',
+        name: 'スカウト',
         icon: '🧭',
         isHuman: true,
         survivalMod: 0.14,
         combatPower: 1,
         exploreDeathMod: 0.5,
         specialtyLabel: '生還率高め / 食料・水・日用品の大量調達が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+3 / 探索で食料・水の持ち帰り量が大幅UP / 定期物資調達あり'
+        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 探索で食料・水の持ち帰り量が大幅UP / 定期物資調達あり'
       },
       engineer: {
         id: 'engineer',
-        name: '元エンジニア・メカニック',
+        name: 'エンジニア',
         icon: '👷',
         isHuman: true,
         survivalMod: 0.08,
@@ -1943,7 +1959,7 @@
       },
       medic: {
         id: 'medic',
-        name: '元医療従事者・薬師',
+        name: '医療従事者',
         icon: '🩺',
         isHuman: true,
         survivalMod: 0.02,
@@ -1954,7 +1970,7 @@
       },
       guard: {
         id: 'guard',
-        name: '武装した元警備員・ハンター',
+        name: 'ハンター',
         icon: '🛡️',
         isHuman: true,
         survivalMod: 0.22,
@@ -1965,18 +1981,18 @@
       },
       neighbor: {
         id: 'neighbor',
-        name: '隣人シェルターの合流者',
+        name: '合流者',
         icon: '📻',
         isHuman: true,
         survivalMod: 0.10,
         combatPower: 1,
         exploreDeathMod: 0.7,
         specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+3 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
+        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
       },
       dog: {
         id: 'dog',
-        name: '忠実な番犬',
+        name: '番犬',
         icon: '🐕',
         isHuman: false,
         survivalMod: 0.16,
@@ -1987,7 +2003,7 @@
       },
       cat: {
         id: 'cat',
-        name: 'シェルターの黒猫',
+        name: '黒猫',
         icon: '🐈',
         isHuman: false,
         survivalMod: 0.12,
@@ -1998,14 +2014,14 @@
       },
       small_animal: {
         id: 'small_animal',
-        name: '懐いたフェレット',
+        name: 'フェレット',
         icon: '🐹',
         isHuman: false,
         survivalMod: 0.10,
         combatPower: 0,
         exploreDeathMod: 0.8,
         specialtyLabel: '狭いダクトや瓦礫の隙間から医療品・電池を発見',
-        buffText: '【ペット: 消費増加なし】毎朝 正気+2 / 閉所ストレス障害を軽減・予防'
+        buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 閉所ストレス障害を軽減・予防'
       }
     };
 
@@ -2088,7 +2104,7 @@
         name: '他の生存者コロニー / 交易キャンプ',
         icon: '🏕️',
         riskBadge: '特殊（友好取引 or 武装強襲）',
-        lootHint: '友好取引で安全交換 ／ 武器・警備員・戦闘術で「強襲」して大量奪取も可能！',
+        lootHint: '友好取引で安全交換 ／ 武器・ハンター・戦闘術で「強襲」して大量奪取も可能！',
         baseRisk: 0.14,
         exploreDeath: 0.15,
         isColony: true,
@@ -2161,27 +2177,34 @@
         choices: []
       },
       {
-        id: 'rare_faithful_dog', recruits: 'dog', cat: '特別イベント', rare: true,
+        id: 'rare_faithful_dog', recruits: 'dog', cat: '仲間', rare: true,
         title: '首輪に救急バッグを下げた賢い番犬との出会い',
         desc: 'シェルターの監視カメラに、物資バッグを背負った大型犬が映っている。尻尾を振ってこちらを見つめている！',
         choices: [
           {
-            label: '🐕 温かく迎え入れてシェルターの仲間（ペット）にする',
+            label: '🐕 ドッグフード / ジャーキー / サバ缶 / 焼き鳥缶 / コンビーフを1つ与えて迎え入れる',
+            reqTag: 'dog_food',
+            consumeOneTag: 'dog_food',
+            feedItem: true,
             run: () => {
               recruitCompanion('dog');
               grantItem('first_aid_kit');
               grantItem('beef_jerky');
               return {
-                text: '忠実な番犬が新たなペットとして加わった！背負っていた救急キットとジャーキーも保管庫に収納した！',
+                text: `「${getCompName('dog')}」が新たなペットとして加わった！背負っていた救急キットとジャーキーも保管庫に収納した！`,
                 deltas: {}
               };
             }
+          },
+          {
+            label: '👋 頭を撫でて見送る',
+            run: () => ({ text: '番犬は名残惜しそうに何度も振り返りながら、瓦礫の向こうへ去っていった。', deltas: {} })
           }
         ]
       },
       {
-        id: 'rare_master_engineer', recruits: 'engineer', cat: '特別イベント', rare: true,
-        title: '天才メカニック生存者との無線合流',
+        id: 'rare_master_engineer', recruits: 'engineer', cat: '仲間', rare: true,
+        title: '腕利きエンジニアとの無線合流',
         desc: '「こちら元地下インフラ技師だ。そちらのシェルターの設備維持とクラフトを手伝わせてくれ！」',
         choices: [
           {
@@ -2191,7 +2214,7 @@
               grantItem('wrench');
               grantItem('craft_parts');
               return {
-                text: '元エンジニア・メカニックが新たな仲間として加わった！設備故障の自動修復とクラフト増産が解放！',
+                text: `${getCompName('engineer')}が新たな仲間として加わった！設備故障の自動修復とクラフト増産が解放！`,
                 deltas: {}
               };
             }
@@ -2203,8 +2226,8 @@
         ]
       },
       {
-        id: 'rare_field_medic', recruits: 'medic', cat: '特別イベント', rare: true,
-        title: '医療バッグを抱えた元救命医の訪問',
+        id: 'rare_field_medic', recruits: 'medic', cat: '仲間', rare: true,
+        title: '医療バッグを抱えた医療従事者の訪問',
         desc: '「野戦病院が崩壊して避難してきました。医療知識で必ずお役に立ちます！」',
         choices: [
           {
@@ -2213,7 +2236,7 @@
               recruitCompanion('medic');
               grantItem('first_aid_kit');
               return {
-                text: '元医療従事者・薬師が新たな仲間として加わった！状態異常のダメージ半減＆治癒期間短縮が発動！',
+                text: `${getCompName('medic')}が新たな仲間として加わった！状態異常のダメージ半減＆治癒期間短縮が発動！`,
                 deltas: {}
               };
             }
@@ -2225,17 +2248,18 @@
         ]
       },
       {
-        id: 'rare_elite_guard', recruits: 'guard', cat: '特別イベント', rare: true,
-        title: '重装備の元警備隊長が護衛を申し出た',
+        id: 'rare_elite_guard', recruits: 'guard', cat: '仲間', rare: true,
+        title: '重装備のハンターが護衛を申し出た',
         desc: '「この地域の治安維持にあたっていた。物資を分け合えるなら、俺の銃と技術でここを守り抜く！」',
+        descFn: () => `「この地域の治安維持にあたっていた。物資を分け合えるなら、${companionFirstPerson('guard')}の銃と技術でここを守り抜く！」`,
         choices: [
           {
-            label: '🛡️ 警備員を仲間として迎え入れる（人間1人分消費増）',
+            label: '🛡️ ハンターを仲間として迎え入れる（人間1人分消費増）',
             run: () => {
               recruitCompanion('guard');
               grantItem('shotgun');
               return {
-                text: '武装した元警備員・ハンターが新たな仲間として加わった！防衛力と探索戦闘力が劇的に向上！',
+                text: `${getCompName('guard')}が新たな仲間として加わった！防衛力と探索戦闘力が劇的に向上！`,
                 deltas: {}
               };
             }
@@ -2249,25 +2273,25 @@
 
       // --- COMPANION & PET RECRUITMENT EVENTS ---
       {
-        id: 'comp_traveler_knock', recruits: 'traveler', cat: '出会い・仲間',
-        title: '経験豊富な旅人スカウトが合流を希望している',
+        id: 'comp_traveler_knock', recruits: 'traveler', cat: '仲間', rare: true,
+        title: '経験豊富なスカウトが合流を希望している',
         desc: '「周辺の廃墟ルートを熟知している。食料と水を少し分けてくれるなら、毎日調達して恩返しするよ！」',
         choices: [
           {
-            label: '🧭 旅人を仲間として迎え入れる（毎日の消耗 満腹-2/水分-2増）',
+            label: '🧭 スカウトを仲間として迎え入れる（毎日の消耗 満腹-2/水分-2増）',
             run: () => {
               recruitCompanion('traveler');
-              return { text: '避難民・旅人（スカウト）が新たな仲間として加わった！探索での食料・水獲得量が大幅にアップ！', deltas: {} };
+              return { text: `${getCompName('traveler')}が新たな仲間として加わった！探索での食料・水獲得量が大幅にアップ！`, deltas: {} };
             }
           },
           {
             label: '👋 今の備蓄では養えないと断る',
-            run: () => ({ text: '旅人は「わかった、無事でな」と言って立ち去った。', deltas: {} })
+            run: () => ({ text: 'スカウトは「わかった、無事でな」と言って立ち去った。', deltas: {} })
           }
         ]
       },
       {
-        id: 'comp_stray_cat', recruits: 'cat', cat: '出会い・ペット',
+        id: 'comp_stray_cat', recruits: 'cat', cat: '仲間', rare: true,
         title: '換気口の前で丸くなる黒猫を見つけた',
         desc: '人懐っこい黒猫がニャーと鳴きながら扉の隙間を覗き込んでいる。ネズミ対策にもなりそうだ。',
         choices: [
@@ -2275,9 +2299,10 @@
             label: '🐈 キャットフード缶 / サバ缶 / 牛乳を1つ与えて迎え入れる',
             reqTag: 'cat_food',
             consumeOneTag: 'cat_food',
+            feedItem: true,
             run: () => {
               recruitCompanion('cat');
-              return { text: 'シェルターの黒猫が新たなペットとして加わった！ネズミによる食料被害を完全に防いでくれる！', deltas: {} };
+              return { text: `「${getCompName('cat')}」が新たなペットとして加わった！ネズミによる食料被害を完全に防いでくれる！`, deltas: {} };
             }
           },
           {
@@ -2287,7 +2312,7 @@
         ]
       },
       {
-        id: 'comp_ferret', recruits: 'small_animal', cat: '出会い・ペット',
+        id: 'comp_ferret', recruits: 'small_animal', cat: '仲間', rare: true,
         title: '配管の隙間から顔を覗かせる小さなフェレット',
         desc: '好奇心旺盛なフェレットがこちらをじっと見ている。狭いダクトの探索に活躍しそうだ。',
         choices: [
@@ -2295,9 +2320,10 @@
             label: '🐹 ジャーキー / サバ缶 / ドッグフードを1つ与えてペットにする',
             reqTag: 'dog_food',
             consumeOneTag: 'dog_food',
+            feedItem: true,
             run: () => {
               recruitCompanion('small_animal');
-              return { text: '懐いたフェレットが新たなペットとして加わった！閉所ストレスを和らげ、小物を見つけてきてくれる！', deltas: {} };
+              return { text: `「${getCompName('small_animal')}」が新たなペットとして加わった！閉所ストレスを和らげ、小物を見つけてきてくれる！`, deltas: {} };
             }
           },
           {
@@ -2470,7 +2496,7 @@
           {
             label: '🐕 番犬が猛烈に吠え返して群れを追い払った！',
             reqCompanion: 'dog',
-            run: () => ({ text: '忠実な番犬の気迫に押され、外敵は一目散に退散した！', deltas: { sanity: 4 } })
+            run: () => ({ text: '番犬の気迫に押され、外敵は一目散に退散した！', deltas: { sanity: 4 } })
           },
           {
             label: '🤫 何もしない（暗闇でじっとやり過ごす）',
@@ -2668,7 +2694,7 @@
           {
             label: '👷 エンジニアが自動で完全修理＆改良',
             reqCompanion: 'engineer',
-            run: () => ({ text: '元エンジニアが素早くフィルターを清掃・改良してくれた！', deltas: { sanity: 3 } })
+            run: () => ({ text: `${getCompName('engineer')}が素早くフィルターを清掃・改良してくれた！`, deltas: { sanity: 3 } })
           },
           {
             label: '🔧 レンチ / ガムテープ / 布で清掃・補修',
@@ -2845,7 +2871,7 @@
         title: '地上崩壊の悪夢を見て飛び起きた',
         desc: '冷や汗が止まらず、心臓が激しく脈打っている。',
         choices: [
-          { label: '☕ 缶コーヒーや緑茶で一息つく', reqAny: ['canned_coffee', 'green_tea'], run: () => ({ text: '飲み物で喉を潤し、気持ちを落ち着かせた。', deltas: { sanity: 4 } }) },
+          { label: '☕ 缶コーヒーや緑茶で一息つく', reqAny: ['canned_coffee', 'green_tea'], consumeOne: ['canned_coffee', 'green_tea'], eatItem: true, run: () => ({ text: '飲み物で喉を潤し、気持ちを落ち着かせた。', deltas: { sanity: 4 } }) },
           { label: '🐾 ペットや仲間が寄り添ってくれた', reqAnyComp: true, run: () => ({ text: '温もりを感じてすぐに安心できた。', deltas: { sanity: 4 } }) },
           { label: '😮‍💨 顔を洗って深呼吸する', run: () => ({ text: '悪夢の残像が頭から離れない…。', deltas: { sanity: -8 } }) }
         ]
@@ -2883,9 +2909,7 @@
         title: '冷えた金属壁に大量の結露が発生',
         desc: 'うまく集めれば貴重な飲み水の足しになりそうだ。',
         choices: [
-          { label: '🚰 浄水器 / 浄水剤でろ過して飲料水にする', reqTag: 'purifier', run: () => { grantItem('crafted_clean_water'); return { text: '結露水を綺麗にろ過して「浄水された水」を手に入れた！', deltas: {} }; } },
           { label: '🧴 空のペットボトルに結露水を集めて貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '壁を伝う水滴を少しずつ集め、「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
-          { label: '🔥 熱源で煮沸してから飲む', reqTag: 'cook_fire', run: () => ({ text: '煮沸消毒して安全に水分を補給した！', deltas: { water: 16 } }) },
           { label: '🧣 布で拭き取って湿気対策をする', run: () => ({ text: 'シェルター内のジメジメを拭き取った。', deltas: {} }) }
         ]
       },
@@ -2894,7 +2918,6 @@
         title: '地上で強酸性の「黒い雨」が降り始めた',
         desc: '放射能を含んだ黒い雨だが、うまく集めて浄化できれば水不足解消のチャンスにもなる。',
         choices: [
-          { label: '🚰 浄水器 / 浄水剤で雨水を完璧にろ過する', reqTag: 'purifier', run: () => { grantItem('crafted_clean_water'); return { text: '黒い雨から不純物を完全除去し、「浄水された水」を確保した！', deltas: { water: 18 } }; } },
           { label: '🧴 空のペットボトルを外に出して雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '入口から腕を伸ばして雨水を空のペットボトルに貯め、「溜め水（未浄水）」を1本確保した。そのまま飲むのは危険そうだ…。', deltas: { sanity: -2 } }; } },
           { label: '😷 防護服を着て雨水のタンク回収に向かう', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで被曝せず雨水を確保できた！', deltas: { water: 18 } }) },
           { label: '🛡️ シェルター内で雨が止むまで待機する', run: () => ({ text: '安全第一でやり過ごし、被曝を完全に防いだ。', deltas: { sanity: -3 } }) }
@@ -2925,7 +2948,7 @@
         title: '異常気象による地上の猛暑波',
         desc: '地熱が伝わりシェルター内が蒸し暑くなっている。発汗が激しい。',
         choices: [
-          { label: '⚡ スポーツドリンク / 経口補水液で電解質補給', reqAny: ['sports_drink', 'ors_drink'], run: () => ({ text: '熱中症を完全に防ぎ、爽快に過ごせた！', deltas: { water: 12 } }) },
+          { label: '⚡ スポーツドリンク / 経口補水液で電解質補給', reqAny: ['sports_drink', 'ors_drink'], consumeOne: ['sports_drink', 'ors_drink'], eatItem: true, run: () => ({ text: '熱中症を完全に防ぎ、爽快に過ごせた！', deltas: {} }) },
           { label: '💧 こまめに水を飲んで体温を下げる', run: () => ({ text: '少し水を多めに消費したが体調は万全だ。', deltas: { water: -8, sanity: -3 } }) }
         ]
       },
@@ -3086,8 +3109,8 @@
         title: '毎日流れていた救援放送が途絶えた',
         desc: '毎日同じ時刻に流れていた政府の救援放送が、今日は無音のままだった。',
         choices: [
-          { label: '🤝 仲間と「明日には戻る」と励まし合う', reqAnyComp: true, run: () => ({ text: '互いに励まし合ったが、誰の声にも不安が滲んでいた。', deltas: { sanity: -5 } }) },
-          { label: '📅 カレンダーに印をつけて淡々と日課をこなす', run: () => ({ text: '機械的に日課をこなすことで、なんとか心を保った。', deltas: { sanity: -9 } }) },
+          { label: '🤝 仲間と「明日には戻る」と励まし合う', reqAnyComp: true, run: () => ({ text: '「明日にはきっと戻る」と言い合ううちに、不思議と気持ちが落ち着いた。', deltas: {} }) },
+          { label: '📅 カレンダーに印をつけて淡々と日課をこなす', run: () => ({ text: '日課をこなそうとしたが、無音のラジオが気になって何度も手が止まった…。', deltas: { sanity: -9 } }) },
           { label: '🧠 外の世界はもう終わったのだと考え込む', run: () => ({ text: '絶望的な想像が止まらず、何も手につかなくなった…。', deltas: { sanity: -16 } }) }
         ]
       },
@@ -3160,7 +3183,7 @@
         title: '今日は自分の誕生日だったことに気づいた',
         desc: 'カレンダーの日付を見て、ふと思い出した。地上ではきっと誰も覚えていないだろう。',
         choices: [
-          { label: '🍫 とっておきの甘いもの（チョコ / 羊羹 / 桃缶 / 蜂蜜）でお祝いする', reqAny: ['chocolate', 'yokan', 'canned_peach', 'honey'], consumeOne: ['chocolate', 'yokan', 'canned_peach', 'honey'], run: () => ({ text: 'ささやかなケーキ代わりに甘いものを頬張った。生きていてよかった。', deltas: { food: 8, sanity: 12 } }) },
+          { label: '🍫 とっておきの甘いもの（チョコ / 羊羹 / 桃缶 / 蜂蜜）でお祝いする', reqAny: ['chocolate', 'yokan', 'canned_peach', 'honey'], consumeOne: ['chocolate', 'yokan', 'canned_peach', 'honey'], eatItem: true, run: () => ({ text: 'ささやかなケーキ代わりに甘いものを頬張った。生きていてよかった。', deltas: { sanity: 12 } }) },
           { label: '🤝 仲間・ペットに祝ってもらう', reqAnyComp: true, run: () => ({ text: '思いがけないお祝いに胸が熱くなった！', deltas: { sanity: 10 } }) },
           { label: '📅 一人でひっそり日付に丸をつける', run: () => ({ text: '静かに歳を重ねた。少しだけ寂しい。', deltas: { sanity: -5 } }) }
         ]
@@ -3227,7 +3250,7 @@
         desc: '前髪が視界を遮り、首筋にまとわりつく。',
         choices: [
           { label: '🔪 サバイバルナイフで髪を切り揃える', reqAny: ['survival_knife'], run: () => ({ text: '不格好だが、さっぱりして気分が晴れた！', deltas: { sanity: 5 } }) },
-          { label: '🧣 布で髪を縛ってごまかす', run: () => ({ text: 'とりあえず視界は確保できた。', deltas: { sanity: 1 } }) }
+          { label: '🧣 布で髪を縛ってごまかす', run: () => ({ text: 'とりあえず視界は確保できたが、首筋にまとわりつく髪の感触が不快でたまらない。', deltas: { sanity: -2 } }) }
         ]
       },
       {
@@ -3254,7 +3277,7 @@
         title: 'ゆっくりお茶の時間を取りたい',
         desc: '作業に追われる日々。たまには手を止めて一息つきたい。',
         choices: [
-          { label: '🍵 緑茶 / 缶コーヒーを開けてくつろぐ', reqAny: ['green_tea', 'canned_coffee'], consumeOne: ['green_tea', 'canned_coffee'], run: () => ({ text: '香りに包まれ、張り詰めた心がほぐれた。', deltas: { water: 14, sanity: 8 } }) },
+          { label: '🍵 緑茶 / 缶コーヒーを開けてくつろぐ', reqAny: ['green_tea', 'canned_coffee'], consumeOne: ['green_tea', 'canned_coffee'], eatItem: true, run: () => ({ text: '香りに包まれ、張り詰めた心がほぐれた。', deltas: { sanity: 8 } }) },
           { label: '💧 手持ちの水を少しだけ白湯のように飲む', run: () => ({ text: '味はないが、ほっと一息つけた。', deltas: { water: 3, sanity: 2 } }) }
         ]
       },
@@ -3320,7 +3343,7 @@
         title: '無性に甘いものが食べたくなった',
         desc: '頭の中が甘いもののことでいっぱいで、何も手につかない。',
         choices: [
-          { label: '🍯 蜂蜜 / 板チョコ / 羊羹を少しだけ味わう', reqAny: ['honey', 'chocolate', 'yokan'], consumeOne: ['honey', 'chocolate', 'yokan'], run: () => ({ text: '口いっぱいに広がる甘さに、思わず涙が出そうになった。', deltas: { food: 6, sanity: 8 } }) },
+          { label: '🍯 蜂蜜 / 板チョコ / 羊羹を少しだけ味わう', reqAny: ['honey', 'chocolate', 'yokan'], consumeOne: ['honey', 'chocolate', 'yokan'], eatItem: true, run: () => ({ text: '口いっぱいに広がる甘さに、思わず涙が出そうになった。', deltas: { sanity: 8 } }) },
           { label: '🧠 ひたすら我慢する', run: () => ({ text: '欲求を抑え込んだが、イライラが募る。', deltas: { sanity: -5 } }) }
         ]
       },
@@ -3864,7 +3887,6 @@
         title: '季節外れの大雪で入口が埋もれた',
         desc: '扉の外に雪が分厚く積もり、外の音が完全に消えた。',
         choices: [
-          { label: '🔥 熱源で雪を溶かして飲み水にする', reqTag: 'cook_fire', run: () => ({ text: '煮沸した雪解け水で水分をたっぷり補給できた！', deltas: { water: 14 } }) },
           { label: '🧴 空のペットボトルに雪を詰めて貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '雪を詰めて「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🧥 防寒着を着て入口の雪かきをする', reqTag: 'cold_resist', run: () => ({ text: '防寒着のおかげで寒さに負けず、入口を確保できた。', deltas: { sanity: 2 } }) },
           { label: '🛌 寒さに震えながら雪解けを待つ', run: () => ({ text: '冷え込みで体力を消耗した。', deltas: { hp: -5, food: -3 } }) }
@@ -3875,8 +3897,8 @@
         title: '地表が焼けるような灼熱の熱波',
         desc: 'シェルター内も蒸し風呂のような暑さだ。汗が止まらない。',
         choices: [
-          { label: '⚡ スポーツドリンク / 経口補水液で電解質を補給する', reqAny: ['sports_drink', 'ors_drink'], consumeOne: ['sports_drink', 'ors_drink'], run: () => ({ text: '熱中症を防ぎ、体調を維持できた！', deltas: { water: 18, hp: 3 } }) },
-          { label: '💧 飲料水を1本しっかり飲む', reqTag: 'water_source', consumeOneTag: 'water_source', run: () => ({ text: '水を飲んで体温を下げ、なんとか乗り切った。', deltas: { water: 14 } }) },
+          { label: '⚡ スポーツドリンク / 経口補水液で電解質を補給する', reqAny: ['sports_drink', 'ors_drink'], consumeOne: ['sports_drink', 'ors_drink'], eatItem: true, run: () => ({ text: '熱中症を防ぎ、体調を維持できた！', deltas: { hp: 3 } }) },
+          { label: '💧 飲料水を1本しっかり飲む', reqTag: 'water_source', consumeOneTag: 'water_source', eatItem: true, run: () => ({ text: '水を飲んで体温を下げ、なんとか乗り切った。', deltas: {} }) },
           { label: '🛌 動かずにじっと耐える', run: () => ({ text: '脱水気味になり、めまいがする…。', deltas: { water: -10, hp: -4 } }) }
         ]
       },
@@ -3926,7 +3948,6 @@
         title: '放射線量の低い、穏やかな雨が降っている',
         desc: '久しぶりの汚染の少ない雨。水を確保する絶好のチャンスだ。',
         choices: [
-          { label: '🚰 浄水器 / 浄水タブレットでろ過して確保する', reqTag: 'purifier', run: () => { grantItem('crafted_clean_water'); return { text: '雨水をろ過して「浄水された水」を手に入れた！', deltas: { water: 6 } }; } },
           { label: '🟦 ブルーシートを広げて雨水を集める', reqAny: ['tarp'], run: () => ({ text: '大量の雨水を集め、たっぷり水分補給できた！', deltas: { water: 18 } }) },
           { label: '🧴 空のペットボトルに雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🛌 雨音を聞きながら休む', run: () => ({ text: '穏やかな雨音に少し心が安らいだ。', deltas: { sanity: 3 } }) }
@@ -3998,7 +4019,7 @@
         title: '豪華なご馳走の夢を見て目が覚めた',
         desc: '湯気の立つ料理を口に運んだ瞬間、冷たいコンクリートの上で目が覚めた。',
         choices: [
-          { label: '🍯 蜂蜜 / 板チョコを一口だけ舐める', reqAny: ['honey', 'chocolate'], consumeOne: ['honey', 'chocolate'], run: () => ({ text: '現実の甘さが、夢の残り香を少しだけ慰めてくれた。', deltas: { food: 6, sanity: -2 } }) },
+          { label: '🍯 蜂蜜 / 板チョコを一口だけ舐める', reqAny: ['honey', 'chocolate'], consumeOne: ['honey', 'chocolate'], eatItem: true, run: () => ({ text: '現実の甘さが、夢の残り香を少しだけ慰めてくれた。', deltas: { sanity: -2 } }) },
           { label: '🛌 もう一度夢の続きを見ようとする', run: () => ({ text: '二度と夢は見られず、空腹だけが残った。', deltas: { food: -3, sanity: -9 } }) }
         ]
       },
@@ -4089,7 +4110,7 @@
         desc: '保存食ばかりの生活で、体が悲鳴を上げているようだ。',
         choices: [
           { label: '🍬 マルチビタミン錠を飲む', reqAny: ['vitamin_tabs'], consumeOne: ['vitamin_tabs'], run: () => ({ text: '数日で症状が落ち着いた。', deltas: { hp: 6 } }) },
-          { label: '🥬 葉物野菜 / 野菜ジュース / フルーツ缶を食べる', reqAny: ['fresh_greens', 'vegetable_juice', 'canned_fruit', 'mandarin_can'], consumeOne: ['fresh_greens', 'vegetable_juice', 'canned_fruit', 'mandarin_can'], run: () => ({ text: '久しぶりのビタミンが体に染み渡った！', deltas: { food: 10, hp: 6, sanity: 3 } }) },
+          { label: '🥬 葉物野菜 / 野菜ジュース / フルーツ缶を食べる', reqAny: ['fresh_greens', 'vegetable_juice', 'canned_fruit', 'mandarin_can'], consumeOne: ['fresh_greens', 'vegetable_juice', 'canned_fruit', 'mandarin_can'], eatItem: true, run: () => ({ text: '久しぶりのビタミンが体に染み渡った！', deltas: { hp: 6, sanity: 3 } }) },
           { label: '🧠 気にせず保存食を食べ続ける', run: () => ({ text: '体のだるさが抜けない…。', deltas: { hp: -8, sanity: -3 } }) }
         ]
       },
@@ -4121,7 +4142,7 @@
         desc: '目は冴え、心臓は早鐘を打つ。疲労だけが積み重なっていく。',
         choices: [
           { label: '😴 睡眠導入剤を飲んで眠る', reqAny: ['sleeping_pills'], consumeOne: ['sleeping_pills'], run: () => ({ text: '久しぶりに深く眠り、すっきりと目覚めた！', deltas: { hp: 5, sanity: 8 } }) },
-          { label: '🍵 温かい飲み物（緑茶 / 牛乳）で体を落ち着かせる', reqAny: ['green_tea', 'milk_pack'], consumeOne: ['green_tea', 'milk_pack'], run: () => ({ text: '体が温まり、浅いながらも眠ることができた。', deltas: { water: 10, sanity: 3 } }) },
+          { label: '🍵 温かい飲み物（緑茶 / 牛乳）で体を落ち着かせる', reqAny: ['green_tea', 'milk_pack'], consumeOne: ['green_tea', 'milk_pack'], eatItem: true, run: () => ({ text: '体が温まり、浅いながらも眠ることができた。', deltas: { sanity: 3 } }) },
           { label: '🛌 目を閉じて横になり続ける', run: () => ({ text: '結局一睡もできず、朝を迎えた。', deltas: { hp: -3, sanity: -7 } }) }
         ]
       },
@@ -4141,7 +4162,7 @@
         desc: '地下の埃っぽい空気のせいだろうか。咳をするたびに胸が痛む。',
         choices: [
           { label: '🥽 防塵マスクをつけて過ごす', reqAny: ['dust_mask', 'hazmat_suit'], run: () => ({ text: '埃を吸わなくなり、咳が落ち着いてきた。', deltas: { hp: 2 } }) },
-          { label: '🍯 蜂蜜をなめて喉を潤す', reqAny: ['honey'], consumeOne: ['honey'], run: () => ({ text: '甘い蜂蜜が喉を癒やし、咳が和らいだ。', deltas: { food: 4, hp: 3, sanity: 2 } }) },
+          { label: '🍯 蜂蜜をなめて喉を潤す', reqAny: ['honey'], consumeOne: ['honey'], eatItem: true, run: () => ({ text: '甘い蜂蜜が喉を癒やし、咳が和らいだ。', deltas: { hp: 3, sanity: 2 } }) },
           { label: '💊 抗生物質を飲む', reqAny: ['antibiotics'], consumeOne: ['antibiotics'], run: () => ({ text: '炎症が治まり、咳もすっかり止まった！', deltas: { hp: 6 } }) },
           { label: '😮‍💨 咳をこらえて過ごす', run: () => { if (Math.random() < 0.35) { const d = inflictDebuff('infection'); return { text: `咳がこじれて「感染症（${d}日間）」を発症してしまった…。`, deltas: { hp: -7, sanity: -3 } }; } return { text: '咳で体力を消耗し、夜もよく眠れなかった。', deltas: { hp: -5, sanity: -3 } }; } }
         ]
@@ -4192,6 +4213,7 @@
       unlockedLocations: ['loc_house'],
       debuffs: [],
       companions: [],
+      companionNames: {},
       currentEvent: null,
       eventResolved: false,
       usedEventIds: [],
@@ -4450,11 +4472,75 @@
       currentAcquiredItems.push(it);
     }
 
+    // 人間の仲間にはアメリカ人の名前をランダムにつける（同時にいる仲間とは重複しない）
+    const MALE_NAMES = [
+      'ジョン', 'マイク', 'デイビッド', 'クリス', 'ジェームズ', 'ロバート', 'ダニエル', 'マシュー', 'アンドリュー', 'ジョシュア',
+      'ライアン', 'タイラー', 'ブランドン', 'ケビン', 'ジャスティン', 'エリック', 'スティーブ', 'ブライアン', 'ジェイソン', 'トーマス',
+      'ウィリアム', 'チャールズ', 'ジョージ', 'フランク', 'ジャック'
+    ];
+    const FEMALE_NAMES = [
+      'エミリー', 'サラ', 'ジェシカ', 'アシュリー', 'ジェニファー', 'メアリー', 'リンダ', 'エリザベス', 'ケイト', 'レイチェル',
+      'ハンナ', 'ローラ', 'オリビア', 'ソフィア', 'グレース', 'クロエ', 'メーガン', 'アマンダ', 'ニコール', 'ジュリア',
+      'エマ', 'アビゲイル', 'マディソン', 'サマンサ', 'ナタリー'
+    ];
+    const AMERICAN_NAMES = [...MALE_NAMES, ...FEMALE_NAMES];
+
+    // 加入イベントを出す時点で名前（＝性別）を決めておき、セリフの一人称に反映する
+    let pendingCompanionIdentity = null;
+    function prepareCompanionIdentity(compId) {
+      const c = COMPANIONS_DEF[compId];
+      if (!c || !c.isHuman) return;
+      const used = Object.values(state.companionNames || {});
+      const pool = AMERICAN_NAMES.filter(n => !used.includes(n));
+      pendingCompanionIdentity = { id: compId, name: pool[Math.floor(Math.random() * pool.length)] };
+    }
+
+    function isFemaleCompanion(compId) {
+      const n = (state.companionNames && state.companionNames[compId])
+        || (pendingCompanionIdentity && pendingCompanionIdentity.id === compId ? pendingCompanionIdentity.name : null);
+      return FEMALE_NAMES.includes(n);
+    }
+
+    // 一人称：男性は「俺」、女性は「私」
+    function companionFirstPerson(compId) {
+      return isFemaleCompanion(compId) ? '私' : '俺';
+    }
+
+    // ペットの名前（犬・猫・フェレット共通、同時にいるペットとは重複しない）
+    const PET_NAMES = [
+      'マックス', 'ベラ', 'チャーリー', 'ルナ', 'ココ', 'バディ', 'ロッキー', 'デイジー', 'ミロ', 'ルーシー',
+      'オリバー', 'ベイリー', 'ペッパー', 'ジンジャー', 'ビスケット', 'ココア', 'ミント', 'ソックス', 'スモーキー', 'ラッキー'
+    ];
+
+    function assignCompanionName(compId) {
+      const c = COMPANIONS_DEF[compId];
+      if (!c) return;
+      if (!state.companionNames) state.companionNames = {};
+      if (!c.isHuman) {
+        const used = Object.values(state.companionNames);
+        const pool = PET_NAMES.filter(n => !used.includes(n));
+        state.companionNames[compId] = pool[Math.floor(Math.random() * pool.length)];
+        return;
+      }
+      if (!pendingCompanionIdentity || pendingCompanionIdentity.id !== compId) prepareCompanionIdentity(compId);
+      state.companionNames[compId] = pendingCompanionIdentity.name;
+      pendingCompanionIdentity = null;
+    }
+
+    // 表示名：「役割の名前」（例：スカウトのマイク、番犬のマックス）
+    function getCompName(compId) {
+      const c = COMPANIONS_DEF[compId];
+      if (!c) return compId;
+      const n = state.companionNames && state.companionNames[compId];
+      return n ? `${c.name}の${n}` : c.name;
+    }
+
     function recruitCompanion(compId) {
       if (!COMPANIONS_DEF[compId]) return;
       if (!state.companions.includes(compId)) {
         state.companions.push(compId);
-        currentRecruitedCompanions.push(COMPANIONS_DEF[compId]);
+        assignCompanionName(compId);
+        currentRecruitedCompanions.push({ ...COMPANIONS_DEF[compId], name: getCompName(compId) });
       }
     }
 
@@ -4479,7 +4565,25 @@
         const banner = `<span class="inline-flex items-center gap-1 mx-0.5 px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-100 text-xs font-bold align-middle" style="box-shadow: 0 0 8px rgba(56,189,248,0.45);">${escapeHtml(loc.icon)}<span>${escapeHtml(loc.name)}</span></span>`;
         html = html.split(token).join(banner);
       });
+      // 文中の「アイテム名」「スキル名」「仲間名」「デバフ名（〇日間）」をバッジで表示する
+      html = html.replace(/「([^」<>]+)」/g, (match, inner) => inlineNameBadge(inner) || match);
       return html;
+    }
+
+    function inlineNameBadge(label) {
+      const wrap = (cls, iconHtml) =>
+        `<span class="inline-flex items-center gap-1 mx-0.5 px-2 py-0.5 rounded-lg border text-xs font-bold align-middle ${cls}">${iconHtml}<span>${label}</span></span>`;
+      const item = ITEMS_DB.find(i => escapeHtml(i.name) === label);
+      if (item) return wrap('bg-amber-500/20 border-amber-400 text-amber-200', getItemIconHtml(item, 'w-4 h-4'));
+      const skill = Object.values(SKILLS_DEF).find(s => escapeHtml(s.name) === label);
+      if (skill) return wrap('bg-sky-950/90 border-sky-500/70 text-sky-200', escapeHtml(skill.icon || ''));
+      const dm = label.match(/^(.+?)（\d+日間）$/);
+      const debuffName = dm ? dm[1] : label;
+      const debuff = Object.values(DEBUFFS_DEF).find(d => escapeHtml(d.name) === debuffName);
+      if (debuff) return wrap('bg-red-500/15 border-red-400 text-red-200', escapeHtml(debuff.icon || ''));
+      const compId = Object.keys(COMPANIONS_DEF).find(id => escapeHtml(getCompName(id)) === label || escapeHtml(COMPANIONS_DEF[id].name) === label);
+      if (compId) return wrap('bg-emerald-500/20 border-emerald-400 text-emerald-200', escapeHtml(COMPANIONS_DEF[compId].icon));
+      return null;
     }
 
     function inflictDebuff(debuffId, customDays = null) {
@@ -4568,8 +4672,21 @@
       // 小箱の記念品（unique）も壊れない
       // カセットコンロ（noBreak）も壊れない
       if (!it || it.unique || it.noBreak || isFoodOrDrink(it) || isUnbreakableWear(it) || (it.tags || []).includes('comms')) return null;
-      if (Math.random() >= (it.breakRate ?? 0.5)) return null;
+      if (Math.random() >= (it.breakRate ?? 0.25)) return null;
       return breakInventoryItemByUid(uid);
+    }
+
+    // 消耗品（consumable）は使うと必ず1つなくなる。それ以外の道具は壊れることがある
+    function useDurableItem(uid) {
+      if (!uid) return null;
+      const idx = state.inventory.findIndex(i => i.uid === uid);
+      if (idx === -1) return null;
+      const it = getItemDef(state.inventory[idx].id);
+      if (it && it.consumable) {
+        state.inventory.splice(idx, 1);
+        return null;
+      }
+      return rollToolBreak(uid);
     }
 
     function findInventoryUidByTag(tag, excludeUids = []) {
@@ -4860,6 +4977,7 @@
       state.unlockedLocations = ['loc_house'];
       state.debuffs = [];
       state.companions = [];
+      state.companionNames = {};
       state.usedEventIds = [];
       state.pendingThanks = [];
       state.deathCause = '';
@@ -5132,7 +5250,7 @@
           return `
             <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/60 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-black text-emerald-300">${c.icon} ${c.name}</span>
+                <span class="text-sm font-black text-emerald-300">${c.icon} ${getCompName(cid)}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded bg-black/60 border border-emerald-700/50 text-emerald-200">
                   ${c.isHuman ? '仲間（人間）' : 'ペット'}
                 </span>
@@ -5461,7 +5579,7 @@
 
       // 食品・飲み物以外の道具は使うと壊れることがある
       currentBrokenItems = [];
-      toolUids.forEach(uid => rollToolBreak(uid));
+      toolUids.forEach(uid => useDurableItem(uid));
       specialTags.forEach(tag => useSpecialTag(tag));
       const brokenNames = currentBrokenItems.map(it => `「${it.name}」`).join('');
       currentBrokenItems = [];
@@ -5519,7 +5637,7 @@
             return {
               id: cid,
               icon: c.icon,
-              name: c.name,
+              name: getCompName(cid),
               sub: c.specialtyLabel
             };
           })
@@ -5546,7 +5664,7 @@
           </button>
         `;
       } else if (state.expStep === 2) {
-        const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
+        const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
         const unlockedCount = state.unlockedLocations.length;
         const totalCount = EXPLORATION_LOCATIONS.length;
         stepInd.textContent = `STEP 2 / 2：【派遣: ${agentName}】行き先選択（解放済: ${unlockedCount}/${totalCount}箇所）`;
@@ -5577,7 +5695,7 @@
           </button>
         `;
       } else if (state.expStep === 3) {
-        const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
+        const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
         const canRaid = (state.expAgentId === 'player' && getEquippedWeaponTier() >= 2) || state.expAgentId === 'guard' || state.expAgentId === 'dog' || hasSkill('combat_tactics');
         stepInd.textContent = `生存者コロニー到着：【${agentName}】の方針を選択`;
 
@@ -5607,7 +5725,7 @@
           </button>
         `;
       } else if (state.expStep === 4) {
-        const agentName = state.expAgentId === 'player' ? 'あなた自身' : COMPANIONS_DEF[state.expAgentId].name;
+        const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
         const armLabel = state.expAgentId === 'player' ? ARMAMENT_LEVELS[getArmamentLevel()].label : '';
         stepInd.textContent = `軍事施設到着：【${agentName}】の行動を選択`;
 
@@ -5696,7 +5814,7 @@
       const agentId = state.expAgentId;
       const isPlayer = agentId === 'player';
       const comp = isPlayer ? null : COMPANIONS_DEF[agentId];
-      const agentName = isPlayer ? 'あなた' : comp.name;
+      const agentName = isPlayer ? 'あなた' : getCompName(agentId);
 
       // プレイヤーは装備中のアイテムだけが危険度に影響する（仲間は装備できない）
       const armTier = isPlayer ? getEquippedWeaponTier() : 1;
@@ -5748,6 +5866,7 @@
           return;
         } else {
           state.companions = state.companions.filter(c => c !== agentId);
+          if (state.companionNames) delete state.companionNames[agentId];
           finalizeEventOutcome({
             text: `${loc.name}へ向かった${agentName}は、いくら待っても帰ってくることはなかった…。シェルターに重い沈黙が広がる。`,
             deltas: { sanity: -15 }
@@ -5835,10 +5954,65 @@
       if (mode === 'assault') {
         grantItem('assault_rifle');
       }
+      // 自分でコロニーに出向いて友好取引をした場合のみ：20%で合流者が「ついて行ってもいいか？」と声をかけてくる
+      if (mode === 'trade' && isPlayer && !state.companions.includes('neighbor') && Math.random() < 0.2) {
+        showNeighborJoinRequest(actionTitle, `${actionTitle}${extraDiscoveryNote} ${injuryNote}`, deltas);
+        return;
+      }
       finalizeEventOutcome({
         text: `${actionTitle}${extraDiscoveryNote} ${injuryNote}`,
         deltas
       });
+    }
+
+    // 取引の結果に続けて合流の申し出を選択肢つきで出す（受け入れ・断るどちらでも取引の成果はそのまま受け取る）
+    function showNeighborJoinRequest(tradeTitle, tradeText, tradeDeltas) {
+      const saved = {
+        acquired: currentAcquiredItems.slice(),
+        unlocked: currentUnlockedLocations.slice(),
+        broken: currentBrokenItems.slice()
+      };
+      const restore = () => {
+        currentAcquiredItems = saved.acquired.slice();
+        currentUnlockedLocations = saved.unlocked.slice();
+        currentBrokenItems = saved.broken.slice();
+      };
+      // 声をかけてくる人の名前（性別）をここで決め、一人称と呼び方に反映する
+      prepareCompanionIdentity('neighbor');
+      const who = isFemaleCompanion('neighbor') ? '女' : '男';
+      const fp = companionFirstPerson('neighbor');
+      const askText = `帰り支度をしていると、取引の間ずっと隅で様子を見ていた${who}が近づいてきた。「なあ、ついて行ってもいいか？　${fp}のシェルターはもう駄目になっちまってな。物の目利きと交渉なら役に立てるはずだ」`;
+      state.currentEvent = {
+        id: 'colony_neighbor_join', cat: '仲間',
+        title: '「なあ、ついて行ってもいいか？」',
+        desc: `${tradeTitle}\n\n${askText}`,
+        choices: [
+          {
+            label: '🤝 一緒に来てもらう（仲間加入・人間1人分消費増）',
+            run: () => {
+              restore();
+              recruitCompanion('neighbor');
+              return { text: `${tradeText}\n\n差し出した手が、力強く握り返された。${getCompName('neighbor')}が新たな仲間として加わった！`, deltas: tradeDeltas };
+            }
+          },
+          {
+            label: '👋 今の備蓄では養えないと断る',
+            run: () => {
+              restore();
+              return { text: `${tradeText}\n\n「そうか…無理を言ったな」と肩をすくめ、${who}は人混みの中へ消えていった。`, deltas: tradeDeltas };
+            }
+          }
+        ]
+      };
+      state.eventResolved = false;
+      const catBadge = document.getElementById('event-category-badge');
+      catBadge.textContent = state.currentEvent.cat;
+      catBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500 text-black shadow';
+      document.getElementById('event-title').textContent = state.currentEvent.title;
+      document.getElementById('event-desc').textContent = state.currentEvent.desc;
+      document.getElementById('event-choices-list').classList.remove('hidden');
+      AudioCtrl.playRecruit();
+      renderEventChoices();
     }
 
     // =========================================================================
@@ -6369,6 +6543,59 @@
       AudioCtrl.playCharm();
     }
 
+    // ペットに餌を与える選択肢：手持ちの与えられるアイテムごとに選択肢を分け、どれを与えるか選べるようにする
+    function expandFeedChoices(choices) {
+      const result = [];
+      choices.forEach(ch => {
+        if (!ch.feedItem || !ch.consumeOneTag) { result.push(ch); return; }
+        const held = ITEMS_DB.filter(it => (it.tags || []).includes(ch.consumeOneTag) && hasItem(it.id));
+        if (held.length === 0) { result.push(ch); return; }
+        const action = ch.label.includes('1つ与えて') ? ch.label.split('1つ与えて')[1] : '迎え入れる';
+        held.forEach(it => {
+          const { reqTag, consumeOneTag, ...rest } = ch;
+          // 先頭のアイコンは与えるアイテムのSVGにする
+          result.push({ ...rest, label: `${it.name}を与えて${action}`, iconItem: it.id, reqAny: [it.id], consumeOne: [it.id] });
+        });
+      });
+      return result;
+    }
+
+    let petNamingId = null;
+    let lastOutcomeText = '';
+    function showPetNameModal(compId) {
+      const c = COMPANIONS_DEF[compId];
+      if (!c) return;
+      petNamingId = compId;
+      document.getElementById('pet-name-icon').textContent = c.icon;
+      document.getElementById('pet-name-title').textContent = `${c.name}が仲間になった！`;
+      const input = document.getElementById('pet-name-input');
+      input.value = '';
+      document.getElementById('pet-name-modal').classList.remove('hidden');
+    }
+
+    function closePetNameModal(useInput) {
+      const compId = petNamingId;
+      petNamingId = null;
+      document.getElementById('pet-name-modal').classList.add('hidden');
+      if (!compId) return;
+      // 画面にHTMLとして差し込まれる箇所があるため、記号 < > & " ' は取り除く
+      const typed = document.getElementById('pet-name-input').value.replace(/[<>&"']/g, '').trim().slice(0, 10);
+      if (useInput && typed) {
+        // 行動結果と日記に出ている仮の名前を、つけた名前に置き換える
+        const oldName = getCompName(compId);
+        state.companionNames[compId] = typed;
+        const newName = getCompName(compId);
+        lastOutcomeText = lastOutcomeText.split(oldName).join(newName);
+        document.getElementById('outcome-body').innerHTML = renderOutcomeBodyHtml(lastOutcomeText);
+        if (state.logs.length > 0) {
+          state.logs[0] = state.logs[0].split(oldName).join(newName);
+          addLog(state.logs.shift());
+        }
+      }
+      document.getElementById('outcome-companion-title').textContent = `🎉 「${getCompName(compId)}」がシェルターに加わった！`;
+      refreshAllSurvivalUI();
+    }
+
     function closeCharmReviveModal() {
       document.getElementById('charm-revive-modal').classList.add('hidden');
     }
@@ -6423,11 +6650,19 @@
         };
       }
 
+      // 人間の仲間の加入イベントは、ここで名前（性別）を決めてセリフに反映する
+      if (ev.recruits) prepareCompanionIdentity(ev.recruits);
+      if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
+      if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
+
       state.currentEvent = ev;
-      if (isVisitorEvent(ev)) AudioCtrl.playKnock();
+      // 仲間になりたそうにしているイベントは専用の音だけを鳴らす（ノック音は鳴らさない）
+      if (ev.recruits) AudioCtrl.playRecruit();
+      else if (isVisitorEvent(ev)) AudioCtrl.playKnock();
 
       const catBadge = document.getElementById('event-category-badge');
-      catBadge.textContent = ev.rare ? `✨ ${ev.cat}（レア）` : ev.cat;
+      // 仲間が増えるイベントはレア扱いだが、バッジは「仲間」とだけ表示する
+      catBadge.textContent = ev.recruits ? ev.cat : ev.rare ? `✨ ${ev.cat}（レア）` : ev.cat;
       catBadge.className = ev.rare
         ? 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500 text-black shadow'
         : 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-950 text-amber-300 border border-amber-700/60';
@@ -6470,11 +6705,9 @@
                 : 'bg-stone-950/60 border-stone-900 text-stone-600 cursor-not-allowed'
             }">
             <div class="text-xs sm:text-sm font-bold leading-snug">
-              <span>${ch.label}</span>
+              <span>${ch.iconItem ? `${getItemIconHtml(ch.iconItem, 'w-5 h-5 mr-1')} ` : ''}${ch.label}</span>
               ${!check.ok ? `<span class="block text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${check.reason}</span>` : ''}
-            </div>
-            <span class="text-xs font-bold shrink-0 ${check.ok ? 'text-amber-400' : 'text-stone-700'}">選択 ➔</span>
-          </button>
+            </div>          </button>
         `;
       }).join('');
     }
@@ -6508,7 +6741,7 @@
             comms: '携帯ラジオまたはトランシーバー',
             light: 'LED懐中電灯',
             cat_food: 'キャットフード / サバ缶 / 牛乳',
-            dog_food: 'ドッグフード / ジャーキー / サバ缶 / 焼き鳥缶',
+            dog_food: 'ドッグフード / ジャーキー / サバ缶 / 焼き鳥缶 / コンビーフ',
             water_source: '飲料水系アイテム'
           };
           return { ok: false, reason: `${tagNames[ch.reqTag] || ch.reqTag}が必要` };
@@ -6555,11 +6788,22 @@
       const specialTag = ch.reqTag && SPECIAL_TAGS.includes(ch.reqTag) ? ch.reqTag : null;
       const usedDurableUid = (armed || specialTag) ? null : findUsedDurableItemUid(ch);
 
+      // 自分で飲食する選択肢（eatItem）は、食べた・飲んだアイテムを記録しておく
+      let eatenId = null;
       if (ch.consumeOne && ch.consumeOne.length > 0) {
         const targetId = ch.consumeOne.find(id => hasItem(id));
-        if (targetId) consumeById(targetId, 1);
+        if (targetId) {
+          consumeById(targetId, 1);
+          eatenId = targetId;
+        }
       }
       if (ch.consumeOneTag) {
+        // consumeByTag と同じく、手持ちの後ろから該当アイテムを使う
+        const tagged = [...state.inventory].reverse().find(inv => {
+          const it = getItemDef(inv.id);
+          return it && (it.tags || []).includes(ch.consumeOneTag);
+        });
+        if (tagged) eatenId = tagged.id;
         consumeByTag(ch.consumeOneTag, 1);
       }
 
@@ -6574,6 +6818,26 @@
       }
 
       const outcome = ch.run();
+      // 飲食した場合：アイテムの効果と同じだけ満腹・水分も回復（ペットボトルの飲み物は空容器が残る）
+      if (ch.eatItem && eatenId) {
+        const eaten = getItemDef(eatenId);
+        const eff = (eaten && eaten.effect) || {};
+        const deltas = { ...(outcome.deltas || {}) };
+        if (eff.food) deltas.food = (deltas.food || 0) + eff.food;
+        if (eff.water) deltas.water = (deltas.water || 0) + eff.water;
+        outcome.deltas = deltas;
+        let note = `（「${eaten.name}」を口にした）`;
+        if (eaten.returnsBottle) {
+          state.inventory.push({ uid: Math.random().toString(36).slice(2), id: 'empty_bottle', isNew: true });
+          note += '（空のペットボトルが残った）';
+        }
+        outcome.text = `${outcome.text}${note}`;
+      }
+      // ペットに餌を与えた場合：与えたアイテムを結果に記載
+      if (ch.feedItem && eatenId) {
+        const fed = getItemDef(eatenId);
+        if (fed) outcome.text = `${outcome.text}（「${fed.name}」を与えた）`;
+      }
       // 外の生存者を助けた選択肢：5日後に30%の確率で「感謝の小箱」が届く
       if (ch.thanks) scheduleThanksBox(ch.thanks);
       if (armed) {
@@ -6582,7 +6846,7 @@
       } else if (specialTag) {
         useSpecialTag(specialTag);
       } else {
-        rollToolBreak(usedDurableUid);
+        useDurableItem(usedDurableUid);
       }
       finalizeEventOutcome(outcome);
     }
@@ -6599,6 +6863,7 @@
 
       const outBox = document.getElementById('event-outcome-box');
       outBox.classList.remove('hidden');
+      lastOutcomeText = outcome.text;
       document.getElementById('outcome-body').innerHTML = renderOutcomeBodyHtml(outcome.text);
 
       const deltaLabels = { hp: '体力', food: '満腹', water: '水分', sanity: '正気' };
@@ -6612,7 +6877,8 @@
 
       const lootBox = document.getElementById('outcome-loot-box');
       if (currentAcquiredItems.length > 0) {
-        AudioCtrl.playRare();
+        // 仲間が加わったときは効果音を鳴らさない
+        if (currentRecruitedCompanions.length === 0) AudioCtrl.playRare();
         lootBox.classList.remove('hidden');
         document.getElementById('outcome-loot-items').innerHTML = currentAcquiredItems.map(it =>
           `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`
@@ -6633,11 +6899,12 @@
 
       const compBox = document.getElementById('outcome-companion-box');
       if (currentRecruitedCompanions.length > 0) {
-        AudioCtrl.playRare();
         const c = currentRecruitedCompanions[0];
         compBox.classList.remove('hidden');
         document.getElementById('outcome-companion-title').textContent = `🎉 「${c.name}」がシェルターに加わった！`;
         document.getElementById('outcome-companion-detail').textContent = `${c.specialtyLabel} ／ ${c.buffText}`;
+        // ペットは名前をつけるかどうかを聞く（つけない場合はランダムの名前のまま）
+        if (!c.isHuman) showPetNameModal(c.id);
       } else {
         compBox.classList.add('hidden');
       }
@@ -6685,17 +6952,25 @@
 
       // 文字が出きったら裏で翌日へ進め、オーバーレイを消して通常画面を表示
       setTimeout(() => {
-        doAdvanceToNextDay();
+        const alive = doAdvanceToNextDay(true);
         overlay.style.opacity = '0';
         setTimeout(() => {
           overlay.classList.add('hidden');
           dayTransitionBusy = false;
+          // ペンの音とノック音が重ならないよう、ブラーが取れてから翌日のイベントを出す
+          if (alive) showNextDayEvent();
         }, 500);
       }, 1500);
     }
 
-    function doAdvanceToNextDay() {
-      if (!state.eventResolved) return;
+    function showNextDayEvent() {
+      switchTab('event');
+      triggerDailyEvent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function doAdvanceToNextDay(deferEvent) {
+      if (!state.eventResolved) return false;
 
       state.inventory.forEach(inv => { inv.isNew = false; });
 
@@ -6758,8 +7033,8 @@
       if (state.companions.length > 0) {
         let compSanity = 0;
         state.companions.forEach(cid => {
-          if (cid === 'traveler' || cid === 'neighbor' || cid === 'dog' || cid === 'cat') compSanity += 3;
-          else compSanity += 2;
+          // 人間は毎朝 正気+2、ペットは毎朝 正気+3
+          compSanity += COMPANIONS_DEF[cid] && COMPANIONS_DEF[cid].isHuman ? 2 : 3;
         });
         state.stats.sanity = clamp(state.stats.sanity + compSanity, 0, 100);
 
@@ -6772,21 +7047,21 @@
           const pick = pool[Math.floor(Math.random() * pool.length)];
           state.inventory.push({ uid: Math.random().toString(36).slice(2), id: pick, isNew: true });
           const it = ITEMS_DB.find(x => x.id === pick);
-          dailyNotes.push(`旅人が「${it.name}」を調達`);
+          dailyNotes.push(`${getCompName('traveler')}が「${it.name}」を調達`);
         }
         if (state.companions.includes('neighbor') && Math.random() < 0.35) {
           const pool = ['green_tea', 'chocolate', 'mackerel_can', 'bandage'];
           const pick = pool[Math.floor(Math.random() * pool.length)];
           state.inventory.push({ uid: Math.random().toString(36).slice(2), id: pick, isNew: true });
           const it = ITEMS_DB.find(x => x.id === pick);
-          dailyNotes.push(`隣人が「${it.name}」をお裾分け`);
+          dailyNotes.push(`${getCompName('neighbor')}が「${it.name}」をお裾分け`);
         }
         if (state.companions.includes('dog') && Math.random() < 0.30) {
           const pool = ['wild_meat', 'beef_jerky', 'mineral_water'];
           const pick = pool[Math.floor(Math.random() * pool.length)];
           state.inventory.push({ uid: Math.random().toString(36).slice(2), id: pick, isNew: true });
           const it = ITEMS_DB.find(x => x.id === pick);
-          dailyNotes.push(`番犬が「${it.name}」を発見`);
+          dailyNotes.push(`${getCompName('dog')}が「${it.name}」を発見`);
         }
       }
 
@@ -6800,11 +7075,10 @@
       }
 
       refreshAllSurvivalUI();
-      if (checkDeathCondition()) return;
+      if (checkDeathCondition()) return false;
 
-      switchTab('event');
-      triggerDailyEvent();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!deferEvent) showNextDayEvent();
+      return true;
     }
 
     // =========================================================================
@@ -6860,7 +7134,7 @@
       const badges = [];
       state.companions.forEach(cid => {
         const c = COMPANIONS_DEF[cid];
-        if (c) badges.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-700 text-emerald-300 text-xs font-bold">${c.icon} ${c.name}</span>`);
+        if (c) badges.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-700 text-emerald-300 text-xs font-bold">${c.icon} ${getCompName(cid)}</span>`);
       });
       document.getElementById('result-summary-badges').innerHTML = badges.length > 0
         ? badges.join('')
