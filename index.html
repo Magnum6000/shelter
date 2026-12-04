@@ -709,6 +709,11 @@
               <div id="outcome-companion-title" class="text-xs font-black text-emerald-300">新たな仲間が加わった！</div>
               <div id="outcome-companion-detail" class="text-xs text-emerald-100"></div>
             </div>
+
+            <!-- 探索に出した仲間を失ったとき -->
+            <div id="outcome-lost-box" class="hidden p-3 rounded-xl bg-red-950/60 border-2 border-red-500/80">
+              <div id="outcome-lost-title" class="text-sm font-black text-red-300"></div>
+            </div>
           </div>
 
           <!-- Advance Day Button -->
@@ -1532,6 +1537,8 @@
       panacea: `<rect x="7.5" y="3.5" width="9" height="3" rx="1" fill="#e2e8f0" stroke="#f8fafc" stroke-width="1.2"/><path d="M8.5 6.5h7v12.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z" fill="#14b8a6" fill-opacity="0.4" stroke="#5eead4" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10.5v6M9 13.5h6" stroke="#f0fdfa" stroke-width="1.8" stroke-linecap="round"/>`,
       gold_ring: `<ellipse cx="12" cy="14.5" rx="6.5" ry="6" stroke="#facc15" stroke-width="2.4"/><ellipse cx="12" cy="14.5" rx="4.3" ry="3.9" stroke="#a16207" stroke-width="0.9"/><path d="M9.5 6.5L12 3.5l2.5 3L12 9z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.1" stroke-linejoin="round"/>`,
       candy: `<circle cx="12" cy="12" r="4.5" fill="#ec4899" fill-opacity="0.55" stroke="#f9a8d4" stroke-width="1.6"/><path d="M7.5 12L3.5 9v6zM16.5 12l4-3v6z" fill="#f472b6" fill-opacity="0.45" stroke="#f9a8d4" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1-1 3-1 4 .5" stroke="#fdf2f8" stroke-width="1.1" stroke-linecap="round"/>`,      gambler_silver_coin: `<circle cx="12" cy="12" r="8.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
+      maneki_neko: `<path d="M6.6 12.4C5.5 15 5.3 19 6 22.6h12c.7-3.6.5-7.6-.6-10.2z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7" stroke-linejoin="round"/><ellipse cx="12" cy="10.3" rx="5.1" ry="3.7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/><path d="M8.3 6.8V3.1c0-1.2.8-1.8 1.9-1.4l1.8.8 1.8-.8c1.1-.4 1.9.2 1.9 1.4v3.7z" fill="#5b3417" stroke="#2e1a0b" stroke-width="0.5" stroke-linejoin="round"/><path d="M8.3 5.1Q12 6.7 15.7 5.1" stroke="#dc2626" stroke-width="1"/><path d="M5.2 4.6c.6 1.3 3.6 1.7 6.8 1.7s6.2-.4 6.8-1.7c.3.9-.3 1.9-1.5 2.2-1.4.4-3.3.5-5.3.5s-3.9-.1-5.3-.5C5.5 6.5 4.9 5.5 5.2 4.6z" fill="#6b3e1c" stroke="#2e1a0b" stroke-width="0.5" stroke-linejoin="round"/><circle cx="10" cy="9.8" r="1.15" fill="#facc15" stroke="#1c1917" stroke-width="0.4"/><circle cx="14" cy="9.8" r="1.15" fill="#facc15" stroke="#1c1917" stroke-width="0.4"/><ellipse cx="10" cy="9.6" rx="0.75" ry="0.85" fill="#1c1917"/><ellipse cx="14" cy="9.6" rx="0.75" ry="0.85" fill="#1c1917"/><path d="M11.5 11.2h1l-.5.5z" fill="#f9a8d4"/><path d="M11.4 12.2l.6-.4.6.4" stroke="#dc2626" stroke-width="0.35" stroke-linecap="round"/><path d="M8.6 10.9l-2-.3M8.6 11.5l-2 .2M15.4 10.9l2-.3M15.4 11.5l2 .2" stroke="#64748b" stroke-width="0.25" stroke-linecap="round"/><path d="M7.5 13.1q4.5 1.5 9 0" stroke="#dc2626" stroke-width="1.1" stroke-linecap="round"/><path d="M8.7 13.8q3.3 3.2 6.6 0q-3.3 1-6.6 0z" fill="#15803d" stroke="#166534" stroke-width="0.3"/><circle cx="12" cy="14.8" r="0.75" fill="#facc15" stroke="#a16207" stroke-width="0.3"/><path d="M3.4 5.4c0-1.1.8-1.7 1.7-1.7s1.7.6 1.7 1.7v6.4c.6 1 1.3 1.9 2 2.6-1.6.6-3.4.4-4.4-.6-.7-.6-1-1.4-1-2.3z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7" stroke-linejoin="round"/><path d="M4.3 4.6v.9M5.1 4.4v1M5.9 4.6v.9" stroke="#dc2626" stroke-width="0.4" stroke-linecap="round"/><ellipse cx="12.9" cy="19.2" rx="2.6" ry="3.3" fill="#eab308" stroke="#a16207" stroke-width="0.6"/><path d="M11.8 17.3h2.2M12.9 16.8v1.6M11.9 19.2h2M12.1 20.4l1.6.8M13.7 20.4l-1.6.8" stroke="#1c1917" stroke-width="0.45" stroke-linecap="round"/><ellipse cx="15.9" cy="18" rx="1.3" ry="1.1" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>`,
+      lucky_clover: `<path d="M12 10.5c.4 4 1.6 8 4.5 11.5" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"/>${[0, 90, 180, 270].map((deg, i) => `<g transform="rotate(${deg} 12 10)"><path d="M12 10C9.2 8.6 7 6.3 7.7 4 8.3 2.1 10.8 1.9 12 3.8 13.2 1.9 15.7 2.1 16.3 4 17 6.3 14.8 8.6 12 10z" fill="${i % 2 ? '#16a34a' : '#22c55e'}" stroke="#bbf7d0" stroke-width="0.8" stroke-linejoin="round"/><path d="M12 9.2V4.8" stroke="#dcfce7" stroke-width="0.6" stroke-linecap="round" opacity="0.8"/></g>`).join('')}<circle cx="12" cy="10" r="1" fill="#dcfce7"/>`,
       rosary: `<circle cx="12" cy="8" r="5" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 2.4"/><path d="M12 13v2.5" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 15.5v6M9.5 17.8h5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
       burn_ointment: `<rect x="4.5" y="9" width="12" height="6" rx="1.5" transform="rotate(-35 10.5 12)" fill="#f8fafc" fill-opacity="0.25" stroke="#e2e8f0" stroke-width="1.5"/><rect x="15.4" y="4.4" width="3.6" height="4.2" rx="0.9" transform="rotate(-35 17.2 6.5)" fill="#38bdf8" fill-opacity="0.7" stroke="#bae6fd" stroke-width="1.2"/><path d="M10.5 10.7v2.8M9.1 12.1h2.8" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" transform="rotate(-35 10.5 12.1)"/><path d="M4.5 18.5c1.2-.6 2.4-.6 3.6 0" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
       playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
@@ -1919,6 +1926,8 @@
       { id: 'handmade_charm', unique: true, name: '手作りのお守り', icon: '🧧', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: 'フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
       { id: 'worn_compass', unique: true, name: '使い込まれた方位磁石', icon: '🧭', cat: '工具', tier: 3, cost: 999, usable: false, noTrade: true, desc: '瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
       { id: 'unit_patch', unique: true, name: '部隊章ワッペン', icon: '🎖️', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '兵士が袖から外して託してくれた部隊章のワッペン。略奪者や強盗に見せれば、軍の後ろ盾を恐れて引き上げていく（何度でも使える）' },
+      { id: 'maneki_neko', unique: true, name: '幸運の招き猫', icon: '🐱', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '持っているとギャンブルで勝ちやすくなる' },
+      { id: 'lucky_clover', name: '幸運のクローバー', icon: '🍀', cat: '生活', tier: 1, cost: 5, usable: false, desc: '持っているとギャンブルで少しだけ勝ちやすくなる' },
       { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
       { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
       { id: 'gambler_silver_coin', unique: true, name: '賭博師の銀貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた2枚目のコイン。持っていると賭博師が訪れやすくなる（銅貨と合わせると効果が重なる）' },
@@ -3948,16 +3957,6 @@
         ]
       },
       {
-        id: 'ev2_twins', cat: '来訪者・取引',
-        title: '手をつないだ幼い双子が扉の前に立っている',
-        desc: '「お兄さん（お姉さん）、何か食べるものない……？」痩せた二人がこちらを見上げている。',
-        choices: [
-          { label: '🍑 甘いもの（桃缶 / みかん缶 / チョコ / 蜂蜜）を1つ分ける', thanks: 'child', reqAny: ['canned_peach', 'mandarin_can', 'chocolate', 'honey'], consumeOne: ['canned_peach', 'mandarin_can', 'chocolate', 'honey'], run: () => ({ text: '二人は目を輝かせて分け合い、手を振って帰っていった。', deltas: { sanity: 10 } }) },
-          { label: '🍙 主食（パックご飯 / 乾パン / カロリーバー）を1つ分ける', thanks: 'child', reqAny: ['pack_rice', 'hardtack', 'calorie_bar'], consumeOne: ['pack_rice', 'hardtack', 'calorie_bar'], run: () => ({ text: '「ありがとう！」と何度も頭を下げて帰っていった。', deltas: { sanity: 7 } }) },
-          { label: '👀 心を鬼にして扉を閉める', run: () => ({ text: '二人の足音が遠ざかる。胸が締め付けられる…。', deltas: { sanity: -6 } }) }
-        ]
-      },
-      {
         id: 'ev2_wounded_soldier', cat: '来訪者・取引',
         title: '負傷した兵士が扉にもたれかかっている',
         desc: '「部隊とはぐれた……傷の手当てをしてくれたら、護身用の装備を渡す……」',
@@ -4035,17 +4034,6 @@
           { label: '🔫 武器で威嚇して追い払う', reqTag: 'weapon', noBreak: true, run: () => ({ text: '武器を振るって威嚇すると、野犬たちは散っていった！', deltas: { sanity: 3 } }) },
           { label: '🍖 犬の餌になる食料を遠くへ投げて気を逸らす', reqTag: 'dog_food', consumeOneTag: 'dog_food', run: () => ({ text: '餌に群がっている隙に換気口を塞いだ。', deltas: { sanity: 1 } }) },
           { label: '🤫 何もしない（静かにやり過ごす）', run: () => resolveDoNothingRaidOutcome('飢えた野犬の群れ') }
-        ]
-      },
-      {
-        id: 'ev2_scavenger_kids', cat: '襲撃・警戒',
-        title: '少年窃盗団が物資を狙って忍び込もうとしている',
-        desc: '換気ダクトの中から、ひそひそ話と這う音が聞こえる。',
-        choices: [
-          { label: '🔦 懐中電灯で照らして大声で脅かす', reqTag: 'light', run: () => ({ text: '光に驚いた少年たちは慌てて逃げ出した！', deltas: { sanity: 2 } }) },
-          { label: '🔫 武器を見せて退散させる', reqTag: 'weapon', noBreak: true, run: () => ({ text: '武器を見た少年たちは青ざめて去っていった。', deltas: { sanity: 2 } }) },
-          { label: '🍘 食料（乾パン / カロリーバー / パックご飯）を1つ渡して帰らせる', thanks: 'child', reqAny: ['hardtack', 'calorie_bar', 'pack_rice'], consumeOne: ['hardtack', 'calorie_bar', 'pack_rice'], run: () => ({ text: '少年たちは食料を受け取り、「ごめんなさい」と言って去った。', deltas: { sanity: 4 } }) },
-          { label: '🤫 何もしない（物音を立てずに待つ）', run: () => resolveDoNothingRaidOutcome('少年窃盗団') }
         ]
       },
       {
@@ -4526,6 +4514,7 @@
     // このイベントで新たに解放された探索ロケーション（結果文の中でバナー表示する）
     let currentUnlockedLocations = [];
     let currentRecruitedCompanions = [];
+    let currentLostCompanion = null;
 
     // =========================================================================
     // 9. HELPER FUNCTIONS
@@ -6431,6 +6420,8 @@
           triggerDeath(`【${loc.name}】で${dangerResult.deathText}`);
           return;
         } else {
+          // 結果欄に赤い表示で「帰らぬ人となった」と出す
+          currentLostCompanion = { iconHtml: getCompanionIconHtml(comp, 'w-5 h-5'), name: agentName };
           state.companions = state.companions.filter(c => c !== agentId);
           if (state.companionNames) delete state.companionNames[agentId];
           finalizeEventOutcome({
@@ -6715,7 +6706,23 @@
     }
 
     // 均等な乱数で円周上の位置を選ぶ = 各マスの角度がそのまま当選確率になる
+    // 幸運のお守り：招き猫は+20ポイント、クローバーは+8ポイント（両方で+28ポイント）勝ちやすくなる
+    function getGambleLuckBonus() {
+      return (hasItem('maneki_neko') ? 0.20 : 0) + (hasItem('lucky_clover') ? 0.08 : 0);
+    }
+    // ホイールのハズレ（0）率を60.5%からボーナス分だけ下げる
+    // まずハズレか当たりかを決め、そのグループの中でマスの角度どおりに選ぶ（当たりの各マスはもとの比率のまま増える）
+    const WHEEL_LOSS_RATE = 0.605;
     function pickGamblerWheelResult() {
+      const bonus = getGambleLuckBonus();
+      if (!bonus) return pickGamblerWheelResultRaw();
+      const wantLoss = Math.random() < Math.max(0, WHEEL_LOSS_RATE - bonus);
+      let r;
+      do { r = pickGamblerWheelResultRaw(); } while ((r.mult === 0 && !r.bonus) !== wantLoss);
+      return r;
+    }
+
+    function pickGamblerWheelResultRaw() {
       const r = Math.random() * 360;
       let start = 0;
       for (const seg of GAMBLER_WHEEL_SEGMENTS) {
@@ -6871,7 +6878,8 @@
       }
 
       gamble.flipping = true;
-      const win = Math.random() < 0.5;
+      // 幸運の招き猫で+20ポイント、幸運のクローバーで+8ポイント（両方で勝率78%）
+      const win = Math.random() < 0.5 + getGambleLuckBonus();
 
       const coin = document.getElementById('gambler-coin');
       coin.style.transform = '';
@@ -7107,9 +7115,9 @@
     // =========================================================================
     // 16. GAS-MASK TRADER SHOP (ガスマスク姿の行商人の買い物)
     // =========================================================================
-    // 毎回6品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
-    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'solar_lantern', 'trader_map', 'big_backpack', 'bulletproof_vest'];
-    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, solar_lantern: 1, trader_map: 2, big_backpack: 1, bulletproof_vest: 1 };
+    // 毎回7品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
+    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'solar_lantern', 'maneki_neko', 'trader_map', 'big_backpack', 'bulletproof_vest'];
+    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, solar_lantern: 1, maneki_neko: 1, trader_map: 2, big_backpack: 1, bulletproof_vest: 1 };
     // おつりに使う食べ物（キャンディー以外）：ペットフードを除く 4〜8pt の食べ物
     const SHOP_CHANGE_FOOD_MIN = 4;
     const SHOP_CHANGE_FOOD_MAX = 8;
@@ -7567,7 +7575,7 @@
           addLog(state.logs.shift());
         }
       }
-      document.getElementById('outcome-companion-title').textContent = `🎉 「${getCompName(compId)}」がシェルターに加わった！`;
+      document.getElementById('outcome-companion-title').textContent = `「${getCompName(compId)}」がシェルターに加わった！`;
       refreshAllSurvivalUI();
     }
 
@@ -7728,7 +7736,7 @@
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits))
           && !(e.isChloeSignal && (state.chloeChain || state.companions.includes('radio_girl')))
           && !(e.isShopTrader && isShopSoldOut())
-          // 感謝の小箱につながる人助けイベントは、1回出たら二度と出ない（子どもは3つのうち1つで助けたら、残りもそのランでは出ない）
+          // 感謝の小箱につながる人助けイベントは、1回出たら二度と出ない（同じ相手を一度助けたら、その相手の別のイベントも死ぬまで出ない）
           && !(Array.isArray(e.choices) && e.choices.some(c => c.thanks) && (state.usedEventIds.includes(e.id)
             || e.choices.some(c => c.thanks && (state.helpedThanksGroups || []).includes(c.thanks))));
         // 一巡制は廃止：毎日すべてのイベントからランダムに抽選（同じイベントの再発生あり、ただし前日と同じイベントは除く）
@@ -8075,17 +8083,24 @@
       if (currentRecruitedCompanions.length > 0) {
         const c = currentRecruitedCompanions[0];
         compBox.classList.remove('hidden');
-        document.getElementById('outcome-companion-title').textContent = `🎉 「${c.name}」がシェルターに加わった！`;
+        document.getElementById('outcome-companion-title').textContent = `「${c.name}」がシェルターに加わった！`;
         document.getElementById('outcome-companion-detail').textContent = `${c.specialtyLabel} ／ ${c.buffText}`;
         // ペットは名前をつけるかどうかを聞く（つけない場合はランダムの名前のまま）
         if (!c.isHuman) showPetNameModal(c.id);
       } else {
         compBox.classList.add('hidden');
       }
+      const lostBox = document.getElementById('outcome-lost-box');
+      const lost = currentLostCompanion;
+      currentLostCompanion = null;
+      lostBox.classList.toggle('hidden', !lost);
+      if (lost) {
+        document.getElementById('outcome-lost-title').innerHTML = `${lost.iconHtml} 「${lost.name}」が帰らぬ人となった…`;
+      }
       document.getElementById('outcome-status-box').classList.toggle('hidden', deltaChips.length === 0);
       document.getElementById('outcome-main-box').classList.toggle('hidden', deltaChips.length === 0 && currentAcquiredItems.length === 0);
       const hasResultDetails = deltaChips.length > 0 || currentAcquiredItems.length > 0
-        || currentBrokenItems.length > 0 || currentRecruitedCompanions.length > 0;
+        || currentBrokenItems.length > 0 || currentRecruitedCompanions.length > 0 || !!lost;
       outBox.classList.toggle('hidden', !hasResultDetails);
 
       const brokenLog = currentBrokenItems.length > 0
@@ -8095,7 +8110,8 @@
         .filter(([k, v]) => v !== 0 && deltaLabels[k])
         .map(([k, v]) => `${deltaLabels[k]}${v > 0 ? '+' : ''}${v}`)
         .join('/');
-      addLog(`【${state.day}日目】${state.currentEvent.title} ➔ ${outcome.text}${deltaLog ? `（${deltaLog}）` : ''}${brokenLog}`);
+      const lostLog = lost ? `（仲間を失った：${lost.name}）` : '';
+      addLog(`【${state.day}日目】${state.currentEvent.title} ➔ ${outcome.text}${deltaLog ? `（${deltaLog}）` : ''}${brokenLog}${lostLog}`);
 
       refreshAllSurvivalUI();
       if (checkDeathCondition()) return;
