@@ -7370,10 +7370,9 @@
     // =========================================================================
     // 17. DAILY EVENT SELECTION, EXECUTION & DAY ADVANCEMENT
     // =========================================================================
-    // 感謝の小箱：外の生存者を助けると、5日後に30%の確率で届く（中身は相手ごとの候補からランダム3個）
-    const THANKS_BOX_CHANCE = 0.3;
+    // 感謝の小箱：外の生存者を助けると、5日後に70%の確率で届く（中身は相手ごとの候補6個＋ユニーク1個の計7個から、同じ確率でランダム3個）
+    const THANKS_BOX_CHANCE = 0.7;
     const THANKS_BOX_DELAY_DAYS = 5;
-    const THANKS_BOX_RARE_CHANCE = 0.1;
     const THANKS_BOX_DEFS = {
       child: {
         pool: ['playing_cards', 'teddy_bear', 'cat_plush', 'sketchbook', 'chocolate', 'mandarin_can'],
@@ -7415,13 +7414,12 @@
 
     function buildThanksBoxEvent(group) {
       const def = THANKS_BOX_DEFS[group];
-      const pool = [...def.pool];
+      const pool = [...def.pool, def.rare];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
       const items = pool.slice(0, 3);
-      if (Math.random() < THANKS_BOX_RARE_CHANCE) items[Math.floor(Math.random() * items.length)] = def.rare;
       return {
         id: 'ev_uniq_31', cat: '来訪者・取引',
         title: '扉の前に置かれた感謝の置手紙と小箱',
