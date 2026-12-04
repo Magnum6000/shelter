@@ -971,7 +971,11 @@
           </div>
         </div>
 
-        <div class="pt-1">
+        <div class="pt-1 space-y-2.5">
+          <button onclick="openResultJournal()"
+            class="w-full min-h-[48px] px-6 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 active:bg-stone-600 border border-stone-600 text-stone-100 font-black text-sm transition cursor-pointer">
+            📖 日記を読む
+          </button>
           <button onclick="retryWithPreviousLoadout()"
             class="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 active:bg-red-500 border border-red-500 text-white font-black text-base shadow-xl transition cursor-pointer">
             新たな物資編成で再挑戦する
@@ -985,7 +989,18 @@
   <div id="day-transition" class="hidden fixed inset-0 z-[60] flex items-center justify-center transition-opacity duration-500" style="opacity: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
     <div id="day-transition-text" class="text-[40px] sm:text-[64px] font-misaki font-normal tracking-widest text-amber-100 transition-opacity duration-1000" style="opacity: 0; text-shadow: 0 0 6px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.8);">2日目</div>
   </div>
-  <div id="charm-revive-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
+  <!-- 結果画面から読む日記 -->
+  <div id="result-journal-modal" onclick="if (event.target === this) closeResultJournal()" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
+    <div class="max-w-lg w-full max-h-[85vh] flex flex-col rounded-2xl border border-stone-700 bg-stone-950 p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+        <h3 class="text-sm font-black text-stone-300">📖 サバイバル日誌記録</h3>
+        <button onclick="closeResultJournal()" aria-label="閉じる" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 font-black cursor-pointer">✕</button>
+      </div>
+      <div id="result-journal-entries" class="flex-1 space-y-2 overflow-y-auto text-xs text-stone-300 font-mono-num pr-1"></div>
+      <button onclick="closeResultJournal()" class="w-full min-h-[44px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 font-black text-sm cursor-pointer">閉じる</button>
+    </div>
+  </div>
+  <div id="charm-revive-modal"class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
     <div class="max-w-md w-full rounded-2xl border-2 border-amber-300 bg-stone-900 p-5 sm:p-6 text-center space-y-4" style="box-shadow: 0 0 24px rgba(253,224,71,0.55), 0 0 60px rgba(251,191,36,0.3);">
       <div id="charm-revive-icon" class="flex justify-center animate-pulse" style="filter: drop-shadow(0 0 12px rgba(253,224,71,0.9));"></div>
       <div class="text-lg sm:text-xl font-black text-amber-200">手作りのお守りが光りだした</div>
@@ -4257,6 +4272,7 @@
         desc: '風向きが変わり、汚染された空気が流れ込んでいるらしい。',
         choices: [
           { label: '📟 ガイガーカウンターで汚染源を特定して遮断する', reqAny: ['geiger_counter'], run: () => ({ text: '汚染の入り口を特定し、的確に遮断した！', deltas: { sanity: 3 } }) },
+          { label: '😷 防護服を着て線量が下がるまでやり過ごす', reqTag: 'rad_resist', run: () => ({ text: '防護服に身を包み、被曝することなく線量の上昇をやり過ごした！', deltas: { sanity: 2 } }) },
           { label: '☢️ ヨウ素剤を予防的に服用する', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: 'ヨウ素剤のおかげで被曝の影響を防げた。', deltas: { hp: 2 } }) },
           { label: '🧻 ガムテープ / 布で隙間を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '被曝はなんとか最小限に抑えられた。', deltas: { hp: -3 } }) },
           { label: '🧎 奥の部屋でうずくまる', run: () => { const d = inflictDebuff('radiation'); return { text: `汚染された空気を吸い込み、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -5 } }; } }
@@ -4308,6 +4324,7 @@
         desc: '鼻をつく刺激臭のする雨水が、階段を伝って流れ込んでいる。',
         choices: [
           { label: '🟦 ブルーシートで入口を覆って防ぐ', reqAny: ['tarp'], run: () => ({ text: 'シートで雨水の侵入を完全に防いだ！', deltas: { sanity: 2 } }) },
+          { label: '😷 防護服を着て流れ込んだ水をかき出す', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで汚染された雨水を浴びずに、入口の水をかき出せた！', deltas: { sanity: 2 } }) },
           { label: '🧻 ガムテープ / 布で隙間を塞ぐ', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '多少染み込んだが、被害は抑えられた。', deltas: { hp: -2 } }) },
           { label: '🪣 流れ込んだ水を必死にかき出す', run: () => { const d = inflictDebuff('radiation'); return { text: `刺激臭で目と喉を痛めながら作業した…。汚染された雨水を浴び、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -4 } }; } }
         ]
@@ -5157,6 +5174,18 @@
       el.classList.remove('opacity-0');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2800);
+    }
+
+    // 結果画面から、そのランの日記を読む
+    function openResultJournal() {
+      document.getElementById('result-journal-entries').innerHTML = state.logs.length > 0
+        ? state.logs.map(l => `<div class="border-b border-stone-900 pb-1.5">${l}</div>`).join('')
+        : '<div class="text-stone-500">日記はまだありません。</div>';
+      document.getElementById('result-journal-modal').classList.remove('hidden');
+      document.getElementById('result-journal-entries').scrollTop = 0;
+    }
+    function closeResultJournal() {
+      document.getElementById('result-journal-modal').classList.add('hidden');
     }
 
     function addLog(text) {
@@ -7929,7 +7958,8 @@
         const weightedPool = [];
         pool.forEach(item => {
           if (item.rare) {
-            if (Math.random() < 0.5) weightedPool.push(item);
+            // 仲間・ペットのレアイベントは毎日候補に入れる（ほかのレアイベントの2倍出やすい）
+            if (item.recruits || Math.random() < 0.5) weightedPool.push(item);
           } else {
             weightedPool.push(item);
             weightedPool.push(item);
@@ -9080,7 +9110,8 @@
 
     function resetGame() {
       state.phase = 'title';
-      state.selectedDraftIds = [];
+      // 前回のランで最初に持ち込んだアイテムを、次の準備画面で選択した状態にしておく（準備画面の途中でリセットしても前回の持ち込みに戻す）
+      state.selectedDraftIds = (state.initialLoadoutSummary || []).filter(id => ITEMS_DB.some(i => i.id === id));
       state.draftCategory = 'すべて';
       document.getElementById('draft-search').value = '';
       document.getElementById('phase-draft').classList.add('hidden');
