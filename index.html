@@ -1155,7 +1155,7 @@
       playBreak() { this.playClip('audio-break', 'door', 1.0); },
       playHeli() { this.playClip('audio-heli', 'rare', 1.0); },
       playCharm() { this.playClip('audio-charm', 'rare', 1.0); },
-      playPen() { this.playClip('audio-pen', 'door', 1.0); },
+      playPen() { this.playClip('audio-pen', 'door', 0.6); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -4167,6 +4167,8 @@
     };
 
     let currentAcquiredItems = [];
+    // このイベントで新たに解放された探索ロケーション（結果文の中でバナー表示する）
+    let currentUnlockedLocations = [];
     let currentRecruitedCompanions = [];
 
     // =========================================================================
@@ -4382,7 +4384,24 @@
       const nextId = UNLOCKABLE_LOCATION_ORDER.find(id => !state.unlockedLocations.includes(id));
       if (!nextId) return null;
       state.unlockedLocations.push(nextId);
-      return EXPLORATION_LOCATIONS.find(l => l.id === nextId) || null;
+      const loc = EXPLORATION_LOCATIONS.find(l => l.id === nextId) || null;
+      if (loc) currentUnlockedLocations.push(loc);
+      return loc;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    // 結果文の中の「【アイコン 場所名】」を、新たに解放されたロケーションのバナーに置き換える
+    function renderOutcomeBodyHtml(text) {
+      let html = escapeHtml(text);
+      currentUnlockedLocations.forEach(loc => {
+        const token = escapeHtml(`【${loc.icon} ${loc.name}】`);
+        const banner = `<span class="inline-flex items-center gap-1 mx-0.5 px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-100 text-xs font-bold align-middle" style="box-shadow: 0 0 8px rgba(56,189,248,0.45);">${escapeHtml(loc.icon)}<span>${escapeHtml(loc.name)}</span></span>`;
+        html = html.split(token).join(banner);
+      });
+      return html;
     }
 
     function inflictDebuff(debuffId, customDays = null) {
@@ -5585,6 +5604,7 @@
     function resolveExplorationMission(loc, mode) {
       document.getElementById('exploration-planner').classList.add('hidden');
       currentAcquiredItems = [];
+      currentUnlockedLocations = [];
       currentRecruitedCompanions = [];
       currentBrokenItems = [];
 
@@ -6272,6 +6292,7 @@
     function triggerDailyEvent() {
       state.eventResolved = false;
       currentAcquiredItems = [];
+      currentUnlockedLocations = [];
       currentRecruitedCompanions = [];
       currentBrokenItems = [];
 
@@ -6441,6 +6462,7 @@
       }
 
       currentAcquiredItems = [];
+      currentUnlockedLocations = [];
       currentRecruitedCompanions = [];
       currentBrokenItems = [];
 
@@ -6489,7 +6511,7 @@
 
       const outBox = document.getElementById('event-outcome-box');
       outBox.classList.remove('hidden');
-      document.getElementById('outcome-body').textContent = outcome.text;
+      document.getElementById('outcome-body').innerHTML = renderOutcomeBodyHtml(outcome.text);
 
       const deltaLabels = { hp: '体力', food: '満腹', water: '水分', sanity: '正気' };
       const deltaChips = Object.entries(outcome.deltas || {})
