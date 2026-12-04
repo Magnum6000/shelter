@@ -4511,6 +4511,7 @@
       eventResolved: false,
       usedEventIds: [],
       pendingThanks: [],
+      helpedThanksGroups: [],
       chloeChain: null,
       colonyOfferDone: false,
       shopStock: null,
@@ -5332,6 +5333,7 @@
       state.companionNames = {};
       state.usedEventIds = [];
       state.pendingThanks = [];
+      state.helpedThanksGroups = [];
       state.chloeChain = null;
       state.colonyOfferDone = false;
       state.shopStock = null;
@@ -7399,6 +7401,7 @@
     function scheduleThanksBox(group) {
       if (!THANKS_BOX_DEFS[group]) return;
       state.pendingThanks.push({ due: state.day + THANKS_BOX_DELAY_DAYS, group, won: null });
+      if (!(state.helpedThanksGroups ||= []).includes(group)) state.helpedThanksGroups.push(group);
     }
 
     // 期日を迎えた予約ごとに抽選し、当選したものを1日1件だけ取り出す（同日に複数当選した分は翌日以降へ）
@@ -7414,7 +7417,8 @@
 
     function buildThanksBoxEvent(group) {
       const def = THANKS_BOX_DEFS[group];
-      const pool = [...def.pool, def.rare];
+      // ユニークアイテムは既に持っていれば候補から外す（同じユニークを2つ持たない）
+      const pool = hasItem(def.rare) ? [...def.pool] : [...def.pool, def.rare];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -7723,7 +7727,10 @@
         // クロエの1回目は、交信が続いている間と仲間になったあとは出さない
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits))
           && !(e.isChloeSignal && (state.chloeChain || state.companions.includes('radio_girl')))
-          && !(e.isShopTrader && isShopSoldOut());
+          && !(e.isShopTrader && isShopSoldOut())
+          // 感謝の小箱につながる人助けイベントは、1回出たら二度と出ない（子どもは3つのうち1つで助けたら、残りもそのランでは出ない）
+          && !(Array.isArray(e.choices) && e.choices.some(c => c.thanks) && (state.usedEventIds.includes(e.id)
+            || e.choices.some(c => c.thanks && (state.helpedThanksGroups || []).includes(c.thanks))));
         // 一巡制は廃止：毎日すべてのイベントからランダムに抽選（同じイベントの再発生あり、ただし前日と同じイベントは除く）
         const lastEventId = state.usedEventIds[state.usedEventIds.length - 1];
         const pool = EVENTS_100.filter(e => isEligible(e) && e.id !== lastEventId);
