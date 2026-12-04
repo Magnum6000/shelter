@@ -110,20 +110,27 @@
       color: #0f172a;
       transform: rotateY(180deg);
     }
-    @keyframes coin-flip-win {
-      0% { transform: rotateY(0deg) scale(1) translateY(0); }
-      35% { transform: rotateY(720deg) scale(1.22) translateY(-28px); }
-      75% { transform: rotateY(1440deg) scale(1.08) translateY(-10px); }
-      100% { transform: rotateY(1800deg) scale(1) translateY(0); }
+    /* 回転は途中で止まらないよう1区間で滑らかに減速させ、投げ上げの上下動は外側の要素で別に動かす */
+    .coin-toss { will-change: transform; }
+    .coin-3d { will-change: transform; }
+    @keyframes coin-spin-win {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(1800deg); }
     }
-    @keyframes coin-flip-lose {
-      0% { transform: rotateY(0deg) scale(1) translateY(0); }
-      35% { transform: rotateY(720deg) scale(1.22) translateY(-28px); }
-      75% { transform: rotateY(1620deg) scale(1.08) translateY(-10px); }
-      100% { transform: rotateY(1980deg) scale(1) translateY(0); }
+    @keyframes coin-spin-lose {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(1980deg); }
     }
-    .animate-coin-win { animation: coin-flip-win 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .animate-coin-lose { animation: coin-flip-lose 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes coin-toss {
+      0% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1); }
+      45% { transform: translateY(-40px) scale(1.18); animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.45); }
+      86% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1); }
+      93% { transform: translateY(-5px) scale(1.02); animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.45); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .animate-coin-win { animation: coin-spin-win 1.45s cubic-bezier(0.2, 0.55, 0.3, 1) forwards; }
+    .animate-coin-lose { animation: coin-spin-lose 1.45s cubic-bezier(0.2, 0.55, 0.3, 1) forwards; }
+    .animate-coin-toss { animation: coin-toss 1.45s linear forwards; }
 
     /* 闇の賭博師: フォーチュンホイール */
     .wheel-stage { position: relative; width: 216px; height: 216px; }
@@ -180,6 +187,17 @@
         10px 8px 26px rgba(59, 130, 246, 0.45), -10px 8px 26px rgba(168, 85, 247, 0.45);
     }
     /* 100日脱出（生還ルート）: 白の外枠（光らせる） */
+    /* ユニークアイテムを手に入れたときのバッジ: 虹色が流れる */
+    .rainbow-badge {
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+      background-size: 200% 100%;
+      animation: rainbowBadgeShift 3s linear infinite;
+      border-color: rgba(255, 255, 255, 0.75);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.45);
+    }
+    @keyframes rainbowBadgeShift { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
     .unique-item-card {
       box-shadow: 0 0 10px rgba(251, 191, 36, 0.45), inset 0 0 12px rgba(245, 158, 11, 0.15);
     }
@@ -508,19 +526,21 @@
                   <svg id="gambler-wheel" class="wheel-disc" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
                 </div>
                 <div id="gambler-coin-stage" class="coin-stage">
-                  <div id="gambler-coin" class="coin-3d">
-                    <div class="coin-face coin-front">
-                      <svg viewBox="0 0 24 24" fill="none" class="w-9 h-9" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="#451a03"/><path d="M12 3v2.8M12 18.2V21M3 12h2.8M18.2 12H21M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/></svg>
-                      <span class="text-[11px] font-black tracking-widest">表 / WIN</span>
-                    </div>
-                    <div class="coin-face coin-back">
-                      <svg viewBox="0 0 24 24" fill="none" class="w-9 h-9" aria-hidden="true"><path d="M12 3.5c-4.4 0-7.5 3-7.5 7 0 2.5 1.2 4.3 3 5.3V19a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-3.2c1.8-1 3-2.8 3-5.3 0-4-3.1-7-7.5-7z" fill="#0f172a" fill-opacity="0.2" stroke="#0f172a" stroke-width="1.6"/><circle cx="9" cy="11" r="1.9" fill="#0f172a"/><circle cx="15" cy="11" r="1.9" fill="#0f172a"/><path d="M12 13.3l-1.1 2.1h2.2z" fill="#0f172a"/><path d="M10 20v-2.2M12 20v-2.2M14 20v-2.2" stroke="#0f172a" stroke-width="1.1"/></svg>
-                      <span class="text-[11px] font-black tracking-widest">裏 / LOSE</span>
+                  <div id="gambler-coin-toss" class="coin-toss">
+                    <div id="gambler-coin" class="coin-3d">
+                      <div class="coin-face coin-front">
+                        <!-- 表: 天使 -->
+                        <svg viewBox="0 0 24 24" fill="none" class="w-14 h-14" aria-hidden="true"><ellipse cx="12" cy="4.4" rx="3.2" ry="1.1" stroke="#451a03" stroke-width="1.3"/><path d="M9.4 12.6C6.8 10.8 4 11 2.6 12.8c1.3.3 2.2.9 2.6 1.7-1 .1-1.7.6-2 1.4 1.4-.1 2.6.3 3.4 1.1.2-1.2 1.2-2.2 2.6-2.6z" fill="#451a03" fill-opacity="0.75"/><path d="M9.4 12.6C6.8 10.8 4 11 2.6 12.8c1.3.3 2.2.9 2.6 1.7-1 .1-1.7.6-2 1.4 1.4-.1 2.6.3 3.4 1.1.2-1.2 1.2-2.2 2.6-2.6z" fill="#451a03" fill-opacity="0.75" transform="matrix(-1 0 0 1 24 0)"/><circle cx="12" cy="8.4" r="2.4" fill="#451a03"/><path d="M12 11.2c-1.9 0-3 1.2-3.3 3.2L8 20h8l-.7-5.6c-.3-2-1.4-3.2-3.3-3.2z" fill="#451a03"/></svg>
+                      </div>
+                      <div class="coin-face coin-back">
+                        <!-- 裏: 悪魔 -->
+                        <svg viewBox="0 0 24 24" fill="none" class="w-14 h-14" aria-hidden="true"><path d="M8 7.2 6.2 2.8l3.6 2.8M16 7.2l1.8-4.4-3.6 2.8" fill="#0f172a" stroke="#0f172a" stroke-width="1" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="4.6" fill="#0f172a"/><path d="M9.6 9.5l1.6.7M14.4 9.5l-1.6.7" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/><path d="M10 12.2c1.2 1 2.8 1 4 0" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round"/><path d="M8.6 14.4c-1.2 1.2-1.8 3-1.8 5.6h10.4c0-2.6-.6-4.4-1.8-5.6" fill="#0f172a"/><path d="M17.2 19.2c2.2 0 3.4-1.2 3.4-3.4" stroke="#0f172a" stroke-width="1.2" stroke-linecap="round"/><path d="M19.6 15.6l1-1.8 1 1.8z" fill="#0f172a"/></svg>
+                      </div>
                     </div>
                   </div>
                 </div>
                 <div id="gambler-status-text" class="text-xs font-bold text-stone-300 text-center min-h-[18px]">
-                  「表（太陽）」なら賭けた物資がすべて2倍！「裏（髑髏）」ならすべて没収だ…
+                  「表（天使）」なら賭けた物資がすべて2倍！「裏（悪魔）」ならすべて没収だ…
                 </div>
               </div>
 
@@ -573,7 +593,7 @@
               <!-- 負けたときは、クリックしてから結果へ進む -->
               <button id="gambler-lose-next" type="button" onclick="proceedGambleLoss()"
                 class="hidden w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-500 text-stone-100 font-black text-sm cursor-pointer">
-                結果を見る
+                次へ
               </button>
             </div>
           </div>
@@ -4639,7 +4659,7 @@
       const wrap = (cls, iconHtml) =>
         `<span class="inline-flex items-center gap-1 mx-0.5 px-2 py-0.5 rounded-lg border text-xs font-bold align-middle ${cls}">${iconHtml}<span>${label}</span></span>`;
       const item = ITEMS_DB.find(i => escapeHtml(i.name) === label);
-      if (item) return wrap('bg-amber-500/20 border-amber-400 text-amber-200', getItemIconHtml(item, 'w-4 h-4'));
+      if (item) return wrap(item.unique ? 'rainbow-badge' : 'bg-amber-500/20 border-amber-400 text-amber-200', getItemIconHtml(item, 'w-4 h-4'));
       const skill = Object.values(SKILLS_DEF).find(s => escapeHtml(s.name) === label);
       if (skill) return wrap('bg-sky-950/90 border-sky-500/70 text-sky-200', escapeHtml(skill.icon || ''));
       const dm = label.match(/^(.+?)（\d+日間）$/);
@@ -6148,16 +6168,17 @@
       const coin = document.getElementById('gambler-coin');
       coin.classList.remove('animate-coin-win', 'animate-coin-lose');
       coin.style.transform = 'rotateY(0deg)';
+      document.getElementById('gambler-coin-toss').classList.remove('animate-coin-toss');
     }
 
     // --- フォーチュンホイール ---
-    // 円周360°を倍率ごとに配分: 0倍=169.2°(47%) / 2倍=151.2°(42%) / 5倍=28.8°(8%) / ?=10.8°(3%)
-    // ×2と×5を合わせた勝ちの確率はコインフリップと同じ50%。「?」は賭けた物資がそのまま戻る
+    // 円周360°を倍率ごとに配分: 0倍=217.8°(60.5%) / 2倍=102.6°(28.5%) / 5倍=28.8°(8%) / ?=10.8°(3%)
+    // 平均の戻りは約1.27倍（?を10倍として計算）。「?」は賭けた物資が10倍になって戻る
     // どのマスも「0」で挟み、当たりのマス同士が隣り合わないように並べる
     const GAMBLER_WHEEL_SEGMENTS = [
-      { mult: 0, deg: 33.84 }, { mult: 2, deg: 50.4 }, { mult: 0, deg: 33.84 }, { mult: 5, deg: 28.8 },
-      { mult: 0, deg: 33.84 }, { mult: 2, deg: 50.4 }, { mult: 0, deg: 33.84 }, { mult: 1, bonus: true, deg: 10.8 },
-      { mult: 0, deg: 33.84 }, { mult: 2, deg: 50.4 }
+      { mult: 0, deg: 43.56 }, { mult: 2, deg: 34.2 }, { mult: 0, deg: 43.56 }, { mult: 5, deg: 28.8 },
+      { mult: 0, deg: 43.56 }, { mult: 2, deg: 34.2 }, { mult: 0, deg: 43.56 }, { mult: 1, bonus: true, deg: 10.8 },
+      { mult: 0, deg: 43.56 }, { mult: 2, deg: 34.2 }
     ];
     const GAMBLER_WHEEL_STYLE = {
       0: { fill: '#1c1917', stroke: '#57534e', text: '#f87171', label: '0' },
@@ -6241,7 +6262,7 @@
       } else {
         resetGamblerCoin();
         document.getElementById('gambler-status-text').textContent =
-          '「表（太陽）」なら賭けた物資がすべて2倍！「裏（髑髏）」ならすべて没収だ…';
+          '「表（天使）」なら賭けた物資がすべて2倍！「裏（悪魔）」ならすべて没収だ…';
       }
       renderGamblerPanel();
     }
@@ -6363,9 +6384,12 @@
 
       const coin = document.getElementById('gambler-coin');
       coin.style.transform = '';
+      const toss = document.getElementById('gambler-coin-toss');
       coin.classList.remove('animate-coin-win', 'animate-coin-lose');
+      toss.classList.remove('animate-coin-toss');
       void coin.offsetWidth; // アニメーションを最初から再生させる
       coin.classList.add(win ? 'animate-coin-win' : 'animate-coin-lose');
+      toss.classList.add('animate-coin-toss');
       playCoinSpinSound();
 
       document.getElementById('gambler-status-text').textContent = '銀貨が宙を舞っている……！';
@@ -6398,13 +6422,15 @@
             text: wins > 0
               ? `${wins}連勝の勢いで倍プッシュしたが、無情にもコインは「裏」。賭け場の物資（${lost}）はすべて賭博師に持ち去られた……。`
               : `コインは「裏」。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
+            afterTitle: '賭博師との勝負に負けた',
+            afterDesc: '勝負は終わった。賭博師は巻き上げた物資を袋に詰め、闇の中へ消えていった。',
             deltas: { sanity: -8 }
           });
         }
       }, 1500);
     }
 
-    // 負けた画面を見せたまま待ち、「結果を見る」を押したら行動結果へ進む
+    // 負けた画面を見せたまま待ち、「次へ」を押したら行動結果へ進む
     let pendingGambleLoss = null;
     function showGambleLoseNext(outcome) {
       pendingGambleLoss = outcome;
@@ -6428,6 +6454,8 @@
       });
       finalizeEventOutcome({
         text: `${wins}連勝で勝ち逃げ成功！賭け場の物資（${describeItemCounts(pot)}）をすべて持ち帰った！賭博師は肩をすくめて闇に消えた。`,
+        afterTitle: '賭博師との勝負に勝った',
+        afterDesc: '勝負は終わった。賭博師の姿は、もう闇の中に見えない。',
         deltas: { sanity: 5 }
       });
     }
@@ -6463,13 +6491,17 @@
           gamble = null;
           showGambleLoseNext({
             text: `ホイールは無情にも「0」で停止。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
+            afterTitle: '賭博師との勝負に負けた',
+            afterDesc: '勝負は終わった。賭博師は巻き上げた物資を袋に詰め、闇の中へ消えていった。',
             deltas: { sanity: -8 }
           });
         } else if (result.bonus) {
-          // 緑の「?」: 賭けた物資はそのまま戻り、賭博師のコインがもらえる
-          document.getElementById('gambler-status-text').textContent = '緑の「?」に止まった！賭けた物資はそのまま返ってくる……！';
+          // 緑の「?」: 賭けた物資が10倍になって戻り、賭博師のコインがもらえる
+          document.getElementById('gambler-status-text').textContent = '緑の「?」に止まった！賭けた物資が10倍になって返ってくる……！';
           gamble = null;
-          resolveGamblerCoinReward('wheel', pot);
+          const bonusPot = {};
+          Object.entries(pot).forEach(([id, n]) => { bonusPot[id] = n * 10; });
+          resolveGamblerCoinReward('wheel', bonusPot);
         } else {
           const m = result.mult;
           const payout = {};
@@ -6482,6 +6514,8 @@
             });
             finalizeEventOutcome({
               text: `ホイールは「×${m}」で停止！賭けた物資が${m}倍になり（${describeItemCounts(payout)}）すべて持ち帰った！賭博師は感心したように口笛を吹き、闇に消えた。`,
+              afterTitle: '賭博師との勝負に勝った',
+              afterDesc: '勝負は終わった。賭博師の姿は、もう闇の中に見えない。',
               deltas: { sanity: 5 }
             });
           }, 900);
@@ -6515,9 +6549,13 @@
         grantItem(coinId);
         const extra = isFirst ? '' : '「銅貨、銀貨……次は何が出るかな」と、賭博師は意味ありげに笑った。';
         const text = source === 'wheel'
-          ? `ホイールは緑の「?」で停止！賭博師は「ほう、珍しい目が出たな」と笑い、賭けた物資（${describeItemCounts(pot)}）を返すと、${coinWord}を1枚こちらへ弾いてよこした。「${coinName}」を手に入れた！${extra}`
+          ? `ホイールは緑の「?」で停止！賭博師は「ほう、珍しい目が出たな」と笑い、賭けた物資を10倍にして（${describeItemCounts(pot)}）返すと、${coinWord}を1枚こちらへ弾いてよこした。「${coinName}」を手に入れた！${extra}`
           : `5連勝！賭博師は目を細め「ここまで勝たれたのは久しぶりだ」と勝負を打ち切った。賭け場の物資（${describeItemCounts(pot)}）を持ち帰り、さらに${coinWord}を1枚受け取った。「${coinName}」を手に入れた！${extra}`;
-        finalizeEventOutcome({ text, deltas: { sanity: 5 } });
+        finalizeEventOutcome({
+          text, deltas: { sanity: 5 },
+          afterTitle: `賭博師から${coinWord}を受け取った`,
+          afterDesc: '勝負は終わった。手の中のコインが、かすかに温かい。'
+        });
       }, 900);
     }
 
@@ -6543,7 +6581,9 @@
                 for (let i = 0; i < n; i++) grantItem(id);
               });
               return {
-                text: `「そうか、まだ地下に未練があるか」賭博師は金貨を懐にしまい、闇の中へ消えていった。${source === 'wheel' ? '賭けた物資' : '賭け場の物資'}（${describeItemCounts(pot)}）は手元に残った。`,
+                text: `「そうか、まだ地下に未練があるか」賭博師は金貨を懐にしまい、闇の中へ消えていった。${source === 'wheel' ? '10倍になった物資' : '賭け場の物資'}（${describeItemCounts(pot)}）は手元に残った。`,
+                afterTitle: '金貨は受け取らなかった',
+                afterDesc: '賭博師の誘いを断り、シェルターに残ることを選んだ。',
                 deltas: {}
               };
             }
@@ -6567,6 +6607,8 @@
         text: isWheel
           ? '「回さない？つまらない奴だ」賭博師はホイールを担いで闇の中へ消えていった。'
           : '「賭けない？つまらない奴だ」賭博師は銀貨を弾きながら闇の中へ消えていった。',
+        afterTitle: '賭博師の誘いを断った',
+        afterDesc: '勝負には乗らなかった。賭博師の姿は、もう闇の中に見えない。',
         deltas: {}
       });
     }
@@ -7063,6 +7105,10 @@
       document.getElementById('event-choices-list').classList.add('hidden');
       document.getElementById('gambler-panel').classList.add('hidden');
 
+      // 勝負が終わったあとは、持ちかけてきた時のタイトル・ルール説明を終わった後の文言に差し替える
+      if (outcome.afterTitle) document.getElementById('event-title').textContent = outcome.afterTitle;
+      if (outcome.afterDesc) document.getElementById('event-desc').textContent = outcome.afterDesc;
+
       const outBox = document.getElementById('event-outcome-box');
       outBox.classList.remove('hidden');
       lastOutcomeText = outcome.text;
@@ -7081,7 +7127,7 @@
       if (currentAcquiredItems.length > 0) {
         lootBox.classList.remove('hidden');
         document.getElementById('outcome-loot-items').innerHTML = currentAcquiredItems.map(it =>
-          `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`
+          `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold ${it.unique ? 'rainbow-badge' : 'bg-amber-500/20 border-amber-400 text-amber-200'}">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`
         ).join('');
       } else {
         lootBox.classList.add('hidden');
