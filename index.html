@@ -171,10 +171,29 @@
       0%, 100% { opacity: 0.75; transform: scale(1); }
       50% { opacity: 1; transform: scale(1.06); }
     }
+    /* 称号「地下世界の神話」: リザルトの外枠をレインボーに */
+    #result-card-box.myth-frame {
+      border: 3px solid transparent;
+      background: linear-gradient(#1c1917, #1c1917) padding-box,
+        conic-gradient(from 0deg, #ef4444, #f97316, #facc15, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444) border-box;
+      box-shadow: -10px -6px 26px rgba(239, 68, 68, 0.45), 10px -6px 26px rgba(250, 204, 21, 0.45),
+        10px 8px 26px rgba(59, 130, 246, 0.45), -10px 8px 26px rgba(168, 85, 247, 0.45);
+    }
+    /* 100日脱出（生還ルート）: 白の外枠（光らせる） */
+    #result-card-box.white-frame {
+      border: 3px solid #f8fafc;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.6), 0 0 42px rgba(255, 255, 255, 0.3);
+    }
+    /* 称号「不屈のシェルター守護者」「エンドレスの覇者」「地下世界の伝説」: 金の外枠（光らせる） */
+    #result-card-box.gold-frame {
+      border: 3px solid #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.55), 0 0 42px rgba(251, 191, 36, 0.25);
+    }
     /* 100日脱出リザルト：カード外側のページ背景（暗い地下から地上の光を見上げる色合い） */
     body.rescue-page {
       background-color: #1e3a5f !important;
       background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px),
         radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 248, 220, 0.5) 40%, rgba(255, 248, 220, 0) 80%),
         linear-gradient(to top, #070d1c 0%, #0f2240 22%, #1e4a7a 45%, #4f86b8 62%, #f3d27a 82%, #fff3c4 92%, #ffffff 100%) !important;
       background-attachment: fixed !important;
@@ -738,24 +757,32 @@
           <div id="result-days-display" class="text-4xl sm:text-5xl font-black font-mono-num text-amber-500 my-1">
             0 <span class="text-lg text-stone-300">日間生存</span>
           </div>
-          <div id="result-rank-text" class="text-xs font-bold text-amber-300 mt-1"></div>
+          <div id="result-rank-text" class="inline-block text-xs font-bold text-amber-300 mt-2 px-3 py-1 rounded-lg border border-amber-400/70 bg-amber-500/10 shadow-[0_0_10px_rgba(251,191,36,0.25)]"></div>
         </div>
+
 
         <div id="result-detail-box" class="bg-red-950/30 border border-red-900/60 rounded-2xl p-4 text-left">
           <div id="result-detail-label" class="text-xs font-bold text-red-400 mb-1">【死因・最期の記録】</div>
           <p id="result-detail-text" class="text-sm text-stone-200 leading-relaxed"></p>
         </div>
 
-        <!-- Initial Loadout Summary -->
-        <div class="text-left bg-stone-950/70 border border-stone-800 rounded-2xl p-3.5">
-          <div class="text-xs font-bold text-stone-400 mb-1.5">初期持ち込み物資（全件）:</div>
-          <div id="result-initial-loadout" class="text-xs text-stone-200 leading-relaxed"></div>
-        </div>
 
         <!-- Companions & Final Gear -->
         <div class="text-left">
-          <div class="text-xs font-bold text-stone-400 mb-1.5">共に過ごした仲間・ペット ＆ 到達装備・習得スキル:</div>
+          <div class="text-xs font-bold text-stone-400 mb-1.5">共に過ごした仲間・ペット ＆ 習得スキル:</div>
           <div id="result-summary-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Final Equipment -->
+        <div class="text-left">
+          <div class="text-xs font-bold text-stone-400 mb-1.5">最終装備:</div>
+          <div id="result-equip-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Final Items -->
+        <div class="text-left">
+          <div class="text-xs font-bold text-stone-400 mb-1.5">最終所持品:</div>
+          <div id="result-item-badges" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- Share on X & Save Result Image -->
@@ -6546,19 +6573,24 @@
     }
 
     function getSurvivalRank(days, isRescue) {
-      if (isRescue) return '🏆 称号: 100日生還の英雄（希望の地上帰還者）';
-      if (days >= 120) return '👑 称号: 地下世界の伝説（エンドレスの覇者）';
-      if (days >= 100) return '⭐ 称号: 不屈のシェルター守護者（100日超え達成）';
-      if (days >= 60) return '🎖️ 称号: 熟練サバイバー';
-      if (days >= 30) return '🛡️ 称号: 中堅避難者';
-      return '🌱 称号: 地下生活の挑戦者';
+      if (isRescue) return '称号: 100日生還の英雄';
+      if (days >= 400) return '称号: 地下世界の神話';
+      if (days >= 300) return '称号: 地下世界の伝説';
+      if (days >= 200) return '称号: エンドレスの覇者';
+      if (days >= 100) return '称号: 不屈のシェルター守護者';
+      if (days >= 60) return '称号: 熟練サバイバー';
+      if (days >= 30) return '称号: 中堅避難者';
+      return '称号: 地下生活の挑戦者';
+    }
+
+    const RESULT_EQUIP_SLOTS = [['head', '頭'], ['body', '体'], ['hand', '手']];
+    function getFinalEquipmentText() {
+      return RESULT_EQUIP_SLOTS.map(([slot, label]) => `${label}: ${getEquippedItem(slot)?.name || 'なし'}`).join(' / ');
     }
 
     function renderResultScreenCommon() {
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.remove('hidden');
-
-      document.getElementById('result-initial-loadout').textContent = buildFormattedItemList(state.initialLoadoutSummary);
 
       const badges = [];
       state.companions.forEach(cid => {
@@ -6569,12 +6601,23 @@
         const sk = SKILLS_DEF[sid];
         if (sk) badges.push(`<span class="px-2.5 py-1 rounded-lg bg-sky-950/70 border border-sky-700 text-sky-300 text-xs font-bold">${sk.icon} ${sk.name}</span>`);
       });
-      state.inventory.slice(0, 8).forEach(inv => {
-        const it = ITEMS_DB.find(x => x.id === inv.id);
-        if (it) badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-300 text-xs">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`);
-      });
       document.getElementById('result-summary-badges').innerHTML = badges.length > 0
         ? badges.join('')
+        : '<span class="text-xs text-stone-500">なし</span>';
+
+      // 最終装備（頭・体・手）
+      document.getElementById('result-equip-badges').innerHTML = RESULT_EQUIP_SLOTS.map(([slot, label]) => {
+        const it = getEquippedItem(slot);
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-300 text-xs"><span class="text-stone-500 font-bold">${label}:</span>${it ? `${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span>` : '<span class="text-stone-500">なし</span>'}</span>`;
+      }).join('');
+
+      const itemBadges = [];
+      state.inventory.slice(0, 8).forEach(inv => {
+        const it = ITEMS_DB.find(x => x.id === inv.id);
+        if (it) itemBadges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-300 text-xs">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`);
+      });
+      document.getElementById('result-item-badges').innerHTML = itemBadges.length > 0
+        ? itemBadges.join('')
         : '<span class="text-xs text-stone-500">なし</span>';
 
       document.getElementById('share-preview-text').textContent = buildSharePostText();
@@ -6587,13 +6630,13 @@
       state.resultType = 'rescue';
 
       const card = document.getElementById('result-card-box');
-      card.className = 'bg-stone-900 border-2 border-amber-300/80 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
+      card.className = 'white-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
       document.body.classList.add('rescue-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black tracking-widest uppercase';
-      badge.textContent = 'MISSION COMPLETE // 100日目 救助隊合流クリア';
+      badge.textContent = 'ESCAPE // 脱出成功';
 
       document.getElementById('result-heading').textContent = '100日間の地下生活を生き抜き、ついに地上へ生還！';
       document.getElementById('result-submessage').textContent =
@@ -6629,8 +6672,13 @@
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
       badge.textContent = state.endlessMode ? 'ENDLESS SIGNAL LOST // エンドレス記録終了' : 'SIGNAL LOST // 生存反応消失';
 
+      // エンドレス時の見出しは称号（生存日数）ごとに変える
+      const endlessHeading = survivedDays >= 400 ? 'その生き様は神話となった'
+        : survivedDays >= 300 ? '伝説の果てに静かに眠りについた'
+        : survivedDays >= 200 ? '終わりなき地下生活の果てに眠りについた'
+        : '救助を拒み、なおも地下で戦い抜いた末に眠りについた';
       document.getElementById('result-heading').textContent = state.endlessMode
-        ? '100日を超え、伝説の果てに静かに眠りについた'
+        ? endlessHeading
         : 'あなたは地下シェルターで力尽きた';
       document.getElementById('result-submessage').textContent = state.endlessMode
         ? '救助を見送り、自らの意志で地下に残り続けたあなたの記録は永遠に刻まれる。'
@@ -6638,6 +6686,12 @@
 
       document.getElementById('result-days-display').innerHTML = `${survivedDays} <span class="text-lg text-stone-300">日間生存</span>`;
       document.getElementById('result-rank-text').textContent = getSurvivalRank(survivedDays, false);
+      // 称号ごとの外枠: 地下世界の神話（400日以上）はレインボー、100〜399日の称号は金（どちらも光らせる）
+      if (survivedDays >= 400) {
+        card.className = 'myth-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
+      } else if (survivedDays >= 100) {
+        card.className = 'gold-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
+      }
 
       const detailBox = document.getElementById('result-detail-box');
       detailBox.className = 'bg-red-950/30 border border-red-900/60 rounded-2xl p-4 text-left';
@@ -6716,25 +6770,80 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1200, 675);
 
-      ctx.strokeStyle = isRescue ? '#f59e0b' : '#dc2626';
+      // 100日脱出: リザルト画面と同じ明るい背景（下から紺→青→黄→白）＋ブラウン管風の横線
+      if (isRescue) {
+        const sky = ctx.createLinearGradient(0, 675, 0, 0);
+        [[0, '#070d1c'], [0.22, '#0f2240'], [0.45, '#1e4a7a'], [0.62, '#4f86b8'], [0.82, '#f3d27a'], [0.92, '#fff3c4'], [1, '#ffffff']]
+          .forEach(([o, c]) => sky.addColorStop(o, c));
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 1200, 675);
+        const glow = ctx.createRadialGradient(600, 0, 0, 600, 0, 520);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+        glow.addColorStop(0.5, 'rgba(255, 248, 220, 0.4)');
+        glow.addColorStop(1, 'rgba(255, 248, 220, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 1200, 675);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
+      }
+
+      // 外枠: 生還=白 / 100〜399日=金 / 400日以上=レインボー（いずれも光らせる）/ 通常の死亡=赤
+      const frameType = isRescue ? 'white' : days >= 400 ? 'rainbow' : days >= 100 ? 'gold' : 'red';
+      ctx.save();
       ctx.lineWidth = 6;
-      ctx.strokeRect(24, 24, 1152, 627);
+      if (frameType === 'rainbow') {
+        const rg = ctx.createConicGradient ? ctx.createConicGradient(0, 600, 337) : ctx.createLinearGradient(0, 0, 1200, 675);
+        ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ef4444'].forEach((c, i, a) => rg.addColorStop(i / (a.length - 1), c));
+        ctx.strokeStyle = rg;
+        ctx.shadowColor = 'rgba(168, 85, 247, 0.8)';
+        ctx.shadowBlur = 28;
+      } else if (frameType === 'gold') {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
+        ctx.shadowBlur = 28;
+      } else if (frameType === 'white') {
+        ctx.strokeStyle = '#f8fafc';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 28;
+      } else {
+        ctx.strokeStyle = '#dc2626';
+      }
+      // 外枠は角を丸くする
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(24, 24, 1152, 627, 36);
+      else ctx.rect(24, 24, 1152, 627);
+      // 100日脱出は明るい背景の上に、リザルト画面のカードと同じ暗い面を敷く
+      if (isRescue) {
+        ctx.fillStyle = '#1c1917';
+        ctx.fill();
+      }
+      ctx.stroke();
+      ctx.restore();
 
       ctx.fillStyle = '#f59e0b';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText('SHELTER // 地下シェルターサバイバル 結果記録', 64, 86);
+      ctx.fillText('SHELTER // 地下シェルターでの極限サバイバル 結果記録', 64, 86);
 
-      ctx.fillStyle = isRescue ? '#34d399' : '#f87171';
+      // バッジと同じ文言
+      ctx.fillStyle = isRescue ? '#fcd34d' : '#f87171';
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText(isRescue ? '★ 100日目 救助隊合流クリア達成！' : (state.endlessMode ? '★ ENDLESS MODE SURVIVAL RECORD' : '★ SURVIVAL RECORD'), 64, 134);
+      ctx.fillText(document.getElementById('result-badge').textContent.trim(), 64, 134);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 92px monospace';
-      ctx.fillText(`${days} 日間生存`, 64, 238);
+      ctx.fillText(isRescue ? `${days} 日間生還達成！` : `${days} 日間生存`, 64, 238);
 
-      ctx.fillStyle = '#fcd34d';
+      // 称号（画面と同じく金の枠で囲む）
+      const rankText = getSurvivalRank(days, isRescue);
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText(getSurvivalRank(days, isRescue), 64, 286);
+      const rankW = ctx.measureText(rankText).width;
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+      ctx.fillRect(64, 254, rankW + 32, 44);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 254, rankW + 32, 44);
+      ctx.fillStyle = '#fcd34d';
+      ctx.fillText(rankText, 80, 286);
 
       ctx.fillStyle = 'rgba(0,0,0,0.65)';
       ctx.fillRect(64, 316, 1072, 292);
@@ -6746,7 +6855,7 @@
       ctx.fillStyle = isRescue ? '#6ee7b7' : '#fca5a5';
       ctx.font = 'bold 22px sans-serif';
       const statusText = isRescue
-        ? '結末: 100日間の過酷な地下生活を生き抜き、政府救助隊と共に地上へ生還！'
+        ? `結末: ${document.getElementById('result-heading').textContent.trim()}`
         : `死因: ${state.deathCause}`;
       wrapCanvasLines(ctx, statusText, 1020).slice(0, 2).forEach(line => {
         ctx.fillText(line, 88, y);
@@ -6761,16 +6870,19 @@
       ctx.fillText(`仲間・ペット: ${compNames.length > 0 ? compNames.join(' / ') : 'なし'}`, 88, y);
       y += 32;
       ctx.fillText(`習得スキル: ${skillNames.length > 0 ? skillNames.join(' / ') : 'なし'}`, 88, y);
+      y += 32;
+      ctx.fillText(`最終装備: ${getFinalEquipmentText()}`, 88, y);
       y += 34;
 
+      // 画面の「最終所持品」と同じ（最大8個）
       ctx.fillStyle = '#a8a29e';
       ctx.font = '18px sans-serif';
-      const loadoutStr = `初期持ち込み物資: ${buildFormattedItemList(state.initialLoadoutSummary)}`;
-      wrapCanvasLines(ctx, loadoutStr, 1020).slice(0, 3).forEach(line => {
+      const finalItemNames = state.inventory.slice(0, 8).map(inv => ITEMS_DB.find(x => x.id === inv.id)?.name).filter(Boolean);
+      const itemsStr = `最終所持品: ${finalItemNames.length > 0 ? finalItemNames.join('・') : 'なし'}`;
+      wrapCanvasLines(ctx, itemsStr, 1020).slice(0, 3).forEach(line => {
         ctx.fillText(line, 88, y);
         y += 26;
       });
-
       const link = document.createElement('a');
       link.download = `SHELTER_Day${days}_Result.png`;
       link.href = canvas.toDataURL('image/png');
