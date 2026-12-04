@@ -2228,7 +2228,7 @@
         combatPower: 1,
         exploreTier: 3,
         specialtyLabel: '生還率高め / 食料・水・日用品の大量調達が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 探索で食料・水の持ち帰り量が大幅UP / 定期物資調達あり'
+        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 探索で食料・水の持ち帰り量が大幅UP / ときどき物資を調達してくる'
       },
       engineer: {
         id: 'engineer',
@@ -2279,7 +2279,7 @@
         combatPower: 1,
         exploreTier: 2,
         specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
+        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / コロニーとの友好取引ボーナス / ときどきお裾分けをくれる'
       },
       // 無線の少女（3段階の無線イベントを最後まで応えると仲間になる。名前はクロエで固定）
       radio_girl: {
@@ -2305,7 +2305,7 @@
         combatPower: 2,
         exploreTier: 1,
         specialtyLabel: '生還率高め / 嗅覚で隠れ物資や野生肉を発見＆襲撃警戒',
-        buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 襲撃・戦闘の生存率UP / 単独偵察で食料・肉を持ち帰る'
+        buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 襲撃・戦闘の生存率UP / ときどき食料・肉を見つけてくる'
       },
       cat: {
         id: 'cat',
@@ -2661,6 +2661,58 @@
                 return { text: `${getCompName('crow')}は錆びついた大きな「${it.name}」を重そうに運んできた。どこの鍵だろう……。`, deltas: { sanity: 2 } };
               }
               return { text: `${getCompName('crow')}は「${it.name}」をこちらの手のひらに落とし、満足そうに羽づくろいを始めた。`, deltas: { sanity: 2 } };
+            }
+          }
+        ]
+      },
+      // 仲間・ペットが物資を持ち帰るイベント（カラスと同じ別枠・同じくらいの割合。その仲間がいるときだけ）
+      {
+        id: 'scout_gift', cat: 'シェルター日常', requiresCompanion: 'traveler', isCrowGift: true,
+        title: 'スカウトが物資を調達してきた',
+        descFn: () => `夜明け前に出かけていた${getCompName('traveler')}が、膨らんだリュックを背負って戻ってきた。「近くの廃屋で見つけた。使えそうなものを持ってきたぞ」`,
+        desc: '夜明け前に出かけていたスカウトが、膨らんだリュックを背負って戻ってきた。',
+        choices: [
+          {
+            label: '🎒 調達してきた物資を受け取る',
+            run: () => {
+              const pool = ['mineral_water', 'hardtack', 'calorie_bar', 'canned_fruit'];
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              grantItem(pick);
+              return { text: `${getCompName('traveler')}から「${getItemDef(pick).name}」を受け取った。`, deltas: {} };
+            }
+          }
+        ]
+      },
+      {
+        id: 'neighbor_gift', cat: 'シェルター日常', requiresCompanion: 'neighbor', isCrowGift: true,
+        title: '合流者がお裾分けをくれた',
+        descFn: () => `${getCompName('neighbor')}が荷物の中をごそごそと探り、何かを差し出してきた。「昔の取引の残りなの。遠慮しないで使って」`,
+        desc: '合流者が荷物の中をごそごそと探り、何かを差し出してきた。',
+        choices: [
+          {
+            label: '🤲 お裾分けを受け取る',
+            run: () => {
+              const pool = ['green_tea', 'chocolate', 'mackerel_can', 'bandage'];
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              grantItem(pick);
+              return { text: `${getCompName('neighbor')}から「${getItemDef(pick).name}」をお裾分けしてもらった。`, deltas: {} };
+            }
+          }
+        ]
+      },
+      {
+        id: 'dog_gift', cat: 'シェルター日常', requiresCompanion: 'dog', isCrowGift: true,
+        title: '番犬が何かを見つけてきた',
+        descFn: () => `${getCompName('dog')}が鼻を鳴らしながら戻ってきて、足元に何かを置いた。しっぽをちぎれんばかりに振っている。`,
+        desc: '番犬が鼻を鳴らしながら戻ってきて、足元に何かを置いた。',
+        choices: [
+          {
+            label: '🐕 くわえてきたものを受け取る',
+            run: () => {
+              const pool = ['wild_meat', 'beef_jerky', 'mineral_water'];
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              grantItem(pick);
+              return { text: `${getCompName('dog')}が見つけてきた「${getItemDef(pick).name}」を受け取った。`, deltas: {} };
             }
           }
         ]
@@ -3292,7 +3344,7 @@
         title: '排水溝から大量の害虫が発生！',
         desc: '衛生的にも精神的にも非常に不快な状況だ。',
         choices: [
-          { label: '🐈 黒猫がすべて退治してくれた！', reqCompanion: 'cat', run: () => ({ text: '黒猫ハンターの大活躍で一瞬で片付いた！', deltas: { sanity: 3 } }) },
+          { label: '🐈 黒猫がすべて退治してくれた！', reqCompanion: 'cat', run: () => ({ text: '黒猫が大活躍し、一瞬で片付いた！', deltas: { sanity: 3 } }) },
           { label: '🪳 殺虫スプレーで一掃する', reqAny: ['bug_spray'], consumeOne: ['bug_spray'], run: () => ({ text: '殺虫スプレーで一掃し、清潔さを取り戻した！', deltas: { sanity: 2 } }) },
           { label: '🧹 ほうきで掃き出して換気する', run: () => { const n = 1 + Math.floor(Math.random() * 3); return { text: `なんとか追い出した。${stealFoodItems(n)}`, deltas: { sanity: -8 } }; } }
         ]
@@ -4970,6 +5022,39 @@
       // 無線の少女だけは「無線の少女クロエ」のように「の」を挟まない
       if (n && c.noNameJoiner) return `${c.name}${n}`;
       return n ? `${c.name}の${n}` : c.name;
+    }
+
+    // 文中の「カラス」などの呼び方を「カラスの〇〇」のように名前つきにする（シェルターにいて名前がある仲間だけ。すでに名前つきの所はそのまま）
+    function nameCompanionsInText(text, compIds) {
+      if (typeof text !== 'string') return text;
+      const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      [...new Set(compIds.filter(Boolean))].forEach(cid => {
+        const c = COMPANIONS_DEF[cid];
+        const n = state.companionNames && state.companionNames[cid];
+        if (!c || !n || !state.companions.includes(cid)) return;
+        const full = getCompName(cid);
+        // すでに名前つきの所は一度よけてから置き換える（「カラスケ」のように名前に呼び方が入っていても二重にならないように）
+        // 置き換え後の文字列に $ が入っていても崩れないよう、関数で置き換える
+        text = text.split(full)
+          .map(part => part.replace(new RegExp(esc(c.name), 'g'), () => full))
+          .join(full);
+      });
+      return text;
+    }
+
+    // 仲間が必要なイベント（物資を拾ってくるイベントなど）はタイトルと文章を、仲間が必要な選択肢はその選択肢の文を名前つきにする
+    function nameCompanionsInEvent(ev) {
+      const out = { ...ev };
+      if (ev.requiresCompanion) {
+        out.title = nameCompanionsInText(ev.title, [ev.requiresCompanion]);
+        out.desc = nameCompanionsInText(ev.desc, [ev.requiresCompanion]);
+      }
+      if (Array.isArray(ev.choices)) {
+        out.choices = ev.choices.map(ch => ch.reqCompanion || ev.requiresCompanion
+          ? { ...ch, label: nameCompanionsInText(ch.label, [ch.reqCompanion, ev.requiresCompanion]) }
+          : ch);
+      }
+      return out;
     }
 
     function recruitCompanion(compId) {
@@ -8017,7 +8102,8 @@
         // 外部探索（派遣）のイベントも通常の抽選から外し、前回から7〜10日の間に必ず1回出す
         // （7日目1/4・8日目1/3・9日目1/2・10日目は必ず → 7〜10日目のどれかに均等に来る）
         // カラスが小物をくわえて帰ってくるイベントも通常の抽選から外し、賭博師と同じくらいの割合で別枠として出す（カラスがいるときだけ）
-        const crowGift = pool.find(e => e.isCrowGift);
+        // スカウト・合流者・番犬の物資イベントも同じ別枠。いる仲間の数だけ判定の割合を足し、当たったら1つを均等に選ぶ（1つあたり約2.5%）
+        const giftPool = pool.filter(e => e.isCrowGift);
         const isSpecial = e => e.isGamblerEvent || e.isShopTrader || e.isExplorationTrigger || e.isCrowGift;
         const expPool = pool.filter(e => e.isExplorationTrigger);
         const daysSinceExp = state.day - (state.lastExplorationDay ?? 0);
@@ -8028,7 +8114,7 @@
         else if (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins()))) ev = gambler;
         else if (trader && Math.random() < 0.025) ev = trader;
         // 判定が最後なので、ほかの別枠に取られる分を見込んで少し高め（実際に出る割合は賭博師とほぼ同じ約2.5%）
-        else if (crowGift && Math.random() < 0.0265) ev = crowGift;
+        else if (giftPool.length > 0 && Math.random() < 0.0265 * giftPool.length) ev = giftPool[Math.floor(Math.random() * giftPool.length)];
         else ev = finalPool[Math.floor(Math.random() * finalPool.length)];
         state.usedEventIds.push(ev.id);
         if (ev.isExplorationTrigger) state.lastExplorationDay = state.day;
@@ -8038,6 +8124,8 @@
       if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandFoodChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandLightChoices(ev.choices) };
+      // 仲間・ペットが出てくるイベントでは、「カラス」などの呼び方を「カラスの〇〇」のように名前つきにする
+      ev = nameCompanionsInEvent(ev);
       // 無線の少女クロエがいれば、ラジオ・トランシーバーがなくても無線傍受イベントで通信できる選択肢が増える
       if (state.companions.includes('radio_girl') && ev.cat === '無線傍受・探索' && !hasTag('comms')) {
         const commsIdx = (ev.choices || []).findIndex(c => c.reqTag === 'comms');
@@ -8251,6 +8339,7 @@
       }
 
       const outcome = ch.run();
+      if (outcome && outcome.text) outcome.text = nameCompanionsInText(outcome.text, [ch.reqCompanion, state.currentEvent.requiresCompanion]);
       // 飲食した場合：アイテムの効果と同じだけ満腹・水分も回復（ペットボトルの飲み物は空容器が残る）
       if (ch.eatItem && eatenId) {
         const eaten = getItemDef(eatenId);
@@ -8499,27 +8588,6 @@
         });
         state.stats.sanity = clamp(state.stats.sanity + compSanity, 0, 100);
 
-        if (state.companions.includes('traveler') && Math.random() < 0.35) {
-          const pool = ['mineral_water', 'hardtack', 'calorie_bar', 'canned_fruit'];
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          state.inventory.push({ uid: Math.random().toString(36).slice(2), id: pick, isNew: true });
-          const it = ITEMS_DB.find(x => x.id === pick);
-          dailyNotes.push(`${getCompName('traveler')}が「${it.name}」を調達`);
-        }
-        if (state.companions.includes('neighbor') && Math.random() < 0.35) {
-          const pool = ['green_tea', 'chocolate', 'mackerel_can', 'bandage'];
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          state.inventory.push({ uid: Math.random().toString(36).slice(2), id: pick, isNew: true });
-          const it = ITEMS_DB.find(x => x.id === pick);
-          dailyNotes.push(`${getCompName('neighbor')}が「${it.name}」をお裾分け`);
-        }
-        if (state.companions.includes('dog') && Math.random() < 0.30) {
-          const pool = ['wild_meat', 'beef_jerky', 'mineral_water'];
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          state.inventory.push({ uid: Math.random().toString(36).slice(2), id: pick, isNew: true });
-          const it = ITEMS_DB.find(x => x.id === pick);
-          dailyNotes.push(`${getCompName('dog')}が「${it.name}」を発見`);
-        }
       }
 
       if (hasItem('rosary')) {
