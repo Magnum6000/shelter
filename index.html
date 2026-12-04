@@ -252,6 +252,31 @@
       background-size: auto, 100% auto, 100% 100%, 100% 100% !important;
       background-attachment: fixed !important;
     }
+    /* 地下コロニーの長リザルト：カード（温かみのある緑）と外枠 */
+    #result-card-box.colony-frame {
+      border: 3px solid #6ee7b7;
+      box-shadow: 0 0 18px rgba(110, 231, 183, 0.55), 0 0 42px rgba(251, 191, 36, 0.22);
+    }
+    #result-card-box.colony-card {
+      background: linear-gradient(135deg, #052e22 0%, #065f46 45%, #15803d 100%);
+    }
+    /* 緑の背景では灰色の文字が読みにくいので明るくする */
+    #result-card-box.colony-card .text-stone-300,
+    #result-card-box.colony-card .text-stone-400,
+    #result-card-box.colony-card .text-stone-500 { color: #ecfdf5 !important; }
+    /* 地下コロニーの長リザルト：カード外側のページ背景（灯りがともる地下の町） */
+    body.colony-page {
+      background-color: #04140e !important;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' preserveAspectRatio='xMidYMax slice'><path d='M0 0H1200V70Q1130 110 1060 80Q980 50 900 95Q820 135 740 90Q660 55 600 100Q540 140 460 95Q380 55 300 92Q220 130 140 85Q70 50 0 88Z' fill='%23030a07' fill-opacity='0.85'/><path d='M0 150Q150 205 300 160Q450 115 600 165Q750 215 900 165Q1050 118 1200 160' fill='none' stroke='%23451a03' stroke-width='2'/><circle cx='40' cy='187' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='34' y='179' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='115' cy='204' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='109' y='196' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='190' cy='203' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='184' y='195' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='265' cy='185' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='259' y='177' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='340' cy='153' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='334' y='145' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='415' cy='136' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='409' y='128' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='490' cy='137' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='484' y='129' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='565' cy='155' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='559' y='147' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='640' cy='187' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='634' y='179' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='715' cy='204' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='709' y='196' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='790' cy='203' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='784' y='195' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='865' cy='185' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='859' y='177' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='940' cy='153' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='934' y='145' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='1015' cy='136' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='1009' y='128' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='1090' cy='137' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='1084' y='129' width='12' height='16' rx='5' fill='%23f59e0b'/><circle cx='1165' cy='155' r='22' fill='%23fbbf24' fill-opacity='0.18'/><rect x='1159' y='147' width='12' height='16' rx='5' fill='%23f59e0b'/><rect x='0' y='222' width='92' height='198' fill='%230b2a1f'/><rect x='38' y='240' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='12' y='270' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='12' y='300' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='38' y='300' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='12' y='330' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='38' y='330' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='64' y='330' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='38' y='360' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='64' y='360' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='38' y='390' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='106' y='290' width='87' height='130' fill='%230b2a1f'/><rect x='118' y='308' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='144' y='308' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='170' y='308' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='118' y='368' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='199' y='222' width='83' height='198' fill='%230b2a1f'/><rect x='263' y='270' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='211' y='300' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='237' y='300' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='263' y='300' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='211' y='330' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='237' y='330' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='237' y='390' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='263' y='390' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='298' y='273' width='95' height='147' fill='%230b2a1f'/><rect x='310' y='291' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='336' y='291' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='336' y='321' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='362' y='321' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='336' y='351' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='362' y='351' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='310' y='381' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='362' y='381' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='403' y='299' width='102' height='121' fill='%230b2a1f'/><rect x='467' y='317' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='441' y='347' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='415' y='377' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='441' y='377' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='510' y='284' width='107' height='136' fill='%230b2a1f'/><rect x='522' y='332' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='548' y='332' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='600' y='332' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='522' y='362' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='548' y='362' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='522' y='392' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='627' y='220' width='73' height='200' fill='%230b2a1f'/><rect x='665' y='238' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='639' y='268' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='665' y='268' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='639' y='298' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='639' y='328' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='639' y='388' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='665' y='388' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='712' y='259' width='126' height='161' fill='%230b2a1f'/><rect x='776' y='277' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='724' y='307' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='750' y='307' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='776' y='307' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='802' y='337' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='724' y='367' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='750' y='367' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='724' y='397' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='776' y='397' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='802' y='397' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='855' y='214' width='96' height='206' fill='%230b2a1f'/><rect x='867' y='232' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='893' y='232' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='919' y='232' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='919' y='262' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='867' y='292' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='867' y='322' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='893' y='322' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='919' y='322' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='893' y='352' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='919' y='352' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='867' y='382' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='893' y='382' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='919' y='382' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='958' y='219' width='82' height='201' fill='%230b2a1f'/><rect x='970' y='237' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1022' y='237' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='996' y='267' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='970' y='297' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='996' y='297' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='970' y='327' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='996' y='327' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='996' y='357' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1022' y='357' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='970' y='387' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='996' y='387' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1022' y='387' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1046' y='223' width='74' height='197' fill='%230b2a1f'/><rect x='1058' y='241' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1084' y='301' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1058' y='331' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1058' y='391' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1084' y='391' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1135' y='252' width='93' height='168' fill='%230b2a1f'/><rect x='1147' y='270' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='1173' y='270' width='10' height='12' fill='%23fb923c' fill-opacity='0.8'/><rect x='1199' y='270' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1147' y='300' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1147' y='330' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1173' y='330' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1199' y='330' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1147' y='360' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><rect x='1147' y='390' width='10' height='12' fill='%23fcd34d' fill-opacity='0.8'/><path d='M-20 346 L36 307 L92 346 V420 H-20 Z' fill='%23041510'/><rect x='27' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='-6' y='362' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='62' y='362' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M119 321 L174 283 L229 321 V420 H119 Z' fill='%23041510'/><rect x='165' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='133' y='337' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='199' y='337' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M262 329 L313 293 L364 329 V420 H262 Z' fill='%23041510'/><rect x='304' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='276' y='345' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='334' y='345' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M396 306 L446 271 L495 306 V420 H396 Z' fill='%23041510'/><rect x='437' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='410' y='322' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='465' y='322' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M543 332 L607 287 L672 332 V420 H543 Z' fill='%23041510'/><rect x='598' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='557' y='348' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='642' y='348' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M699 303 L747 269 L795 303 V420 H699 Z' fill='%23041510'/><rect x='738' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='713' y='319' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='765' y='319' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M823 342 L880 302 L937 342 V420 H823 Z' fill='%23041510'/><rect x='871' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='837' y='358' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='907' y='358' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M962 304 L1016 266 L1070 304 V420 H962 Z' fill='%23041510'/><rect x='1007' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/><rect x='976' y='320' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><rect x='1040' y='320' width='16' height='14' fill='%23fde68a' fill-opacity='0.9'/><path d='M1113 327 L1185 276 L1258 327 V420 H1113 Z' fill='%23041510'/><rect x='1176' y='386' width='18' height='34' rx='3' fill='%23f59e0b' fill-opacity='0.9'/></svg>"),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(251, 191, 36, 0.28) 0%, rgba(16, 185, 129, 0.12) 45%, rgba(16, 185, 129, 0) 80%),
+        linear-gradient(to top, #0b2a1f 0%, #06190f 40%, #030a07 75%, #020604 100%) !important;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat !important;
+      background-position: 0 0, center bottom, center bottom, center !important;
+      background-size: auto, 100% auto, 100% 100%, 100% 100% !important;
+      background-attachment: fixed !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
@@ -2023,6 +2048,7 @@
       traveler: {
         id: 'traveler',
         name: 'スカウト',
+        fixedName: 'マイク',
         icon: '🧭',
         isHuman: true,
         survivalMod: 0.14,
@@ -2034,6 +2060,7 @@
       engineer: {
         id: 'engineer',
         name: 'エンジニア',
+        fixedName: 'ジャック',
         icon: '👷',
         isHuman: true,
         survivalMod: 0.08,
@@ -2045,6 +2072,7 @@
       medic: {
         id: 'medic',
         name: '医療従事者',
+        fixedName: 'エマ',
         icon: '🩺',
         isHuman: true,
         survivalMod: 0.02,
@@ -2056,6 +2084,7 @@
       guard: {
         id: 'guard',
         name: 'ハンター',
+        fixedName: 'ルーク',
         icon: '🛡️',
         isHuman: true,
         survivalMod: 0.22,
@@ -2067,6 +2096,7 @@
       neighbor: {
         id: 'neighbor',
         name: '合流者',
+        fixedName: 'ケイト',
         icon: '📻',
         isHuman: true,
         survivalMod: 0.10,
@@ -2074,6 +2104,20 @@
         exploreDeathMod: 0.7,
         specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
         buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / コロニーとの友好取引ボーナス＆定期的なお裾分け発生'
+      },
+      // 無線の少女（3段階の無線イベントを最後まで応えると仲間になる。名前はクロエで固定）
+      radio_girl: {
+        id: 'radio_girl',
+        name: '無線の少女',
+        fixedName: 'クロエ',
+        noNameJoiner: true,
+        icon: '📡',
+        isHuman: true,
+        survivalMod: 0.06,
+        combatPower: 0,
+        exploreDeathMod: 0.9,
+        specialtyLabel: '戦闘は苦手だが無線の扱いはお手の物 / 通信機器がなくても無線を聞き取れる',
+        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 無線機器がなくても無線傍受イベントで通信できる / 無線傍受イベントが起きやすくなる'
       },
       dog: {
         id: 'dog',
@@ -2271,6 +2315,7 @@
             reqTag: 'dog_food',
             consumeOneTag: 'dog_food',
             feedItem: true,
+            recruitChoice: true,
             run: () => {
               recruitCompanion('dog');
               grantItem('first_aid_kit');
@@ -2294,6 +2339,7 @@
         choices: [
           {
             label: '👷 扉を開けて合流を歓迎する（仲間加入・人間1人分消費増）',
+            recruitChoice: true,
             run: () => {
               recruitCompanion('engineer');
               grantItem('wrench');
@@ -2317,6 +2363,7 @@
         choices: [
           {
             label: '🩺 医療従事者を仲間として迎え入れる（人間1人分消費増）',
+            recruitChoice: true,
             run: () => {
               recruitCompanion('medic');
               grantItem('first_aid_kit');
@@ -2340,6 +2387,7 @@
         choices: [
           {
             label: '🛡️ ハンターを仲間として迎え入れる（人間1人分消費増）',
+            recruitChoice: true,
             run: () => {
               recruitCompanion('guard');
               grantItem('shotgun');
@@ -2364,6 +2412,7 @@
         choices: [
           {
             label: '🧭 スカウトを仲間として迎え入れる（毎日の消耗 満腹-2/水分-2増）',
+            recruitChoice: true,
             run: () => {
               recruitCompanion('traveler');
               return { text: `${getCompName('traveler')}が新たな仲間として加わった！探索での食料・水獲得量が大幅にアップ！`, deltas: {} };
@@ -2385,6 +2434,7 @@
             reqTag: 'cat_food',
             consumeOneTag: 'cat_food',
             feedItem: true,
+            recruitChoice: true,
             run: () => {
               recruitCompanion('cat');
               return { text: `「${getCompName('cat')}」が新たなペットとして加わった！ネズミによる食料被害を完全に防いでくれる！`, deltas: {} };
@@ -2406,6 +2456,7 @@
             reqTag: 'dog_food',
             consumeOneTag: 'dog_food',
             feedItem: true,
+            recruitChoice: true,
             run: () => {
               recruitCompanion('small_animal');
               return { text: `「${getCompName('small_animal')}」が新たなペットとして加わった！閉所ストレスを和らげ、小物を見つけてきてくれる！`, deltas: {} };
@@ -2485,6 +2536,27 @@
           {
             label: '🔇 信号の意味が分からずやり過ごす',
             run: () => ({ text: '無線機やラジオがあれば有益な探索先を見つけられたかもしれない。', deltas: { sanity: -3 } })
+          }
+        ]
+      },
+
+      // 無線の少女・クロエ（1回目）。トランシーバーで応えると3日後に2回目が届く
+      {
+        id: 'radio_chloe_1', cat: '無線傍受・探索', isChloeSignal: true,
+        title: 'ノイズの奥から、かすかな声が聞こえる',
+        desc: '「……ザザッ……だ……れか……ザッ……ます……か……？」無線のノイズの向こうで、誰かが呼びかけている。声は途切れ途切れで、ほとんど聞き取れない。',
+        choices: [
+          {
+            label: '📡 トランシーバーで呼びかけに応える',
+            reqAny: ['transceiver'],
+            run: () => {
+              scheduleChloeSignal(2);
+              return { text: 'トランシーバーを握り「こちらシェルター、聞こえるか？」と何度も呼びかけた。ノイズの向こうで、声がかすかに息をのんだ気がした……。', deltas: { sanity: 2 } };
+            }
+          },
+          {
+            label: '🔇 ノイズだらけの声を聞き流す',
+            run: () => ({ text: '声はやがてノイズに飲み込まれ、二度と聞こえなかった。', deltas: {} })
           }
         ]
       },
@@ -3146,7 +3218,7 @@
         desc: 'コン、コン、コン——。隣は分厚い地層のはずの壁から、規則正しく三回ずつ音が響いてくる。',
         choices: [
           { label: '🔦 懐中電灯で壁際を照らして原因を探る', reqTag: 'light', run: () => ({ text: '配管の熱膨張による音だと分かったが、心臓の鼓動はしばらく収まらなかった。', deltas: { sanity: -4 } }) },
-          { label: '🐾 ペットや仲間と身を寄せ合って朝を待つ', reqAnyComp: true, run: () => ({ text: '温もりを感じながら夜をやり過ごしたが、音は明け方まで続いた。', deltas: { sanity: -5 } }) },
+          { label: '🐾 ペットや仲間と身を寄せ合って朝を待つ', reqAnyComp: true, run: () => ({ text: '温もりを感じながら夜をやり過ごしたが、音は明け方まで続いた。', deltas: {} }) },
           { label: '🤫 布団を頭から被って耳を塞ぐ', run: () => { if (state.stats.sanity < 50) inflictDebuff('claustrophobia'); return { text: '一睡もできないまま、ノック音を数え続けてしまった…。', deltas: { sanity: -13 } }; } }
         ]
       },
@@ -3155,7 +3227,7 @@
         title: '荷物の底から家族の写真が出てきた',
         desc: 'もう二度と会えないかもしれない人たちの笑顔が、色褪せた写真の中で微笑んでいる。',
         choices: [
-          { label: '🤝 仲間に写真を見せて思い出を語る', reqAnyComp: true, run: () => ({ text: '話しているうちに涙がこぼれたが、誰かに聞いてもらえて少し救われた。', deltas: { sanity: -3 } }) },
+          { label: '🤝 仲間に写真を見せて思い出を語る', reqAnyComp: true, run: () => ({ text: '話しているうちに涙がこぼれたが、誰かに聞いてもらえて少し救われた。', deltas: {} }) },
           { label: '📝 写真の裏に「必ず生きて帰る」と書き込む', run: () => ({ text: '決意を刻んだものの、胸の奥の痛みは消えなかった。', deltas: { sanity: -7 } }) },
           { label: '🧠 写真を見つめたまま夜を明かす', run: () => ({ text: '後悔と寂しさが一気に押し寄せ、心が深く沈み込んだ…。', deltas: { sanity: -14 } }) }
         ]
@@ -4067,7 +4139,7 @@
         desc: '気づけば、一日中誰かに話しかけるように独り言を言っていた。',
         choices: [
           { label: '🎧 携帯音楽プレイヤーで静寂を埋める', reqAny: ['music_player'], run: () => ({ text: '音楽で気を紛らわせたが、ふと我に返ると虚しくなる。', deltas: { sanity: -2 } }) },
-          { label: '🤝 仲間・ペットに話しかける', reqAnyComp: true, run: () => ({ text: '返事があることのありがたさを噛み締めた。', deltas: { sanity: -3 } }) },
+          { label: '🤝 仲間・ペットに話しかける', reqAnyComp: true, run: () => ({ text: '返事があることのありがたさを噛み締めた。', deltas: {} }) },
           { label: '🧠 反響する自分の声を聞き続ける', run: () => ({ text: '自分の声が他人の声のように聞こえ始めた…。', deltas: { sanity: -10 } }) }
         ]
       },
@@ -4123,7 +4195,7 @@
         title: 'あの日扉を閉めた記憶が蘇る',
         desc: '避難の日、扉の外で助けを求めていた人がいた。あの顔が、今も頭から離れない。',
         choices: [
-          { label: '🤝 仲間に打ち明けて話を聞いてもらう', reqAnyComp: true, run: () => ({ text: '責められなかったことで、少しだけ救われた。', deltas: { sanity: -4 } }) },
+          { label: '🤝 仲間に打ち明けて話を聞いてもらう', reqAnyComp: true, run: () => ({ text: '責められなかったことで、少しだけ救われた。', deltas: {} }) },
           { label: '📝 懺悔の言葉を書き綴る', run: () => ({ text: '書き終えても、罪悪感は消えなかった。', deltas: { sanity: -7 } }) },
           { label: '🧠 あの日のことを何度も思い返す', run: () => { if (state.stats.sanity < 50) inflictDebuff('claustrophobia'); return { text: '後悔の渦に飲み込まれ、何も手につかなくなった…。', deltas: { sanity: -14 } }; } }
         ]
@@ -4303,6 +4375,8 @@
       eventResolved: false,
       usedEventIds: [],
       pendingThanks: [],
+      chloeChain: null,
+      colonyOfferDone: false,
       logs: [],
       deathCause: '',
       expStep: 0,
@@ -4343,8 +4417,19 @@
         totalFood: baseFood + extraFood,
         totalWater: baseWater + extraWater,
         // 地下生活のストレスによる毎日の正気度低下
-        totalSanity: 2
+        totalSanity: 2,
+        // 表示用: 毎朝の仲間・ペットによる回復（人間+2 / ペット+3）を差し引いた正気の増減
+        netSanity: getCompanionMorningSanity() - 2
       };
+    }
+
+    // 正気の差し引き表示: +8 / ±0 / -2
+    function formatSignedNumber(v) {
+      return v > 0 ? `+${v}` : v === 0 ? '±0' : `-${Math.abs(v)}`;
+    }
+
+    function getCompanionMorningSanity() {
+      return state.companions.reduce((sum, cid) => sum + (COMPANIONS_DEF[cid] && COMPANIONS_DEF[cid].isHuman ? 2 : 3), 0);
     }
 
     // =========================================================================
@@ -4575,8 +4660,14 @@
     function prepareCompanionIdentity(compId) {
       const c = COMPANIONS_DEF[compId];
       if (!c || !c.isHuman) return;
+      // 人間の仲間は名前が決まっている（スカウトのマイク、無線の少女クロエなど）
+      if (c.fixedName) {
+        pendingCompanionIdentity = { id: compId, name: c.fixedName };
+        return;
+      }
       const used = Object.values(state.companionNames || {});
-      const pool = AMERICAN_NAMES.filter(n => !used.includes(n));
+      const fixedNames = Object.values(COMPANIONS_DEF).map(d => d.fixedName).filter(Boolean);
+      const pool = AMERICAN_NAMES.filter(n => !used.includes(n) && !fixedNames.includes(n));
       pendingCompanionIdentity = { id: compId, name: pool[Math.floor(Math.random() * pool.length)] };
     }
 
@@ -4617,6 +4708,8 @@
       const c = COMPANIONS_DEF[compId];
       if (!c) return compId;
       const n = state.companionNames && state.companionNames[compId];
+      // 無線の少女だけは「無線の少女クロエ」のように「の」を挟まない
+      if (n && c.noNameJoiner) return `${c.name}${n}`;
       return n ? `${c.name}の${n}` : c.name;
     }
 
@@ -5065,13 +5158,15 @@
       state.companionNames = {};
       state.usedEventIds = [];
       state.pendingThanks = [];
+      state.chloeChain = null;
+      state.colonyOfferDone = false;
       state.deathCause = '';
       state.logs = [];
 
       document.getElementById('phase-title').classList.add('hidden');
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
 
@@ -5224,7 +5319,7 @@
       drainEl.innerHTML = '<span class="text-stone-400 font-bold mr-0.5">毎日の消耗</span>'
         + drainChip('満腹', drain.totalFood, 'border-orange-700/70 text-orange-300')
         + drainChip('水分', drain.totalWater, 'border-sky-700/70 text-sky-300')
-        + drainChip('正気', drain.totalSanity, 'border-purple-700/70 text-purple-300')
+        + `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-stone-900/80 border border-purple-700/70 text-purple-300 font-bold leading-none">正気 ${formatSignedNumber(drain.netSanity)}</span>`
         + (drain.humans > 0 ? `<span class="text-stone-400">(仲間+${drain.humans}人分)</span>` : '');
 
       document.getElementById('val-hp').textContent = hp;
@@ -5324,7 +5419,7 @@
 
       // Companions & Pets
       const drain = getDailyDrainBreakdown();
-      document.getElementById('status-drain-summary').textContent = `毎日の消耗: 満腹-${drain.totalFood} / 水分-${drain.totalWater} / 正気-${drain.totalSanity}`;
+      document.getElementById('status-drain-summary').textContent = `毎日の消耗: 満腹-${drain.totalFood} / 水分-${drain.totalWater} / 正気${formatSignedNumber(drain.netSanity)}`;
 
       const compEl = document.getElementById('status-companions-list');
       if (state.companions.length === 0) {
@@ -6092,6 +6187,7 @@
         choices: [
           {
             label: '🤝 一緒に来てもらう（仲間加入・人間1人分消費増）',
+            recruitChoice: true,
             run: () => {
               restore();
               recruitCompanion('neighbor');
@@ -6588,7 +6684,7 @@
         desc: `${opening}賭博師は懐から眩い金貨を取り出し、低く笑う。\n「銅貨、銀貨、そして金貨。3枚揃えた者は、もう地下の人間じゃない。こちら側だ。……俺と一緒に来るかい？」`,
         choices: [
           {
-            label: '🎩 金貨を受け取り、賭博師と共に行く（伝説の賭博師エンディングへ）',
+            label: '🎩 金貨を受け取り、賭博師と共に行く（エンディングへ）',
             isGamblerEnding: true,
             goldGlow: true
           },
@@ -6850,6 +6946,86 @@
       catBadge.className = cls;
     }
 
+    // 無線の少女・クロエの2回目・3回目（普通の抽選には入らず、前の段階に応えた3日後に届く）
+    const CHLOE_SIGNAL_DELAY_DAYS = 3;
+    const CHLOE_SIGNAL_EVENTS = {
+      2: {
+        id: 'radio_chloe_2', cat: '無線傍受・探索', isChloeSignal: true,
+        title: 'あの声が、また無線に届いた',
+        desc: '「……聞こえ……ますか？ 私……ずっとひとりで……ザザッ……地下鉄の……駅に……」3日前の声だ。前よりも少しだけはっきり聞き取れる。',
+        choices: [
+          {
+            label: '📡 トランシーバーで「聞こえている」と答える',
+            reqAny: ['transceiver'],
+            run: () => {
+              scheduleChloeSignal(3);
+              return { text: 'こちらの声が届いたのか、声の主は「本当に……誰かいるんだ」と泣き出しそうな声で答えた。電池が心配だと言い、交信はそこで途切れた。', deltas: { sanity: 3 } };
+            }
+          },
+          {
+            label: '🔇 応答せずに無線を切る',
+            run: () => ({ text: '無線を切った。あの声がどうなったのか、知る術はもうない。', deltas: { sanity: -2 } })
+          }
+        ]
+      },
+      3: {
+        id: 'radio_chloe_3', cat: '仲間', recruits: 'radio_girl', isChloeSignal: true,
+        title: '無線の少女・クロエからの交信',
+        desc: '「こちらクロエ。聞こえますか？」今度ははっきりとした少女の声だ。「駅の非常食も、もう尽きそうなの。……そっちに行っても、いいですか？」',
+        choices: [
+          {
+            label: '📡 シェルターの場所を伝えて迎え入れる（仲間加入・人間1人分消費増）',
+            reqAny: ['transceiver'],
+            recruitChoice: true,
+            run: () => {
+              recruitCompanion('radio_girl');
+              return {
+                text: `シェルターの場所を伝えると、その日の夕方、扉を叩く小さな音がした。トランシーバーを抱えた少女が立っている。${getCompName('radio_girl')}が新たな仲間として加わった！通信機器がなくても、無線を聞き取ってくれる。`,
+                deltas: { sanity: 4 }
+              };
+            }
+          },
+          {
+            label: '👋 場所は教えられないと伝える',
+            run: () => ({ text: '「……そっか。ありがとう、話してくれて」それきり、無線から少女の声が聞こえることはなかった。', deltas: { sanity: -4 } })
+          }
+        ]
+      }
+    };
+
+    // 仲間・ペットを全員そろえた次の朝に一度だけ出る、地下コロニーの長エンディングへの誘い
+    const COLONY_ENDING_EVENT = {
+      id: 'colony_ending_offer', cat: '仲間',
+      title: 'ここはもう、ただのシェルターじゃない',
+      desc: '食卓を囲む仲間たちの声、足元で眠る犬と猫……。誰かが言った。\n「なあ、ここに町を作らないか？」',
+      choices: [
+        {
+          label: '🏘️ 仲間と共に、地下にコロニーを築く（エンディングへ）',
+          isColonyEnding: true,
+          goldGlow: true
+        },
+        {
+          label: '👋 まだその時じゃない',
+          run: () => ({ text: '「……そうだな。もう少し、このままで」誰かが笑い、また賑やかな夕食が始まった。', deltas: {} })
+        }
+      ]
+    };
+
+    function hasAllCompanions() {
+      return Object.keys(COMPANIONS_DEF).every(cid => state.companions.includes(cid));
+    }
+
+    function scheduleChloeSignal(step) {
+      state.chloeChain = { step, due: state.day + CHLOE_SIGNAL_DELAY_DAYS };
+    }
+
+    function pickDueChloeSignal() {
+      const chain = state.chloeChain;
+      if (!chain || chain.due > state.day || state.companions.includes('radio_girl')) return null;
+      state.chloeChain = null; // 応えれば選択肢の中で次の段階が予約される
+      return CHLOE_SIGNAL_EVENTS[chain.step] || null;
+    }
+
     function triggerDailyEvent() {
       state.eventResolved = false;
       currentAcquiredItems = [];
@@ -6868,15 +7044,26 @@
 
       let ev = null;
       let thanksGroup = null;
+      let chloeEvent = null;
       if (state.day === 100 && !state.endlessMode) {
         ev = DAY_100_RESCUE_EVENT;
         AudioCtrl.playHeli();
+      } else if (!state.colonyOfferDone && hasAllCompanions()) {
+        // 断ったら二度と出ない
+        state.colonyOfferDone = true;
+        ev = COLONY_ENDING_EVENT;
+        state.usedEventIds.push(ev.id);
       } else if ((thanksGroup = pickDueThanksBox())) {
         ev = buildThanksBoxEvent(thanksGroup);
         state.usedEventIds.push(ev.id);
+      } else if ((chloeEvent = pickDueChloeSignal())) {
+        ev = chloeEvent;
+        state.usedEventIds.push(ev.id);
       } else {
         // すでにシェルターにいる仲間・ペットの加入イベントは発生させない
-        const isEligible = e => !(e.recruits && state.companions.includes(e.recruits));
+        // クロエの1回目は、交信が続いている間と仲間になったあとは出さない
+        const isEligible = e => !(e.recruits && state.companions.includes(e.recruits))
+          && !(e.isChloeSignal && (state.chloeChain || state.companions.includes('radio_girl')));
         // 一巡制は廃止：毎日すべてのイベントからランダムに抽選（同じイベントの再発生あり、ただし前日と同じイベントは除く）
         const lastEventId = state.usedEventIds[state.usedEventIds.length - 1];
         const pool = EVENTS_100.filter(e => isEligible(e) && e.id !== lastEventId);
@@ -6888,6 +7075,11 @@
           } else {
             weightedPool.push(item);
             weightedPool.push(item);
+            // 無線の少女クロエがいると、無線傍受イベントが2倍出やすくなる
+            if (item.cat === '無線傍受・探索' && state.companions.includes('radio_girl')) {
+              weightedPool.push(item);
+              weightedPool.push(item);
+            }
           }
         });
         // 闇の賭博師だけは通常の抽選から外し、1日あたり2.5%で別枠として出す（賭博師のコイン1枚につき+2.5%、最大2枚で7.5%）
@@ -6911,6 +7103,16 @@
       if (ev.recruits) prepareCompanionIdentity(ev.recruits);
       if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
       if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
+      // 無線の少女クロエがいれば、ラジオ・トランシーバーがなくても無線傍受イベントで通信できる選択肢が増える
+      if (state.companions.includes('radio_girl') && ev.cat === '無線傍受・探索' && !hasTag('comms')) {
+        const commsIdx = (ev.choices || []).findIndex(c => c.reqTag === 'comms');
+        if (commsIdx !== -1) {
+          const { reqTag, ...commsChoice } = ev.choices[commsIdx];
+          const choices = [...ev.choices];
+          choices.splice(commsIdx + 1, 0, { ...commsChoice, label: `📡 ${getCompName('radio_girl')}に無線を任せる` });
+          ev = { ...ev, choices };
+        }
+      }
 
       state.currentEvent = ev;
       // 仲間になりたそうにしているイベントは専用の音だけを鳴らす（ノック音は鳴らさない）
@@ -6953,6 +7155,8 @@
             class="w-full min-h-[50px] text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-2 ${
               check.ok && ch.goldGlow
                 ? 'gold-choice cursor-pointer'
+                : check.ok && ch.recruitChoice
+                ? 'bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white cursor-pointer'
                 : check.ok
                 ? 'bg-stone-800/95 hover:bg-stone-700 active:bg-stone-600 border-stone-600 hover:border-amber-400 text-white cursor-pointer'
                 : 'bg-stone-950/60 border-stone-900 text-stone-600 cursor-not-allowed'
@@ -7027,6 +7231,13 @@
         // 100日脱出と同じく、門を開ける音でリザルトへ
         AudioCtrl.playGate();
         triggerGamblerEnding();
+        return;
+      }
+
+      if (ch.isColonyEnding) {
+        // ほかのエンディングと同じく、門を開ける音でリザルトへ
+        AudioCtrl.playGate();
+        triggerColonyEnding();
         return;
       }
 
@@ -7369,6 +7580,7 @@
 
     function getSurvivalRank(days, isRescue) {
       if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
+      if (state.resultType === 'colony') return '称号: 地下コロニーの長';
       if (isRescue) return '称号: 100日生還の英雄';
       if (days >= 400) return '称号: 地下世界の神話';
       if (days >= 300) return '称号: 地下世界の伝説';
@@ -7451,7 +7663,7 @@
       const card = document.getElementById('result-card-box');
       card.className = 'white-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('gambler-page');
+      document.body.classList.remove('gambler-page', 'colony-page');
       document.body.classList.add('rescue-page');
 
       const badge = document.getElementById('result-badge');
@@ -7485,7 +7697,7 @@
       const card = document.getElementById('result-card-box');
       card.className = 'gold-frame gold-card rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page');
+      document.body.classList.remove('rescue-page', 'colony-page');
       document.body.classList.add('gambler-page');
 
       const badge = document.getElementById('result-badge');
@@ -7516,14 +7728,57 @@
     let gamblerPileImage = null;
     function preloadGamblerPileImage() {
       if (gamblerPileImage) return;
+      gamblerPileImage = loadBodyBackgroundSvgImage();
+    }
+
+    // ページ背景に使っているSVGの絵を、保存画像に描けるよう画像として読み込む
+    function loadBodyBackgroundSvgImage() {
       const bg = getComputedStyle(document.body).backgroundImage || '';
       const m = bg.match(/url\("(data:image\/svg\+xml[^"]*)"\)/);
-      if (!m) return;
+      if (!m) return null;
       // CSS用に一部だけ記号を置き換えた形なので、画像用に元へ戻してからきちんとエンコードし直す
       const raw = decodeURIComponent(m[1].replace(/^data:image\/svg\+xml;utf8,/, ''));
       const img = new Image();
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
-      gamblerPileImage = img;
+      return img;
+    }
+
+    // 特殊エンディング: 仲間・ペットを全員そろえ、地下にコロニーを築く
+    let colonyTownImage = null;
+    function triggerColonyEnding() {
+      state.phase = 'result';
+      state.resultType = 'colony';
+
+      const card = document.getElementById('result-card-box');
+      card.className = 'colony-frame colony-card rounded-3xl p-5 sm:p-8 text-center space-y-4';
+      document.getElementById('result-rescue-bg').classList.add('hidden');
+      document.body.classList.remove('rescue-page', 'gambler-page');
+      document.body.classList.add('colony-page');
+
+      const badge = document.getElementById('result-badge');
+      badge.className = 'inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300 text-emerald-200 text-xs font-black tracking-widest uppercase';
+      badge.textContent = 'COLONY // 地下コロニーの長';
+
+      document.getElementById('result-heading').textContent = '仲間たちと共に、地下にコロニーを築いた';
+      document.getElementById('result-submessage').textContent =
+        '錆びた鉄扉には手書きの看板が掛けられた。灯りと笑い声の絶えない地下の町——ここが、仲間たちと築いた新しい故郷だ。';
+
+      document.getElementById('result-days-display').innerHTML = `${state.day} <span class="text-lg text-emerald-200">日目にコロニーを築く</span>`;
+      document.getElementById('result-rank-text').textContent = getSurvivalRank(state.day, false);
+
+      const humans = getHumanCompanionCount();
+      const pets = state.companions.length - humans;
+      const detailBox = document.getElementById('result-detail-box');
+      detailBox.className = 'bg-emerald-950/45 border border-emerald-500/70 rounded-2xl p-4 text-left';
+      const detailLabel = document.getElementById('result-detail-label');
+      detailLabel.className = 'text-xs font-bold text-emerald-300 mb-1';
+      detailLabel.textContent = '【コロニーの記録】';
+      document.getElementById('result-detail-text').textContent =
+        `${state.day}日目、${humans}人の仲間と${pets}匹のペットと共に、シェルターを地下の町へと作り変えた。やがて噂を聞きつけた生存者たちが集まり、地下コロニーはいつしか荒野で最も明るい場所と呼ばれるようになったという。`;
+
+      addLog(`【${state.day}日目・特殊エンド】仲間たちと共に、地下にコロニーを築いた。`);
+      if (!colonyTownImage) colonyTownImage = loadBodyBackgroundSvgImage();
+      renderResultScreenCommon();
     }
 
     function triggerDeath(causeText) {
@@ -7535,7 +7790,7 @@
       const card = document.getElementById('result-card-box');
       card.className = 'bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
@@ -7573,22 +7828,32 @@
       renderResultScreenCommon();
     }
 
+    // シェア文は全部同じ形にそろえる: 記録 / 称号 / 仲間（いなければ「なし」。Xの文字数制限に収めるため「絵文字＋名前」で並べる）
     function buildSharePostText() {
-      if (state.resultType === 'gambler') {
-        return `【SHELTER - 地下シェルターでの極限サバイバル】\n${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……\n称号: 伝説の賭博師\n#SHELTER`;
-      }
       const isRescue = state.resultType === 'rescue';
-      const days = isRescue ? 100 : Math.max(0, state.day - 1);
+      const isGambler = state.resultType === 'gambler';
+      const isColony = state.resultType === 'colony';
+      const days = isRescue ? 100 : (isGambler || isColony) ? state.day : Math.max(0, state.day - 1);
 
-      if (isRescue) {
-        return `【SHELTER - 地下シェルターでの極限サバイバル】\n100日間の地下生活を生き抜き、救助隊と合流して地上へ生還！！\n#SHELTER`;
-      }
-      const recordText = state.endlessMode
-        ? `救助隊の救助を拒みエンドレスモードに入り${days}日間生存達成`
-        : `${days}日間生存`;
-      return `【SHELTER - 地下シェルターでの極限サバイバル】\n記録: ${recordText}\n最期: ${state.deathCause}\n#SHELTER`;
+      let recordText;
+      if (isGambler) recordText = `${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……`;
+      else if (isColony) recordText = `${state.day}日目に仲間とペットを全員そろえ、地下にコロニーを築いた！`;
+      else if (isRescue) recordText = '100日間の地下生活を生き抜き、救助隊と合流して地上へ生還！！';
+      else if (state.endlessMode) recordText = `救助隊の救助を拒みエンドレスモードに入り${days}日間生存達成`;
+      else recordText = `${days}日間生存`;
+
+      const lines = [
+        '【SHELTER - 地下シェルターでの極限サバイバル】',
+        `記録: ${recordText}`,
+        getSurvivalRank(days, isRescue)
+      ];
+      const names = state.companions
+        .filter(cid => COMPANIONS_DEF[cid])
+        .map(cid => `${COMPANIONS_DEF[cid].icon}${(state.companionNames && state.companionNames[cid]) || COMPANIONS_DEF[cid].name}`);
+      lines.push(`仲間: ${names.length > 0 ? names.join('、') : 'なし'}`);
+      lines.push('#SHELTER');
+      return lines.join('\n');
     }
-
     function shareOnX() {
       const text = buildSharePostText();
       const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
@@ -7630,7 +7895,8 @@
     function downloadResultImage() {
       const isRescue = state.resultType === 'rescue';
       const isGambler = state.resultType === 'gambler';
-      const days = isRescue ? 100 : isGambler ? state.day : Math.max(0, state.day - 1);
+      const isColony = state.resultType === 'colony';
+      const days = isRescue ? 100 : (isGambler || isColony) ? state.day : Math.max(0, state.day - 1);
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 675;
@@ -7679,8 +7945,27 @@
         for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
       }
 
-      // 外枠: 生還=白 / 100〜399日=金 / 400日以上=レインボー（いずれも光らせる）/ 通常の死亡=赤
-      const frameType = isRescue ? 'white' : isGambler ? 'gold' : days >= 400 ? 'rainbow' : days >= 100 ? 'gold' : 'red';
+      // 地下コロニーの長: リザルト画面と同じ背景（下に向かって深い緑＋下から灯りの光＋灯りのともる地下の町＋横線）
+      if (isColony) {
+        const base = ctx.createLinearGradient(0, 675, 0, 0);
+        [[0, '#0b2a1f'], [0.4, '#06190f'], [0.75, '#030a07'], [1, '#020604']].forEach(([o, c]) => base.addColorStop(o, c));
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, 1200, 675);
+        const glow = ctx.createRadialGradient(600, 675, 0, 600, 675, 560);
+        glow.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
+        glow.addColorStop(0.45, 'rgba(16, 185, 129, 0.12)');
+        glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 1200, 675);
+        if (colonyTownImage && colonyTownImage.complete && colonyTownImage.naturalWidth > 0) {
+          try { ctx.drawImage(colonyTownImage, 0, 675 - 420, 1200, 420); } catch (_) {}
+        }
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
+      }
+
+      // 外枠: 生還=白 / 100〜399日=金 / 400日以上=レインボー（いずれも光らせる）/ コロニー=緑 / 通常の死亡=赤
+      const frameType = isRescue ? 'white' : isGambler ? 'gold' : isColony ? 'colony' : days >= 400 ? 'rainbow' : days >= 100 ? 'gold' : 'red';
       ctx.save();
       ctx.lineWidth = 6;
       if (frameType === 'rainbow') {
@@ -7692,6 +7977,10 @@
       } else if (frameType === 'gold') {
         ctx.strokeStyle = '#fbbf24';
         ctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
+        ctx.shadowBlur = 28;
+      } else if (frameType === 'colony') {
+        ctx.strokeStyle = '#6ee7b7';
+        ctx.shadowColor = 'rgba(110, 231, 183, 0.85)';
         ctx.shadowBlur = 28;
       } else if (frameType === 'white') {
         ctx.strokeStyle = '#f8fafc';
@@ -7719,6 +8008,17 @@
         ctx.fillStyle = goldCard;
         ctx.fill();
         ctx.shadowBlur = sb;
+      } else if (isColony) {
+        // 地下コロニーの長: リザルト画面のカードと同じ緑のグラデーション
+        const colonyCard = ctx.createLinearGradient(24, 24, 1176, 651);
+        colonyCard.addColorStop(0, '#052e22');
+        colonyCard.addColorStop(0.45, '#065f46');
+        colonyCard.addColorStop(1, '#15803d');
+        const sb = ctx.shadowBlur;
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = colonyCard;
+        ctx.fill();
+        ctx.shadowBlur = sb;
       }
       ctx.stroke();
       ctx.restore();
@@ -7737,7 +8037,7 @@
       ctx.save();
       ctx.font = '500 22px "Noto Sans JP", sans-serif';
       if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-      ctx.fillStyle = isGambler ? '#fef3c7' : '#a8a29e';
+      ctx.fillStyle = isGambler ? '#fef3c7' : isColony ? '#ecfdf5' : '#a8a29e';
       ctx.fillText('地下シェルターでの極限サバイバル', 64 + logoW + 20, 96);
       ctx.restore();
 
@@ -7748,7 +8048,7 @@
       ctx.fillText(String(days), 64, 196);
       const daysNumW = ctx.measureText(String(days)).width;
       ctx.font = '700 84px "Noto Sans JP", sans-serif';
-      ctx.fillText(isRescue ? '日間生還達成！' : isGambler ? '日目に伝説となる' : '日間生存', 64 + daysNumW + 4, 196);
+      ctx.fillText(isRescue ? '日間生還達成！' : isGambler ? '日目に伝説となる' : isColony ? '日目にコロニーを築く' : '日間生存', 64 + daysNumW + 4, 196);
 
       // 称号（画面と同じく金の枠で囲む）
       const rankText = getSurvivalRank(days, isRescue);
@@ -7769,9 +8069,9 @@
       ctx.strokeRect(64, 276, 1072, 352);
 
       let y = 316;
-      ctx.fillStyle = isRescue ? '#6ee7b7' : isGambler ? '#fcd34d' : '#fca5a5';
+      ctx.fillStyle = isRescue ? '#6ee7b7' : isGambler ? '#fcd34d' : isColony ? '#a7f3d0' : '#fca5a5';
       ctx.font = 'bold 22px sans-serif';
-      const statusText = (isRescue || isGambler)
+      const statusText = (isRescue || isGambler || isColony)
         ? `結末: ${document.getElementById('result-heading').textContent.trim()}`
         : `死因: ${state.deathCause}`;
       wrapCanvasLines(ctx, statusText, 1020).slice(0, 2).forEach(line => {
@@ -7870,7 +8170,7 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
