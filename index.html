@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHELTER - 地下シェルターサバイバル</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@800&family=Noto+Sans+JP:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <style>
     body {
       background-color: #0b0d0b;
@@ -222,7 +222,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping shrink-0"></div>
         <h1 class="text-lg sm:text-2xl font-black tracking-widest text-amber-500 font-retro truncate">
-          <span class="header-logo">SHELTER</span> <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">// 地下シェルター生存記録</span>
+          <span class="header-logo">SHELTER</span> <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">地下シェルターでの極限サバイバル</span>
         </h1>
       </div>
 
@@ -283,7 +283,7 @@
       <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-3.5 shadow-xl space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] font-bold text-red-500">⚠️ 核警報発令中 // 積載コスト 100pt 以内で物資を選べ</div>
+            <div class="text-[11px] font-bold text-red-500">⚠️ 警報発令中!! 100pt以内で物資を選べ</div>
             <h2 class="text-base sm:text-lg font-black text-white">予算 <span class="text-amber-400 font-mono-num">100pt</span> 以内で避難物資を編成</h2>
           </div>
           <button onclick="autoDraftBudget()"
@@ -304,10 +304,6 @@
           </div>
           <div class="w-full bg-stone-900 rounded-full h-2 overflow-hidden">
             <div id="draft-bar" class="bg-amber-500 h-full transition-all duration-200" style="width: 0%"></div>
-          </div>
-          <div class="flex justify-between items-center text-xs mt-1.5 gap-2 flex-wrap">
-            <span id="draft-armament" class="font-black text-stone-300">武装レベル：ティア1（素手）</span>
-            <span class="text-[10px] text-stone-500">持ち込んだ一番強い武器を手に装備して避難開始</span>
           </div>
         </div>
 
@@ -446,7 +442,6 @@
             <span id="event-category-badge" class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-950 text-amber-300 border border-amber-700/60">
               シェルター日常
             </span>
-            <span id="event-day-stamp" class="text-xs font-mono-num text-stone-400 font-bold">DAY 01</span>
           </div>
 
           <h2 id="event-title" class="text-base sm:text-xl font-black text-white leading-snug"></h2>
@@ -769,8 +764,14 @@
 
         <!-- Companions & Final Gear -->
         <div class="text-left">
-          <div class="text-xs font-bold text-stone-400 mb-1.5">共に過ごした仲間・ペット ＆ 習得スキル:</div>
+          <div class="text-xs font-bold text-stone-400 mb-1.5">共に過ごした仲間・ペット:</div>
           <div id="result-summary-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Skills -->
+        <div class="text-left">
+          <div class="text-xs font-bold text-stone-400 mb-1.5">習得スキル:</div>
+          <div id="result-skill-badges" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- Final Equipment -->
@@ -794,12 +795,12 @@
           <pre id="share-preview-text" class="text-xs text-stone-300 bg-black/80 border border-stone-800 rounded-xl p-3 whitespace-pre-wrap font-sans leading-relaxed"></pre>
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="shareOnX()"
-              class="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#13223b] hover:bg-[#1b3154] active:bg-[#0e1a2e] border border-[#325182] text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow-md">
+              class="min-h-[48px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow-md">
               <span class="text-base leading-none">𝕏</span>
               <span>でシェア</span>
             </button>
             <button onclick="downloadResultImage()"
-              class="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#13223b] hover:bg-[#1b3154] active:bg-[#0e1a2e] border border-[#325182] text-white font-black text-sm flex items-center justify-center cursor-pointer transition shadow-md">
+              class="min-h-[48px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm flex items-center justify-center cursor-pointer transition shadow-md">
               <span>画像を保存</span>
             </button>
           </div>
@@ -811,8 +812,8 @@
 
         <div class="pt-1">
           <button onclick="retryWithPreviousLoadout()"
-            class="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base shadow-xl transition cursor-pointer">
-            🔄 新たな物資編成で再挑戦する
+            class="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 active:bg-red-500 border border-red-500 text-white font-black text-base shadow-xl transition cursor-pointer">
+            新たな物資編成で再挑戦する
           </button>
         </div>
       </div>
@@ -822,6 +823,25 @@
   <!-- Toast Notification -->
   <div id="day-transition" class="hidden fixed inset-0 z-[60] flex items-center justify-center transition-opacity duration-500" style="opacity: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
     <div id="day-transition-text" class="text-[40px] sm:text-[64px] font-misaki font-normal tracking-widest text-amber-100 transition-opacity duration-1000" style="opacity: 0; text-shadow: 0 0 6px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.8);">2日目</div>
+  </div>
+  <div id="charm-revive-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
+    <div class="max-w-md w-full rounded-2xl border-2 border-amber-300 bg-stone-900 p-5 sm:p-6 text-center space-y-4" style="box-shadow: 0 0 24px rgba(253,224,71,0.55), 0 0 60px rgba(251,191,36,0.3);">
+      <div id="charm-revive-icon" class="flex justify-center animate-pulse" style="filter: drop-shadow(0 0 12px rgba(253,224,71,0.9));"></div>
+      <div class="text-lg sm:text-xl font-black text-amber-200">手作りのお守りが光りだした</div>
+      <p class="text-sm text-stone-200 leading-relaxed whitespace-pre-line text-left">意識が遠のいていく。
+もう、ここまでか——そう思った瞬間、胸ポケットの奥がふわりと温かくなった。
+
+あの日、扉の向こうで笑ってくれた子どもがくれた、手作りのお守り。
+クレヨンで書かれた「まもってね」の文字が、やわらかな光を放っている。
+
+小さな手のぬくもりが、冷えきった体にゆっくりと広がっていく。
+……気がつくと、まだ息をしていた。
+
+お守りは役目を終えたように、光の粒となって静かにほどけていった。
+「こんどは、まもってあげたよ」——そんな声が、聞こえた気がした。</p>
+      <div class="text-xs font-bold text-emerald-300">体力50で復活した</div>
+      <button onclick="closeCharmReviveModal()" class="w-full min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black transition cursor-pointer">もう一度、生きる</button>
+    </div>
   </div>
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-stone-800 border border-amber-500/80 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 max-w-[92vw] text-center"></div>
 
@@ -1305,6 +1325,12 @@
       portable_radio: `<rect x="5" y="8" width="14" height="10" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.6"/><path d="M7 8l10-3.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="13.5" r="2.2" stroke="#38bdf8" stroke-width="1.4"/><path d="M13.5 11.5h3.5M13.5 14.5h3.5" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>`,
       transceiver: `<rect x="7.5" y="8" width="9" height="11.5" rx="1.8" fill="#1e293b" stroke="#34d399" stroke-width="1.6"/><path d="M10 8V3.5" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round"/><rect x="9.5" y="10.2" width="5" height="3" rx="0.6" fill="#10b981" fill-opacity="0.45"/><path d="M13 5c1.5 0.5 2.5 1.5 3 3" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/>`,
       cloth_rag: `<path d="M6 8c3-1.5 5 1.5 8 0s4 1 4 1v7c-2-1-4 1.5-7 0s-5 1-5 1V8z" fill="#e2e8f0" fill-opacity="0.3" stroke="#f8fafc" stroke-width="1.5" stroke-linejoin="round"/>`,
+      teddy_bear: `<circle cx="7.5" cy="5.5" r="2" fill="#b45309" stroke="#fbbf24" stroke-width="1.2"/><circle cx="16.5" cy="5.5" r="2" fill="#b45309" stroke="#fbbf24" stroke-width="1.2"/><ellipse cx="12" cy="17" rx="5" ry="4.5" fill="#d97706" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1.4"/><circle cx="12" cy="9" r="4.5" fill="#b45309" stroke="#fbbf24" stroke-width="1.4"/><circle cx="10.3" cy="8.5" r=".8" fill="#1c1917"/><circle cx="13.7" cy="8.5" r=".8" fill="#1c1917"/><ellipse cx="12" cy="10.7" rx="1.5" ry="1.1" fill="#fde68a"/><ellipse cx="12" cy="17.5" rx="2.4" ry="2.2" fill="#fde68a" fill-opacity="0.5"/>`,
+      cat_plush: `<path d="M5.5 10l1-5.5 4 3h3l4-3 1 5.5c.8 1.1 1.2 2.3 1.2 3.6 0 4-3.3 6.4-7.7 6.4S4.3 17.6 4.3 13.6c0-1.3.4-2.5 1.2-3.6z" fill="#e5e7eb" fill-opacity="0.35" stroke="#f9a8d4" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9.5" cy="13" r="1" fill="#1c1917"/><circle cx="14.5" cy="13" r="1" fill="#1c1917"/><path d="M11 15.6l1 .8 1-.8" stroke="#f472b6" stroke-width="1.1" stroke-linecap="round"/><path d="M7.2 8.6l1 1M16.8 8.6l-1 1" stroke="#fbcfe8" stroke-width="1" stroke-linecap="round"/>`,
+      handmade_charm: `<path d="M8 7.5h8l1 11.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19z" fill="#ef4444" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7.5c1-1.5 2.5-2 4-2s3 .5 4 2" stroke="#fca5a5" stroke-width="1.5"/><path d="M12 5.5V2.5M10.5 3l1.5-.8 1.5.8" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/><path d="M12 11.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="#fde047"/>`,
+      worn_compass: `<circle cx="12" cy="12.5" r="8" fill="#a16207" fill-opacity="0.35" stroke="#facc15" stroke-width="1.6"/><circle cx="12" cy="12.5" r="5.8" fill="#1c1917" stroke="#fde68a" stroke-width="1"/><path d="M12 7.5l1.8 5h-3.6z" fill="#ef4444"/><path d="M12 17.5l-1.8-5h3.6z" fill="#e2e8f0"/><circle cx="12" cy="12.5" r=".9" fill="#facc15"/><path d="M12 2.5v2" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>`,
+      dog_tag: `<path d="M7 3.5l4 5M17 3.5l-4 5" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="1 1"/><rect x="6.5" y="8.5" width="11" height="12" rx="3.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="12" cy="10.8" r=".9" fill="#1c1917"/><path d="M9 14h6M9 16.5h4.5" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round"/>`,
+      rosary: `<circle cx="12" cy="8" r="5" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 2.4"/><path d="M12 13v2.5" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 15.5v6M9.5 17.8h5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
       playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
       paperback_book: `<path d="M5 6.5c2.5-1 5 0 7 1.5 2-1.5 4.5-2.5 7-1.5v11.5c-2.5-1-5 0-7 1.5-2-1.5-4.5-2.5-7-1.5V6.5z" fill="#38bdf8" fill-opacity="0.22" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8v11.5" stroke="#bae6fd" stroke-width="1.4"/>`,
       music_player: `<rect x="7" y="5" width="10" height="14" rx="2" fill="#6366f1" fill-opacity="0.32" stroke="#a5b4fc" stroke-width="1.6"/><rect x="9" y="7" width="6" height="4.5" rx="0.8" fill="#c7d2fe" fill-opacity="0.45"/><circle cx="12" cy="15" r="2.2" stroke="#e0e7ff" stroke-width="1.4"/>`,
@@ -1670,7 +1696,15 @@
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: '【栽培品】シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
       { id: 'crafted_med_bandage', name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '【工作医療品】体力+28回復＆「出血」「感染症」を同時治療' },
       { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: '【工作武器】リーチと威力を高めた自作槍' },
-      { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: '【工作防衛設備】シェルター扉の防御力を高め襲撃被害を防ぐ' }
+      { id: 'barricade', name: '強化防衛バリケード', icon: '🚧', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: false, tags: ['barricade'], desc: '【工作防衛設備】シェルター扉の防御力を高め襲撃被害を防ぐ' },
+
+      // --- 感謝の小箱 専用アイテム（外の生存者を助けたお礼として届く） ---
+      { id: 'teddy_bear', name: 'テディベア', icon: '🧸', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '子どもが大切にしていたくまのぬいぐるみ。抱きしめると心が和らぐ。正気+12（仲間がいるとさらにUP）' },
+      { id: 'cat_plush', name: '猫のぬいぐるみ', icon: '🐈', cat: '工具・生活・娯楽', tier: 2, cost: 999, usable: true, entertainment: true, effect: { sanity: 12 }, desc: 'ふわふわの猫のぬいぐるみ。そばに置くと孤独が薄れる。正気+12（仲間がいるとさらにUP）' },
+      { id: 'handmade_charm', name: '手作りのお守り', icon: '🧧', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】フェルトにクレヨンで「まもってね」と書かれた子どもの手作り。持っていると一度だけ、死の淵から救ってくれる' },
+      { id: 'worn_compass', name: '使い込まれた方位磁石', icon: '🧭', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】瓦礫の街を生き延びてきた避難民の相棒。持っていると外部探索で持ち帰る物資が1個増える' },
+      { id: 'dog_tag', name: '兵士のドッグタグ', icon: '🏷️', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】「お守り代わりに持っていけ」と託された認識票。持っていると戦闘での死亡率が下がる' },
+      { id: 'rosary', name: 'ロザリオ', icon: '📿', cat: '工具・生活・娯楽', tier: 3, cost: 999, usable: false, noTrade: true, desc: '【記念品】修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' }
     ];
 
     // =========================================================================
@@ -2329,25 +2363,25 @@
       // --- MULTI-STEP EXPLORATION DISPATCH TRIGGERS ---
       {
         id: 'exp_dispatch_1', cat: '外部探索（派遣）', isExplorationTrigger: true,
-        title: '【外部探索】地上エリアへの調査・物資調達作戦',
+        title: '地上エリアへの調査・物資調達作戦',
         desc: '周囲の放射線量と天候が落ち着いている。誰を外へ派遣し、どのロケーションを探索させるか選択しよう！',
         choices: []
       },
       {
         id: 'exp_dispatch_2', cat: '外部探索（派遣）', isExplorationTrigger: true,
-        title: '【外部探索】新たな物資ルート・未開拓エリア偵察',
+        title: '新たな物資ルート・未開拓エリア偵察',
         desc: 'シェルターの備蓄を維持するため、外の世界へ打って出るチャンスだ。派遣メンバーと行き先を決めよう！',
         choices: []
       },
       {
         id: 'exp_dispatch_3', cat: '外部探索（派遣）', isExplorationTrigger: true,
-        title: '【外部探索】廃墟・調査済み座標への遠征計画',
+        title: '廃墟・調査済み座標への遠征計画',
         desc: '既知のエリアや調査候補へ向かい、食料・水・装備を確保しよう！',
         choices: []
       },
       {
         id: 'exp_dispatch_4', cat: '外部探索（派遣）', isExplorationTrigger: true,
-        title: '【外部探索】夕暮れの隠密スカベンジ作戦',
+        title: '夕暮れの隠密スカベンジ作戦',
         desc: '薄暗くなり始めた今なら人目を避けて行動できる。誰にどの場所を探らせるか指示を出そう！',
         choices: []
       },
@@ -2451,18 +2485,18 @@
         desc: '「瓦礫で足を切ってしまった…包帯か消毒液、あるいは飲み水を分けてもらえないか…」',
         choices: [
           {
-            label: '🩹 滅菌包帯 / 消毒液 / 救急キットを1つ渡して助ける',
+            label: '🩹 滅菌包帯 / 消毒液 / 救急キットを1つ渡して助ける', thanks: 'refugee',
             reqAny: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'],
             consumeOne: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'],
             run: () => { grantItem('retort_curry'); return { text: '避難民は深く感謝し、お礼にとレトルトカレーを譲ってくれた！', deltas: { sanity: 6 } }; }
           },
           {
-            label: '🩺 【セルフ医療知識】手持ちの布で応急処置を施してあげる',
+            label: '🩺 【セルフ医療知識】手持ちの布で応急処置を施してあげる', thanks: 'refugee',
             reqSkill: 'first_aid_skill',
             run: () => { grantItem('mineral_water'); return { text: 'アイテムを消費せず的確な止血処置を行い、お礼にミネラルウォーターをもらった！', deltas: { sanity: 6 } }; }
           },
           {
-            label: '💧 飲料水（天然水 / ミネラルウォーター等）を1本渡す',
+            label: '💧 飲料水（天然水 / ミネラルウォーター等）を1本渡す', thanks: 'refugee',
             reqTag: 'water_source',
             consumeOneTag: 'water_source',
             run: () => ({ text: '水を飲んだ避難民は「ありがとう、一生忘れない」と言って去っていった。', deltas: { sanity: 4 } })
@@ -2479,13 +2513,13 @@
         desc: '家族とはぐれたらしい小さな子どもが扉の前でしゃがみ込んでいる。',
         choices: [
           {
-            label: '🍫 板チョコレート / 羊羹 / 桃の缶詰を1つ渡して励ます',
+            label: '🍫 板チョコレート / 羊羹 / 桃の缶詰を1つ渡して励ます', thanks: 'child',
             reqAny: ['chocolate', 'yokan', 'canned_peach'],
             consumeOne: ['chocolate', 'yokan', 'canned_peach'],
             run: () => ({ text: '甘いお菓子や果物で笑顔を取り戻した子どもは、近くの避難団に無事合流できたようだ！', deltas: { sanity: 8 } })
           },
           {
-            label: '🍙 乾パン缶 / カロリーバー / パックご飯を1つ渡す',
+            label: '🍙 乾パン缶 / カロリーバー / パックご飯を1つ渡す', thanks: 'child',
             reqAny: ['hardtack', 'calorie_bar', 'pack_rice'],
             consumeOne: ['hardtack', 'calorie_bar', 'pack_rice'],
             run: () => ({ text: 'お腹を満たした子どもは元気にお礼を言って避難所の方へ走っていった。', deltas: { sanity: 6 } })
@@ -2958,14 +2992,6 @@
         choices: [
           { label: '🃏 トランプでじっくり遊んで気分転換する', reqAny: ['playing_cards'], run: () => ({ text: '見事にクリアできてリラックスできた！', deltas: { sanity: 5 } }) },
           { label: '🧠 壁のシミを数えながら時間が過ぎるのを待つ', run: () => ({ text: '退屈と不安がじわじわと精神を削っていく…。', deltas: { sanity: -6 } }) }
-        ]
-      },
-      {
-        id: 'ev_uniq_31', cat: '来訪者・取引',
-        title: '扉の前に置かれた感謝の置手紙と缶詰',
-        desc: '通りすがりの生存者が余った缶詰を置いていったようだ。',
-        choices: [
-          { label: '🥫 ありがたく受け取って保管庫にしまう', run: () => { grantItem('yakitori_can'); return { text: '焼き鳥缶を手に入れた！保管庫に収納した。', deltas: { sanity: 3 } }; } }
         ]
       },
       {
@@ -3545,7 +3571,7 @@
         title: '各地の避難所を巡る修道女が訪れた',
         desc: '「皆さまの無事を祈って回っています。少しお話ししませんか？」',
         choices: [
-          { label: '🥫 食料（サバ缶 / 乾パン / パックご飯）を1つ寄付する', reqAny: ['mackerel_can', 'hardtack', 'pack_rice'], consumeOne: ['mackerel_can', 'hardtack', 'pack_rice'], run: () => ({ text: '「あなたに祝福を」——誰かの役に立てたことが、心を満たした。', deltas: { sanity: 10 } }) },
+          { label: '🥫 食料（サバ缶 / 乾パン / パックご飯）を1つ寄付する', thanks: 'nun', reqAny: ['mackerel_can', 'hardtack', 'pack_rice'], consumeOne: ['mackerel_can', 'hardtack', 'pack_rice'], run: () => ({ text: '「あなたに祝福を」——誰かの役に立てたことが、心を満たした。', deltas: { sanity: 10 } }) },
           { label: '🤝 扉越しに話を聞いてもらう', run: () => ({ text: '胸の内を打ち明けて、気持ちが少し軽くなった。', deltas: { sanity: 6 } }) },
           { label: '🤫 応答せずにやり過ごす', run: () => ({ text: '足音が遠ざかっていった。', deltas: { sanity: -2 } }) }
         ]
@@ -3583,8 +3609,8 @@
         title: '手をつないだ幼い双子が扉の前に立っている',
         desc: '「お兄さん（お姉さん）、何か食べるものない……？」痩せた二人がこちらを見上げている。',
         choices: [
-          { label: '🍑 甘いもの（桃缶 / みかん缶 / チョコ / 蜂蜜）を1つ分ける', reqAny: ['canned_peach', 'mandarin_can', 'chocolate', 'honey'], consumeOne: ['canned_peach', 'mandarin_can', 'chocolate', 'honey'], run: () => ({ text: '二人は目を輝かせて分け合い、手を振って帰っていった。', deltas: { sanity: 10 } }) },
-          { label: '🍙 主食（パックご飯 / 乾パン / カロリーバー）を1つ分ける', reqAny: ['pack_rice', 'hardtack', 'calorie_bar'], consumeOne: ['pack_rice', 'hardtack', 'calorie_bar'], run: () => ({ text: '「ありがとう！」と何度も頭を下げて帰っていった。', deltas: { sanity: 7 } }) },
+          { label: '🍑 甘いもの（桃缶 / みかん缶 / チョコ / 蜂蜜）を1つ分ける', thanks: 'child', reqAny: ['canned_peach', 'mandarin_can', 'chocolate', 'honey'], consumeOne: ['canned_peach', 'mandarin_can', 'chocolate', 'honey'], run: () => ({ text: '二人は目を輝かせて分け合い、手を振って帰っていった。', deltas: { sanity: 10 } }) },
+          { label: '🍙 主食（パックご飯 / 乾パン / カロリーバー）を1つ分ける', thanks: 'child', reqAny: ['pack_rice', 'hardtack', 'calorie_bar'], consumeOne: ['pack_rice', 'hardtack', 'calorie_bar'], run: () => ({ text: '「ありがとう！」と何度も頭を下げて帰っていった。', deltas: { sanity: 7 } }) },
           { label: '👀 心を鬼にして扉を閉める', run: () => ({ text: '二人の足音が遠ざかる。胸が締め付けられる…。', deltas: { sanity: -6 } }) }
         ]
       },
@@ -3593,8 +3619,8 @@
         title: '負傷した兵士が扉にもたれかかっている',
         desc: '「部隊とはぐれた……傷の手当てをしてくれたら、護身用の装備を渡す……」',
         choices: [
-          { label: '🩹 滅菌包帯 / 救急キット / 強化包帯を1つ使って手当てする', reqAny: ['bandage', 'first_aid_kit', 'crafted_med_bandage'], consumeOne: ['bandage', 'first_aid_kit', 'crafted_med_bandage'], run: () => { grantItem('stun_gun'); return { text: '兵士は感謝して「高出力スタンガン」を託し、部隊を探しに去っていった！', deltas: { sanity: 5 } }; } },
-          { label: '🩺 【セルフ医療知識】手持ちの布で止血処置をする', reqSkill: 'first_aid_skill', run: () => { grantItem('calorie_bar'); return { text: '的確な処置に兵士は驚き、携帯食のカロリーバーを置いていった。', deltas: { sanity: 5 } }; } },
+          { label: '🩹 滅菌包帯 / 救急キット / 強化包帯を1つ使って手当てする', thanks: 'soldier', reqAny: ['bandage', 'first_aid_kit', 'crafted_med_bandage'], consumeOne: ['bandage', 'first_aid_kit', 'crafted_med_bandage'], run: () => { grantItem('stun_gun'); return { text: '兵士は感謝して「高出力スタンガン」を託し、部隊を探しに去っていった！', deltas: { sanity: 5 } }; } },
+          { label: '🩺 【セルフ医療知識】手持ちの布で止血処置をする', thanks: 'soldier', reqSkill: 'first_aid_skill', run: () => { grantItem('calorie_bar'); return { text: '的確な処置に兵士は驚き、携帯食のカロリーバーを置いていった。', deltas: { sanity: 5 } }; } },
           { label: '🚪 罠を警戒して扉を開けない', run: () => ({ text: 'やがて呻き声は聞こえなくなった…。', deltas: { sanity: -7 } }) }
         ]
       },
@@ -3674,7 +3700,7 @@
         choices: [
           { label: '🔦 懐中電灯で照らして大声で脅かす', reqTag: 'light', run: () => ({ text: '光に驚いた少年たちは慌てて逃げ出した！', deltas: { sanity: 2 } }) },
           { label: '🔫 武器を見せて退散させる', reqTag: 'weapon', noBreak: true, run: () => ({ text: '武器を見た少年たちは青ざめて去っていった。', deltas: { sanity: 2 } }) },
-          { label: '🍘 食料（乾パン / カロリーバー / パックご飯）を1つ渡して帰らせる', reqAny: ['hardtack', 'calorie_bar', 'pack_rice'], consumeOne: ['hardtack', 'calorie_bar', 'pack_rice'], run: () => ({ text: '少年たちは食料を受け取り、「ごめんなさい」と言って去った。', deltas: { sanity: 4 } }) },
+          { label: '🍘 食料（乾パン / カロリーバー / パックご飯）を1つ渡して帰らせる', thanks: 'child', reqAny: ['hardtack', 'calorie_bar', 'pack_rice'], consumeOne: ['hardtack', 'calorie_bar', 'pack_rice'], run: () => ({ text: '少年たちは食料を受け取り、「ごめんなさい」と言って去った。', deltas: { sanity: 4 } }) },
           { label: '🤫 何もしない（物音を立てずに待つ）', run: () => resolveDoNothingRaidOutcome('少年窃盗団') }
         ]
       },
@@ -4085,7 +4111,7 @@
     const DAY_100_RESCUE_EVENT = {
       id: 'day_100_rescue',
       cat: '運命の100日目 // 救助隊到着',
-      title: '【100日目】上空に政府救助隊のヘリコプターが飛来！',
+      title: '上空に政府救助隊のヘリコプターが飛来！',
       desc: '頭上からローター音が響き、鉄扉のスピーカーから力強い声が届く！\n「こちら国家災害救助隊！シェルター内の生存者を確認した！放射線レベルは安全圏まで低下している。今すぐ扉を開けて地上の復興拠点へ脱出するか、それともここに残り続けるか選択せよ！」',
       choices: [
         {
@@ -4128,6 +4154,7 @@
       currentEvent: null,
       eventResolved: false,
       usedEventIds: [],
+      pendingThanks: [],
       logs: [],
       deathCause: '',
       expStep: 0,
@@ -4287,9 +4314,13 @@
       return head && head.deathRateMult ? head.deathRateMult : 1;
     }
 
+    // 兵士のドッグタグ：持っていると戦闘での死亡率が下がる
+    const DOG_TAG_DEATH_MULT = 0.85;
+
     function computeInternalDeathProbability(choice) {
       const base = choice.combat ? getCombatDeathRate() : (choice.baseDeath || 0);
-      return base * getEquippedDeathRateMult();
+      const tagMult = (choice.combat && hasItem('dog_tag')) ? DOG_TAG_DEATH_MULT : 1;
+      return base * getEquippedDeathRateMult() * tagMult;
     }
 
     function hasItem(id) {
@@ -4684,9 +4715,6 @@
         if (it && it.weaponTier && (!bestWeapon || it.weaponTier > bestWeapon.weaponTier)) bestWeapon = it;
       });
       const draftTier = bestWeapon ? bestWeapon.weaponTier : 1;
-      const armEl = document.getElementById('draft-armament');
-      armEl.textContent = `${ARMAMENT_LEVELS[draftTier - 1].label}（${bestWeapon ? bestWeapon.name : '素手'}）`;
-      armEl.className = `font-black ${WEAPON_TIER_STYLE[draftTier].text}`;
 
       const chipsEl = document.getElementById('draft-chips');
       if (state.selectedDraftIds.length === 0) {
@@ -4730,6 +4758,7 @@
       state.debuffs = [];
       state.companions = [];
       state.usedEventIds = [];
+      state.pendingThanks = [];
       state.deathCause = '';
       state.logs = [];
 
@@ -5590,6 +5619,7 @@
           ? getCombatDeathRate()
           : (loc.exploreDeath || 0) * (risk / loc.baseRisk);
         deathRate *= getEquippedDeathRateMult();
+        if ((mode === 'raid' || mode === 'assault') && hasItem('dog_tag')) deathRate *= DOG_TAG_DEATH_MULT;
       } else {
         const mod = comp.exploreDeathMod !== undefined ? comp.exploreDeathMod : 1;
         deathRate = (mode === 'raid' || mode === 'assault')
@@ -5601,6 +5631,10 @@
       if (diedInCombat) {
         if (isPlayer) {
           const battleName = mode === 'raid' ? '生存者コロニー強襲戦' : mode === 'assault' ? '敵兵との銃撃戦' : '危険地帯探索';
+          if (tryCharmRevive()) {
+            finalizeEventOutcome({ text: `${loc.name}での${battleName}で致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめてシェルターへ戻った。`, deltas: {} });
+            return;
+          }
           triggerDeath(`【${loc.name}】での${battleName}で激しい銃撃と崩壊に巻き込まれ、命を落とした。`);
           return;
         } else {
@@ -5647,6 +5681,7 @@
       if (agentId === 'medic' && loc.id === 'loc_hospital') lootCount += 2;
       if (agentId === 'dog' || agentId === 'cat' || agentId === 'small_animal') lootCount += 1;
       if (hasSkill('scavenging')) lootCount += 1;
+      if (hasItem('worn_compass')) lootCount += 1;
       if (mode === 'raid') lootCount += 2;
 
       for (let i = 0; i < lootCount; i++) {
@@ -6137,6 +6172,98 @@
     // =========================================================================
     // 17. DAILY EVENT SELECTION, EXECUTION & DAY ADVANCEMENT
     // =========================================================================
+    // 感謝の小箱：外の生存者を助けると、5日後に30%の確率で届く（中身は相手ごとの候補からランダム3個）
+    const THANKS_BOX_CHANCE = 0.3;
+    const THANKS_BOX_DELAY_DAYS = 5;
+    const THANKS_BOX_RARE_CHANCE = 0.1;
+    const THANKS_BOX_DEFS = {
+      child: {
+        pool: ['playing_cards', 'teddy_bear', 'cat_plush', 'sketchbook', 'chocolate', 'mandarin_can'],
+        rare: 'handmade_charm',
+        desc: '扉の前に小さな箱が置かれていた。添えられた紙には、クレヨンで大きく「たすけてくれて ありがとう」と書かれている。'
+      },
+      refugee: {
+        pool: ['cloth_rag', 'alcohol_disinfect', 'mineral_water', 'hardtack', 'flashlight', 'duct_tape'],
+        rare: 'worn_compass',
+        desc: '扉の前に小さな箱と置手紙があった。「あの時は本当にありがとう。足の傷はすっかり良くなった。少しだけど受け取ってほしい」'
+      },
+      soldier: {
+        pool: ['military_ration', 'calorie_bar', 'beef_jerky', 'spare_batteries', 'first_aid_kit', 'iodine'],
+        rare: 'dog_tag',
+        desc: '扉の前に軍用の小箱と、走り書きのメモが置かれていた。「部隊に戻れた。あんたのおかげだ。この恩は忘れない」'
+      },
+      nun: {
+        pool: ['paperback_book', 'soap', 'honey', 'green_tea', 'oatmeal', 'vitamin_tabs'],
+        rare: 'rosary',
+        desc: '扉の前に丁寧に包まれた小箱と手紙があった。「あなたの優しさが、多くの人を救いました。あなたに祝福がありますように」'
+      }
+    };
+
+    function scheduleThanksBox(group) {
+      if (!THANKS_BOX_DEFS[group]) return;
+      state.pendingThanks.push({ due: state.day + THANKS_BOX_DELAY_DAYS, group, won: null });
+    }
+
+    // 期日を迎えた予約ごとに抽選し、当選したものを1日1件だけ取り出す（同日に複数当選した分は翌日以降へ）
+    function pickDueThanksBox() {
+      state.pendingThanks.forEach(p => {
+        if (p.won === null && state.day >= p.due) p.won = Math.random() < THANKS_BOX_CHANCE;
+      });
+      state.pendingThanks = state.pendingThanks.filter(p => p.won !== false);
+      const idx = state.pendingThanks.findIndex(p => p.won === true);
+      if (idx < 0) return null;
+      return state.pendingThanks.splice(idx, 1)[0].group;
+    }
+
+    function buildThanksBoxEvent(group) {
+      const def = THANKS_BOX_DEFS[group];
+      const pool = [...def.pool];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const items = pool.slice(0, 3);
+      if (Math.random() < THANKS_BOX_RARE_CHANCE) items[Math.floor(Math.random() * items.length)] = def.rare;
+      return {
+        id: 'ev_uniq_31', cat: '来訪者・取引',
+        title: '扉の前に置かれた感謝の置手紙と小箱',
+        desc: def.desc,
+        choices: [
+          {
+            label: '🎁 小箱を開けて受け取る',
+            run: () => {
+              items.forEach(id => grantItem(id));
+              const names = items.map(id => `「${ITEMS_DB.find(i => i.id === id).name}」`).join('');
+              return { text: `小箱の中には${names}が入っていた。あの日の優しさが、こうして返ってきた。`, deltas: { sanity: 3 } };
+            }
+          }
+        ]
+      };
+    }
+
+    // 手作りのお守り：持っていれば一度だけ死の淵から復活（体力50、満腹・水分・正気は29以下なら30に）
+    function tryCharmRevive() {
+      if (!hasItem('handmade_charm')) return false;
+      consumeById('handmade_charm', 1);
+      state.stats.hp = 50;
+      ['food', 'water', 'sanity'].forEach(k => { if (state.stats[k] <= 29) state.stats[k] = 30; });
+      addLog(`【${state.day}日目・奇跡】死の淵で手作りのお守りが光りだし、一命をとりとめた。（体力50で復活）`);
+      refreshAllSurvivalUI();
+      showCharmReviveModal();
+      return true;
+    }
+
+    function showCharmReviveModal() {
+      document.getElementById('charm-revive-icon').innerHTML = getItemIconHtml('handmade_charm', 'w-16 h-16');
+      const modal = document.getElementById('charm-revive-modal');
+      modal.classList.remove('hidden');
+      AudioCtrl.playRare();
+    }
+
+    function closeCharmReviveModal() {
+      document.getElementById('charm-revive-modal').classList.add('hidden');
+    }
+
     function triggerDailyEvent() {
       state.eventResolved = false;
       currentAcquiredItems = [];
@@ -6151,9 +6278,13 @@
       gamble = null;
 
       let ev = null;
+      let thanksGroup = null;
       if (state.day === 100 && !state.endlessMode) {
         ev = DAY_100_RESCUE_EVENT;
         AudioCtrl.playHeli();
+      } else if ((thanksGroup = pickDueThanksBox())) {
+        ev = buildThanksBoxEvent(thanksGroup);
+        state.usedEventIds.push(ev.id);
       } else {
         // すでにシェルターにいる仲間・ペットの加入イベントは発生させない
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits));
@@ -6191,7 +6322,6 @@
         ? 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500 text-black shadow'
         : 'px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-950 text-amber-300 border border-amber-700/60';
 
-      document.getElementById('event-day-stamp').textContent = `DAY ${String(state.day).padStart(2, '0')}`;
       document.getElementById('event-title').textContent = ev.title;
       document.getElementById('event-desc').textContent = ev.desc;
 
@@ -6322,11 +6452,17 @@
 
       const deathProb = computeInternalDeathProbability(ch);
       if (deathProb > 0 && Math.random() < deathProb) {
+        if (tryCharmRevive()) {
+          finalizeEventOutcome({ text: '致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめた。', deltas: {} });
+          return;
+        }
         triggerDeath(ch.deathMsg || '危険な選択の代償として、致命傷を負い力尽きた。');
         return;
       }
 
       const outcome = ch.run();
+      // 外の生存者を助けた選択肢：5日後に30%の確率で「感謝の小箱」が届く
+      if (ch.thanks) scheduleThanksBox(ch.thanks);
       if (armed) {
         // 威嚇・見せるだけ・待機の選択肢（noBreak）では武器は壊れない
         if (!ch.noBreak) rollEquipmentBreak();
@@ -6539,6 +6675,11 @@
         }
       }
 
+      if (hasItem('rosary')) {
+        state.stats.sanity = clamp(state.stats.sanity + 2, 0, 100);
+        dailyNotes.push('ロザリオの祈り(正気+2)');
+      }
+
       if (dailyNotes.length > 0) {
         addLog(`【${state.day}日目 朝】${dailyNotes.join(' / ')}`);
       }
@@ -6566,6 +6707,7 @@
         } else if (state.stats.sanity === 0) {
           cause = '完全な精神崩壊に陥り、生存を放棄してしまった。';
         }
+        if (tryCharmRevive()) return false;
         triggerDeath(cause);
         return true;
       }
@@ -6588,7 +6730,15 @@
       return RESULT_EQUIP_SLOTS.map(([slot, label]) => `${label}: ${getEquippedItem(slot)?.name || 'なし'}`).join(' / ');
     }
 
+    // 保存画像で使うWebフォントを、リザルト表示時に先読みしておく（画面で使っていないフォントは自動で読み込まれないため）
+    function preloadResultImageFonts() {
+      if (!document.fonts || !document.fonts.load) return;
+      ['800 84px "Inter"', '700 84px "Noto Sans JP"', '900 44px "Noto Sans JP"', '500 22px "Noto Sans JP"']
+        .forEach(f => document.fonts.load(f, '0123456789日間生存還達成！SHELTER地下シェルターでの極限サバイバル').catch(() => {}));
+    }
+
     function renderResultScreenCommon() {
+      preloadResultImageFonts();
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.remove('hidden');
 
@@ -6597,18 +6747,26 @@
         const c = COMPANIONS_DEF[cid];
         if (c) badges.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-700 text-emerald-300 text-xs font-bold">${c.icon} ${c.name}</span>`);
       });
-      state.skills.forEach(sid => {
-        const sk = SKILLS_DEF[sid];
-        if (sk) badges.push(`<span class="px-2.5 py-1 rounded-lg bg-sky-950/70 border border-sky-700 text-sky-300 text-xs font-bold">${sk.icon} ${sk.name}</span>`);
-      });
       document.getElementById('result-summary-badges').innerHTML = badges.length > 0
         ? badges.join('')
         : '<span class="text-xs text-stone-500">なし</span>';
 
-      // 最終装備（頭・体・手）
-      document.getElementById('result-equip-badges').innerHTML = RESULT_EQUIP_SLOTS.map(([slot, label]) => {
+      const skillBadgesHtml = [];
+      state.skills.forEach(sid => {
+        const sk = SKILLS_DEF[sid];
+        if (sk) skillBadgesHtml.push(`<span class="px-2.5 py-1 rounded-lg bg-sky-950/70 border border-sky-700 text-sky-300 text-xs font-bold">${sk.icon} ${sk.name}</span>`);
+      });
+      document.getElementById('result-skill-badges').innerHTML = skillBadgesHtml.length > 0
+        ? skillBadgesHtml.join('')
+        : '<span class="text-xs text-stone-500">なし</span>';
+
+      // 最終装備（保存画像と同じく「頭」「体」「武器」は文字だけ、装備名はバナー。未装備も「なし」のバナー）
+      document.getElementById('result-equip-badges').innerHTML = [['head', '頭'], ['body', '体'], ['hand', '武器']].map(([slot, label]) => {
         const it = getEquippedItem(slot);
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-300 text-xs"><span class="text-stone-500 font-bold">${label}:</span>${it ? `${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span>` : '<span class="text-stone-500">なし</span>'}</span>`;
+        const badge = it
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold">${getItemIconHtml(it, 'w-4 h-4')}<span>${it.name}</span></span>`
+          : '<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-400 text-xs font-bold">なし</span>';
+        return `<span class="inline-flex items-center gap-1.5 mr-2"><span class="text-xs font-bold text-stone-300">${label}</span>${badge}</span>`;
       }).join('');
 
       const itemBadges = [];
@@ -6820,38 +6978,52 @@
       ctx.stroke();
       ctx.restore();
 
+      // ロゴ: タイトル画面と同じ「SHELTER」（Noto Sans JP 900・字間0.22em・オレンジ・光らせる）
+      ctx.save();
+      ctx.font = '900 44px "Noto Sans JP", sans-serif';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(44 * 0.22)}px`;
       ctx.fillStyle = '#f59e0b';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText('SHELTER // 地下シェルターでの極限サバイバル 結果記録', 64, 86);
+      ctx.shadowColor = 'rgba(245, 158, 11, 0.7)';
+      ctx.shadowBlur = 22;
+      ctx.fillText('SHELTER', 64, 98);
+      const logoW = ctx.measureText('SHELTER').width;
+      ctx.restore();
+      // 右側にタイトル画面と同じサブタイトル
+      ctx.save();
+      ctx.font = '500 22px "Noto Sans JP", sans-serif';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+      ctx.fillStyle = '#a8a29e';
+      ctx.fillText('地下シェルターでの極限サバイバル', 64 + logoW + 20, 96);
+      ctx.restore();
 
-      // バッジと同じ文言
-      ctx.fillStyle = isRescue ? '#fcd34d' : '#f87171';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.fillText(document.getElementById('result-badge').textContent.trim(), 64, 134);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 92px monospace';
-      ctx.fillText(isRescue ? `${days} 日間生還達成！` : `${days} 日間生存`, 64, 238);
+      // 生存日数: 数字は Inter（太字）、文字は Noto Sans JP（太字）
+      ctx.font = '800 84px "Inter", sans-serif';
+      ctx.fillText(String(days), 64, 196);
+      const daysNumW = ctx.measureText(String(days)).width;
+      ctx.font = '700 84px "Noto Sans JP", sans-serif';
+      ctx.fillText(isRescue ? '日間生還達成！' : '日間生存', 64 + daysNumW + 4, 196);
 
       // 称号（画面と同じく金の枠で囲む）
       const rankText = getSurvivalRank(days, isRescue);
       ctx.font = 'bold 26px sans-serif';
       const rankW = ctx.measureText(rankText).width;
       ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
-      ctx.fillRect(64, 254, rankW + 32, 44);
+      ctx.fillRect(64, 212, rankW + 32, 44);
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
       ctx.lineWidth = 2;
-      ctx.strokeRect(64, 254, rankW + 32, 44);
+      ctx.strokeRect(64, 212, rankW + 32, 44);
       ctx.fillStyle = '#fcd34d';
-      ctx.fillText(rankText, 80, 286);
+      ctx.fillText(rankText, 80, 244);
 
       ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.fillRect(64, 316, 1072, 292);
+      ctx.fillRect(64, 276, 1072, 352);
       ctx.strokeStyle = '#44403c';
       ctx.lineWidth = 2;
-      ctx.strokeRect(64, 316, 1072, 292);
+      ctx.strokeRect(64, 276, 1072, 352);
 
-      let y = 358;
+      let y = 316;
       ctx.fillStyle = isRescue ? '#6ee7b7' : '#fca5a5';
       ctx.font = 'bold 22px sans-serif';
       const statusText = isRescue
@@ -6859,27 +7031,82 @@
         : `死因: ${state.deathCause}`;
       wrapCanvasLines(ctx, statusText, 1020).slice(0, 2).forEach(line => {
         ctx.fillText(line, 88, y);
-        y += 32;
+        y += 34;
       });
 
-      y += 8;
-      ctx.fillStyle = '#e7e5e4';
-      ctx.font = '20px sans-serif';
-      const compNames = state.companions.map(c => COMPANIONS_DEF[c]?.name).filter(Boolean);
-      const skillNames = state.skills.map(s => SKILLS_DEF[s]?.name).filter(Boolean);
-      ctx.fillText(`仲間・ペット: ${compNames.length > 0 ? compNames.join(' / ') : 'なし'}`, 88, y);
-      y += 32;
-      ctx.fillText(`習得スキル: ${skillNames.length > 0 ? skillNames.join(' / ') : 'なし'}`, 88, y);
-      y += 32;
-      ctx.fillText(`最終装備: ${getFinalEquipmentText()}`, 88, y);
-      y += 34;
+      // 仲間・ペット／スキル／装備はリザルト画面と同じく背景付きのバナーで並べる（1行に収まる分だけ）
+      const drawBadgeRow = (label, badges, top) => {
+        ctx.fillStyle = '#a8a29e';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(label, 88, top + 16);
+        let x = 88;
+        const by = top + 26;
+        ctx.font = 'bold 17px sans-serif';
+        const list = badges.length > 0 ? badges : [{ text: 'なし', bg: 'rgba(0,0,0,0)', border: 'rgba(0,0,0,0)', color: '#78716c' }];
+        for (const b of list) {
+          const w = ctx.measureText(b.text).width + 24;
+          if (x + w > 1112) break;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, by, w, 32, 8); else ctx.rect(x, by, w, 32);
+          ctx.fillStyle = b.bg;
+          ctx.fill();
+          ctx.strokeStyle = b.border;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = b.color;
+          ctx.fillText(b.text, x + 12, by + 22);
+          x += w + 8;
+        }
+        return by + 32 + 14;
+      };
+      const compBadges = state.companions.map(c => COMPANIONS_DEF[c]?.name).filter(Boolean)
+        .map(text => ({ text, bg: 'rgba(2, 44, 34, 0.85)', border: '#047857', color: '#6ee7b7' }));
+      const skillBadges = state.skills.map(s => SKILLS_DEF[s]?.name).filter(Boolean)
+        .map(text => ({ text, bg: 'rgba(8, 47, 73, 0.85)', border: '#0369a1', color: '#7dd3fc' }));
 
-      // 画面の「最終所持品」と同じ（最大8個）
+      y = drawBadgeRow('共に過ごした仲間・ペット', compBadges, y);
+      y = drawBadgeRow('習得スキル', skillBadges, y);
+      // 最終装備: 「頭」「体」「武器」は文字だけ、装備名は背景付きのバナー（未装備は「なし」の文字）
+      ctx.fillStyle = '#a8a29e';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('最終装備', 88, y + 16);
+      let ex = 88;
+      const eBy = y + 26;
+      [['head', '頭'], ['body', '体'], ['hand', '武器']].forEach(([slot, label]) => {
+        ctx.fillStyle = '#d6d3d1';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(label, ex, eBy + 22);
+        ex += ctx.measureText(label).width + 8;
+        const name = getEquippedItem(slot)?.name;
+        const text = name || 'なし';
+        ctx.font = 'bold 17px sans-serif';
+        const w = ctx.measureText(text).width + 24;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(ex, eBy, w, 32, 8); else ctx.rect(ex, eBy, w, 32);
+        ctx.fillStyle = '#292524';
+        ctx.fill();
+        ctx.strokeStyle = '#44403c';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = name ? '#e7e5e4' : '#a8a29e';
+        ctx.fillText(text, ex + 12, eBy + 22);
+        ex += w + 22;
+      });
+      y = eBy + 32 + 28;
+
+      // 最終所持品（画面と同じく最大8個）: 中の枠に収まる行数だけ表示し、入りきらない分は「ほか〇個」とまとめる
       ctx.fillStyle = '#a8a29e';
       ctx.font = '18px sans-serif';
-      const finalItemNames = state.inventory.slice(0, 8).map(inv => ITEMS_DB.find(x => x.id === inv.id)?.name).filter(Boolean);
-      const itemsStr = `最終所持品: ${finalItemNames.length > 0 ? finalItemNames.join('・') : 'なし'}`;
-      wrapCanvasLines(ctx, itemsStr, 1020).slice(0, 3).forEach(line => {
+      const allItemNames = state.inventory.map(inv => ITEMS_DB.find(x => x.id === inv.id)?.name).filter(Boolean);
+      const maxItemLines = Math.max(1, Math.floor((620 - y) / 26) + 1);
+      const buildItemsStr = n => {
+        if (allItemNames.length === 0) return '最終所持品: なし';
+        const rest = allItemNames.length - n;
+        return `最終所持品: ${allItemNames.slice(0, n).join('・')}${rest > 0 ? `　ほか${rest}個` : ''}`;
+      };
+      let shownCount = Math.min(8, allItemNames.length);
+      while (shownCount > 1 && wrapCanvasLines(ctx, buildItemsStr(shownCount), 1020).length > maxItemLines) shownCount--;
+      wrapCanvasLines(ctx, buildItemsStr(shownCount), 1020).slice(0, maxItemLines).forEach(line => {
         ctx.fillText(line, 88, y);
         y += 26;
       });
