@@ -989,6 +989,14 @@
   <div id="day-transition" class="hidden fixed inset-0 z-[60] flex items-center justify-center transition-opacity duration-500" style="opacity: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
     <div id="day-transition-text" class="text-[40px] sm:text-[64px] font-misaki font-normal tracking-widest text-amber-100 transition-opacity duration-1000" style="opacity: 0; text-shadow: 0 0 6px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.8);">2日目</div>
   </div>
+  <!-- クラフトで使う素材を選ぶ（水耕栽培の水など） -->
+  <div id="craft-choice-modal" onclick="if (event.target === this) closeCraftChoice()" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
+    <div class="max-w-sm w-full rounded-2xl border border-amber-500/70 bg-stone-900 p-4 space-y-3">
+      <div id="craft-choice-title" class="text-sm font-black text-amber-200"></div>
+      <div id="craft-choice-list" class="space-y-2"></div>
+      <button onclick="closeCraftChoice()" class="w-full min-h-[44px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 font-black text-sm cursor-pointer">やめる</button>
+    </div>
+  </div>
   <!-- 結果画面から読む日記 -->
   <div id="result-journal-modal" onclick="if (event.target === this) closeResultJournal()" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
     <div class="max-w-lg w-full max-h-[85vh] flex flex-col rounded-2xl border border-stone-700 bg-stone-950 p-4 space-y-3">
@@ -1927,7 +1935,7 @@
       { id: 'rope', name: '登山用ロープ（10m）', icon: '🪢', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '縦穴への降下や流木の引き寄せなどに使える丈夫なロープ' },
       { id: 'fire_extinguisher', name: '消火器', icon: '🚒', cat: '工具', tier: 1, cost: 6, usable: false, desc: '配電盤やコンロの火災を一瞬で鎮火できる（使うと空になる）' },
       { id: 'sewing_kit', name: '裁縫セット', icon: '🧵', cat: '生活', tier: 1, cost: 3, usable: false, tags: ['tool'], desc: '破れた衣類や靴の補修に使える' },
-      { id: 'veg_seeds', name: '野菜の種セット', icon: '🌱', cat: '生活', tier: 1, cost: 3, usable: false, desc: '溜め水とクラフトすると「水耕栽培の葉物野菜」を育てられる' },
+      { id: 'veg_seeds', name: '野菜の種セット', icon: '🌱', cat: '生活', tier: 1, cost: 3, usable: false, desc: '水とクラフトすると「水耕栽培の葉物野菜」を育てられる' },
       { id: 'fishing_kit', name: '釣り具セット', icon: '🎣', cat: '生活', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '増水した川や水路で魚を釣り上げられる' },
       { id: 'soap', consumable: true, name: '固形石鹸', icon: '🧼', cat: '生活', tier: 1, cost: 3, usable: false, desc: 'シラミ・カビ・汚れた貯水タンクなど衛生トラブルに役立つ' },
       { id: 'geiger_counter', name: 'ガイガーカウンター', icon: '📟', cat: '工具', tier: 2, cost: 8, usable: false, desc: '放射線量を測定し、灰や線量急上昇のイベントで安全を確保できる' },
@@ -2092,10 +2100,10 @@
         name: '水耕栽培の葉物野菜',
         icon: '🥬',
         resultId: 'fresh_greens',
-        desc: '野菜の種を溜め水で水耕栽培する。満腹+14 / 水分+6 / 体力+5 / 正気+4',
+        desc: '野菜の種を水で水耕栽培する。満腹+14 / 水分+6 / 体力+5 / 正気+4',
         reqs: [
           { type: 'item', id: 'veg_seeds', count: 1, consume: true, label: '野菜の種セット ×1' },
-          { type: 'item', id: 'dirty_water', count: 1, consume: true, label: '溜め水（未浄水）×1' }
+          { type: 'anyItem', ids: ['dirty_water', 'mineral_water', 'cave_water', 'natural_water', 'crafted_clean_water'], count: 1, consume: true, label: '水（溜め水・天然水など）×1' }
         ]
       },
       {
@@ -6003,6 +6011,7 @@
         let met = false;
         if (r.type === 'item') met = (rec.rechargeId && r.id === rec.rechargeId) ? !!findRechargeTarget(r.id) : hasItem(r.id);
         if (r.type === 'tag') met = hasTag(r.tag);
+        if (r.type === 'anyItem') met = r.ids.some(id => hasItem(id));
         return { ...r, met };
       });
       const canCraft = reqDetails.every(r => r.met);
@@ -6062,11 +6071,40 @@
       }).join('');
     }
 
-    function executeCraft(recId) {
+    // 候補から選べる素材（例：水耕栽培の水）を2種類以上持っているときは、どれを使うか選ぶ画面を出す
+    function openCraftChoice(rec, req) {
+      const owned = req.ids.filter(id => hasItem(id));
+      document.getElementById('craft-choice-title').textContent = `「${rec.name}」に使う素材を選ぶ`;
+      document.getElementById('craft-choice-list').innerHTML = owned.map(id => {
+        const it = getItemDef(id);
+        const n = state.inventory.filter(i => i.id === id).length;
+        return `
+          <button type="button" onclick="closeCraftChoice(); executeCraft('${rec.id}', '${id}')"
+            class="w-full min-h-[48px] flex items-center gap-2.5 px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 hover:border-amber-400 text-left cursor-pointer transition">
+            <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(it, 'w-6 h-6')}</span>
+            <span class="text-sm font-black text-white">${it.name}</span>
+            <span class="ml-auto text-xs font-mono-num text-stone-400">所持 ×${n}</span>
+          </button>`;
+      }).join('');
+      document.getElementById('craft-choice-modal').classList.remove('hidden');
+    }
+    function closeCraftChoice() {
+      document.getElementById('craft-choice-modal').classList.add('hidden');
+    }
+
+    function executeCraft(recId, chosenId = null) {
       const rec = CRAFT_RECIPES.find(r => r.id === recId);
       if (!rec) return;
       const { canCraft } = checkRecipeStatus(rec);
       if (!canCraft) return;
+      const choiceReq = rec.reqs.find(r => r.type === 'anyItem' && r.consume);
+      if (choiceReq) {
+        const owned = choiceReq.ids.filter(id => hasItem(id));
+        if (!chosenId || !owned.includes(chosenId)) {
+          if (owned.length > 1) { openCraftChoice(rec, choiceReq); return; }
+          chosenId = owned[0];
+        }
+      }
 
       // バッテリー交換：バッテリーパックを1個使い、いちばん減っているライトを満タンに戻す
       if (rec.rechargeId) {
@@ -6100,6 +6138,8 @@
         if (!r.consume) return;
         if (r.type === 'item') consumeById(r.id, r.count);
         if (r.type === 'tag') consumeByTag(r.tag, r.count);
+        // 候補の中から選んだ素材を使う
+        if (r.type === 'anyItem') consumeById(chosenId, r.count);
       });
 
       // 食品・飲み物以外の道具は使うと壊れることがある
