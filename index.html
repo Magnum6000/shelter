@@ -70,6 +70,12 @@
       50% { opacity: 0.35; border-color: rgba(239, 68, 68, 0.3); }
     }
     .hp-danger-blink { animation: hp-danger-blink 0.9s ease-in-out infinite; }
+    /* 強行探索の警告ポップアップ：赤枠を脈打たせて強調 */
+    @keyframes starve-popup-glow {
+      0%, 100% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.75), inset 0 0 18px rgba(239, 68, 68, 0.25); }
+      50% { box-shadow: 0 0 46px rgba(239, 68, 68, 1), inset 0 0 26px rgba(239, 68, 68, 0.45); }
+    }
+    .starve-popup-glow { animation: starve-popup-glow 1.4s ease-in-out infinite; }
 
     @keyframes fade-in {
       from { opacity: 0; transform: translateY(6px); }
@@ -434,7 +440,8 @@
         <div id="draft-cat-tabs" class="flex flex-wrap gap-1.5 pb-1"></div>
         <div class="flex gap-2">
           <input id="draft-search" type="text" oninput="renderDraftGrid()" placeholder="アイテム名・効果で検索..."
-            class="flex-1 min-h-[42px] bg-black/75 border border-stone-700 rounded-xl px-3 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-500" />
+            class="flex-1 min-w-0 min-h-[42px] bg-black/75 border border-stone-700 rounded-xl px-3 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-500" />
+          <div id="draft-sort-buttons" class="flex gap-1.5 shrink-0"></div>
         </div>
       </div>
 
@@ -736,6 +743,14 @@
             <button onclick="advanceToNextDay()" data-se="none"
               class="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
               <span id="next-day-label">日記を書いて2日目へ進む</span>
+              <span>➔</span>
+            </button>
+          </div>
+          <!-- 放射線の中の強行探索が終わったあと、元のイベントに戻るボタン -->
+          <div id="rad-return-wrap" class="hidden pt-2 border-t border-stone-800">
+            <button onclick="returnFromRadExplore()"
+              class="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>シェルターに戻る</span>
               <span>➔</span>
             </button>
           </div>
@@ -1537,6 +1552,7 @@
       mandarin_can: `<ellipse cx="12" cy="7" rx="6.5" ry="2.2" fill="#fdba74" fill-opacity="0.4" stroke="#fb923c" stroke-width="1.5"/><path d="M5.5 7v10c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V7" fill="#f97316" fill-opacity="0.22" stroke="#fb923c" stroke-width="1.5"/><circle cx="12" cy="13" r="2.6" fill="#fb923c"/>`,
       hardtack: `<ellipse cx="12" cy="7" rx="6.5" ry="2.2" fill="#d97706" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M5.5 7v10c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V7" fill="#92400e" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><rect x="9.5" y="10.8" width="5" height="4.5" rx="0.8" fill="#fde68a"/><circle cx="11" cy="12.2" r="0.5" fill="#78350f"/><circle cx="13" cy="12.2" r="0.5" fill="#78350f"/><circle cx="11" cy="14" r="0.5" fill="#78350f"/><circle cx="13" cy="14" r="0.5" fill="#78350f"/>`,
       cup_noodle: `<path d="M6.5 8h11l-1.5 11H8L6.5 8z" fill="#ef4444" fill-opacity="0.28" stroke="#f87171" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="12" cy="8" rx="5.5" ry="1.6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/><path d="M7.3 12.5h9.4" stroke="#fca5a5" stroke-width="1.3"/>`,
+      crafted_cup_noodle: `<path d="M6.5 10h11l-1.5 10H8L6.5 10z" fill="#ef4444" fill-opacity="0.45" stroke="#f87171" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="12" cy="10" rx="5.5" ry="1.6" fill="#fde047" fill-opacity="0.7" stroke="#fbbf24" stroke-width="1.3"/><path d="M7.4 14.2h9.2" stroke="#fca5a5" stroke-width="1.3"/><path d="M9.5 7.5c-.8-1 .8-1.8 0-3M12 7.5c-.8-1 .8-1.8 0-3M14.5 7.5c-.8-1 .8-1.8 0-3" stroke="#e7e5e4" stroke-opacity="0.8" stroke-width="1.1" stroke-linecap="round"/>`,
       retort_curry: `<rect x="6" y="4.5" width="12" height="15" rx="1.5" fill="#b45309" fill-opacity="0.4" stroke="#f59e0b" stroke-width="1.6"/><path d="M6 7.5h12" stroke="#fcd34d" stroke-width="1.1" stroke-dasharray="2 1.5"/><circle cx="12" cy="13.5" r="3" fill="#d97706"/>`,
       mackerel_can: `<rect x="5" y="8" width="14" height="8.5" rx="3" fill="#0284c7" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.6"/><path d="M8.5 12.2c2-1.8 5-1.8 7 0-2 1.8-5 1.8-7 0z" fill="#bae6fd"/><path d="M15.5 12.2l1.8-1.5v3l-1.8-1.5z" fill="#bae6fd"/>`,
       yakitori_can: `<ellipse cx="12" cy="8" rx="6.5" ry="2.2" fill="#78350f" fill-opacity="0.5" stroke="#d97706" stroke-width="1.5"/><path d="M5.5 8v8c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2V8" fill="#451a03" fill-opacity="0.45" stroke="#d97706" stroke-width="1.5"/><path d="M8 13.5l8-1.5" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>`,
@@ -1694,6 +1710,7 @@
     const RECIPE_RESULT_MAP = {
       rec_onigiri: 'crafted_onigiri',
       rec_ramen: 'crafted_hot_ramen',
+      rec_cup_noodle: 'crafted_cup_noodle',
       rec_alpha_rice: 'pack_rice',
       rec_steak: 'crafted_steak',
       rec_mushroom: 'crafted_mushroom_saute',
@@ -1923,7 +1940,7 @@
       { id: 'wild_nuts', name: '木の実', icon: '🌰', cat: '食べ物', tier: 1, cost: 999, usable: true, effect: { food: 6, hp: 1 }, desc: '森で拾ったどんぐりや栗。腹の足しにはなる。満腹+6 / 体力+1' },
       { id: 'mikan', name: 'みかん', icon: '🍊', cat: '食べ物', tier: 1, cost: 999, usable: true, effect: { food: 8, water: 8, sanity: 2 }, desc: '森の中で実っていた小ぶりなみかん。満腹+8 / 水分+8 / 正気+2' },
       { id: 'hardtack', name: '乾パン缶', icon: '🍘', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 24, water: -4 }, desc: '長期保存の定番。満腹+24 / 水分-4' },
-      { id: 'cup_noodle', name: 'カップ麺', icon: '🍜', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 15, water: -4 }, desc: 'そのままかじると満腹+15。クラフトでお湯調理すると効果倍増！' },
+      { id: 'cup_noodle', name: 'カップ麺', icon: '🍜', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 15, water: -4 }, desc: 'そのままかじると満腹+15 / 水分-4。クラフトでお湯調理すると効果倍増！' },
       { id: 'retort_curry', name: 'レトルトカレー', icon: '🍛', cat: '食べ物', tier: 2, cost: 8, usable: true, effect: { food: 26, sanity: 4 }, desc: '温めなくても美味しい濃厚カレー。満腹+26 / 正気+4' },
       { id: 'mackerel_can', name: 'サバ味噌煮缶', icon: '🐟', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['cat_food', 'dog_food'], effect: { food: 24, hp: 4 }, desc: 'DHA豊富。犬や猫の餌付けにも使える。満腹+24 / 体力+4' },
       { id: 'yakitori_can', name: '焼き鳥缶（タレ）', icon: '🍢', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['dog_food', 'cat_food'], effect: { food: 22, sanity: 4 }, desc: '香ばしいタレ味。犬や猫も大好物。満腹+22 / 正気+4' },
@@ -2026,6 +2043,7 @@
       // --- クラフト専用アイテム (Crafted Outputs) ---
       { id: 'crafted_onigiri', name: '炊きたて塩おにぎり', icon: '🍙', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 42, sanity: 10 }, desc: 'ふっくら温かいご飯。満腹+42 / 正気+10' },
       { id: 'crafted_hot_ramen', name: '熱々サバイバルラーメン', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 38, water: 16, sanity: 12 }, desc: 'スープまで旨い！満腹+38 / 水分+16 / 正気+12' },
+      { id: 'crafted_cup_noodle', name: 'お湯を注いだカップ麺', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 30, water: 10, sanity: 6 }, desc: '湯気の立つ熱々のカップ麺。満腹+30 / 水分+10 / 正気+6' },
       { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: 'スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
       { id: 'crafted_grilled_fish', name: '川魚の塩焼き', icon: '🐟', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 26, hp: 6, sanity: 6 }, desc: '皮はパリッと、身はふっくら。満腹+26 / 体力+6 / 正気+6' },
@@ -2097,6 +2115,18 @@
         desc: '袋めんを水と熱源で調理。満腹+38 / 水分+16 / 正気+12',
         reqs: [
           { type: 'item', id: 'bagged_ramen', count: 1, consume: true, label: '袋めん ×1' },
+          { type: 'tag', tag: 'water_source', count: 1, consume: true, label: '飲料水系アイテム ×1' },
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
+        ]
+      },
+      {
+        id: 'rec_cup_noodle',
+        name: 'お湯を注いだカップ麺',
+        icon: '🍜',
+        resultId: 'crafted_cup_noodle',
+        desc: 'カップ麺に沸かしたお湯を注ぐ。満腹+30 / 水分+10 / 正気+6',
+        reqs: [
+          { type: 'item', id: 'cup_noodle', count: 1, consume: true, label: 'カップ麺 ×1' },
           { type: 'tag', tag: 'water_source', count: 1, consume: true, label: '飲料水系アイテム ×1' },
           { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
@@ -4908,6 +4938,153 @@
     ];
 
     // Special Day 100 Rescue Arrival Event
+    // =========================================================================
+    // 食べられる物・飲める物が尽きたときの警告ポップアップ（放射線の中、強引に探索へ出るか）
+    // ・自分で食べた・飲んだ・クラフトに使ったことで尽きたら、その場で出す（1日1回まで。2回目以降は翌日）
+    // ・イベントや探索の結果で尽きたら、翌日に出す
+    // ・探索に出たら、終わったあと元のイベントに戻れる（1日にイベントと探索の両方ができる）
+    // =========================================================================
+    const RADIATION_MARK_SVG = (() => {
+      const p = (r, a) => { const t = a * Math.PI / 180; return `${(50 + r * Math.cos(t)).toFixed(2)} ${(50 + r * Math.sin(t)).toFixed(2)}`; };
+      const blade = c => `<path d="M${p(14, c - 30)} L${p(42, c - 30)} A42 42 0 0 1 ${p(42, c + 30)} L${p(14, c + 30)} A14 14 0 0 0 ${p(14, c - 30)}Z" fill="#111"/>`;
+      return `<svg viewBox="0 0 100 100" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#facc15" stroke="#111" stroke-width="3"/>
+        ${[-150, -30, 90].map(blade).join('')}
+        <circle cx="50" cy="50" r="9" fill="#111"/>
+      </svg>`;
+    })();
+
+    let provisionSource = 'event';   // 'action'：自分で食べた・飲んだ・クラフトした直後
+    let radExploreReturn = null;     // 強行探索のあとに戻る元のイベントの状態
+
+    function isEdibleFood(it) { return !!(it && it.usable && it.cat === '食べ物'); }
+    function isDrinkable(it) { return !!(it && it.usable && it.cat === '飲み物'); }
+    function getProvisionState() {
+      const defs = state.inventory.map(inv => getItemDef(inv.id));
+      return { food: defs.some(isEdibleFood), drink: defs.some(isDrinkable) };
+    }
+
+    // ポップアップを今すぐ出せる場面か（賭博・行商人・探索の途中や、強行探索から戻る前は出さない）
+    function canShowRadPopupNow() {
+      if (state.phase !== 'survival') return false;
+      if (gamble || shop || radExploreReturn) return false;
+      if (!document.getElementById('exploration-planner').classList.contains('hidden')) return false;
+      const el = document.getElementById('starve-explore-popup');
+      return !(el && el.style.display === 'flex');
+    }
+
+    // 所持品が変わるたびに呼ぶ：食べられる物・飲める物が「ある → ない」になった瞬間を見つける
+    function checkProvisionsOut() {
+      if (state.phase !== 'survival') return;
+      const now = getProvisionState();
+      const had = state.provisionHad || now;
+      state.provisionHad = now;
+      const ranOut = (had.food && !now.food) || (had.drink && !now.drink);
+      if (!ranOut) return;
+      if (provisionSource === 'action' && state.radPopupDay !== state.day) {
+        if (canShowRadPopupNow()) showStarveExplorePopup();
+        else state.radPopupDeferred = true;
+      } else {
+        state.radPopupPendingDay = state.day + 1;
+      }
+    }
+
+    // 後回しにしていたポップアップを出す（翌日の朝・賭博や探索が終わったあと）
+    function tryShowPendingRadPopup() {
+      const now = getProvisionState();
+      const out = !now.food || !now.drink;
+      if (!out) { state.radPopupDeferred = false; state.radPopupPendingDay = 0; return; }
+      if (state.radPopupDay === state.day) return;
+      const due = state.radPopupDeferred || (state.radPopupPendingDay && state.day >= state.radPopupPendingDay);
+      if (!due || !canShowRadPopupNow()) return;
+      state.radPopupDeferred = false;
+      state.radPopupPendingDay = 0;
+      showStarveExplorePopup();
+    }
+
+    function showStarveExplorePopup() {
+      state.radPopupDay = state.day;
+      AudioCtrl.playDanger();
+      const now = getProvisionState();
+      const lack = !now.food && !now.drink ? '食べられる物も飲める物も' : !now.food ? '食べられる物が' : '飲める物が';
+      let el = document.getElementById('starve-explore-popup');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'starve-explore-popup';
+        el.style.cssText = 'position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.72);';
+        document.body.appendChild(el);
+      }
+      el.innerHTML = `
+        <div style="width:min(420px,100%);background:#1c0a0a;border:3px solid #ef4444;border-radius:18px;padding:20px 18px;text-align:center;" class="starve-popup-glow">
+          <div style="font-size:13px;font-weight:900;letter-spacing:0.2em;color:#f87171;">WARNING</div>
+          <div style="display:flex;justify-content:center;margin:10px 0 12px;">${RADIATION_MARK_SVG}</div>
+          <div style="font-size:17px;font-weight:900;color:#fecaca;margin-bottom:8px;">放射線量が高い中、強引に探索へ出るか？</div>
+          <div style="font-size:13px;color:#e7e5e4;line-height:1.7;">${lack}底をついた。地上の放射線量はまだ危険なほど高いが、このままではシェルターの中で力尽きてしまう。</div>
+          <div style="font-size:13px;font-weight:900;color:#f87171;margin-top:10px;line-height:1.6;">⚠️ 強引に外へ出ると、放射線症になる危険性が高い。<br>防護服を着ていても、耐えられるかはわからない。</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+            <button type="button" onclick="startRadExplore()" style="min-height:48px;border-radius:12px;background:#7f1d1d;border:2px solid #ef4444;color:#fff;font-weight:900;font-size:14px;cursor:pointer;">☢️ 放射線の中、強引に探索へ出る</button>
+            <button type="button" onclick="hideStarveExplorePopup()" style="min-height:48px;border-radius:12px;background:#292524;border:1px solid #57534e;color:#e7e5e4;font-weight:700;font-size:14px;cursor:pointer;">🛡️ 探索しない</button>
+          </div>
+        </div>`;
+      el.style.display = 'flex';
+    }
+    function hideStarveExplorePopup() {
+      const el = document.getElementById('starve-explore-popup');
+      if (el) el.style.display = 'none';
+    }
+
+    // 強行探索：今のイベントの状態を覚えておき、「今日」タブでプレイヤー本人が行き先を選ぶ（仲間は送れない）
+    // 探索から戻ったあと、その日のイベントもこなせる。探索しても日数は進まない
+    function startRadExplore() {
+      hideStarveExplorePopup();
+      switchTab('event');
+      const card = document.getElementById('event-card');
+      radExploreReturn = {
+        html: card.innerHTML,
+        ev: state.currentEvent,
+        resolved: state.eventResolved,
+        danger: card.classList.contains('danger-glow'),
+        recruit: card.classList.contains('recruit-glow')
+      };
+      state.eventResolved = false;
+      state.starveExploreActive = true;
+      // 日記には「強行探索」として残す
+      state.currentEvent = { id: 'rad_explore', title: '☢️ 放射線の中の強行探索', isExplorationTrigger: true };
+      currentAcquiredItems = [];
+      currentUnlockedLocations = [];
+      currentRecruitedCompanions = [];
+      currentBrokenItems = [];
+      card.classList.remove('danger-glow', 'recruit-glow');
+      ['event-outcome-box', 'outcome-text-wrap', 'next-day-wrap', 'gambler-panel', 'shop-panel'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      applyEventCategoryBadge(state.currentEvent);
+      document.getElementById('event-title').textContent = '☢️ 放射線の中の強行探索';
+      document.getElementById('event-desc').textContent = '防護の手段も乏しいまま、汚染された地上へ足を踏み出す。どこを探すか決めよう。';
+      document.getElementById('event-art').classList.add('hidden');
+      startMultiStepExploration();
+      state.expAgentId = 'player';
+      state.expStep = 2;
+      renderExplorationStep();
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 強行探索の結果を見たあと、元のイベントに戻る
+    function returnFromRadExplore() {
+      const snap = radExploreReturn;
+      if (!snap) return;
+      radExploreReturn = null;
+      state.starveExploreActive = false;
+      const card = document.getElementById('event-card');
+      card.innerHTML = snap.html;
+      card.classList.toggle('danger-glow', snap.danger);
+      card.classList.toggle('recruit-glow', snap.recruit);
+      state.currentEvent = snap.ev;
+      state.eventResolved = snap.resolved;
+      applyEventCategoryBadge(snap.ev);
+      if (!snap.resolved) renderEventChoices();
+      refreshAllSurvivalUI();
+      tryShowPendingRadPopup();
+    }
+
     const DAY_100_RESCUE_EVENT = {
       id: 'day_100_rescue',
       cat: '救助',
@@ -4938,6 +5115,7 @@
       phase: 'title',
       activeTab: 'status',
       draftCategory: 'すべて',
+      draftSort: 'cost',
       bagCategory: 'すべて',
       craftFilter: 'all',
       selectedDraftIds: [],
@@ -5833,6 +6011,24 @@
       renderDraftGrid();
     }
 
+    // 準備画面の並び順：ポイントの高い順（同じポイントは名前順）／名前順（あいうえお順）
+    function renderDraftSortButtons() {
+      const container = document.getElementById('draft-sort-buttons');
+      if (!container) return;
+      const sort = state.draftSort || 'cost';
+      container.innerHTML = [['cost', 'ポイント順'], ['name', '名前順']].map(([key, label]) => `
+          <button type="button" onclick="setDraftSort('${key}')"
+            class="min-h-[42px] px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              sort === key ? 'bg-amber-500 text-black shadow' : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
+            }">${label}</button>`).join('');
+    }
+
+    function setDraftSort(key) {
+      state.draftSort = key;
+      renderDraftSortButtons();
+      renderDraftGrid();
+    }
+
     function renderDraftGrid() {
       const query = document.getElementById('draft-search').value.trim().toLowerCase();
       const remBudget = 100 - getUsedBudget();
@@ -5843,9 +6039,10 @@
         const matchQ = !query || it.name.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query) || it.cat.toLowerCase().includes(query);
         return matchCat && matchQ;
       });
-      // 水筒はいちばん先頭（左上）に出す
-      const canteenIdx = available.findIndex(it => it.id === 'canteen');
-      if (canteenIdx > 0) available.unshift(...available.splice(canteenIdx, 1));
+      const byName = (a, b) => a.name.localeCompare(b.name, 'ja');
+      if ((state.draftSort || 'cost') === 'name') available.sort(byName);
+      else available.sort((a, b) => b.cost - a.cost || byName(a, b));
+      renderDraftSortButtons();
 
       const grid = document.getElementById('draft-grid');
       grid.innerHTML = available.map(it => {
@@ -6032,6 +6229,11 @@
       state.companionNames = {};
       state.usedEventIds = [];
       state.pendingThanks = [];
+      state.starveExploreActive = false;
+      state.radPopupDay = 0;
+      state.radPopupPendingDay = 0;
+      state.radPopupDeferred = false;
+      state.provisionHad = null;
       state.helpedThanksGroups = [];
       state.oldKeyFound = false;
       state.codeMemoFound = false;
@@ -6190,6 +6392,9 @@
     }
 
     function refreshAllSurvivalUI() {
+      // 食べられる物・飲める物が尽きたかを確かめる（尽きた瞬間に警告ポップアップ）
+      checkProvisionsOut();
+      provisionSource = 'event';
       const { hp, food, water, sanity } = state.stats;
       document.getElementById('hud-day').textContent = state.day;
 
@@ -6456,6 +6661,7 @@
     }
 
     function useBagItem(uid) {
+      provisionSource = 'action';
       if (state.phase !== 'survival') return;
       const idx = state.inventory.findIndex(i => i.uid === uid);
       if (idx === -1) return;
@@ -6693,6 +6899,7 @@
     }
 
     function executeCraft(recId, chosenId = null) {
+      provisionSource = 'action';
       const rec = CRAFT_RECIPES.find(r => r.id === recId);
       if (!rec) return;
       const { canCraft } = checkRecipeStatus(rec);
@@ -6821,6 +7028,7 @@
       const stepInd = document.getElementById('exp-step-indicator');
       const optCont = document.getElementById('exp-options-container');
       const navCont = document.getElementById('exp-nav-container');
+      stepInd.classList.remove('hidden');
 
       if (state.expStep === 1) {
         stepInd.textContent = 'STEP 1 / 2：誰を地上探索へ派遣するか選択してください';
@@ -6868,7 +7076,9 @@
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
         const unlockedCount = state.unlockedLocations.length;
         const totalCount = EXPLORATION_LOCATIONS.length;
-        stepInd.textContent = `STEP 2 / 2：【派遣: ${agentName}】行き先選択（解放済: ${unlockedCount}/${totalCount}箇所）`;
+        // 行き先選択の画面では STEP の表示を出さない（通常探索・強行探索とも）
+        stepInd.textContent = '';
+        stepInd.classList.add('hidden');
 
         // 解放される順（最初から行ける森林 → 解放順）に上から並べる
         const unlockRank = id => { const r = UNLOCKABLE_LOCATION_ORDER.indexOf(id); return r === -1 ? -1 : r; };
@@ -6898,7 +7108,9 @@
         `;
         }).join('');
 
-        navCont.innerHTML = `
+        // 強行探索はプレイヤー本人だけなので、派遣メンバーの選び直しは出さない
+        if (state.starveExploreActive) navCont.innerHTML = '';
+        else navCont.innerHTML = `
           <button onclick="state.expStep = 1; renderExplorationStep();"
             class="min-h-[42px] px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 cursor-pointer">
             ← 派遣メンバーを選び直す
@@ -7288,10 +7500,15 @@
       }
 
       // プレイヤーが外へ出た場合：防護服を着ていないと20%で放射線症、顔に防塵マスクをしていないと20%で肺炎
+      // 満腹・水分0の翌日に放射線の中を強行探索した場合は、放射線症が80%になる
       if (isPlayer) {
-        if (!wearingSuit && Math.random() < 0.2) {
+        // 強行探索：防護服なし80%・防護服ありでも70%。ふつうの探索：防護服なし20%・防護服ありなら0%
+        const radChance = state.starveExploreActive ? (wearingSuit ? 0.7 : 0.8) : (wearingSuit ? 0 : 0.2);
+        if (Math.random() < radChance) {
           const d = inflictDebuff('radiation');
-          injuryNote += `（※防護服なしで外気の放射性物質を浴び、「放射線症（${d}日間）」を発症した！）`;
+          injuryNote += wearingSuit
+            ? `（※防護服を着ていても外気の放射性物質を防ぎきれず、「放射線症（${d}日間）」を発症した！）`
+            : `（※防護服なしで外気の放射性物質を浴び、「放射線症（${d}日間）」を発症した！）`;
         }
         if ((getEquippedItem('face') || {}).id !== 'dust_mask' && Math.random() < 0.2) {
           const d = inflictDebuff('pneumonia');
@@ -8598,6 +8815,9 @@
       let cls = EVENT_BADGE_SOFT + (EVENT_CAT_BADGE_COLORS[ev.cat] || 'bg-amber-950 text-amber-300 border-amber-700/60');
       if (ev.id === 'day_100_rescue') {
         text = '救助'; cls = EVENT_BADGE_SOLID + 'bg-yellow-400 text-black';
+      } else if (ev.id === 'rad_explore') {
+        // 放射線の中の強行探索は赤いバッジ
+        text = '強行探索'; cls = EVENT_BADGE_SOLID + 'bg-red-600 text-white';
       } else if (ev.isGamblerEvent || ev.cat === 'ギャンブル') {
         text = 'ギャンブル'; cls = EVENT_BADGE_SOLID + 'bg-purple-600 text-white';
       } else if (ev.recruits || ev.cat === '仲間') {
@@ -8713,6 +8933,9 @@
       let ev = null;
       let thanksGroup = null;
       let chloeEvent = null;
+      state.starveExploreActive = false;
+      radExploreReturn = null;
+      hideStarveExplorePopup();
       if (state.day === 100 && !state.endlessMode) {
         ev = DAY_100_RESCUE_EVENT;
         AudioCtrl.playHeli();
@@ -8841,6 +9064,8 @@
       }
 
       renderEventChoices();
+      // 前の日に尽きていた分の警告ポップアップは、その日のイベントの上に出す
+      tryShowPendingRadPopup();
     }
 
     // 選択肢の表示（スキル習得・アイテム使用・クラフト後にも条件を再判定して描き直す）
@@ -8934,6 +9159,7 @@
     }
 
     function selectEventChoice(idx) {
+      provisionSource = 'event';
       if (state.eventResolved || !state.currentEvent) return;
       const ch = state.currentEvent.choices[idx];
       if (!ch) return;
@@ -9168,8 +9394,14 @@
       refreshAllSurvivalUI();
       if (checkDeathCondition()) return;
 
+      // 強行探索の結果：次の日へではなく、元のイベントに戻るボタンを出す（日数は進まない）
+      if (radExploreReturn) {
+        document.getElementById('rad-return-wrap').classList.remove('hidden');
+        return;
+      }
       document.getElementById('next-day-label').textContent = `日記を書いて${state.day + 1}日目へ進む`;
       document.getElementById('next-day-wrap').classList.remove('hidden');
+      tryShowPendingRadPopup();
     }
 
     function applyStatDeltas(deltas) {
@@ -9918,6 +10150,7 @@
       // 前回のランで最初に持ち込んだアイテムを、次の準備画面で選択した状態にしておく（準備画面の途中でリセットしても前回の持ち込みに戻す）
       state.selectedDraftIds = (state.initialLoadoutSummary || []).filter(id => ITEMS_DB.some(i => i.id === id));
       state.draftCategory = 'すべて';
+      state.draftSort = 'cost';
       document.getElementById('draft-search').value = '';
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
