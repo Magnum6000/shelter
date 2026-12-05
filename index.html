@@ -2496,10 +2496,10 @@
         name: '住宅街の空き家',
         icon: '🏠',
         riskBadge: '危険度: 低',
-        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸',
+        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター',
         baseRisk: 0.06,
         exploreDeath: 0.15,
-        lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap'],
+        lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water'],
         baseDeltas: {}
       },
       {
@@ -5606,12 +5606,12 @@
     }
 
     // 武装レベルが問われる場面（戦闘・探索）: 手に装備している武器が壊れることがある（頭・体の防具は壊れない）
-    // 武器の破損率: メレー系40%、重火器系（スタンガン・ボウ含む）30%、軍用ライフル20%
+    // 武器の破損率: メレー系20%、重火器系（スタンガン・ボウ含む）15%、軍用ライフル10%
     const FIREARM_WEAPON_IDS = ['shotgun', 'hunting_rifle', 'stun_gun', 'crossbow'];
     function getWeaponBreakChance(id) {
-      if (id === 'assault_rifle') return 0.2;
-      if (FIREARM_WEAPON_IDS.includes(id)) return 0.3;
-      return 0.4;
+      if (id === 'assault_rifle') return 0.1;
+      if (FIREARM_WEAPON_IDS.includes(id)) return 0.15;
+      return 0.2;
     }
 
     function rollEquipmentBreak() {
@@ -6674,6 +6674,7 @@
         if (uid) toolUids.push(uid);
       });
 
+      const invBeforeConsume = state.inventory.slice();
       rec.reqs.forEach(r => {
         if (!r.consume) return;
         if (r.type === 'item') consumeById(r.id, r.count);
@@ -6681,6 +6682,13 @@
         // 候補の中から選んだ素材を使う
         if (r.type === 'anyItem') consumeById(chosenId, r.count);
       });
+      // ペットボトル入りの水を材料に使ったときは、飲んだときと同じく空のペットボトルが手元に残る
+      const bottleCount = invBeforeConsume
+        .filter(inv => !state.inventory.includes(inv) && (getItemDef(inv.id) || {}).returnsBottle).length;
+      for (let i = 0; i < bottleCount; i++) {
+        state.inventory.push({ uid: Math.random().toString(36).slice(2), id: 'empty_bottle', isNew: true });
+      }
+      const bottleNote = bottleCount > 0 ? `（空のペットボトル${bottleCount > 1 ? `×${bottleCount}` : ''}が残った）` : '';
 
       // 食品・飲み物以外の道具は使うと壊れることがある
       currentBrokenItems = [];
@@ -6704,8 +6712,8 @@
       }
 
       const bonusNote = hasEngineer ? `（エンジニア効果で${createdCount}個完成！）` : (createdCount > 1 ? `（${createdCount}個完成！）` : '');
-      addLog(`【${state.day}日目・クラフト】「${rec.name}」を作成した。${bonusNote}${brokenNote}`);
-      showToast(`🔨 ${rec.name}を作成しました！${bonusNote}${brokenNote}`);
+      addLog(`【${state.day}日目・クラフト】「${rec.name}」を作成した。${bonusNote}${brokenNote}${bottleNote}`);
+      showToast(`🔨 ${rec.name}を作成しました！${bonusNote}${brokenNote}${bottleNote}`);
       refreshAllSurvivalUI();
     }
 
