@@ -363,7 +363,6 @@
   <audio id="audio-coin" src="./coin.mp3" preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-click" src="./click.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-equip" src="./equip.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-knock" src="./knock.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-break" src="./break.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-heli" src="./heli.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-charm" src="./charm.mp3" preload="auto" crossorigin="anonymous"></audio>
@@ -1351,7 +1350,7 @@
       },
 
       initListeners() {
-        const ids = ['audio-bgm', 'audio-door', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit', 'audio-gate'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit', 'audio-gate'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -1519,7 +1518,7 @@
             this.seGain.gain.value = this.SE_BASE_MULT;
           }
         }
-        const ids = ['audio-bgm', 'audio-door', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-knock', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit', 'audio-gate'];
+        const ids = ['audio-bgm', 'audio-door', 'audio-eat', 'audio-drink', 'audio-heal', 'audio-coin', 'audio-click', 'audio-equip', 'audio-break', 'audio-heli', 'audio-pen', 'audio-charm', 'audio-recruit', 'audio-gate'];
         ids.forEach(id => {
           const el = document.getElementById(id);
           if (el && !this.routedElements.has(el)) {
