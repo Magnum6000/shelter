@@ -1523,7 +1523,6 @@
     const CUSTOM_SVG_SHAPES = {
       military_helmet: `<path d="M4 15a8 7.5 0 0 1 16 0z" fill="#4d7c0f" fill-opacity="0.55" stroke="#a3e635" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 15h18v2H3z" fill="#365314" stroke="#a3e635" stroke-width="1.2"/><path d="M8 11l2 1.5M13 9.5l2 1" stroke="#d9f99d" stroke-width="1.1" stroke-linecap="round"/>`,
       // --- 飲み物 ---
-      natural_water: `<rect x="8" y="6" width="8" height="15" rx="2" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" rx="0.8" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/><path d="M8 11h8M8 15h8" stroke="#bae6fd" stroke-width="1.2"/>`,
       mineral_water: `<rect x="9" y="6" width="6" height="15" rx="2" fill="#0ea5e9" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.6"/><rect x="10.5" y="3" width="3" height="3" rx="0.6" fill="#38bdf8"/><path d="M9 12h6" stroke="#e0f2fe" stroke-width="1.4"/>`,
       sports_drink: `<rect x="8.5" y="6" width="7" height="15" rx="2" fill="#06b6d4" fill-opacity="0.28" stroke="#22d3ee" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" fill="#0891b2"/><path d="M12.5 9.5l-2.5 4h2.5l-1 4 3-4.5h-2.5z" fill="#fde047"/>`,
       ors_drink: `<rect x="8" y="6" width="8" height="15" rx="2" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="1.6"/><rect x="10" y="3" width="4" height="3" fill="#059669"/><path d="M12 10.5v5M9.5 13h5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>`,
@@ -1641,6 +1640,7 @@
       code_memo: `<path d="M5.5 3.5h10l3 3v14h-13z" fill="#fef3c7" fill-opacity="0.9" stroke="#fde68a" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.5 3.5v3h3" fill="#fde68a" stroke="#d97706" stroke-width="1" stroke-linejoin="round"/><path d="M7.8 8.2h6" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/><path d="M7.8 11h8.4M7.8 13.6h8.4M7.8 16.2h7" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/><path d="M7.8 18.8h5" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/>`,
       old_key: `<circle cx="7.2" cy="7.2" r="4.4" fill="#78350f" stroke="#d97706" stroke-width="1.6"/><circle cx="7.2" cy="7.2" r="1.8" fill="#1c1917" stroke="#92400e" stroke-width="0.6"/><path d="M10.3 10.3l9.4 9.4" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/><path d="M15.6 15.6l-2.2 2.2M18.2 18.2l-2 2M17 17l-1.2 1.2" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/><path d="M11.4 11.4l8 8" stroke="#fcd34d" stroke-width="0.5" stroke-linecap="round" opacity="0.6"/><circle cx="5" cy="4.8" r="0.7" fill="#a16207"/><circle cx="14" cy="13" r="0.6" fill="#7c2d12"/>`,
       crow: `<path d="M7.5 15.5L2.5 19l1 1.4 5.6-2.6z" fill="#0f172a" stroke="#475569" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="11.2" cy="15" rx="6.2" ry="4.2" transform="rotate(-14 11.2 15)" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><path d="M7.6 14q4-2.6 8.4-.6-3.4 3.8-8.8 3z" fill="#0f172a" stroke="#64748b" stroke-width="0.6" stroke-linejoin="round"/><circle cx="16.4" cy="9.6" r="3.1" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><path d="M19.1 8.7l3.6 1.3-3.5 1.1z" fill="#334155" stroke="#94a3b8" stroke-width="0.6" stroke-linejoin="round"/><circle cx="17.2" cy="9" r="0.65" fill="#e2e8f0"/><path d="M10.5 18.8v2.6M13.2 18.4v2.9M9.6 21.4h1.8M12.3 21.3h1.8" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>`,
+      crystal: `<path d="M4 20.5c1.5-2.6 4-3.4 8-3.4s6.5.8 8 3.4z" fill="#57534e" stroke="#a8a29e" stroke-width="1" stroke-linejoin="round"/><path d="M9 18.2L7.6 7.4 12 2.6l4.4 4.8L15 18.2z" fill="#e0f2fe" fill-opacity="0.25"/><path d="M12 2.6L7.6 7.4 9 18.2h2.1L12 7.8z" fill="#bae6fd" fill-opacity="0.85"/><path d="M12 2.6v5.2l-.9 10.4H15l1.4-10.8z" fill="#7dd3fc" fill-opacity="0.55"/><path d="M12 2.6l4.4 4.8-4.4.4z" fill="#f0f9ff"/><path d="M9 18.2L7.6 7.4 12 2.6l4.4 4.8L15 18.2z" fill="none" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.6 7.4l4.4.4 4.4-.4M12 7.8l-.9 10.4" stroke="#ffffff" stroke-opacity="0.7" stroke-width="0.8" stroke-linejoin="round"/><path d="M6.2 18.4l-1-4.6 1.8-2 1.6 2.2.3 4.4z" fill="#bae6fd" fill-opacity="0.6" stroke="#e0f2fe" stroke-width="0.9" stroke-linejoin="round"/><path d="M19.4 4.2v2.4M18.2 5.4h2.4" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/><path d="M5 4.8v1.6M4.2 5.6h1.6" stroke="#e0f2fe" stroke-width="0.8" stroke-linecap="round"/>`,
       iron_scrap: `<path d="M3.5 15.5l6.5-8.5 3.2 2.3-6.6 8.6z" fill="#78716c" stroke="#d6d3d1" stroke-width="0.9" stroke-linejoin="round"/><path d="M6.2 13.6l1.6 1.2M8.2 11l1.4 1" stroke="#a8a29e" stroke-width="0.6"/><path d="M11 18.5l8-3.6 1.2 2.8-8 3.5z" fill="#9a3412" stroke="#fb923c" stroke-width="0.9" stroke-linejoin="round"/><path d="M14 17.5l.5 1.2M16.6 16.4l.5 1.2" stroke="#7c2d12" stroke-width="0.7"/><path d="M16 4.5l2.6 1.5v3l-2.6 1.5-2.6-1.5v-3z" fill="#a8a29e" stroke="#e7e5e4" stroke-width="0.9" stroke-linejoin="round"/><circle cx="16" cy="7.5" r="1.1" fill="#292524"/>`,
       shiny_stone: `<ellipse cx="12" cy="13.5" rx="7.4" ry="5.9" fill="#bfdbfe" stroke="#eff6ff" stroke-width="1"/><path d="M5.6 15.6c1.4 2.3 3.8 3.6 6.4 3.6s5-1.3 6.4-3.6c-1.8 1.3-4 1.9-6.4 1.9s-4.6-.6-6.4-1.9z" fill="#60a5fa" fill-opacity="0.55"/><ellipse cx="9.4" cy="11.2" rx="2.6" ry="1.4" transform="rotate(-18 9.4 11.2)" fill="#ffffff" fill-opacity="0.85"/><circle cx="13.2" cy="10.2" r="0.6" fill="#ffffff"/><path d="M19.5 3.5v3M18 5h3M4.5 5.5v2.4M3.3 6.7h2.4" stroke="#fef9c3" stroke-width="0.9" stroke-linecap="round"/>`,
       pearl_necklace: `${Array.from({ length: 11 }, (_, i) => { const a = Math.PI * i / 10; return `<circle cx="${(12 + 7.4 * Math.cos(a)).toFixed(2)}" cy="${(6 + 9 * Math.sin(a)).toFixed(2)}" r="1.35" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>`; }).join('')}<path d="M12 15v1.6" stroke="#facc15" stroke-width="0.8"/><circle cx="12" cy="18.6" r="2.1" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="0.6"/><circle cx="11.3" cy="17.9" r="0.6" fill="#ffffff"/><path d="M4.6 6l1.2-1.6M19.4 6l-1.2-1.6" stroke="#facc15" stroke-width="0.9" stroke-linecap="round"/>`,
@@ -1660,6 +1660,9 @@
       crafted_mushroom_saute: `<ellipse cx="12" cy="14.5" rx="7" ry="3.2" fill="#d97706" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M8.5 13c0-2 1.5-3.2 3.5-3.2s3.5 1.2 3.5 3.2H8.5z" fill="#fde68a"/>`,
       crafted_clean_water: `<rect x="8" y="7" width="8" height="14" rx="2" fill="#38bdf8" fill-opacity="0.45" stroke="#7dd3fc" stroke-width="1.6"/><rect x="10" y="3.5" width="4" height="3.5" rx="0.8" fill="#0284c7" stroke="#bae6fd" stroke-width="1.1"/><path d="M12 10.5c-1.3 1.6-2 2.7-2 3.7a2 2 0 0 0 4 0c0-1-.7-2.1-2-3.7z" fill="#f0f9ff"/><path d="M15 17.5l1.8 1.8 3-3.3" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
       dirty_water: `<rect x="8" y="7" width="8" height="14" rx="2" fill="#78716c" fill-opacity="0.25" stroke="#a8a29e" stroke-width="1.6"/><rect x="10" y="3.5" width="4" height="3.5" rx="0.8" fill="#57534e" stroke="#a8a29e" stroke-width="1.1"/><path d="M8 12.5c1.3-.8 2.7.8 4 0s2.7.8 4 0V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" fill="#65a30d" fill-opacity="0.55"/><circle cx="10.5" cy="16" r="0.8" fill="#a16207"/><circle cx="13.5" cy="18" r="0.7" fill="#a16207"/>`,
+      canteen: `<path d="M6.2 12.5C5 6.5 19 6.5 17.8 12.5" stroke="#a8a29e" stroke-width="1.1" fill="none"/><rect x="10" y="3" width="4" height="3.2" rx="0.8" fill="#57534e" stroke="#d6d3d1" stroke-width="1.1"/><rect x="10.8" y="6" width="2.4" height="2" fill="#78716c"/><circle cx="12" cy="14.8" r="6.8" fill="#3f6212" stroke="#a3e635" stroke-width="1.5"/><circle cx="12" cy="14.8" r="4.6" fill="#38bdf8" fill-opacity="0.6" stroke="#bae6fd" stroke-width="0.8"/><path d="M12 11.9c-1.2 1.5-1.8 2.5-1.8 3.3a1.8 1.8 0 0 0 3.6 0c0-.8-.6-1.8-1.8-3.3z" fill="#f0f9ff"/>`,
+      canteen_raw: `<path d="M6.2 12.5C5 6.5 19 6.5 17.8 12.5" stroke="#a8a29e" stroke-width="1.1" fill="none"/><rect x="10" y="3" width="4" height="3.2" rx="0.8" fill="#57534e" stroke="#d6d3d1" stroke-width="1.1"/><rect x="10.8" y="6" width="2.4" height="2" fill="#78716c"/><circle cx="12" cy="14.8" r="6.8" fill="#3f6212" stroke="#a3e635" stroke-width="1.5"/><circle cx="12" cy="14.8" r="4.6" fill="#a16207" fill-opacity="0.75" stroke="#d6a35c" stroke-width="0.8"/><circle cx="10.6" cy="16.2" r="0.9" fill="#292524"/><circle cx="13.4" cy="15.6" r="0.7" fill="#292524"/><circle cx="12.2" cy="17.6" r="0.6" fill="#292524"/>`,
+      empty_canteen: `<path d="M6.2 12.5C5 6.5 19 6.5 17.8 12.5" stroke="#a8a29e" stroke-width="1.1" fill="none"/><rect x="10" y="3" width="4" height="3.2" rx="0.8" fill="#57534e" stroke="#d6d3d1" stroke-width="1.1"/><rect x="10.8" y="6" width="2.4" height="2" fill="#78716c"/><circle cx="12" cy="14.8" r="6.8" fill="#3f6212" fill-opacity="0.55" stroke="#a3e635" stroke-width="1.5"/><circle cx="12" cy="14.8" r="4.6" fill="none" stroke="#a3e635" stroke-opacity="0.5" stroke-width="0.8" stroke-dasharray="1.5 1.2"/>`,
       empty_bottle: `<rect x="8" y="7" width="8" height="14" rx="2" fill="#e2e8f0" fill-opacity="0.08" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="0"/><rect x="10" y="3.5" width="4" height="3.5" rx="0.8" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.1"/><path d="M8 11h8" stroke="#cbd5e1" stroke-width="1" stroke-opacity="0.6"/><path d="M10 13.5v5" stroke="#f8fafc" stroke-width="1.2" stroke-opacity="0.5" stroke-linecap="round"/>`,
       crafted_med_bandage: `<rect x="5" y="9" width="14" height="6" rx="3" transform="rotate(-25 12 12)" fill="#34d399" fill-opacity="0.35" stroke="#6ee7b7" stroke-width="1.6"/><path d="M12 10v4M10 12h4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>`,
       crafted_spear: `<path d="M5 19L16.5 7.5" stroke="#d97706" stroke-width="2.1" stroke-linecap="round"/><path d="M14.5 6.5l5-2-2 5-3-3z" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.4" stroke-linejoin="round"/>`,
@@ -1699,6 +1702,7 @@
       rec_spear: 'crafted_spear',
       rec_barricade: 'barricade',
       rec_clean_water: 'crafted_clean_water',
+      rec_clean_canteen: 'canteen',
       rec_hydroponic: 'fresh_greens',
       rec_open_gun_case: 'assault_rifle'
     };
@@ -1902,9 +1906,8 @@
 
     const ITEMS_DB = [
       // --- 飲み物 (Drinks) ---
-      { id: 'natural_water', name: '天然水（2L）', icon: '💧', cat: '飲み物', tier: 1, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 28 }, desc: '命を繋ぐ基本の飲料水。水分+28（飲むと空のペットボトルが残る）' },
       { id: 'cave_water', name: '洞窟の天然水', icon: '💧', cat: '飲み物', tier: 1, cost: 999, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '洞窟の奥からくんだ澄んだ湧き水。水分+28' },
-      { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 18 }, desc: '飲みやすいペットボトル水。水分+18（飲むと空のペットボトルが残る）' },
+      { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '飲みやすいペットボトル水。水分+20（飲むと空のペットボトルが残る）' },
       { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5' },
       { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6' },
       { id: 'vegetable_juice', name: '濃厚野菜ジュース', icon: '🍅', cat: '飲み物', tier: 1, cost: 6, usable: true, effect: { water: 16, food: 10, hp: 4 }, desc: 'ビタミン補給に最適。水分+16 / 満腹+10 / 体力+4' },
@@ -2026,7 +2029,10 @@
       { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: 'スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
       { id: 'crafted_grilled_fish', name: '川魚の塩焼き', icon: '🐟', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 26, hp: 6, sanity: 6 }, desc: '皮はパリッと、身はふっくら。満腹+26 / 体力+6 / 正気+6' },
-      { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
+      { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+20（飲むと空のペットボトルが残る）' },
+      { id: 'canteen', name: '水筒', icon: '🥤', cat: '飲み物', tier: 1, cost: 12, usable: true, batteryMax: 2, chargeKind: 'water', emptyId: 'empty_canteen', tags: ['water_source'], effect: { water: 20 }, desc: '安全な水が入った水筒。2回飲める。1回につき水分+20（飲み切ると空の水筒が残る）' },
+      { id: 'canteen_raw', name: '水筒（未浄化）', icon: '🥤', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, batteryMax: 2, chargeKind: 'water', emptyId: 'empty_canteen', effect: { water: 20 }, desc: '汲んだままの水が入った水筒（2回分）。浄水器で浄化すると「水筒」になる。このまま飲むと水分+20（飲み切ると空の水筒が残る）' },
+      { id: 'empty_canteen', name: '空の水筒', icon: '🥤', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 4, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲むと「水筒（未浄化）」（2回分）になる容器' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, desc: 'これをかぶれば守れる命もある' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
@@ -2055,6 +2061,7 @@
       { id: 'panacea', name: '万病治療薬', icon: '💊', cat: '医療・防護', tier: 3, cost: 999, usable: true, cureAll: true, effect: { hp: 35, sanity: 5 }, shopPrice: 20, desc: '行商人が仕入れた特効薬。体力+35回復＆すべての状態異常を完全治療！' },
       // 換金用：空き家の探索でまれに見つかる。ガスマスクの行商人への支払いで100pt分になる（ギャンブルにも賭けられる）
       { id: 'iron_scrap', name: '鉄くず', icon: '🔩', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 10, desc: 'カラスが拾ってきたさびた鉄の切れ端。ガスマスクの行商人への支払いに出すと10pt分になる' },
+      { id: 'crystal', name: '水晶', icon: '🔮', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 10, desc: '地下洞窟の岩壁から掘り出した透き通った水晶。ガスマスクの行商人への支払いに出すと10pt分になる' },
       { id: 'shiny_stone', name: 'ピカピカ石', icon: '💎', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 20, desc: 'カラスが拾ってきた、よく光るきれいな石。ガスマスクの行商人への支払いに出すと20pt分になる' },
       { id: 'pearl_necklace', name: '真珠のネックレス', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 70, desc: 'カラスが拾ってきた真珠のネックレス。ガスマスクの行商人への支払いに出すと70pt分になる' },
       { id: 'diamond_ring', name: 'ダイヤの指輪', icon: '💍', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 200, desc: 'カラスが拾ってきた大粒のダイヤの指輪。ガスマスクの行商人への支払いに出すと200pt分になる' },
@@ -2177,9 +2184,21 @@
         name: '浄水された水',
         icon: '💧',
         resultId: 'crafted_clean_water',
-        desc: '溜め水（未浄水）を浄水器に通して、安全に飲める水にする。水分+32 / 体力+3',
+        desc: '溜め水（未浄水）を浄水器に通して、安全に飲める水にする。水分+20',
         reqs: [
           { type: 'item', id: 'dirty_water', count: 1, consume: true, label: '溜め水（未浄水）×1' },
+          { type: 'item', id: 'water_purifier', count: 1, consume: false, label: '携帯用浄水器（消費なし）' }
+        ]
+      },
+      {
+        id: 'rec_clean_canteen',
+        name: '水筒の水を浄化',
+        icon: '🥤',
+        resultId: 'canteen',
+        purifyCanteen: true,
+        desc: '水筒（未浄化）の水を浄水器に通して「水筒」にする。残りの回数はそのまま。1回につき水分+20',
+        reqs: [
+          { type: 'item', id: 'canteen_raw', count: 1, consume: false, label: '水筒（未浄化）×1' },
           { type: 'item', id: 'water_purifier', count: 1, consume: false, label: '携帯用浄水器（消費なし）' }
         ]
       },
@@ -2191,7 +2210,7 @@
         desc: '野菜の種を水で水耕栽培する。満腹+14 / 水分+6 / 体力+5 / 正気+4',
         reqs: [
           { type: 'item', id: 'veg_seeds', count: 1, consume: true, label: '野菜の種セット ×1' },
-          { type: 'anyItem', ids: ['dirty_water', 'mineral_water', 'cave_water', 'natural_water', 'crafted_clean_water'], count: 1, consume: true, label: '水（溜め水・天然水など）×1' }
+          { type: 'anyItem', ids: ['dirty_water', 'mineral_water', 'cave_water', 'crafted_clean_water', 'canteen', 'canteen_raw'], count: 1, consume: true, label: '水（溜め水・ミネラルウォーター・水筒など）×1' }
         ]
       },
       {
@@ -2496,10 +2515,10 @@
         name: '住宅街の空き家',
         icon: '🏠',
         riskBadge: '危険度: 低',
-        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター',
+        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯',
         baseRisk: 0.06,
         exploreDeath: 0.15,
-        lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water'],
+        lootPool: ['playing_cards', 'paperback_book', 'music_player', 'winter_coat', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight'],
         baseDeltas: {}
       },
       {
@@ -2507,10 +2526,10 @@
         name: '廃墟のスーパーマーケット / コンビニ',
         icon: '🏪',
         riskBadge: '危険度: 低〜中',
-        lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー',
+        lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー・野菜ジュース・緑茶・牛乳・みかん缶・パックご飯・袋めん・パスタ・オイルライター',
         baseRisk: 0.10,
         exploreDeath: 0.25,
-        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'natural_water', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'burn_ointment', 'bug_spray'],
+        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter'],
         baseDeltas: {}
       },
       {
@@ -2518,10 +2537,10 @@
         name: 'ドラッグストア / 旧総合病院跡',
         icon: '🏥',
         riskBadge: '危険度: 中',
-        lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本',
+        lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本・浄水タブレット・清潔な布',
         baseRisk: 0.16,
         exploreDeath: 0.40,
-        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask', 'burn_ointment'],
+        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask', 'burn_ointment', 'purify_tablets', 'cloth_rag'],
         baseDeltas: {}
       },
       {
@@ -2529,10 +2548,10 @@
         name: 'ホームセンター / 工場跡',
         icon: '🏭',
         riskBadge: '危険度: 中',
-        lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・空のペットボトル・ロープ・消火器・ブルーシート・ネズミ捕り・殺虫スプレー・野菜の種・DIYマニュアル',
+        lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・空のペットボトル・水筒・ロープ・消火器・ブルーシート・ネズミ捕り・殺虫スプレー・野菜の種・DIYマニュアル・携帯用浄水器・ヘッドライト・スタンガン・バックパック',
         baseRisk: 0.15,
         exploreDeath: 0.30,
-        lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'spare_batteries', 'gas_canister', 'iron_pipe', 'empty_bottle', 'book_diy', 'rope', 'fire_extinguisher', 'tarp', 'rat_trap', 'bug_spray', 'veg_seeds', 'dust_mask'],
+        lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'spare_batteries', 'gas_canister', 'iron_pipe', 'empty_bottle', 'canteen', 'book_diy', 'rope', 'fire_extinguisher', 'tarp', 'rat_trap', 'bug_spray', 'veg_seeds', 'dust_mask', 'water_purifier', 'headlight', 'stun_gun', 'field_backpack'],
         baseDeltas: {}
       },
       {
@@ -2551,12 +2570,12 @@
         name: '崩壊した軍事施設 / 検問所',
         icon: '🪖',
         riskBadge: '危険度: 高（ハイリスク・ハイリターン）',
-        lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・暗視ゴーグル・防護服・無線機・ガイガーカウンター・戦闘術教本 ／ 敵兵を襲えば軍用ライフルを奪取',
+        lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・暗視ゴーグル・防護服・無線機・ガイガーカウンター・戦闘術教本・カロリーバー ／ 敵兵を襲えば軍用ライフルを奪取',
         baseRisk: 0.32,
         exploreDeath: 0.60,
         isHighRad: true,
         isMilitary: true,
-        lootPool: ['shotgun', 'hunting_rifle', 'gun_case', 'military_helmet', 'night_vision', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment'],
+        lootPool: ['shotgun', 'hunting_rifle', 'gun_case', 'military_helmet', 'night_vision', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment', 'calorie_bar'],
         // ガンケースは他の物資の1/5程度しか出ない
         lootWeights: { gun_case: 0.2 },
         baseDeltas: {}
@@ -2570,20 +2589,20 @@
         baseRisk: 0.14,
         exploreDeath: 0.35,
         isColony: true,
-        lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'natural_water', 'canned_peach', 'painkiller', 'fishing_kit'],
+        lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'canned_peach', 'painkiller', 'fishing_kit', 'beef_jerky', 'alpha_rice', 'survival_knife', 'fd_misosoup', 'canned_coffee', 'mixed_nuts', 'oatmeal'],
         baseDeltas: {}
       },
       {
-        // 明かり（懐中電灯・ヘッドライトなど）を装備していないと入れない。持ち帰れるのは洞窟の天然水だけ
+        // 明かり（懐中電灯・ヘッドライトなど）を装備していないと入れない。持ち帰れるのは洞窟の天然水と水晶（行商人で10pt）
         id: 'loc_cave',
         name: '地下洞窟',
         icon: '🕳️',
         riskBadge: '危険度: 中',
-        lootHint: '洞窟の天然水',
+        lootHint: '洞窟の天然水・水晶',
         baseRisk: 0.14,
         exploreDeath: 0.20,
         requiresLight: true,
-        lootPool: ['cave_water'],
+        lootPool: ['cave_water', 'crystal'],
         baseDeltas: {}
       }
     ];
@@ -3289,7 +3308,7 @@
             run: () => { grantItem('mineral_water'); return { text: 'アイテムを消費せず的確な止血処置を行い、お礼にミネラルウォーターをもらった！', deltas: { sanity: 6 } }; }
           },
           {
-            label: '💧 飲料水（天然水 / ミネラルウォーター等）を1本渡す', thanks: 'refugee',
+            label: '💧 飲料水（ミネラルウォーター / 水筒等）を1本渡す', thanks: 'refugee',
             reqTag: 'water_source',
             consumeOneTag: 'water_source',
             run: () => ({ text: '水を飲んだ避難民は「ありがとう、一生忘れない」と言って去っていった。', deltas: { sanity: 4 } })
@@ -3409,6 +3428,7 @@
             label: '🧴 空のペットボトルで漏れた水を受け止めて貯める',
             reqAny: ['empty_bottle'],
             consumeOne: ['empty_bottle'],
+            fillWater: true,
             run: () => {
               grantItem('dirty_water');
               return { text: '漏れ出した水を空のペットボトルに受け止め、「溜め水（未浄水）」を1本確保した。修理が追いつかず少し不安が残る。', deltas: { water: -4, sanity: -2 } };
@@ -3554,11 +3574,9 @@
         choices: [
           { label: '🚪 慎重に確認してから少し語り合う', run: () => {
             if (Math.random() < 0.1) {
-              if (state.inventory.length > 0) {
-                const idx = Math.floor(Math.random() * state.inventory.length);
-                const stolen = ITEMS_DB.find(x => x.id === state.inventory[idx].id);
-                state.inventory.splice(idx, 1);
-                return { text: `懐かしい声は略奪者の罠だった！扉を開けた隙に保管庫から「${stolen ? stolen.name : '物資'}」を奪われてしまった！`, deltas: {} };
+              const stolen = stealRandomItems(1)[0];
+              if (stolen) {
+                return { text: `懐かしい声は略奪者の罠だった！扉を開けた隙に保管庫から「${stolen.name}」を奪われてしまった！`, deltas: {} };
               }
               return { text: '懐かしい声は略奪者の罠だった！しかし奪える物資が何もなく、彼らは舌打ちして去っていった。', deltas: {} };
             }
@@ -3648,7 +3666,7 @@
         title: '冷えた金属壁に大量の結露が発生',
         desc: 'うまく集めれば貴重な飲み水の足しになりそうだ。',
         choices: [
-          { label: '🧴 空のペットボトルに結露水を集めて貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '壁を伝う水滴を少しずつ集め、「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
+          { label: '🧴 空のペットボトルに結露水を集めて貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '壁を伝う水滴を少しずつ集め、「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🧣 布で拭き取って湿気対策をする', run: () => ({ text: 'シェルター内のジメジメを拭き取った。', deltas: {} }) }
         ]
       },
@@ -3657,7 +3675,7 @@
         title: '地上で強酸性の「黒い雨」が降り始めた',
         desc: '放射能を含んだ黒い雨だが、うまく集めて浄化できれば水不足解消のチャンスにもなる。',
         choices: [
-          { label: '🧴 空のペットボトルを外に出して雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '入口から腕を伸ばして雨水を空のペットボトルに貯め、「溜め水（未浄水）」を1本確保した。そのまま飲むのは危険そうだ…。', deltas: { sanity: -2 } }; } },
+          { label: '🧴 空のペットボトルを外に出して雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '入口から腕を伸ばして雨水を空のペットボトルに貯め、「溜め水（未浄水）」を1本確保した。そのまま飲むのは危険そうだ…。', deltas: { sanity: -2 } }; } },
           { label: '😷 防護服を着て雨水のタンク回収に向かう', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで被曝せず雨水を確保できた！', deltas: { water: 18 } }) },
           { label: '🛡️ シェルター内で雨が止むまで待機する', run: () => ({ text: '安全第一でやり過ごし、被曝を完全に防いだ。', deltas: { sanity: -3 } }) }
         ]
@@ -3706,7 +3724,7 @@
         title: '集中豪雨により地下通路が冠水！',
         desc: '扉の下の隙間から泥水が少しずつ染み込んできた！',
         choices: [
-          { label: '🧴 空のペットボトルで流れ込む雨水を汲み取る', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '流れ込む雨水をペットボトルに汲み取り、「溜め水（未浄水）」を1本確保した。床は水浸しのままだ。', deltas: { sanity: -3 } }; } },
+          { label: '🧴 空のペットボトルで流れ込む雨水を汲み取る', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '流れ込む雨水をペットボトルに汲み取り、「溜め水（未浄水）」を1本確保した。床は水浸しのままだ。', deltas: { sanity: -3 } }; } },
           { label: '🧻 ガムテープ・エンジニア技術・応急設備修理で防水シール', reqAny: ['duct_tape', 'cloth_rag', 'engineer', 'diy_repair'], run: () => ({ text: '浸水を完全に食い止め、床をドライに保った！', deltas: { sanity: 2 } }) },
           { label: '🪣 必死に水を掻き出して排水溝へ流す', run: () => ({ text: '重労働で体力と精神を消耗したが、浸水被害を防ぎ切った。', deltas: { hp: -6, sanity: -6 } }) }
         ]
@@ -4096,7 +4114,7 @@
           { label: '🛠️ 【応急設備修理】バルブを閉めて継ぎ目を補修する', reqSkill: 'diy_repair', run: () => ({ text: '素早くバルブを閉め、配管を完璧に補修した！', deltas: { sanity: 3 } }) },
           { label: '👷 エンジニアが配管を交換する', reqCompanion: 'engineer', run: () => ({ text: '手際よく配管を交換し、水の損失を最小限に抑えた！', deltas: { sanity: 3 } }) },
           { label: '🔧 モンキーレンチで継ぎ目を締め直す', reqAny: ['wrench'], run: () => ({ text: '多少濡れたが、水漏れを止めることができた。', deltas: { water: -3, sanity: 1 } }) },
-          { label: '🧴 空のペットボトルで噴き出す水を受け止める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '噴き出す水を受け止め、「溜め水（未浄水）」を1本確保した。修理は後回しだ。', deltas: { water: -5, sanity: -2 } }; } },
+          { label: '🧴 空のペットボトルで噴き出す水を受け止める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '噴き出す水を受け止め、「溜め水（未浄水）」を1本確保した。修理は後回しだ。', deltas: { water: -5, sanity: -2 } }; } },
           { label: '🪣 床の水を必死にかき出す', run: () => ({ text: '貴重な水を大量に失い、ずぶ濡れで疲れ果てた。', deltas: { water: -12, hp: -3, sanity: -4 } }) }
         ]
       },
@@ -4264,7 +4282,7 @@
         desc: 'ポタ、ポタ……と規則的な水音が響き、床に水たまりができている。',
         choices: [
           { label: '🟦 ブルーシートで受けて雨水を集める', reqAny: ['tarp'], run: () => ({ text: 'シートで雨漏りを受け止め、生活用水として活用できた！', deltas: { water: 10, sanity: 2 } }) },
-          { label: '🧴 空のペットボトルで雨水を受ける', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '一晩かけて「溜め水（未浄水）」を1本貯めた。', deltas: {} }; } },
+          { label: '🧴 空のペットボトルで雨水を受ける', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '一晩かけて「溜め水（未浄水）」を1本貯めた。', deltas: {} }; } },
           { label: '🛠️ 応急設備修理 / エンジニアで継ぎ目を塞ぐ', reqAny: ['diy_repair', 'engineer'], run: () => ({ text: '継ぎ目を補修し、雨漏りは完全に止まった！', deltas: { sanity: 2 } }) },
           { label: '🛌 水音を聞きながら眠る', run: () => ({ text: '水音が気になって何度も目が覚めた。', deltas: { sanity: -4 } }) }
         ]
@@ -4596,7 +4614,7 @@
         desc: '雷鳴のような音が天井に響き、入口の庇が悲鳴を上げている。',
         choices: [
           { label: '🟦 ブルーシートで入口を覆い、溶けた水を集める', reqAny: ['tarp'], run: () => ({ text: '入口を守りつつ、溶けた雹から生活用水を確保した！', deltas: { water: 10, sanity: 2 } }) },
-          { label: '🧴 空のペットボトルに雹を詰めて溶かす', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '雹を溶かして「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
+          { label: '🧴 空のペットボトルに雹を詰めて溶かす', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '雹を溶かして「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🛌 轟音が止むのをひたすら待つ', run: () => ({ text: '耳をつんざく音に一晩中悩まされた。', deltas: { sanity: -4 } }) }
         ]
       },
@@ -4605,7 +4623,7 @@
         title: '季節外れの大雪で入口が埋もれた',
         desc: '扉の外に雪が分厚く積もり、外の音が完全に消えた。',
         choices: [
-          { label: '🧴 空のペットボトルに雪を詰めて貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '雪を詰めて「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
+          { label: '🧴 空のペットボトルに雪を詰めて貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '雪を詰めて「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🧥 防寒着を着て入口の雪かきをする', reqTag: 'cold_resist', run: () => ({ text: '防寒着のおかげで寒さに負けず、入口を確保できた。', deltas: { sanity: 2 } }) },
           { label: '🛌 寒さに震えながら雪解けを待つ', run: () => ({ text: '冷え込みで体力を消耗した。', deltas: { hp: -5, food: -3 } }) }
         ]
@@ -4658,7 +4676,7 @@
         choices: [
           { label: '🎣 釣り具セットで魚を釣り上げる', reqAny: ['fishing_kit'], run: () => { grantItem('river_fish'); grantItem('river_fish'); return { text: '大漁だ！「川魚」を2匹釣り上げた！', deltas: { sanity: 4 } }; } },
           { label: '🪢 ロープで流木を引き寄せて資材にする', reqAny: ['rope'], run: () => { grantItem('craft_parts'); return { text: '流木や漂流物を引き寄せ、「工作パーツ詰め合わせ」を確保した！', deltas: { sanity: 2 } }; } },
-          { label: '🧴 空のペットボトルに水を汲む', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '濁った水を汲んで「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
+          { label: '🧴 空のペットボトルに水を汲む', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '濁った水を汲んで「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🚪 浸水しないよう扉を閉ざす', run: () => ({ text: '水が引くまで閉じこもって過ごした。', deltas: { sanity: -2 } }) }
         ]
       },
@@ -4668,7 +4686,7 @@
         desc: '久しぶりの汚染の少ない雨。水を確保する絶好のチャンスだ。',
         choices: [
           { label: '🟦 ブルーシートを広げて雨水を集める', reqAny: ['tarp'], run: () => ({ text: '大量の雨水を集め、たっぷり水分補給できた！', deltas: { water: 18 } }) },
-          { label: '🧴 空のペットボトルに雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
+          { label: '🧴 空のペットボトルに雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🛌 雨音を聞きながら休む', run: () => ({ text: '穏やかな雨音に少し心が安らいだ。', deltas: { sanity: 3 } }) }
         ]
       },
@@ -5093,10 +5111,11 @@
       if (c === null) return '';
       const def = getItemDef(inv.id);
       const max = def.batteryMax;
-      // ガス（カセットコンロ）は青、バッテリーは赤
-      const isGas = def.chargeKind === 'gas';
-      const fillCls = isGas ? 'bg-sky-500' : 'bg-red-500';
-      return `<span class="flex gap-px ${widthCls} h-1.5 mt-0.5" title="${isGas ? 'ガス' : 'バッテリー'} ${c}/${max}">${
+      // 水（水筒）は青、ガス（カセットコンロ）は緑、バッテリーは赤
+      const kind = def.chargeKind;
+      const fillCls = kind === 'water' ? 'bg-sky-500' : kind === 'gas' ? 'bg-emerald-500' : 'bg-red-500';
+      const kindName = kind === 'water' ? '水' : kind === 'gas' ? 'ガス' : 'バッテリー';
+      return `<span class="flex gap-px ${widthCls} h-1.5 mt-0.5" title="${kindName} ${c}/${max}">${
         Array.from({ length: max }, (_, i) => `<span class="flex-1 rounded-[1px] ${i < c ? fillCls : 'bg-stone-700'}"></span>`).join('')
       }</span>`;
     }
@@ -5261,28 +5280,70 @@
       });
     }
 
-    function consumeById(id, count = 1) {
-      let left = count;
-      for (let i = state.inventory.length - 1; i >= 0 && left > 0; i--) {
-        if (state.inventory[i].id === id) {
-          state.inventory.splice(i, 1);
-          left--;
+    // 水筒など「何回分」入っている飲み物か
+    function isWaterChargeItem(it) {
+      return !!(it && it.chargeKind === 'water');
+    }
+
+    // 最後に水筒を使ったときの一文（「残り1回分」「空の水筒が残った」）。使った側で結果文に付け足す
+    let lastCanteenNote = '';
+
+    // 手持ちの i 番目を1回分使う。水筒は1回分減り、飲み切ると空の水筒になる。それ以外はなくなる
+    function consumeInvAt(i) {
+      const inv = state.inventory[i];
+      const it = getItemDef(inv.id);
+      if (isWaterChargeItem(it)) {
+        const left = getBatteryCharge(inv) - 1;
+        if (left > 0) {
+          inv.charge = left;
+          lastCanteenNote = `（「${it.name}」の水は残り${left}回分）`;
+        } else {
+          inv.id = it.emptyId;
+          delete inv.charge;
+          inv.isNew = true;
+          lastCanteenNote = `（「${getItemDef(it.emptyId).name}」が残った）`;
         }
+        return;
+      }
+      state.inventory.splice(i, 1);
+    }
+
+    // 水筒は残りの少ないものから使う
+    function pickConsumeIndex(match) {
+      let best = -1;
+      for (let i = state.inventory.length - 1; i >= 0; i--) {
+        if (!match(state.inventory[i])) continue;
+        if (best === -1) { best = i; continue; }
+        const cb = getBatteryCharge(state.inventory[best]), ci = getBatteryCharge(state.inventory[i]);
+        if (cb !== null && ci !== null && ci < cb) best = i;
+      }
+      return best;
+    }
+
+    function consumeById(id, count = 1) {
+      for (let k = 0; k < count; k++) {
+        const i = pickConsumeIndex(inv => inv.id === id);
+        if (i === -1) break;
+        consumeInvAt(i);
       }
     }
 
     function consumeByTag(tag, count = 1) {
-      let left = count;
-      for (let i = state.inventory.length - 1; i >= 0 && left > 0; i--) {
-        const it = ITEMS_DB.find(x => x.id === state.inventory[i].id);
-        if (it && it.tags && it.tags.includes(tag)) {
-          state.inventory.splice(i, 1);
-          left--;
-        }
+      for (let k = 0; k < count; k++) {
+        const i = pickConsumeIndex(inv => {
+          const it = getItemDef(inv.id);
+          return !!(it && it.tags && it.tags.includes(tag));
+        });
+        if (i === -1) break;
+        consumeInvAt(i);
       }
     }
 
+    // 空の水筒で水を汲む選択肢の間だけ、溜め水の代わりに「水筒（未浄化）」を渡す
+    let grantWaterAs = null;
+
     function grantItem(id) {
+      if (id === 'dirty_water' && grantWaterAs) id = grantWaterAs;
       const it = ITEMS_DB.find(i => i.id === id);
       if (!it) return;
       state.inventory.push({
@@ -5782,6 +5843,9 @@
         const matchQ = !query || it.name.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query) || it.cat.toLowerCase().includes(query);
         return matchCat && matchQ;
       });
+      // 水筒はいちばん先頭（左上）に出す
+      const canteenIdx = available.findIndex(it => it.id === 'canteen');
+      if (canteenIdx > 0) available.unshift(...available.splice(canteenIdx, 1));
 
       const grid = document.getElementById('draft-grid');
       grid.innerHTML = available.map(it => {
@@ -5869,7 +5933,7 @@
 
     function autoDraftBudget() {
       state.selectedDraftIds = [];
-      const core = ['natural_water', 'natural_water', 'canned_peach', 'mackerel_can', 'musenmai', 'cassette_stove', 'gas_canister', 'bandage', 'book_diy', 'portable_radio'];
+      const core = ['mineral_water', 'mineral_water', 'canned_peach', 'mackerel_can', 'musenmai', 'cassette_stove', 'gas_canister', 'bandage', 'book_diy', 'portable_radio'];
       core.forEach(id => {
         const it = ITEMS_DB.find(i => i.id === id);
         if (it && getUsedBudget() + it.cost <= 100) state.selectedDraftIds.push(id);
@@ -6466,7 +6530,10 @@
       const curesToRun = it.cureAll ? Object.keys(DEBUFFS_DEF) : [...(it.cure || [])];
       if (it.entertainment) curesToRun.push('claustrophobia');
       const cured = cureDebuffs(curesToRun);
-      state.inventory.splice(idx, 1);
+      // 水筒は1回分だけ減る（飲み切ると空の水筒になる）
+      lastCanteenNote = '';
+      consumeInvAt(idx);
+      const canteenMsg = lastCanteenNote;
 
       // 未浄水の溜め水: 必ず放射線症・食中毒（重複あり）のどれかを発症する
       let rawWaterMsg = '';
@@ -6485,8 +6552,8 @@
       }
 
       const cureMsg = cured.length > 0 ? `（${cured.join('・')}を治療！）` : '';
-      addLog(`【${state.day}日目】「${it.name}」を使用した。${cookBonusText}${compBonusText}${cureMsg}${rawWaterMsg}${bottleMsg}`);
-      showToast(`【使用】${it.name}！${cookBonusText}${compBonusText}${cureMsg}${rawWaterMsg}${bottleMsg}`);
+      addLog(`【${state.day}日目】「${it.name}」を使用した。${cookBonusText}${compBonusText}${cureMsg}${rawWaterMsg}${bottleMsg}${canteenMsg}`);
+      showToast(`【使用】${it.name}！${cookBonusText}${compBonusText}${cureMsg}${rawWaterMsg}${bottleMsg}${canteenMsg}`);
 
       refreshAllSurvivalUI();
       checkDeathCondition();
@@ -6659,6 +6726,25 @@
         return;
       }
 
+      // 水筒の浄化：水筒（未浄化）を「水筒」に変える（残りの回数はそのまま。浄水器は使うと壊れることがある）
+      if (rec.purifyCanteen) {
+        const target = state.inventory.find(i => i.id === 'canteen_raw');
+        const purifier = state.inventory.find(i => i.id === 'water_purifier');
+        if (!target || !purifier) return;
+        target.id = 'canteen';
+        target.isNew = true;
+        currentBrokenItems = [];
+        useDurableItem(purifier.uid);
+        const brokenNames = currentBrokenItems.map(it => `「${it.name}」`).join('');
+        currentBrokenItems = [];
+        const brokenNote = brokenNames ? `（${brokenNames}が壊れてしまった）` : '';
+        const left = getBatteryCharge(target);
+        addLog(`【${state.day}日目・クラフト】「水筒（未浄化）」の水を浄化し、「水筒」（残り${left}回分）になった。${brokenNote}`);
+        showToast(`🥤 水筒の水を浄化しました！（残り${left}回分）${brokenNote}`);
+        refreshAllSurvivalUI();
+        return;
+      }
+
       // 消費しない道具（調理器具・熱源・浄水器など）を特定しておく
       const toolUids = [];
       const specialTags = [];
@@ -6675,6 +6761,7 @@
       });
 
       const invBeforeConsume = state.inventory.slice();
+      lastCanteenNote = '';
       rec.reqs.forEach(r => {
         if (!r.consume) return;
         if (r.type === 'item') consumeById(r.id, r.count);
@@ -6689,6 +6776,7 @@
         state.inventory.push({ uid: Math.random().toString(36).slice(2), id: 'empty_bottle', isNew: true });
       }
       const bottleNote = bottleCount > 0 ? `（空のペットボトル${bottleCount > 1 ? `×${bottleCount}` : ''}が残った）` : '';
+      const canteenNote = lastCanteenNote;
 
       // 食品・飲み物以外の道具は使うと壊れることがある
       currentBrokenItems = [];
@@ -6712,8 +6800,8 @@
       }
 
       const bonusNote = hasEngineer ? `（エンジニア効果で${createdCount}個完成！）` : (createdCount > 1 ? `（${createdCount}個完成！）` : '');
-      addLog(`【${state.day}日目・クラフト】「${rec.name}」を作成した。${bonusNote}${brokenNote}${bottleNote}`);
-      showToast(`🔨 ${rec.name}を作成しました！${bonusNote}${brokenNote}${bottleNote}`);
+      addLog(`【${state.day}日目・クラフト】「${rec.name}」を作成した。${bonusNote}${brokenNote}${bottleNote}${canteenNote}`);
+      showToast(`🔨 ${rec.name}を作成しました！${bonusNote}${brokenNote}${bottleNote}${canteenNote}`);
       refreshAllSurvivalUI();
     }
 
@@ -6782,7 +6870,11 @@
         const totalCount = EXPLORATION_LOCATIONS.length;
         stepInd.textContent = `STEP 2 / 2：【派遣: ${agentName}】行き先選択（解放済: ${unlockedCount}/${totalCount}箇所）`;
 
-        const availableLocs = EXPLORATION_LOCATIONS.filter(loc => state.unlockedLocations.includes(loc.id));
+        // 解放される順（最初から行ける森林 → 解放順）に上から並べる
+        const unlockRank = id => { const r = UNLOCKABLE_LOCATION_ORDER.indexOf(id); return r === -1 ? -1 : r; };
+        const availableLocs = EXPLORATION_LOCATIONS
+          .filter(loc => state.unlockedLocations.includes(loc.id))
+          .sort((a, b) => unlockRank(a.id) - unlockRank(b.id));
 
         optCont.innerHTML = availableLocs.map(loc => {
           // 洞窟などは明かりを装備していないと行けない
@@ -6797,7 +6889,7 @@
                   <span class="text-sm font-black text-white">${loc.name}</span>
                   <span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300">${loc.riskBadge}</span>
                 </div>
-                <div class="text-xs text-stone-400 mt-0.5">狙える物資: ${loc.lootHint}</div>
+                <div class="text-xs text-stone-400 mt-0.5">狙える物資: ${getTopLootHint(loc)}</div>
                 ${locked ? `<div class="text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${['head', 'hand'].some(s => isBatteryEmpty(getEquippedInv(s))) ? '装備中のライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' : '明かり（懐中電灯・ヘッドライトなど）の装備が必要'}</div>` : ''}
               </div>
             </div>
@@ -6903,6 +6995,24 @@
     }
 
     // lootWeights があるロケーションは重み付きで抽選（未指定のアイテムは重み1）
+    // 探索画面の「狙える物資」：拾える物のうち pt（行商人での価値）が高い順に5種類まで出し、語尾に「など」をつける
+    // 釣りや強襲などの補足（「／」の後ろ）はそのまま残す
+    function getTopLootHint(loc) {
+      const pool = [...new Set(loc.lootPool || [])].map(id => getItemDef(id)).filter(Boolean);
+      const top = pool
+        .map((it, i) => ({ it, i, pt: getShopValue(it) }))
+        .sort((a, b) => b.pt - a.pt || a.i - b.i)
+        .slice(0, 5)
+        .map(x => x.it.name);
+      let text = top.join('・');
+      if (pool.length > 1) text += 'など';
+      const hint = loc.lootHint || '';
+      const slash = hint.indexOf('／');
+      // コロニーは説明文全体が取引の補足なので丸ごと残す。森林の釣りの補足は出さない
+      const note = loc.isColony ? hint : (slash !== -1 && loc.id !== 'loc_forest' ? hint.slice(slash + 1).trim() : '');
+      return note ? `${text} ／ ${note}` : text;
+    }
+
     function pickLootFromLocation(loc) {
       const pool = loc.lootPool;
       const weights = loc.lootWeights || {};
@@ -7211,7 +7321,7 @@
           grantItem(Math.random() < 0.5 ? 'first_aid_kit' : 'antibiotics');
         }
         if (agentId === 'traveler' && Math.random() < 0.65) {
-          grantItem(Math.random() < 0.5 ? 'canned_peach' : 'natural_water');
+          grantItem(Math.random() < 0.5 ? 'canned_peach' : 'mineral_water');
         }
       }
 
@@ -7322,12 +7432,8 @@
         const lostFood = Math.min(state.stats.food, 16);
         const lostWater = Math.min(state.stats.water, 14);
         let stolenItemMsg = '';
-        if (state.inventory.length > 0) {
-          const idx = Math.floor(Math.random() * state.inventory.length);
-          const stolen = ITEMS_DB.find(x => x.id === state.inventory[idx].id);
-          state.inventory.splice(idx, 1);
-          if (stolen) stolenItemMsg = `さらに保管庫から「${stolen.name}」まで奪われてしまった！`;
-        }
+        const stolen = stealRandomItems(1)[0];
+        if (stolen) stolenItemMsg = `さらに保管庫から「${stolen.name}」まで奪われてしまった！`;
         return {
           text: `無防備な入口を突破され、${enemyName}に物資を荒らされてしまった！${stolenItemMsg}`,
           deltas: { food: -lostFood, water: -lostWater, hp: -8, sanity: -12 }
@@ -7353,7 +7459,7 @@
     // 携帯ラジオ・トランシーバー（comms）、カセットコンロ（noBreak）、電池で動く道具（batteryMax）
     function isNoGambleItem(def) {
       if (!def) return false;
-      if (def.unique || def.noTrade || def.noGamble || def.noBreak || def.batteryMax) return true;
+      if (def.unique || def.noTrade || def.noGamble || def.noBreak || (def.batteryMax && def.chargeKind !== 'water')) return true;
       if (['head', 'face', 'body', 'back'].includes(def.equipSlot)) return true;
       const tags = def.tags || [];
       if (def.cat === '武器' || def.weaponTier || tags.includes('weapon')) return true;
@@ -8223,7 +8329,7 @@
 
     // 持ち物からランダムに奪われる（ユニーク・取引不可と、装備中のアイテムは奪われない）
     function stealRandomItems(n) {
-      const equippedUids = EQUIP_SLOTS.map(s => (getEquippedInv(s) || {}).uid).filter(Boolean);
+      const equippedUids = EQUIP_SLOTS.map(s => (getEquippedInv(s.id) || {}).uid).filter(Boolean);
       const stolen = [];
       for (let k = 0; k < n; k++) {
         const pool = state.inventory.filter(inv => {
@@ -8340,6 +8446,23 @@
       const m = rest.match(/[をで]/);
       if (!m) return `${itemName}を使う`;
       return itemName + rest.slice(m.index).replace(/^を(1つ|1本|ひとつ)/, 'を');
+    }
+
+    // 水を汲む選択肢：空のペットボトルと空の水筒のどちらで汲むか、持っている容器ごとに選択肢を分ける
+    function expandFillChoices(choices) {
+      const result = [];
+      choices.forEach(ch => {
+        if (!ch.fillWater) { result.push(ch); return; }
+        const held = ['empty_bottle', 'empty_canteen'].filter(id => hasItem(id));
+        if (held.length === 0) { result.push(ch); return; }
+        held.forEach(id => {
+          // 容器のアイコンを先頭に出すので、ラベル側の 🧴 は外す
+          const base = ch.label.replace(/^🧴\s*/, '');
+          const label = id === 'empty_canteen' ? base.replace(/空のペットボトル/g, '空の水筒').replace(/ペットボトル/g, '水筒') : base;
+          result.push({ ...ch, label, iconItem: id, reqAny: [id], consumeOne: [id], fillWith: id });
+        });
+      });
+      return result;
     }
 
     function expandFoodChoices(choices) {
@@ -8652,6 +8775,7 @@
 
       if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
       if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
+      if (ev.choices) ev = { ...ev, choices: expandFillChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandFoodChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandLightChoices(ev.choices) };
       // 仲間・ペットが出てくるイベントでは、「カラス」などの呼び方を「カラスの〇〇」のように名前つきにする
@@ -8845,6 +8969,7 @@
 
       // 自分で飲食する選択肢（eatItem）は、食べた・飲んだアイテムを記録しておく
       let eatenId = null;
+      lastCanteenNote = '';
       if (ch.consumeOne && ch.consumeOne.length > 0) {
         const targetId = ch.consumeOne.find(id => hasItem(id));
         if (targetId) {
@@ -8854,13 +8979,14 @@
       }
       if (ch.consumeOneTag) {
         // consumeByTag と同じく、手持ちの後ろから該当アイテムを使う
-        const tagged = [...state.inventory].reverse().find(inv => {
+        const tagIdx = pickConsumeIndex(inv => {
           const it = getItemDef(inv.id);
-          return it && (it.tags || []).includes(ch.consumeOneTag);
+          return !!(it && (it.tags || []).includes(ch.consumeOneTag));
         });
-        if (tagged) eatenId = tagged.id;
+        if (tagIdx !== -1) eatenId = state.inventory[tagIdx].id;
         consumeByTag(ch.consumeOneTag, 1);
       }
+      const canteenUseNote = lastCanteenNote;
 
       const deathProb = computeInternalDeathProbability(ch);
       if (deathProb > 0 && Math.random() < deathProb) {
@@ -8875,7 +9001,9 @@
         return;
       }
 
+      grantWaterAs = ch.fillWith === 'empty_canteen' ? 'canteen_raw' : null;
       const outcome = ch.run();
+      grantWaterAs = null;
       if (outcome && outcome.text) outcome.text = nameCompanionsInText(outcome.text, [ch.reqCompanion, state.currentEvent.requiresCompanion]);
       // 飲食した場合：アイテムの効果と同じだけ満腹・水分も回復（ペットボトルの飲み物は空容器が残る）
       if (ch.eatItem && eatenId) {
@@ -8901,6 +9029,15 @@
       if (!ch.eatItem && eatenId && (getItemDef(eatenId) || {}).returnsBottle) {
         state.inventory.push({ uid: Math.random().toString(36).slice(2), id: 'empty_bottle', isNew: true });
         outcome.text = `${outcome.text}（空のペットボトルが残った）`;
+      }
+      // 水筒を使った場合は残りの回数（または空の水筒が残ったこと）を書き添える
+      if (canteenUseNote) outcome.text = `${outcome.text}${canteenUseNote}`;
+      // 空の水筒で水を汲んだ場合：溜め水ではなく「水筒（未浄化）」になる
+      if (ch.fillWith === 'empty_canteen') {
+        outcome.text = outcome.text
+          .replace(/「溜め水（未浄水）」を1本/g, '「水筒（未浄化）」（2回分）を')
+          .replace(/空のペットボトル/g, '空の水筒')
+          .replace(/ペットボトル/g, '水筒');
       }
       // 外の生存者を助けた選択肢：5日後に30%の確率で「感謝の小箱」が届く
       if (ch.thanks) scheduleThanksBox(ch.thanks);
