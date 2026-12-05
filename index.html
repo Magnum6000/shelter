@@ -491,28 +491,28 @@
           <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-2">
             <div class="flex justify-between text-[10px] sm:text-xs mb-1">
               <span class="font-bold text-amber-400">🍖満腹</span>
-              <span id="val-food" class="font-mono-num font-bold text-white">75</span>
+              <span id="val-food" class="font-mono-num font-bold text-white">100</span>
             </div>
             <div class="w-full bg-black rounded-full h-2 overflow-hidden">
-              <div id="bar-food" class="bg-amber-500 h-full transition-all duration-300" style="width: 75%"></div>
+              <div id="bar-food" class="bg-amber-500 h-full transition-all duration-300" style="width: 100%"></div>
             </div>
           </div>
           <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-2">
             <div class="flex justify-between text-[10px] sm:text-xs mb-1">
               <span class="font-bold text-sky-400">💧水分</span>
-              <span id="val-water" class="font-mono-num font-bold text-white">75</span>
+              <span id="val-water" class="font-mono-num font-bold text-white">100</span>
             </div>
             <div class="w-full bg-black rounded-full h-2 overflow-hidden">
-              <div id="bar-water" class="bg-sky-500 h-full transition-all duration-300" style="width: 75%"></div>
+              <div id="bar-water" class="bg-sky-500 h-full transition-all duration-300" style="width: 100%"></div>
             </div>
           </div>
           <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-2">
             <div class="flex justify-between text-[10px] sm:text-xs mb-1">
               <span class="font-bold text-purple-400">🧠正気</span>
-              <span id="val-sanity" class="font-mono-num font-bold text-white">85</span>
+              <span id="val-sanity" class="font-mono-num font-bold text-white">100</span>
             </div>
             <div class="w-full bg-black rounded-full h-2 overflow-hidden">
-              <div id="bar-sanity" class="bg-purple-500 h-full transition-all duration-300" style="width: 85%"></div>
+              <div id="bar-sanity" class="bg-purple-500 h-full transition-all duration-300" style="width: 100%"></div>
             </div>
           </div>
         </div>
@@ -4912,7 +4912,7 @@
       day: 1,
       endlessMode: false,
       resultType: 'death',
-      stats: { hp: 100, food: 75, water: 75, sanity: 85 },
+      stats: { hp: 100, food: 100, water: 100, sanity: 100 },
       inventory: [],
       equipment: { head: null, face: null, body: null, hand: null, back: null },
       skills: [],
@@ -5931,7 +5931,7 @@
       state.phase = 'survival';
       state.day = 1;
       state.endlessMode = false;
-      state.stats = { hp: 100, food: 75, water: 75, sanity: 85 };
+      state.stats = { hp: 100, food: 100, water: 100, sanity: 100 };
       state.initialLoadoutSummary = [...state.selectedDraftIds];
       state.inventory = state.selectedDraftIds.map(id => ({
         uid: Math.random().toString(36).slice(2),
