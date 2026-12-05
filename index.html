@@ -355,24 +355,24 @@
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
   <!-- External Audio Elements -->
-  <audio id="audio-bgm" src="./bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-door" src="./door.mp3" preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-eat" src="./eat.mp3" preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-drink" src="./drink.mp3" preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-heal" src="./heal.mp3" preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-coin" src="./coin.mp3" preload="none" crossorigin="anonymous"></audio>
-  <audio id="audio-click" src="./click.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-equip" src="./equip.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-break" src="./break.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-heli" src="./heli.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-charm" src="./charm.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-pen" src="./pen.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-recruit" src="./recruit.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-gate" src="./gate.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-danger" src="./danger.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-unlock" src="./unlock.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-purchase" src="./purchase.mp3" preload="auto" crossorigin="anonymous"></audio>
-  <audio id="audio-book" src="./book.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-eat" src="./audio/eat.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-drink" src="./audio/drink.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-heal" src="./audio/heal.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-coin" src="./audio/coin.mp3" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audio-click" src="./audio/click.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-equip" src="./audio/equip.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-break" src="./audio/break.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-heli" src="./audio/heli.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-charm" src="./audio/charm.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-pen" src="./audio/pen.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-recruit" src="./audio/recruit.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-gate" src="./audio/gate.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-danger" src="./audio/danger.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-unlock" src="./audio/unlock.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-purchase" src="./audio/purchase.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-book" src="./audio/book.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -985,6 +985,8 @@
         <div id="result-detail-box" class="bg-red-950/30 border border-red-900/60 rounded-2xl p-4 text-left">
           <div id="result-detail-label" class="text-xs font-bold text-red-400 mb-1">【死因・最期の記録】</div>
           <p id="result-detail-text" class="text-sm text-stone-200 leading-relaxed"></p>
+          <!-- 100日生還のときだけ出すエピローグ（一見ハッピーエンドだが、救助隊と政府を信じていいのかを匂わせる） -->
+          <p id="result-epilogue" class="hidden text-xs sm:text-sm text-stone-400 leading-relaxed italic mt-2 pt-2 border-t border-emerald-800/60">――ただ、ひとつだけ気になっていることがある。救助ヘリの機体にも、隊員の制服にも、国の紋章はどこにもなかった。あの日、ラジオで「外は危険だ」と繰り返していたのは、誰だったのだろう――</p>
         </div>
 
 
@@ -8412,7 +8414,7 @@
     }
 
     function playCoinSpinSound() {
-      // ./coin.mp3 を再生（読み込めない環境では合成音で代用）
+      // ./audio/coin.mp3 を再生（読み込めない環境では合成音で代用）
       AudioCtrl.playCoin();
     }
 
@@ -10128,6 +10130,7 @@
       document.getElementById('result-heading').textContent = '100日間の地下生活を生き抜き、ついに地上へ生還！';
       document.getElementById('result-submessage').textContent =
         '重厚な鉄扉の向こうに広がっていたのは、澄み渡る青空と救助隊の温かい手だった。あなたの知恵と備え、そして選択が確かな未来を切り拓いた！';
+      document.getElementById('result-epilogue').classList.remove('hidden');
 
       document.getElementById('result-days-display').innerHTML = `100 <span class="text-lg text-emerald-300">日間生還達成！</span>`;
       document.getElementById('result-rank-text').textContent = getSurvivalRank(100, true);
@@ -10160,6 +10163,7 @@
       badge.textContent = 'LEGEND // 伝説の賭博師';
 
       document.getElementById('result-heading').textContent = '銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った';
+      document.getElementById('result-epilogue').classList.add('hidden');
       document.getElementById('result-submessage').textContent =
         '鉄扉を背に、金貨を指で弄びながら闇の中へと歩き出した。シェルターで生き延びることより、自らの運命に人生すら"賭ける"ことを選んだのだ。';
 
@@ -10215,6 +10219,7 @@
       badge.textContent = 'COLONY // 地下コロニーの長';
 
       document.getElementById('result-heading').textContent = '仲間たちと共に、地下にコロニーを築いた';
+      document.getElementById('result-epilogue').classList.add('hidden');
       document.getElementById('result-submessage').textContent =
         '錆びた鉄扉には手書きの看板が掛けられた。灯りと笑い声の絶えない地下の町——ここが、仲間たちと築いた新しい故郷だ。';
 
@@ -10259,6 +10264,7 @@
       document.getElementById('result-heading').textContent = state.endlessMode
         ? endlessHeading
         : 'あなたは地下シェルターで力尽きた';
+      document.getElementById('result-epilogue').classList.add('hidden');
       document.getElementById('result-submessage').textContent = state.endlessMode
         ? '救助を見送り、自らの意志で地下に残り続けたあなたの記録は永遠に刻まれる。'
         : '過酷な地下生活の記録はここで途絶えた。次はどの物資を選び、どう生き延びるか——。';
