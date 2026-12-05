@@ -2061,7 +2061,7 @@
       { id: 'panacea', name: '万病治療薬', icon: '💊', cat: '医療・防護', tier: 3, cost: 999, usable: true, cureAll: true, effect: { hp: 35, sanity: 5 }, shopPrice: 20, desc: '行商人が仕入れた特効薬。体力+35回復＆すべての状態異常を完全治療！' },
       // 換金用：空き家の探索でまれに見つかる。ガスマスクの行商人への支払いで100pt分になる（ギャンブルにも賭けられる）
       { id: 'iron_scrap', name: '鉄くず', icon: '🔩', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 10, desc: 'カラスが拾ってきたさびた鉄の切れ端。ガスマスクの行商人への支払いに出すと10pt分になる' },
-      { id: 'crystal', name: '水晶', icon: '🔮', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 10, desc: '地下洞窟の岩壁から掘り出した透き通った水晶。ガスマスクの行商人への支払いに出すと10pt分になる' },
+      { id: 'crystal', name: '水晶', icon: '🔮', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 10, desc: '洞窟の岩壁から掘り出した透き通った水晶。ガスマスクの行商人への支払いに出すと10pt分になる' },
       { id: 'shiny_stone', name: 'ピカピカ石', icon: '💎', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 20, desc: 'カラスが拾ってきた、よく光るきれいな石。ガスマスクの行商人への支払いに出すと20pt分になる' },
       { id: 'pearl_necklace', name: '真珠のネックレス', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 70, desc: 'カラスが拾ってきた真珠のネックレス。ガスマスクの行商人への支払いに出すと70pt分になる' },
       { id: 'diamond_ring', name: 'ダイヤの指輪', icon: '💍', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 200, desc: 'カラスが拾ってきた大粒のダイヤの指輪。ガスマスクの行商人への支払いに出すと200pt分になる' },
@@ -2512,7 +2512,7 @@
       },
       {
         id: 'loc_house',
-        name: '住宅街の空き家',
+        name: '朽ちた民家',
         icon: '🏠',
         riskBadge: '危険度: 低',
         lootHint: 'トランプ・長編文庫本・音楽プレイヤー・防寒着・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯',
@@ -2523,7 +2523,7 @@
       },
       {
         id: 'loc_supermarket',
-        name: '廃墟のスーパーマーケット / コンビニ',
+        name: '廃スーパーマーケット',
         icon: '🏪',
         riskBadge: '危険度: 低〜中',
         lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー・野菜ジュース・緑茶・牛乳・みかん缶・パックご飯・袋めん・パスタ・オイルライター',
@@ -2534,9 +2534,9 @@
       },
       {
         id: 'loc_hospital',
-        name: 'ドラッグストア / 旧総合病院跡',
+        name: '廃病院',
         icon: '🏥',
-        riskBadge: '危険度: 中',
+        riskBadge: '危険度: やや高い',
         lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本・浄水タブレット・清潔な布',
         baseRisk: 0.16,
         exploreDeath: 0.40,
@@ -2545,7 +2545,7 @@
       },
       {
         id: 'loc_hardware',
-        name: 'ホームセンター / 工場跡',
+        name: 'ホームセンター',
         icon: '🏭',
         riskBadge: '危険度: 中',
         lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・空のペットボトル・水筒・ロープ・消火器・ブルーシート・ネズミ捕り・殺虫スプレー・野菜の種・DIYマニュアル・携帯用浄水器・ヘッドライト・スタンガン・バックパック',
@@ -2556,9 +2556,9 @@
       },
       {
         id: 'loc_library',
-        name: '市立図書館',
+        name: '廃図書館',
         icon: '📚',
-        riskBadge: '危険度: 低',
+        riskBadge: '危険度: 高',
         lootHint: '各種学習本・長編文庫本・スケッチブック・トランプ',
         baseRisk: 0.06,
         exploreDeath: 0.50,
@@ -2567,9 +2567,9 @@
       },
       {
         id: 'loc_military',
-        name: '崩壊した軍事施設 / 検問所',
+        name: '崩壊した軍事施設',
         icon: '🪖',
-        riskBadge: '危険度: 高（ハイリスク・ハイリターン）',
+        riskBadge: '危険度: 高',
         lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・暗視ゴーグル・防護服・無線機・ガイガーカウンター・戦闘術教本・カロリーバー ／ 敵兵を襲えば軍用ライフルを奪取',
         baseRisk: 0.32,
         exploreDeath: 0.60,
@@ -2582,9 +2582,9 @@
       },
       {
         id: 'loc_colony',
-        name: '他の生存者コロニー / 交易キャンプ',
+        name: '荒野の生存者コロニー',
         icon: '🏕️',
-        riskBadge: '特殊（友好取引 or 武装強襲）',
+        riskBadge: '友好取引 or 武装強襲',
         lootHint: '友好取引で安全交換 ／ 武器・ハンター・戦闘術で「強襲」して大量奪取も可能！',
         baseRisk: 0.14,
         exploreDeath: 0.35,
@@ -2595,9 +2595,9 @@
       {
         // 明かり（懐中電灯・ヘッドライトなど）を装備していないと入れない。持ち帰れるのは洞窟の天然水と水晶（行商人で10pt）
         id: 'loc_cave',
-        name: '地下洞窟',
+        name: '洞窟',
         icon: '🕳️',
-        riskBadge: '危険度: 中',
+        riskBadge: '危険度: 低',
         lootHint: '洞窟の天然水・水晶',
         baseRisk: 0.14,
         exploreDeath: 0.20,
@@ -5457,7 +5457,7 @@
         .split(OUTCOME_RED_OPEN).join('<span class="text-red-400 font-bold">').split(OUTCOME_RED_CLOSE).join('</span>');
       currentUnlockedLocations.forEach(loc => {
         const token = escapeHtml(`【${loc.icon} ${loc.name}】`);
-        const banner = `<span data-tip="loc:${loc.id}" class="inline-flex items-center gap-1 mx-0.5 px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-100 text-xs font-bold align-middle cursor-help" style="box-shadow: 0 0 8px rgba(56,189,248,0.45);">${escapeHtml(loc.icon)}<span>${escapeHtml(loc.name)}</span></span>`;
+        const banner = `<span data-tip="loc:${loc.id}" class="inline-flex items-center gap-1 mx-0.5 px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-100 text-xs font-bold align-middle cursor-help" style="box-shadow: 0 0 8px rgba(56,189,248,0.45);">${getLocIconHtml(loc, 'w-4 h-4')}<span>${escapeHtml(loc.name)}</span></span>`;
         html = html.split(token).join(banner);
       });
       // 文中の「アイテム名」「スキル名」「仲間名」「デバフ名（〇日間）」をバッジで表示する
@@ -5550,7 +5550,7 @@
       if (type === 'loc') {
         const loc = EXPLORATION_LOCATIONS.find(l => l.id === id);
         if (!loc) return '';
-        return card('bg-sky-950/95 border-sky-400', 'bg-sky-900/60 border-sky-400/60', escapeHtml(loc.icon || ''),
+        return card('bg-sky-950/95 border-sky-400', 'bg-sky-900/60 border-sky-400/60', getLocIconHtml(loc, 'w-6 h-6'),
           `<span class="text-sm font-bold text-sky-100">${loc.name}</span>${tag('探索先')}`,
           line(loc.riskBadge, 'text-amber-300 font-bold') + line(loc.lootHint ? `見つかりやすい物: ${loc.lootHint}` : ''));
       }
@@ -6344,7 +6344,7 @@
             isUnlocked ? 'bg-stone-950/70 border-stone-800' : 'bg-stone-950/40 border-stone-900 opacity-50'
           }">
             <div class="text-xs">
-              <span class="font-bold ${isUnlocked ? 'text-white' : 'text-stone-500'}">${isUnlocked ? loc.icon : '🔒'} ${isUnlocked ? loc.name : '未解放のエリア'}</span>
+              <span class="font-bold ${isUnlocked ? 'text-white' : 'text-stone-500'}">${isUnlocked ? getLocIconHtml(loc, 'w-4 h-4') : '🔒'} ${isUnlocked ? loc.name : '未解放のエリア'}</span>
               ${isUnlocked ? `<div class="text-[11px] text-stone-400 mt-0.5">${loc.lootHint}</div>` : ''}
             </div>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${isUnlocked ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50' : 'bg-stone-900 text-stone-500'}">
@@ -6883,7 +6883,7 @@
           <button onclick="selectExplorationLocation('${loc.id}')" ${locked ? 'disabled' : ''}
             class="w-full min-h-[56px] text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${locked ? 'bg-stone-950/60 border-stone-900 cursor-not-allowed opacity-60' : 'bg-stone-800/95 hover:bg-stone-700 border-stone-600 hover:border-amber-400 cursor-pointer'}">
             <div class="flex items-start gap-2.5">
-              <span class="text-2xl shrink-0">${loc.icon}</span>
+              <span class="text-2xl shrink-0">${getLocIconHtml(loc, 'w-8 h-8')}</span>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-sm font-black text-white">${loc.name}</span>
@@ -6995,6 +6995,21 @@
     }
 
     // lootWeights があるロケーションは重み付きで抽選（未指定のアイテムは重み1）
+    // 探索先のアイコン：SVGイラストがある探索先はSVGで、それ以外は絵文字で表示する
+    const LOCATION_SVG_ICONS = {
+      // 崩壊した軍事施設：戦車のアイコン
+      loc_military: `<g transform="translate(0 -3)">`
+        + `<rect x="2" y="18" width="20" height="4" rx="2" fill="#292524" stroke="#a8a29e" stroke-width="1"/><circle cx="5.5" cy="20" r="1" fill="#57534e"/><circle cx="9.8" cy="20" r="1" fill="#57534e"/><circle cx="14.2" cy="20" r="1" fill="#57534e"/><circle cx="18.5" cy="20" r="1" fill="#57534e"/>`
+        + `<path d="M3 18l2-3.5h14l2 3.5z" fill="#4d5a2e" stroke="#a3b18a" stroke-width="1.1" stroke-linejoin="round"/><path d="M8 14.5l1-3h6l1 3z" fill="#5b6b35" stroke="#a3b18a" stroke-width="1.1" stroke-linejoin="round"/><rect x="15.4" y="12.2" width="7.2" height="1.4" rx="0.4" fill="#4d5a2e" stroke="#a3b18a" stroke-width="0.9"/>`
+        + `</g>`,
+      loc_cave: `<path d="M1.5 21.5L5 11l3-3.5 2.5-4 3 1.2 2.8 3.8 3 4L22.5 21.5z" fill="#57534e" stroke="#a8a29e" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 3.5l-1 3.6 2.2-1.4 1.8 2.6" stroke="#78716c" stroke-width="0.9" fill="none" stroke-linejoin="round"/><path d="M5.5 21.5c0-6 2.8-10 6.5-10s6.5 4 6.5 10z" fill="#0c0a09" stroke="#292524" stroke-width="1"/><path d="M8.6 13.6l.8 2 .7-2.6M11.4 12l.6 2.4.7-2.4M14.3 12.8l.7 2.2.6-1.8" fill="#78716c" stroke="#a8a29e" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="12" cy="20.2" rx="3.6" ry="0.9" fill="#38bdf8" fill-opacity="0.35"/><path d="M10.2 18.4l.9-1.6.9 1.6M13 18.8l.6-1.1.6 1.1" fill="#a5f3fc" fill-opacity="0.8"/><path d="M3.5 19.5l2-1.5M18.8 18l1.8 1.6" stroke="#78716c" stroke-width="0.9" stroke-linecap="round"/>`
+    };
+    function getLocIconHtml(loc, sizeClass = 'w-6 h-6') {
+      const svg = LOCATION_SVG_ICONS[loc.id];
+      if (!svg) return escapeHtml(loc.icon || '');
+      return `<svg class="${sizeClass} inline-block align-middle shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`;
+    }
+
     // 探索画面の「狙える物資」：拾える物のうち pt（行商人での価値）が高い順に5種類まで出し、語尾に「など」をつける
     // 釣りや強襲などの補足（「／」の後ろ）はそのまま残す
     function getTopLootHint(loc) {
@@ -7253,9 +7268,9 @@
         }
       }
 
-      // ケガのしやすさはどの場所・行動でも一律20%（武器のティアなどでは変わらない。戦闘術を習得していれば15%）
+      // ケガのしやすさはどの場所・行動でも一律10%（武器のティアなどでは変わらない。戦闘術を習得していれば5%）
       // コロニーで友好取引だけして帰る場合はケガをしない
-      const injuryRisk = mode === 'trade' ? 0 : (hasSkill('combat_tactics') ? 0.15 : 0.20);
+      const injuryRisk = mode === 'trade' ? 0 : (hasSkill('combat_tactics') ? 0.05 : 0.10);
       let injuryNote = '';
       if (roll < injuryRisk) {
         if (isPlayer) {
@@ -7266,7 +7281,7 @@
         }
       }
 
-      // 暗い場所（地下洞窟）の探索では、装備中のライトのバッテリーを1回分使う
+      // 暗い場所（洞窟）の探索では、装備中のライトのバッテリーを1回分使う
       if (loc.requiresLight) {
         const lightInv = findUsableLightInv(true);
         if (lightInv) injuryNote += drainLightBattery(lightInv);
@@ -7314,7 +7329,7 @@
         for (let i = 0; i < lootCount; i++) {
           grantItem(pickLootFromLocation(loc));
         }
-        // 住宅街の空き家では、まれに行商人への支払いに使える金の指輪が見つかる
+        // 朽ちた民家では、まれに行商人への支払いに使える金の指輪が見つかる
         if (loc.id === 'loc_house' && Math.random() < 0.05) grantItem('gold_ring');
 
         if (agentId === 'medic' && Math.random() < 0.65) {
