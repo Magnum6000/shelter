@@ -1076,6 +1076,8 @@
             this.bgmGain.connect(this.masterGain);
             this.seGain.connect(this.masterGain);
             this.masterGain.connect(this.ctx.destination);
+            // 最初の操作のときにクリック音のデータを読み込み始める
+            this.loadClickBuffer();
           }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
@@ -1225,7 +1227,34 @@
       },
 
       // ボタン押下（タブ切り替え・選択など）のクリック音
+      // iPhone（Safari・Chrome・アプリ内ブラウザ）では <audio> を押すたびに頭から再生し直すと鳴らないことがあるため、
+      // click.mp3 を最初に読み込んで音声データにしておき、押した瞬間にそのデータを鳴らす（読み込めないときは従来の方法）
+      clickBuffer: null,
+      clickBufferLoading: false,
+      loadClickBuffer() {
+        if (this.clickBuffer || this.clickBufferLoading || !this.ctx || typeof fetch !== 'function') return;
+        this.clickBufferLoading = true;
+        fetch('./click.mp3')
+          .then(r => { if (!r.ok) throw new Error('load'); return r.arrayBuffer(); })
+          // 古いSafariは Promise を返さないので、コールバック形式で受け取る
+          .then(ab => new Promise((resolve, reject) => this.ctx.decodeAudioData(ab, resolve, reject)))
+          .then(buf => { this.clickBuffer = buf; })
+          .catch(() => {})
+          .finally(() => { this.clickBufferLoading = false; });
+      },
       playClickSE() {
+        if (this.muted || this.volume <= 0) return;
+        this.ensureContext();
+        if (this.clickBuffer && this.ctx && this.seGain) {
+          try {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.clickBuffer;
+            src.connect(this.seGain);
+            src.start(0);
+            return;
+          } catch (_) {}
+        }
+        this.loadClickBuffer();
         this.playClip('audio-click', 'click', 1.0);
       },
 
@@ -1499,7 +1528,14 @@
       oatmeal: `<rect x="6.5" y="5.5" width="11" height="13" rx="2" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.5"/><path d="M8.5 13c0 2 1.5 3 3.5 3s3.5-1 3.5-3H8.5z" fill="#fef3c7"/>`,
       wild_meat: `<path d="M8 14c-1.5-2.5 0-6.5 3.5-7.5 3-0.8 5.5 1.5 5 4.5-0.4 2.5-2.5 3.5-4.5 4L8 14z" fill="#dc2626" fill-opacity="0.55" stroke="#fca5a5" stroke-width="1.5"/><path d="M8 14l-2.8 2.8M4.5 16l1.5 1.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/><circle cx="12.5" cy="10.5" r="1.2" fill="#fecaca"/>`,
       edible_mushroom: `<path d="M5.5 12.5c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5H5.5z" fill="#d97706" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/><path d="M10 12.5v5.5c0 0.8 0.9 1.2 2 1.2s2-0.4 2-1.2v-5.5" fill="#fef3c7" stroke="#fde68a" stroke-width="1.4"/>`,
-      dried_fish: `<path d="M5 12c3.5-3.5 8.5-3.5 11.5 0-3 3.5-8 3.5-11.5 0z" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="1.6"/><path d="M16.5 12l2.5-2.5v5L16.5 12z" fill="#7dd3fc"/><circle cx="8" cy="11.5" r="0.8" fill="#f8fafc"/>`,
+      // 森林で採れる木の実（どんぐり2つ）
+      wild_nuts: `<path d="M5.5 12.5c0 3.2 1.7 5.5 3.7 5.5s3.7-2.3 3.7-5.5z" fill="#b45309" fill-opacity="0.6" stroke="#f59e0b" stroke-width="1.4"/><path d="M5 12.5c0-1.8 1.9-3 4.2-3s4.2 1.2 4.2 3z" fill="#78350f" stroke="#d97706" stroke-width="1.3"/><path d="M9.2 9.5V8" stroke="#d97706" stroke-width="1.3" stroke-linecap="round"/><path d="M12 9.5c0 3 1.6 5.2 3.4 5.2s3.4-2.2 3.4-5.2z" fill="#b45309" fill-opacity="0.6" stroke="#f59e0b" stroke-width="1.4"/><path d="M11.5 9.5c0-1.7 1.8-2.8 3.9-2.8s3.9 1.1 3.9 2.8z" fill="#78350f" stroke="#d97706" stroke-width="1.3"/><path d="M15.4 6.7V5.3" stroke="#d97706" stroke-width="1.3" stroke-linecap="round"/>`,
+      // 森林で採れる生のみかん（葉つき）
+      mikan: `<circle cx="12" cy="13.5" r="6.3" fill="#f97316" fill-opacity="0.7" stroke="#fdba74" stroke-width="1.5"/><path d="M12 7.2V5.8" stroke="#65a30d" stroke-width="1.4" stroke-linecap="round"/><path d="M12 6.2c1.2-1.8 3.4-2.2 4.8-1.6-0.6 1.6-2.6 2.6-4.8 1.6z" fill="#65a30d" stroke="#a3e635" stroke-width="1"/><circle cx="9.8" cy="11.5" r="0.7" fill="#fed7aa"/><circle cx="13.6" cy="15.6" r="0.6" fill="#fed7aa"/>`,
+      // 森林の川で獲れる生の川魚（青い背）
+      river_fish: `<path d="M4.5 12c3.5-3.8 9-3.8 12 0-3 3.8-8.5 3.8-12 0z" fill="#2563eb" fill-opacity="0.35" stroke="#60a5fa" stroke-width="1.6"/><path d="M16.5 12l3-3v6l-3-3z" fill="#60a5fa"/><circle cx="7.6" cy="11.4" r="0.9" fill="#f8fafc"/><path d="M9.5 13.2c1.5 0.8 3.5 0.8 5 0" stroke="#bfdbfe" stroke-width="1" stroke-linecap="round"/>`,
+      // 川魚を焼いた料理（串焼き）
+      crafted_grilled_fish: `<path d="M3 18.5L21 6.5" stroke="#d6d3d1" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 14.5c3.2-4.2 8.5-5 12-2.3-2.6 4.2-7.8 5.5-12 2.3z" fill="#b45309" fill-opacity="0.6" stroke="#fb923c" stroke-width="1.6"/><path d="M17.5 12.2l2.6-2.4 0.4 5.2z" fill="#fb923c"/><circle cx="8.3" cy="13.4" r="0.8" fill="#fef3c7"/><path d="M10.5 12.5l1.5 1.5M13 11.5l1.5 1.5" stroke="#7c2d12" stroke-width="1.2" stroke-linecap="round"/>`,
 
       // --- 調理器具・熱源 ---
       cassette_stove: `<rect x="4.5" y="11" width="15" height="7" rx="1.5" fill="#475569" stroke="#94a3b8" stroke-width="1.6"/><path d="M7.5 11V9h9v2" stroke="#cbd5e1" stroke-width="1.5"/><path d="M12 5c-1.5 1.8-1.5 3.2 0 4 1.5-0.8 1.5-2.2 0-4z" fill="#f97316" stroke="#fde047" stroke-width="0.8"/>`,
@@ -1626,6 +1662,7 @@
       rec_alpha_rice: 'pack_rice',
       rec_steak: 'crafted_steak',
       rec_mushroom: 'crafted_mushroom_saute',
+      rec_grilled_fish: 'crafted_grilled_fish',
       rec_med_bandage: 'crafted_med_bandage',
       rec_spear: 'crafted_spear',
       rec_barricade: 'barricade',
@@ -1762,7 +1799,7 @@
       '🧘': 'meditate', '🍊': 'mandarin_can', '🧎': 'kneel', '🌀': 'spiral', '🎖': 'unit_patch', '🏭': 'factory',
       '🏹': 'crossbow', '🍅': 'vegetable_juice', '🚇': 'subway', '🟫': 'yokan', '🪓': 'hand_axe',
       '🐟': 'mackerel_can', '🔍': 'magnifier', '🏕': 'camp', '📝': 'memo', '🌱': 'sprout', '⚙': 'craft_parts',
-      '📊': 'chart', '📅': 'calendar', '🏪': 'store', '🌲': 'tree', '🏠': 'house', '🫁': 'lungs', '🐠': 'dried_fish',
+      '📊': 'chart', '📅': 'calendar', '🏪': 'store', '🌲': 'tree', '🏠': 'house', '🫁': 'lungs',
       '🍯': 'honey', '💉': 'painkiller', '😴': 'sleeping_pills', '🍬': 'vitamin_tabs', '🥽': 'dust_mask',
       '✏': 'sketchbook', '🪢': 'rope', '🚒': 'fire_extinguisher', '🧵': 'sewing_kit', '🎣': 'fishing_kit',
       '🧼': 'soap', '📟': 'geiger_counter', '🟦': 'tarp', '🪤': 'rat_trap', '🪳': 'bug_spray', '🥬': 'fresh_greens',
@@ -1847,6 +1884,9 @@
       { id: 'canned_peach', name: '桃の缶詰', icon: '🍑', cat: '食べ物', tier: 2, cost: 7, usable: true, effect: { food: 18, water: 18, sanity: 5 }, desc: '甘くてジューシーなシロップ漬け！満腹+18 / 水分+18 / 正気+5' },
       { id: 'canned_fruit', name: 'ミックスフルーツ缶', icon: '🍍', cat: '食べ物', tier: 2, cost: 7, usable: true, effect: { food: 16, water: 20, hp: 3 }, desc: '果汁たっぷりで食事と水分補給を両立！満腹+16 / 水分+20 / 体力+3' },
       { id: 'mandarin_can', name: 'みかんの缶詰', icon: '🍊', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 14, water: 16, sanity: 4 }, desc: '爽やかな甘酸っぱさ。満腹+14 / 水分+16 / 正気+4' },
+      // 森林で採れる果物・木の実（持ち込み不可。回復量は少なめ）
+      { id: 'wild_nuts', name: '木の実', icon: '🌰', cat: '食べ物', tier: 1, cost: 999, usable: true, effect: { food: 6, hp: 1 }, desc: '森で拾ったどんぐりや栗。腹の足しにはなる。満腹+6 / 体力+1' },
+      { id: 'mikan', name: 'みかん', icon: '🍊', cat: '食べ物', tier: 1, cost: 999, usable: true, effect: { food: 8, water: 8, sanity: 2 }, desc: '森の中で実っていた小ぶりなみかん。満腹+8 / 水分+8 / 正気+2' },
       { id: 'hardtack', name: '乾パン缶', icon: '🍘', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 24, water: -4 }, desc: '長期保存の定番。満腹+24 / 水分-4' },
       { id: 'cup_noodle', name: 'カップ麺', icon: '🍜', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 15, water: -4 }, desc: 'そのままかじると満腹+15。クラフトでお湯調理すると効果倍増！' },
       { id: 'retort_curry', name: 'レトルトカレー', icon: '🍛', cat: '食べ物', tier: 2, cost: 8, usable: true, effect: { food: 26, sanity: 4 }, desc: '温めなくても美味しい濃厚カレー。満腹+26 / 正気+4' },
@@ -1870,9 +1910,9 @@
       { id: 'alpha_rice', name: 'アルファ化米', icon: '🥡', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水またはお湯を注ぐだけでふっくらご飯に復元できる' },
       { id: 'dry_pasta', name: '乾燥パスタ麺', icon: '🍝', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '水と熱源で茹でると「満腹パスタ」に調理できる' },
       { id: 'oatmeal', name: 'オートミール袋', icon: '🥣', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水や牛乳と合わせて温めると栄養満点の粥になる' },
-      { id: 'wild_meat', name: '狩猟した野生肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, desc: '熱源で焼くか煮込むと極上の肉料理になる' },
+      { id: 'wild_meat', name: '獣の肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, desc: '熱源で焼くか煮込むと極上の肉料理になる' },
       { id: 'edible_mushroom', name: '採れたて食用きのこ', icon: '🍄', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '熱源で炒めると香り高いきのこソテーになる' },
-      { id: 'dried_fish', name: '魚の干物セット', icon: '🐠', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '炙って食べると香ばしく栄養価が跳ね上がる' },
+      { id: 'river_fish', name: '川魚', icon: '🐟', cat: '要調理食材', tier: 1, cost: 999, usable: false, desc: '森の川で獲れた新鮮な魚。熱源で焼くと焼き魚になる' },
 
       // --- 調理器具・熱源 (Cooking & Heat) ---
       { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, desc: 'カセットガスボンベを燃料に、安定した火力で生食材を安全に調理できる' },
@@ -1953,6 +1993,7 @@
       { id: 'crafted_hot_ramen', name: '熱々サバイバルラーメン', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 38, water: 16, sanity: 12 }, desc: 'スープまで旨い！満腹+38 / 水分+16 / 正気+12' },
       { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: 'スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
       { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
+      { id: 'crafted_grilled_fish', name: '川魚の塩焼き', icon: '🐟', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 26, hp: 6, sanity: 6 }, desc: '皮はパリッと、身はふっくら。満腹+26 / 体力+6 / 正気+6' },
       { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 32, hp: 3 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+32 / 体力+3（飲むと空のペットボトルが残る）' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, desc: 'これをかぶれば守れる命もある' },
@@ -2039,7 +2080,7 @@
         resultId: 'crafted_steak',
         desc: '生肉を火でしっかり焼き上げる。食中毒を防ぎ満腹+45 / 体力+10 / 正気+10',
         reqs: [
-          { type: 'item', id: 'wild_meat', count: 1, consume: true, label: '狩猟した野生肉 ×1' },
+          { type: 'item', id: 'wild_meat', count: 1, consume: true, label: '獣の肉 ×1' },
           { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
         ]
       },
@@ -2051,6 +2092,17 @@
         desc: '食用きのこを加熱調理して安全で美味しいおかずに。満腹+28 / 体力+6 / 正気+8',
         reqs: [
           { type: 'item', id: 'edible_mushroom', count: 1, consume: true, label: '採れたて食用きのこ ×1' },
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
+        ]
+      },
+      {
+        id: 'rec_grilled_fish',
+        name: '川魚の塩焼き',
+        icon: '🐟',
+        resultId: 'crafted_grilled_fish',
+        desc: '森で獲れた川魚を火でこんがり焼き上げる。満腹+26 / 体力+6 / 正気+6',
+        reqs: [
+          { type: 'item', id: 'river_fish', count: 1, consume: true, label: '川魚 ×1' },
           { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
         ]
       },
@@ -2380,6 +2432,19 @@
     // =========================================================================
     const EXPLORATION_LOCATIONS = [
       {
+        // 最初から行ける場所。安全だが、すぐ食べられる物は回復量の少ない木の実・みかんだけで、他は調理が必要
+        // 釣り具セットを持っていると30%で釣りイベント（川魚だけを持ち帰る。釣り具セットは20%で壊れる）
+        id: 'loc_forest',
+        name: '森林',
+        icon: '🌲',
+        riskBadge: '危険度: とても低い',
+        lootHint: '獣の肉・木の実・みかん・採れたて食用きのこ・蜂蜜ボトル・川魚 ／ 釣り具セットがあれば釣りのチャンス',
+        baseRisk: 0.04,
+        exploreDeath: 0.10,
+        lootPool: ['wild_meat', 'wild_nuts', 'mikan', 'edible_mushroom', 'honey', 'river_fish'],
+        baseDeltas: {}
+      },
+      {
         id: 'loc_house',
         name: '住宅街の空き家',
         icon: '🏠',
@@ -2476,8 +2541,9 @@
       }
     ];
 
-    // 初期は「住宅街の空き家」のみ。以降この順番で解放される
+    // 初期は「森林」のみ。以降この順番で解放される
     const UNLOCKABLE_LOCATION_ORDER = [
+      'loc_house',
       'loc_cave',
       'loc_supermarket',
       'loc_hardware',
@@ -4228,7 +4294,7 @@
         title: '獲物を担いだ猟師が取引を持ちかけてきた',
         desc: '「肉なら余ってる。工具か電池があれば交換しよう」',
         choices: [
-          { label: '⚙️ 工作パーツ / ガムテープ / バッテリーパックを1つ渡して肉をもらう', reqAny: ['craft_parts', 'duct_tape', 'spare_batteries'], consumeOne: ['craft_parts', 'duct_tape', 'spare_batteries'], run: () => { grantItem('wild_meat'); grantItem('wild_meat'); return { text: '「狩猟した野生肉」を2つ手に入れた！熱源で焼けば最高のご馳走だ。', deltas: { sanity: 3 } }; } },
+          { label: '⚙️ 工作パーツ / ガムテープ / バッテリーパックを1つ渡して肉をもらう', reqAny: ['craft_parts', 'duct_tape', 'spare_batteries'], consumeOne: ['craft_parts', 'duct_tape', 'spare_batteries'], run: () => { grantItem('wild_meat'); grantItem('wild_meat'); return { text: '「獣の肉」を2つ手に入れた！熱源で焼けば最高のご馳走だ。', deltas: { sanity: 3 } }; } },
           { label: '👋 生肉は扱いきれないので断る', run: () => ({ text: '猟師は無言でうなずき、去っていった。', deltas: {} }) }
         ]
       },
@@ -4344,7 +4410,7 @@
         title: '野生化した巨大な猪が入口付近を荒らしている',
         desc: '鼻息荒く地面を掘り返し、扉に体当たりを繰り返している！',
         choices: [
-          { label: '🔫 武器で仕留めて食料にする', reqTag: 'weapon', run: () => { grantItem('wild_meat'); grantItem('wild_meat'); return { text: '激闘の末に猪を仕留め、「狩猟した野生肉」を2つ手に入れた！', deltas: { hp: -5, sanity: 4 } }; } },
+          { label: '🔫 武器で仕留めて食料にする', reqTag: 'weapon', run: () => { grantItem('wild_meat'); grantItem('wild_meat'); return { text: '激闘の末に猪を仕留め、「獣の肉」を2つ手に入れた！', deltas: { hp: -5, sanity: 4 } }; } },
           { label: '🐕 番犬に吠えさせて追い払う', reqCompanion: 'dog', run: () => ({ text: '番犬の猛々しい吠え声に、猪は一目散に逃げていった！', deltas: { sanity: 3 } }) },
           { label: '🤫 扉を押さえて嵐が過ぎるのを待つ', run: () => ({ text: '体当たりの衝撃で棚が倒れ、食料の一部がダメになった。', deltas: { hp: -4, food: -8, sanity: -5 } }) }
         ]
@@ -4541,7 +4607,7 @@
         title: '近くの水路があふれ、魚が流れ込んできた',
         desc: '増水した水路が入口付近まで迫り、水たまりで魚が跳ねている。',
         choices: [
-          { label: '🎣 釣り具セットで魚を釣り上げる', reqAny: ['fishing_kit'], run: () => { grantItem('dried_fish'); grantItem('dried_fish'); return { text: '大漁だ！干して「魚の干物セット」を2つ作った！', deltas: { sanity: 4 } }; } },
+          { label: '🎣 釣り具セットで魚を釣り上げる', reqAny: ['fishing_kit'], run: () => { grantItem('river_fish'); grantItem('river_fish'); return { text: '大漁だ！「川魚」を2匹釣り上げた！', deltas: { sanity: 4 } }; } },
           { label: '🪢 ロープで流木を引き寄せて資材にする', reqAny: ['rope'], run: () => { grantItem('craft_parts'); return { text: '流木や漂流物を引き寄せ、「工作パーツ詰め合わせ」を確保した！', deltas: { sanity: 2 } }; } },
           { label: '🧴 空のペットボトルに水を汲む', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], run: () => { grantItem('dirty_water'); return { text: '濁った水を汲んで「溜め水（未浄水）」を1本確保した。', deltas: {} }; } },
           { label: '🚪 浸水しないよう扉を閉ざす', run: () => ({ text: '水が引くまで閉じこもって過ごした。', deltas: { sanity: -2 } }) }
@@ -4816,7 +4882,7 @@
       inventory: [],
       equipment: { head: null, face: null, body: null, hand: null, back: null },
       skills: [],
-      unlockedLocations: ['loc_house'],
+      unlockedLocations: ['loc_forest'],
       debuffs: [],
       companions: [],
       companionNames: {},
@@ -5838,7 +5904,7 @@
       state.equipment = { head: null, face: null, body: null, hand: null, back: null };
       autoEquipBest();
       state.skills = [];
-      state.unlockedLocations = ['loc_house'];
+      state.unlockedLocations = ['loc_forest'];
       state.lastExplorationDay = 0;  // 探索イベントは前回から7〜10日の間に必ず来る（最初は7〜10日目）
       state.debuffs = [];
       state.companions = [];
@@ -6781,6 +6847,13 @@
     // 探索中の死の危険：場所（と行動）ごとの気配の文章と2択。どちらが正解かは毎回ランダム
     // safe＝切り抜けたときの文、dead＝命を落としたときの文（死因として【場所名】の後に続く）
     const EXPLORATION_DANGERS = {
+      loc_forest: {
+        text: '木々の間を進んでいると、茂みの奥から低いうなり声が聞こえてきた。野犬の群れがこちらの匂いを嗅ぎつけたらしい。',
+        choices: [
+          { label: '🌳 木に登ってやり過ごす', safe: '太い枝の上で息を潜めていると、野犬の群れは木の下をうろついたあと、森の奥へ去っていった。', dead: '木に登りきる前に足をくわえられて引きずり下ろされ、野犬の群れに襲われて命を落とした。' },
+          { label: '🏃 風下へ静かに離れる', safe: '風下へ回り込みながら静かに離れると、野犬の群れはこちらを見失ったようだ。', dead: '枯れ枝を踏み折った音で気づかれ、追ってきた野犬の群れに襲われて命を落とした。' }
+        ]
+      },
       loc_house: {
         text: '二階の奥の部屋を物色していると、階下で床板がきしむ音がした。誰かが階段を上がってくる…。',
         choices: [
@@ -7034,17 +7107,33 @@
       if (isPlayer && backItem && backItem.lootBonus) lootCount += backItem.lootBonus;
       if (mode === 'raid') lootCount += 2;
 
-      for (let i = 0; i < lootCount; i++) {
-        grantItem(pickLootFromLocation(loc));
-      }
-      // 住宅街の空き家では、まれに行商人への支払いに使える金の指輪が見つかる
-      if (loc.id === 'loc_house' && Math.random() < 0.05) grantItem('gold_ring');
+      // 森林の釣り：釣り具セットを持っていると30%で発生。ほかの物は持ち帰らず川魚だけ
+      // 川魚は4匹＋探索ボーナス分（持ち帰る数が増える効果はそのまま川魚の数に上乗せ）。釣り具セットは20%で壊れる
+      let fishingTitle = '';
+      if (loc.id === 'loc_forest' && hasItem('fishing_kit') && Math.random() < 0.3) {
+        const fishCount = 4 + (lootCount - 2);
+        for (let i = 0; i < fishCount; i++) grantItem('river_fish');
+        fishingTitle = `${agentName}は森の奥で魚影の濃い川を見つけ、釣り具セットで釣り糸を垂らした。大漁だ！「川魚」を${fishCount}匹釣り上げて帰還した！`;
+        if (Math.random() < 0.2) {
+          const rodInv = state.inventory.find(inv => inv.id === 'fishing_kit');
+          if (rodInv) {
+            breakInventoryItemByUid(rodInv.uid);
+            fishingTitle += '　しかし大物とのやり取りで、「釣り具セット」が壊れてしまった……。';
+          }
+        }
+      } else {
+        for (let i = 0; i < lootCount; i++) {
+          grantItem(pickLootFromLocation(loc));
+        }
+        // 住宅街の空き家では、まれに行商人への支払いに使える金の指輪が見つかる
+        if (loc.id === 'loc_house' && Math.random() < 0.05) grantItem('gold_ring');
 
-      if (agentId === 'medic' && Math.random() < 0.65) {
-        grantItem(Math.random() < 0.5 ? 'first_aid_kit' : 'antibiotics');
-      }
-      if (agentId === 'traveler' && Math.random() < 0.65) {
-        grantItem(Math.random() < 0.5 ? 'canned_peach' : 'natural_water');
+        if (agentId === 'medic' && Math.random() < 0.65) {
+          grantItem(Math.random() < 0.5 ? 'first_aid_kit' : 'antibiotics');
+        }
+        if (agentId === 'traveler' && Math.random() < 0.65) {
+          grantItem(Math.random() < 0.5 ? 'canned_peach' : 'natural_water');
+        }
       }
 
       const deltas = { ...(loc.baseDeltas || {}) };
@@ -7064,7 +7153,7 @@
         }
       }
 
-      const actionTitle = mode === 'raid'
+      const actionTitle = fishingTitle ? fishingTitle : mode === 'raid'
         ? `${agentName}は${loc.name}を武装強襲し、倉庫の備蓄物資をごっそり奪取して帰還した！`
         : mode === 'trade'
           ? `${agentName}は${loc.name}の住民と友好的な物々交換を行い、豊富な物資を持ち帰った！`
