@@ -1947,8 +1947,8 @@
       { id: 'river_fish', name: '川魚', icon: '🐟', cat: '要調理食材', tier: 1, cost: 999, usable: false, desc: '森の川で獲れた新鮮な魚。熱源で焼くと焼き魚になる' },
 
       // --- 調理器具・熱源 (Cooking & Heat) ---
-      { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, desc: 'カセットガスボンベを燃料に、安定した火力で生食材を安全に調理できる' },
-      { id: 'gas_canister', name: 'カセットガスボンベ', icon: '🧯', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: 'カセットコンロの燃料。火を使うたびに1本消費する' },
+      { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, batteryMax: 3, chargeKind: 'gas', desc: '安定した火力で生食材を安全に調理できる。ガスで3回まで火を使え、ガスが切れたらクラフトでカセットガスボンベを入れると満タンに戻る' },
+      { id: 'gas_canister', name: 'カセットガスボンベ', icon: '🧯', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: 'カセットコンロの燃料。クラフトでコンロに入れると、コンロのガスが満タン（3回分）になる' },
       { id: 'water_purifier', name: '携帯用浄水器', icon: '🚰', cat: '調理器具・熱源', tier: 2, cost: 10, usable: false, tags: ['purifier'], breakRate: 0.3, desc: '雨水や結露水を安全な飲み水にろ過できる' },
       { id: 'purify_tablets', name: '浄水タブレット', icon: '💊', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, tags: ['purifier'], desc: '不衛生な水を殺菌して飲めるようにする。使うたびに1錠消費する' },
       { id: 'oil_lighter', name: 'オイルライター', icon: '🧨', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: '暖を取ったり物を燃やしたりできる。調理はできない' },
@@ -2079,7 +2079,7 @@
         reqs: [
           { type: 'item', id: 'musenmai', count: 1, consume: true, label: '無洗米（1kg）×1' },
           { type: 'tag', tag: 'water_source', count: 1, consume: true, label: '飲料水系アイテム ×1' },
-          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
       },
       {
@@ -2091,7 +2091,7 @@
         reqs: [
           { type: 'item', id: 'bagged_ramen', count: 1, consume: true, label: '袋めん ×1' },
           { type: 'tag', tag: 'water_source', count: 1, consume: true, label: '飲料水系アイテム ×1' },
-          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
       },
       {
@@ -2113,7 +2113,7 @@
         desc: '生肉を火でしっかり焼き上げる。食中毒を防ぎ満腹+45 / 体力+10 / 正気+10',
         reqs: [
           { type: 'item', id: 'wild_meat', count: 1, consume: true, label: '獣の肉 ×1' },
-          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
       },
       {
@@ -2124,7 +2124,7 @@
         desc: '食用きのこを加熱調理して安全で美味しいおかずに。満腹+28 / 体力+6 / 正気+8',
         reqs: [
           { type: 'item', id: 'edible_mushroom', count: 1, consume: true, label: '採れたて食用きのこ ×1' },
-          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
       },
       {
@@ -2135,7 +2135,7 @@
         desc: '森で獲れた川魚を火でこんがり焼き上げる。満腹+26 / 体力+6 / 正気+6',
         reqs: [
           { type: 'item', id: 'river_fish', count: 1, consume: true, label: '川魚 ×1' },
-          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'カセットコンロ＋ガスボンベ（ガス1本消費）' }
+          { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
       },
       {
@@ -2271,6 +2271,21 @@
         reqs: [
           { type: 'item', id: 'night_vision', count: 1, consume: false, label: 'バッテリーが減った暗視ゴーグル' },
           { type: 'item', id: 'spare_batteries', count: 1, consume: true, label: 'バッテリーパック ×1' }
+        ]
+      },
+      // カセットコンロのガス補充：カセットガスボンベを1本入れて、ガスの減ったコンロを満タン（3回分）に戻す
+      {
+        id: 'rec_recharge_cassette_stove',
+        name: 'カセットコンロのガス交換',
+        icon: '🔥',
+        resultId: 'cassette_stove',
+        rechargeId: 'cassette_stove',
+        rechargeWith: 'gas_canister',
+        hiddenUntilItem: 'cassette_stove',
+        desc: 'カセットガスボンベを入れて、カセットコンロのガスを満タン（3回分）に戻す',
+        reqs: [
+          { type: 'item', id: 'cassette_stove', count: 1, consume: false, label: 'ガスが減ったカセットコンロ' },
+          { type: 'item', id: 'gas_canister', count: 1, consume: true, label: 'カセットガスボンベ ×1' }
         ]
       }
     ];
@@ -5076,9 +5091,13 @@
     function getBatteryGaugeHtml(inv, widthCls = 'w-7') {
       const c = getBatteryCharge(inv);
       if (c === null) return '';
-      const max = getItemDef(inv.id).batteryMax;
-      return `<span class="flex gap-px ${widthCls} h-1.5 mt-0.5" title="バッテリー ${c}/${max}">${
-        Array.from({ length: max }, (_, i) => `<span class="flex-1 rounded-[1px] ${i < c ? 'bg-red-500' : 'bg-stone-700'}"></span>`).join('')
+      const def = getItemDef(inv.id);
+      const max = def.batteryMax;
+      // ガス（カセットコンロ）は青、バッテリーは赤
+      const isGas = def.chargeKind === 'gas';
+      const fillCls = isGas ? 'bg-sky-500' : 'bg-red-500';
+      return `<span class="flex gap-px ${widthCls} h-1.5 mt-0.5" title="${isGas ? 'ガス' : 'バッテリー'} ${c}/${max}">${
+        Array.from({ length: max }, (_, i) => `<span class="flex-1 rounded-[1px] ${i < c ? fillCls : 'bg-stone-700'}"></span>`).join('')
       }</span>`;
     }
 
@@ -5189,14 +5208,15 @@
       return state.inventory.some(inv => inv.id === id);
     }
 
-    // 火：器具と燃料の組み合わせ（コンロ＋ガスボンベ）
-    const FIRE_SETS = [['cassette_stove', 'gas_canister']];
+    // 火：ガスが残っているカセットコンロ（ガスは電池と同じ扱いで、コンロ1台に3回分。減っているものから使う）
     const SPECIAL_TAGS = ['cook_fire', 'warm_fire', 'purifier'];
     function findFireSet() {
-      return FIRE_SETS.find(([stove, fuel]) => hasItem(stove) && hasItem(fuel)) || null;
+      const stoves = state.inventory.filter(inv => inv.id === 'cassette_stove' && !isBatteryEmpty(inv));
+      stoves.sort((a, b) => getBatteryCharge(a) - getBatteryCharge(b));
+      return stoves[0] || null;
     }
 
-    // 調理・煮沸の火は燃料を1つ消費、暖を取る・燃やすはライター優先、浄水は浄水器優先（なければ錠剤を1錠消費）
+    // 調理・煮沸の火はコンロのガスを1回分使う、暖を取る・燃やすはライター優先、浄水は浄水器優先（なければ錠剤を1錠消費）
     function useSpecialTag(tag) {
       if (tag === 'warm_fire' && hasItem('oil_lighter')) {
         const inv = state.inventory.find(i => i.id === 'oil_lighter');
@@ -5204,8 +5224,8 @@
         return;
       }
       if (tag === 'cook_fire' || tag === 'warm_fire') {
-        const set = findFireSet();
-        if (set) consumeById(set[1], 1);
+        const stove = findFireSet();
+        if (stove) stove.charge = Math.max(0, getBatteryCharge(stove) - 1);
         return;
       }
       if (tag === 'purifier') {
@@ -6623,11 +6643,18 @@
       if (rec.rechargeId) {
         const target = findRechargeTarget(rec.rechargeId);
         if (!target) return;
-        consumeById('spare_batteries', 1);
+        // 入れる物はレシピごと（ふつうはバッテリーパック、カセットコンロはカセットガスボンベ）
+        const fuelId = rec.rechargeWith || 'spare_batteries';
+        consumeById(fuelId, 1);
         const it = getItemDef(target.id);
         target.charge = it.batteryMax;
-        addLog(`【${state.day}日目・クラフト】「${it.name}」にバッテリーパックを入れ、バッテリーが満タンになった。`);
-        showToast(`🔋 ${it.name}のバッテリーが満タンになりました！`);
+        if (it.chargeKind === 'gas') {
+          addLog(`【${state.day}日目・クラフト】「${it.name}」に「${getItemDef(fuelId).name}」を入れ、ガスが満タンになった。`);
+          showToast(`🔥 ${it.name}のガスが満タンになりました！`);
+        } else {
+          addLog(`【${state.day}日目・クラフト】「${it.name}」にバッテリーパックを入れ、バッテリーが満タンになった。`);
+          showToast(`🔋 ${it.name}のバッテリーが満タンになりました！`);
+        }
         refreshAllSurvivalUI();
         return;
       }
@@ -8720,8 +8747,8 @@
           const tagNames = {
             weapon: '武器アイテム',
             barricade: '強化防衛バリケード',
-            cook_fire: 'カセットコンロ＋ガスボンベ',
-            warm_fire: 'オイルライター または カセットコンロ＋ガスボンベ',
+            cook_fire: 'ガスが残っているカセットコンロ',
+            warm_fire: 'オイルライター または ガスが残っているカセットコンロ',
             purifier: '浄水器または浄水タブレット',
             rad_resist: '防護服',
             cold_resist: '極寒用防寒着',
@@ -8732,8 +8759,12 @@
             water_source: '飲料水系アイテム'
           };
           // ライトは持っているがバッテリーが切れている場合は、その旨を出す
-          if (ch.reqTag === 'light' && state.inventory.some(inv => isBatteryEmpty(inv))) {
+          if (ch.reqTag === 'light' && state.inventory.some(inv => isBatteryEmpty(inv) && (getItemDef(inv.id).tags || []).includes('light'))) {
             return { ok: false, reason: 'ライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' };
+          }
+          // コンロは持っているがガスが切れている場合は、その旨を出す
+          if ((ch.reqTag === 'cook_fire' || ch.reqTag === 'warm_fire') && state.inventory.some(inv => inv.id === 'cassette_stove')) {
+            return { ok: false, reason: 'カセットコンロのガスが切れている（クラフトでカセットガスボンベを入れる）' };
           }
           return { ok: false, reason: `${tagNames[ch.reqTag] || ch.reqTag}が必要` };
         }
