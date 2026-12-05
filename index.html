@@ -8897,6 +8897,11 @@
         const fed = getItemDef(eatenId);
         if (fed) outcome.text = `${outcome.text}（「${fed.name}」を与えた）`;
       }
+      // 飲む以外でペットボトルの水を使った場合（消火・渡す・与えるなど）も、空のペットボトルが手元に残る
+      if (!ch.eatItem && eatenId && (getItemDef(eatenId) || {}).returnsBottle) {
+        state.inventory.push({ uid: Math.random().toString(36).slice(2), id: 'empty_bottle', isNew: true });
+        outcome.text = `${outcome.text}（空のペットボトルが残った）`;
+      }
       // 外の生存者を助けた選択肢：5日後に30%の確率で「感謝の小箱」が届く
       if (ch.thanks) scheduleThanksBox(ch.thanks);
       if (armed) {
