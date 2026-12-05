@@ -1076,8 +1076,8 @@
             this.bgmGain.connect(this.masterGain);
             this.seGain.connect(this.masterGain);
             this.masterGain.connect(this.ctx.destination);
-            // 最初の操作のときにクリック音のデータを読み込み始める
-            this.loadClickBuffer();
+            // 最初の操作のときに効果音のデータを読み込み始める
+            this.loadAllSeBuffers();
           }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
@@ -1226,35 +1226,56 @@
         }, true);
       },
 
-      // ボタン押下（タブ切り替え・選択など）のクリック音
-      // iPhone（Safari・Chrome・アプリ内ブラウザ）では <audio> を押すたびに頭から再生し直すと鳴らないことがあるため、
-      // click.mp3 を最初に読み込んで音声データにしておき、押した瞬間にそのデータを鳴らす（読み込めないときは従来の方法）
-      clickBuffer: null,
-      clickBufferLoading: false,
-      loadClickBuffer() {
-        if (this.clickBuffer || this.clickBufferLoading || !this.ctx || typeof fetch !== 'function') return;
-        this.clickBufferLoading = true;
-        fetch('./click.mp3')
+      // ===== 効果音の先読み再生 =====
+      // iPhone（Safari・Chrome・アプリ内ブラウザ）では <audio> を頭から再生し直すと音の頭が欠けることがあるため、
+      // BGM以外の効果音は最初の操作のときに読み込んで音声データにしておき、鳴らす瞬間にそのデータを再生する
+      // （読み込みが終わる前や、読み込めない環境では従来の <audio> で鳴らす）
+      seBuffers: {},
+      seBufferLoading: {},
+      seBufferSources: {},
+      loadSeBuffer(id) {
+        if (this.seBuffers[id] || this.seBufferLoading[id] || !this.ctx || typeof fetch !== 'function') return;
+        const el = document.getElementById(id);
+        const url = el && el.getAttribute('src');
+        if (!url) return;
+        this.seBufferLoading[id] = true;
+        fetch(url)
           .then(r => { if (!r.ok) throw new Error('load'); return r.arrayBuffer(); })
           // 古いSafariは Promise を返さないので、コールバック形式で受け取る
           .then(ab => new Promise((resolve, reject) => this.ctx.decodeAudioData(ab, resolve, reject)))
-          .then(buf => { this.clickBuffer = buf; })
+          .then(buf => { this.seBuffers[id] = buf; })
           .catch(() => {})
-          .finally(() => { this.clickBufferLoading = false; });
+          .finally(() => { this.seBufferLoading[id] = false; });
       },
-      playClickSE() {
-        if (this.muted || this.volume <= 0) return;
-        this.ensureContext();
-        if (this.clickBuffer && this.ctx && this.seGain) {
-          try {
-            const src = this.ctx.createBufferSource();
-            src.buffer = this.clickBuffer;
-            src.connect(this.seGain);
-            src.start(0);
-            return;
-          } catch (_) {}
+      loadAllSeBuffers() {
+        document.querySelectorAll('audio[id^="audio-"]').forEach(el => {
+          if (el.id !== 'audio-bgm') this.loadSeBuffer(el.id);
+        });
+      },
+      // 読み込み済みなら音声データで鳴らして true を返す。同じ音が鳴っている途中なら止めてから頭から鳴らし直す（従来の <audio> と同じ）
+      playBufferedSe(id, mult = 1.0) {
+        const buf = this.seBuffers[id];
+        if (!buf || !this.ctx || !this.seGain) return false;
+        try {
+          const prev = this.seBufferSources[id];
+          if (prev) { try { prev.stop(); } catch (_) {} }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const g = this.ctx.createGain();
+          g.gain.value = mult;
+          src.connect(g);
+          g.connect(this.seGain);
+          src.onended = () => { if (this.seBufferSources[id] === src) delete this.seBufferSources[id]; };
+          src.start(0);
+          this.seBufferSources[id] = src;
+          return true;
+        } catch (_) {
+          return false;
         }
-        this.loadClickBuffer();
+      },
+
+      // ボタン押下（タブ切り替え・選択など）のクリック音
+      playClickSE() {
         this.playClip('audio-click', 'click', 1.0);
       },
 
@@ -1360,6 +1381,8 @@
       playClip(id, fallbackKind, mult = 1.0) {
         if (this.muted || this.volume <= 0) return;
         this.ensureContext();
+        if (this.playBufferedSe(id, mult)) return;
+        this.loadSeBuffer(id);
         const el = document.getElementById(id);
         if (this.isElementUnavailable(id, el)) {
           this.playFallbackSe(fallbackKind, mult);
