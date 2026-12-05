@@ -64,6 +64,13 @@
     }
     .loot-glow { animation: pulse-loot 1.8s infinite; }
 
+    /* 体力が20未満のときに体力の表示（数値・バー・枠）を点滅させる */
+    @keyframes hp-danger-blink {
+      0%, 100% { opacity: 1; border-color: rgba(239, 68, 68, 0.9); }
+      50% { opacity: 0.35; border-color: rgba(239, 68, 68, 0.3); }
+    }
+    .hp-danger-blink { animation: hp-danger-blink 0.9s ease-in-out infinite; }
+
     @keyframes fade-in {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -317,6 +324,7 @@
   <audio id="audio-danger" src="./danger.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-unlock" src="./unlock.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-purchase" src="./purchase.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-book" src="./book.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -471,7 +479,7 @@
 
         <!-- 4 Status Bars -->
         <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
-          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-2">
+          <div id="hp-card" class="bg-stone-900/90 border border-stone-800 rounded-xl p-2">
             <div class="flex justify-between text-[10px] sm:text-xs mb-1">
               <span class="font-bold text-emerald-400">❤️体力</span>
               <span id="val-hp" class="font-mono-num font-bold text-white">100</span>
@@ -1427,6 +1435,7 @@
       playDanger() { this.playClip('audio-danger', 'door', 1.0); },
       playUnlock() { this.playClip('audio-unlock', 'door', 1.0); },
       playPurchase() { this.playClip('audio-purchase', 'coin', 1.0); },
+      playBook() { this.playClip('audio-book', 'door', 1.0); },
 
       updateUI() {
         const pct = this.muted ? 0 : Math.round(this.volume * 100);
@@ -2609,6 +2618,8 @@
           {
             label: '🏥 医療ポッドを起動して全身を治療・除染する',
             run: () => {
+              // デバフが治ったときは回復音を鳴らす
+              if (state.debuffs.length > 0) AudioCtrl.playHeal();
               state.debuffs = [];
               grantItem('iodine');
               grantItem('antibiotics');
@@ -5539,6 +5550,8 @@
         }
         return true;
       });
+      // デバフが実際に治ったときは、何で治しても回復音を鳴らす（医療品で既に鳴っている場合は頭から鳴り直すだけで二重にはならない）
+      if (curedNames.length > 0) AudioCtrl.playHeal();
       return curedNames;
     }
 
@@ -5708,7 +5721,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const DRAFT_CATEGORIES = ['すべて', '飲み物', '食べ物', '要調理食材', '調理器具・熱源', '医療・防護', '学習書', '武器', '防具・バッグ', '工具', '生活', '娯楽'];
+    // アイテムの分類タブの並び（持ち込み画面・アイテム画面で共通）
+    const DRAFT_CATEGORIES = ['すべて', '食べ物', '飲み物', '娯楽', '医療・防護', '要調理食材', '調理器具・熱源', '学習書', '武器', '防具・バッグ', '工具', '生活'];
 
     function getUsedBudget() {
       return state.selectedDraftIds.reduce((sum, id) => {
@@ -6111,7 +6125,12 @@
         + (drain.humans > 0 ? `<span class="text-stone-400">(仲間+${drain.humans}人分)</span>` : '');
 
       document.getElementById('val-hp').textContent = hp;
-      document.getElementById('bar-hp').style.width = `${hp}%`;
+      // 体力バーは残りが減るほど色が変わる（51以上：緑 / 21〜50：黄 / 20以下：赤）
+      const hpBar = document.getElementById('bar-hp');
+      hpBar.style.width = `${hp}%`;
+      hpBar.style.backgroundColor = hp > 50 ? '#10b981' : hp > 20 ? '#facc15' : '#ef4444';
+      // 体力が20を切ったら（19以下）体力の表示を点滅させて危険を知らせる
+      document.getElementById('hp-card').classList.toggle('hp-danger-blink', hp < 20);
       document.getElementById('val-food').textContent = food;
       document.getElementById('bar-food').style.width = `${food}%`;
       document.getElementById('val-water').textContent = water;
@@ -6256,7 +6275,7 @@
     // 12. BAG / INVENTORY TAB
     // =========================================================================
     function renderBagTab() {
-      const cats = ['すべて', '飲み物', '食べ物', '要調理食材', '調理器具・熱源', '医療・防護', '学習書', '武器', '防具・バッグ', '工具', '生活', '娯楽'];
+      const cats = DRAFT_CATEGORIES;
       document.getElementById('bag-cat-tabs').innerHTML = cats.map(c => {
         const active = state.bagCategory === c;
         return `
@@ -6378,6 +6397,8 @@
       }
 
       if (it.grantsSkill) {
+        // 学習書を読む（読み返す）ときはページをめくる音
+        AudioCtrl.playBook();
         const skillDef = SKILLS_DEF[it.grantsSkill];
         const isNewSkill = !hasSkill(it.grantsSkill);
         if (isNewSkill) {
