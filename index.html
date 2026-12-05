@@ -7233,8 +7233,8 @@
             : `${agentName}は「${loc.name}」の探索を成功させ、物資を持ち帰った！`;
 
       // 装備が壊れるのはプレイヤー自身が持って出た場合のみ（仲間は装備しない）
-      // コロニーで友好取引だけして帰る場合は装備が壊れない
-      if (isPlayer && mode !== 'trade') rollEquipmentBreak();
+      // 武器が壊れるのはコロニー・軍事施設の強襲だけ。通常の探索と友好取引では壊れない
+      if (isPlayer && (mode === 'raid' || mode === 'assault')) rollEquipmentBreak();
       // 敵兵を襲って生き残れば軍用ライフルを必ず奪取（奪った直後に壊れないよう破損判定の後に付与）
       if (mode === 'assault') {
         grantItem('assault_rifle');
