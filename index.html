@@ -2282,7 +2282,7 @@
       { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, weaponGrade: 10, equipSlot: 'hand', desc: '軍隊で使われている自動小銃。これ以上頼れる武器はそうない' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
-      { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '生活', tier: 1, cost: 2, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
+      { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '飲み物', tier: 1, cost: 999, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
       { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具', tier: 2, cost: 10, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, weaponGrade: 7, equipSlot: 'hand', desc: '釘抜きやこじ開けに使う鋼鉄製の長いバール。ずしりと重く、振るえば立派な凶器になる' },
       { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
       { id: 'duct_tape', consumable: true, name: '強力ガムテープ', icon: '🧻', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
@@ -2323,7 +2323,7 @@
       { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+20（飲むと空のペットボトルが残る）' },
       { id: 'canteen', name: '水筒', icon: '🥤', cat: '飲み物', tier: 1, cost: 12, usable: true, batteryMax: 2, chargeKind: 'water', emptyId: 'empty_canteen', tags: ['water_source'], effect: { water: 20 }, desc: '安全な水が入った水筒。2回飲める。1回につき水分+20（飲み切ると空の水筒が残る）' },
       { id: 'canteen_raw', name: '水筒（未浄化）', icon: '🥤', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, batteryMax: 2, chargeKind: 'water', emptyId: 'empty_canteen', effect: { water: 20 }, desc: '汲んだままの水が入った水筒（2回分）。浄水器で浄化すると「水筒」になる。このまま飲むと水分+20（飲み切ると空の水筒が残る）' },
-      { id: 'empty_canteen', name: '空の水筒', icon: '🥤', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 4, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲むと「水筒（未浄化）」（2回分）になる容器' },
+      { id: 'empty_canteen', name: '空の水筒', icon: '🥤', cat: '飲み物', tier: 1, cost: 999, usable: false, tradeValue: 4, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲むと「水筒（未浄化）」（2回分）になる容器' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, desc: 'これをかぶれば守れる命もある' },
       // ガスマスクの行商人を倒すと手に入る。頭に装備していないと、ガスが充満した「地下バンカー」には入れない（トゥルーエンドへの鍵）
@@ -2838,7 +2838,7 @@
         lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー・野菜ジュース・緑茶・牛乳・みかん缶・パックご飯・袋めん・パスタ・オイルライター',
         baseRisk: 0.10,
         exploreDeath: 0.25,
-        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'leather_jacket', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter'],
+        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'leather_jacket', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter'],
         baseDeltas: {}
       },
       {
@@ -2860,7 +2860,7 @@
         lootHint: 'バール・レンチ・ガムテープ・工作パーツ・電池・ガス燃料・空のペットボトル・水筒・ロープ・消火器・ブルーシート・ネズミ捕り・殺虫スプレー・野菜の種・DIYマニュアル・携帯用浄水器・ヘッドライト・スタンガン・バックパック',
         baseRisk: 0.15,
         exploreDeath: 0.30,
-        lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'custom_parts', 'spare_batteries', 'gas_canister', 'iron_pipe', 'empty_bottle', 'canteen', 'book_diy', 'rope', 'fire_extinguisher', 'tarp', 'rat_trap', 'bug_spray', 'veg_seeds', 'dust_mask', 'water_purifier', 'headlight', 'stun_gun', 'utility_vest', 'field_backpack'],
+        lootPool: ['crowbar', 'wrench', 'duct_tape', 'craft_parts', 'custom_parts', 'spare_batteries', 'gas_canister', 'iron_pipe', 'canteen', 'book_diy', 'rope', 'fire_extinguisher', 'tarp', 'rat_trap', 'bug_spray', 'veg_seeds', 'dust_mask', 'water_purifier', 'headlight', 'stun_gun', 'utility_vest', 'field_backpack'],
         baseDeltas: {}
       },
       {
