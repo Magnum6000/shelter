@@ -257,13 +257,25 @@
       border: 3px solid #fbbf24;
       box-shadow: 0 0 18px rgba(251, 191, 36, 0.55), 0 0 42px rgba(251, 191, 36, 0.25);
     }
-    /* 100日脱出リザルト：カード外側のページ背景（暗い地下から地上の光を見上げる色合い） */
+    /* 100日脱出リザルト：地上に出て初めて見る朝焼け（上は紺、下に向かって薄紫→ピンク→オレンジ、地平線に朝日の光） */
     body.rescue-page {
-      background-color: #1e3a5f !important;
+      background-color: #3b2a5a !important;
       background-image:
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px),
-        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 248, 220, 0.5) 40%, rgba(255, 248, 220, 0) 80%),
-        linear-gradient(to top, #070d1c 0%, #0f2240 22%, #1e4a7a 45%, #4f86b8 62%, #f3d27a 82%, #fff3c4 92%, #ffffff 100%) !important;
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0px, rgba(0, 0, 0, 0.2) 1px, transparent 1px, transparent 3px),
+        radial-gradient(ellipse 70% 35% at 50% 100%, rgba(255, 237, 180, 0.95) 0%, rgba(253, 186, 116, 0.6) 40%, rgba(251, 146, 60, 0) 80%),
+        linear-gradient(to top, #fb923c 0%, #f9a8a0 18%, #e88bb0 34%, #a78bce 52%, #5b4b9a 70%, #27265e 86%, #0f1538 100%) !important;
+      background-attachment: fixed !important;
+    }
+    /* ENDING4 真実リザルト：灰色の雲を抜けた先の、雲の上の青空（上は濃い青、下に灰色の雲海） */
+    body.truth-page {
+      background-color: #1d4ed8 !important;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0px, rgba(0, 0, 0, 0.18) 1px, transparent 1px, transparent 3px),
+        radial-gradient(ellipse 70% 14% at 18% 100%, rgba(203, 213, 225, 0.95) 0%, rgba(148, 163, 184, 0.85) 55%, rgba(148, 163, 184, 0) 100%),
+        radial-gradient(ellipse 60% 12% at 72% 98%, rgba(226, 232, 240, 0.95) 0%, rgba(148, 163, 184, 0.8) 55%, rgba(148, 163, 184, 0) 100%),
+        radial-gradient(ellipse 90% 18% at 50% 104%, rgba(100, 116, 139, 1) 0%, rgba(100, 116, 139, 0.9) 60%, rgba(100, 116, 139, 0) 100%),
+        radial-gradient(ellipse 60% 30% at 50% 0%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 70%),
+        linear-gradient(to bottom, #0b2a6f 0%, #1e40af 30%, #2563eb 55%, #60a5fa 78%, #bfdbfe 90%, #94a3b8 100%) !important;
       background-attachment: fixed !important;
     }
     /* 伝説の賭博師エンディングへ向かう選択肢: 金色で光らせる */
@@ -439,15 +451,27 @@
     ====================================================================== -->
     <section id="phase-draft" class="hidden space-y-3">
       <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-3.5 shadow-xl space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex-1 min-w-[15rem]">
             <div class="text-[11px] font-bold text-red-500">⚠️ 警報発令中!! 100pt以内で物資を選べ</div>
             <h2 class="text-base sm:text-lg font-black text-white">予算 <span class="text-amber-400 font-mono-num">100pt</span> 以内で避難物資を編成</h2>
           </div>
-          <button onclick="autoDraftBudget()"
-            class="min-h-[42px] px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 shrink-0 cursor-pointer">
-            🎲 自動編成
-          </button>
+          <div class="flex items-stretch gap-1.5 w-full sm:w-auto sm:shrink-0">
+            <!-- お気に入り（1つだけ。このブラウザに保存）：ランダム編成の左 -->
+            <div class="flex-[2] sm:flex-none rounded-xl bg-stone-800/60 border border-amber-700/50 px-1.5 py-1 flex flex-col items-center justify-center gap-1">
+              <div class="text-[10px] font-bold text-amber-300 whitespace-nowrap">⭐ お気に入り</div>
+              <div class="flex gap-1 w-full">
+                <button id="draft-favorite-load" onclick="applyFavoriteDraft()"
+                  class="flex-1 min-h-[34px] sm:min-h-0 px-3 sm:px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:bg-stone-800 disabled:text-stone-600 disabled:border-stone-700 disabled:cursor-not-allowed border border-amber-500 text-[11px] font-bold text-white cursor-pointer whitespace-nowrap">呼び出す</button>
+                <button onclick="saveFavoriteDraft()"
+                  class="flex-1 min-h-[34px] sm:min-h-0 px-3 sm:px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-[11px] font-bold text-stone-200 cursor-pointer whitespace-nowrap">保存</button>
+              </div>
+            </div>
+            <button onclick="autoDraftBudget()"
+              class="flex-1 sm:flex-none min-h-[42px] px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 sm:shrink-0 cursor-pointer">
+              🎲 ランダム編成
+            </button>
+          </div>
         </div>
 
         <p class="text-xs text-stone-400 leading-relaxed">
@@ -804,8 +828,7 @@
         <!-- Learned Skills (From Skill Books) -->
         <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-            <h3 class="text-sm font-black text-sky-400">📚 習得スキル（学習書で得た能力）</h3>
-            <span class="text-[11px] text-stone-400">一人でも専門行動が可能に</span>
+            <h3 class="text-sm font-black text-sky-400">習得スキル</h3>
           </div>
           <div id="status-skills-list" class="space-y-2"></div>
         </div>
@@ -813,8 +836,7 @@
         <!-- Active Debuffs -->
         <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-            <h3 class="text-sm font-black text-red-400">🩺 現在の状態異常・デバフ詳細</h3>
-            <span class="text-[11px] text-stone-400">毎日悪化・医療品で治療</span>
+            <h3 class="text-sm font-black text-red-400">現在の状態異常</h3>
           </div>
           <div id="status-debuffs-list" class="space-y-2"></div>
         </div>
@@ -822,8 +844,8 @@
         <!-- Companions & Pets -->
         <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-            <h3 class="text-sm font-black text-emerald-400">🤝 シェルターの仲間・ペット</h3>
-            <span id="status-drain-summary" class="text-[11px] font-mono-num text-amber-300">毎日の消耗: 満腹-5 / 水分-6 / 正気-2</span>
+            <h3 class="text-sm font-black text-emerald-400">仲間・ペット</h3>
+            <span id="status-drain-summary" class="hidden text-[11px] font-mono-num text-amber-300">毎日の消耗: 満腹-5 / 水分-6 / 正気-2</span>
           </div>
           <div id="status-companions-list" class="space-y-2"></div>
         </div>
@@ -831,8 +853,8 @@
         <!-- Unlocked Exploration Locations -->
         <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-            <h3 class="text-sm font-black text-amber-400">🗺️ 解放済みの探索ロケーション</h3>
-            <span id="status-loc-count" class="text-[11px] font-mono-num text-stone-400">1 / 8 箇所</span>
+            <h3 class="text-sm font-black text-amber-400">解放済みの探索ロケーション</h3>
+            <span id="status-loc-count" class="hidden text-[11px] font-mono-num text-stone-400">1 / 8 箇所</span>
           </div>
           <div id="status-locations-list" class="space-y-1.5"></div>
         </div>
@@ -863,7 +885,7 @@
       <div id="tab-craft" class="hidden bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 flex-wrap gap-2">
           <div>
-            <h3 class="text-sm font-black text-amber-400">🔨 調理・工作クラフト（全レシピ一覧）</h3>
+            <h3 class="text-sm font-black text-amber-400">🔨 クラフトレシピ</h3>
             <p class="text-[11px] text-stone-400">作成できないレシピも必要素材を確認できます（エンジニア同伴で作成数+1個）</p>
           </div>
           <div class="flex gap-1.5">
@@ -964,7 +986,7 @@
           </svg>
         </div>
         <div id="result-badge" class="inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase">
-          SIGNAL LOST // 生存反応消失
+          SIGNAL LOST
         </div>
 
         <h2 id="result-heading" class="text-xl sm:text-3xl font-black text-white font-retro leading-snug">
@@ -983,7 +1005,7 @@
 
 
         <div id="result-detail-box" class="bg-red-950/30 border border-red-900/60 rounded-2xl p-4 text-left">
-          <div id="result-detail-label" class="text-xs font-bold text-red-400 mb-1">【死因・最期の記録】</div>
+          <div id="result-detail-label" class="text-xs font-bold text-red-400 mb-1">【最期の記録】</div>
           <p id="result-detail-text" class="text-sm text-stone-200 leading-relaxed"></p>
           <!-- 100日生還のときだけ出すエピローグ（一見ハッピーエンドだが、救助隊と政府を信じていいのかを匂わせる） -->
           <p id="result-epilogue" class="hidden text-xs sm:text-sm text-stone-400 leading-relaxed italic mt-2 pt-2 border-t border-emerald-800/60">――ただ、ひとつだけ気になっていることがある。救助ヘリの機体にも、隊員の制服にも、国の紋章はどこにもなかった。あの日、ラジオで「外は危険だ」と繰り返していたのは、誰だったのだろう――</p>
@@ -1709,7 +1731,7 @@
         name: '廃墟探索術',
         icon: '📙',
         sourceBook: '廃墟探索サバイバル読本',
-        desc: 'スカウトがいなくても探索時の追加物資発見率が上昇し、トラップ・崩壊事故を回避しやすくなる'
+        desc: '探索時の追加物資発見率が上昇し、トラップ・崩壊事故を回避しやすくなる'
       },
       survival_cooking: {
         id: 'survival_cooking',
@@ -1724,6 +1746,13 @@
     // 3. COMPLETE ITEM DATABASE
     // =========================================================================
     const CUSTOM_SVG_SHAPES = {
+      // 行商人のガスマスク：くすんだゴムの面体に丸い2つのレンズ、口元の吸気弁と下に突き出たフィルター缶、頭の後ろへ回るベルト
+      trader_gas_mask: `<path d="M3.2 9.5l2.6-.6M20.8 9.5l-2.6-.6M3.4 14.5l2.8.4M20.6 14.5l-2.8.4" stroke="#57534e" stroke-width="1.6" stroke-linecap="round"/>`
+        + `<path d="M6 7.5c1.8-2.2 3.8-3 6-3s4.2.8 6 3c.8 2.6.6 5.4-.6 7.6-1.4 2.4-3.4 3.6-5.4 3.6s-4-1.2-5.4-3.6C5.4 12.9 5.2 10.1 6 7.5z" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1.3" stroke-linejoin="round"/>`
+        + `<circle cx="9.2" cy="9.6" r="2.3" fill="#0f172a" stroke="#d6d3d1" stroke-width="1.2"/><circle cx="14.8" cy="9.6" r="2.3" fill="#0f172a" stroke="#d6d3d1" stroke-width="1.2"/>`
+        + `<path d="M8.3 8.8l1-1M13.9 8.8l1-1" stroke="#7dd3fc" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.8"/>`
+        + `<circle cx="12" cy="14.2" r="1.7" fill="#52525b" stroke="#a1a1aa" stroke-width="1"/><path d="M11.2 14.2h1.6" stroke="#27272a" stroke-width="0.8"/>`
+        + `<path d="M10.4 17.6h3.2v3.4a1 1 0 0 1-1 1h-1.2a1 1 0 0 1-1-1z" fill="#78716c" stroke="#d6d3d1" stroke-width="1.1" stroke-linejoin="round"/><path d="M10.6 19.4h2.8M10.6 20.6h2.8" stroke="#44403c" stroke-width="0.7"/>`,
       military_helmet: `<path d="M4 15a8 7.5 0 0 1 16 0z" fill="#4d7c0f" fill-opacity="0.55" stroke="#a3e635" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 15h18v2H3z" fill="#365314" stroke="#a3e635" stroke-width="1.2"/><path d="M8 11l2 1.5M13 9.5l2 1" stroke="#d9f99d" stroke-width="1.1" stroke-linecap="round"/>`,
       // --- 飲み物 ---
       mineral_water: `<rect x="9" y="6" width="6" height="15" rx="2" fill="#0ea5e9" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.6"/><rect x="10.5" y="3" width="3" height="3" rx="0.6" fill="#38bdf8"/><path d="M9 12h6" stroke="#e0f2fe" stroke-width="1.4"/>`,
@@ -1845,6 +1874,7 @@
       code_memo: `<path d="M5.5 3.5h10l3 3v14h-13z" fill="#fef3c7" fill-opacity="0.9" stroke="#fde68a" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.5 3.5v3h3" fill="#fde68a" stroke="#d97706" stroke-width="1" stroke-linejoin="round"/><path d="M7.8 8.2h6" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/><path d="M7.8 11h8.4M7.8 13.6h8.4M7.8 16.2h7" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/><path d="M7.8 18.8h5" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/>`,
       old_key: `<circle cx="7.2" cy="7.2" r="4.4" fill="#78350f" stroke="#d97706" stroke-width="1.6"/><circle cx="7.2" cy="7.2" r="1.8" fill="#1c1917" stroke="#92400e" stroke-width="0.6"/><path d="M10.3 10.3l9.4 9.4" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/><path d="M15.6 15.6l-2.2 2.2M18.2 18.2l-2 2M17 17l-1.2 1.2" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/><path d="M11.4 11.4l8 8" stroke="#fcd34d" stroke-width="0.5" stroke-linecap="round" opacity="0.6"/><circle cx="5" cy="4.8" r="0.7" fill="#a16207"/><circle cx="14" cy="13" r="0.6" fill="#7c2d12"/>`,
       crow: `<path d="M7.5 15.5L2.5 19l1 1.4 5.6-2.6z" fill="#0f172a" stroke="#475569" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="11.2" cy="15" rx="6.2" ry="4.2" transform="rotate(-14 11.2 15)" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><path d="M7.6 14q4-2.6 8.4-.6-3.4 3.8-8.8 3z" fill="#0f172a" stroke="#64748b" stroke-width="0.6" stroke-linejoin="round"/><circle cx="16.4" cy="9.6" r="3.1" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><path d="M19.1 8.7l3.6 1.3-3.5 1.1z" fill="#334155" stroke="#94a3b8" stroke-width="0.6" stroke-linejoin="round"/><circle cx="17.2" cy="9" r="0.65" fill="#e2e8f0"/><path d="M10.5 18.8v2.6M13.2 18.4v2.9M9.6 21.4h1.8M12.3 21.3h1.8" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>`,
+      helicopter: `<path d="M3 5.2h15" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><path d="M10.5 5.2v2.6" stroke="#94a3b8" stroke-width="1.3"/><path d="M12.5 11.2h7.2l1.6-2.6" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.2" cy="8.4" r="1.9" fill="none" stroke="#cbd5e1" stroke-width="0.9"/><path d="M4.5 12.2c0-2.7 2.4-4.6 5.6-4.6h1.6c2 0 3.3 1.6 3.3 3.6s-1.5 3.6-3.6 3.6H7.2c-1.6 0-2.7-1.1-2.7-2.6z" fill="#4d7c0f" stroke="#a3e635" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.3 11.4c.3-1.6 1.7-2.7 3.4-2.7v2.7z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="0.7" stroke-linejoin="round"/><path d="M7.5 14.8l-.6 2.4M12.2 14.8l.6 2.4M4.6 17.2h10.2" stroke="#cbd5e1" stroke-width="1.1" stroke-linecap="round"/>`,
       crystal: `<path d="M4 20.5c1.5-2.6 4-3.4 8-3.4s6.5.8 8 3.4z" fill="#57534e" stroke="#a8a29e" stroke-width="1" stroke-linejoin="round"/><path d="M9 18.2L7.6 7.4 12 2.6l4.4 4.8L15 18.2z" fill="#e0f2fe" fill-opacity="0.25"/><path d="M12 2.6L7.6 7.4 9 18.2h2.1L12 7.8z" fill="#bae6fd" fill-opacity="0.85"/><path d="M12 2.6v5.2l-.9 10.4H15l1.4-10.8z" fill="#7dd3fc" fill-opacity="0.55"/><path d="M12 2.6l4.4 4.8-4.4.4z" fill="#f0f9ff"/><path d="M9 18.2L7.6 7.4 12 2.6l4.4 4.8L15 18.2z" fill="none" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.6 7.4l4.4.4 4.4-.4M12 7.8l-.9 10.4" stroke="#ffffff" stroke-opacity="0.7" stroke-width="0.8" stroke-linejoin="round"/><path d="M6.2 18.4l-1-4.6 1.8-2 1.6 2.2.3 4.4z" fill="#bae6fd" fill-opacity="0.6" stroke="#e0f2fe" stroke-width="0.9" stroke-linejoin="round"/><path d="M19.4 4.2v2.4M18.2 5.4h2.4" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/><path d="M5 4.8v1.6M4.2 5.6h1.6" stroke="#e0f2fe" stroke-width="0.8" stroke-linecap="round"/>`,
       iron_scrap: `<path d="M3.5 15.5l6.5-8.5 3.2 2.3-6.6 8.6z" fill="#78716c" stroke="#d6d3d1" stroke-width="0.9" stroke-linejoin="round"/><path d="M6.2 13.6l1.6 1.2M8.2 11l1.4 1" stroke="#a8a29e" stroke-width="0.6"/><path d="M11 18.5l8-3.6 1.2 2.8-8 3.5z" fill="#9a3412" stroke="#fb923c" stroke-width="0.9" stroke-linejoin="round"/><path d="M14 17.5l.5 1.2M16.6 16.4l.5 1.2" stroke="#7c2d12" stroke-width="0.7"/><path d="M16 4.5l2.6 1.5v3l-2.6 1.5-2.6-1.5v-3z" fill="#a8a29e" stroke="#e7e5e4" stroke-width="0.9" stroke-linejoin="round"/><circle cx="16" cy="7.5" r="1.1" fill="#292524"/>`,
       shiny_stone: `<ellipse cx="12" cy="13.5" rx="7.4" ry="5.9" fill="#bfdbfe" stroke="#eff6ff" stroke-width="1"/><path d="M5.6 15.6c1.4 2.3 3.8 3.6 6.4 3.6s5-1.3 6.4-3.6c-1.8 1.3-4 1.9-6.4 1.9s-4.6-.6-6.4-1.9z" fill="#60a5fa" fill-opacity="0.55"/><ellipse cx="9.4" cy="11.2" rx="2.6" ry="1.4" transform="rotate(-18 9.4 11.2)" fill="#ffffff" fill-opacity="0.85"/><circle cx="13.2" cy="10.2" r="0.6" fill="#ffffff"/><path d="M19.5 3.5v3M18 5h3M4.5 5.5v2.4M3.3 6.7h2.4" stroke="#fef9c3" stroke-width="0.9" stroke-linecap="round"/>`,
@@ -1859,7 +1889,7 @@
       music_player: `<rect x="7" y="5" width="10" height="14" rx="2" fill="#6366f1" fill-opacity="0.32" stroke="#a5b4fc" stroke-width="1.6"/><rect x="9" y="7" width="6" height="4.5" rx="0.8" fill="#c7d2fe" fill-opacity="0.45"/><circle cx="12" cy="15" r="2.2" stroke="#e0e7ff" stroke-width="1.4"/>`,
 
       // --- クラフト完成品 ---
-      crafted_onigiri: `<path d="M12 5.5L5.5 17.5h13L12 5.5z" fill="#f8fafc" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/><rect x="9.5" y="13.2" width="5" height="4.3" rx="0.6" fill="#1e293b"/>`,
+      crafted_onigiri: `<path d="M10.2 6.4Q12 4 13.8 6.4Q17.4 10.6 19.1 14.8Q20.4 18.2 16.8 18.2H7.2Q3.6 18.2 4.9 14.8Q6.6 10.6 10.2 6.4z" fill="#f8fafc" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/><rect x="9.5" y="13.6" width="5" height="4.6" rx="0.6" fill="#1e293b"/>`,
       crafted_hot_ramen: `<path d="M5 12h14c0 4-3 6.5-7 6.5S5 16 5 12z" fill="#ef4444" fill-opacity="0.45" stroke="#f87171" stroke-width="1.6"/><path d="M6.5 9.5c2-1 3.5 1 5.5 0s3.5 1 5.5 0" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/><path d="M7 6.5l10-1.5" stroke="#fcd34d" stroke-width="1.4" stroke-linecap="round"/>`,
       crafted_steak: `<ellipse cx="12" cy="13" rx="6.8" ry="4.5" fill="#991b1b" fill-opacity="0.65" stroke="#f87171" stroke-width="1.6"/><path d="M8.5 11.5l3 3M11.5 11l3 3M14 11.5l2 2" stroke="#fecaca" stroke-width="1.3" stroke-linecap="round"/>`,
       crafted_mushroom_saute: `<ellipse cx="12" cy="14.5" rx="7" ry="3.2" fill="#d97706" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.5"/><path d="M8.5 13c0-2 1.5-3.2 3.5-3.2s3.5 1.2 3.5 3.2H8.5z" fill="#fde68a"/>`,
@@ -1912,6 +1942,14 @@
       rec_hydroponic: 'fresh_greens',
       rec_open_gun_case: 'assault_rifle'
     };
+
+    // 仲間の生存率バッジ（探索画面の危険度バッジと同じ見た目。人間の仲間だけ。survivalMod から 最高/高/中/低）
+    function getCompanionSurvivalBadgeHtml(c) {
+      if (!c || !c.isHuman) return '';
+      const m = c.survivalMod || 0;
+      const label = m >= 0.2 ? '最高' : m >= 0.12 ? '高' : m >= 0.08 ? '中' : '低';
+      return `<span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300 whitespace-nowrap">生存率：${label}</span>`;
+    }
 
     // 仲間のアイコン：iconSvg があればそのSVG（ハンター＝スコープ付きの銃）、なければ絵文字
     function getCompanionIconHtml(c, sizeClass = 'w-4 h-4') {
@@ -2012,7 +2050,31 @@
       chart: `<path d="M4 4v16h16" stroke="#a8a29e" stroke-width="1.5" stroke-linecap="round"/><rect x="7" y="12" width="3" height="6" fill="#38bdf8"/><rect x="11.5" y="8" width="3" height="10" fill="#f59e0b"/><rect x="16" y="10.5" width="3" height="7.5" fill="#4ade80"/>`,
       calendar: `<rect x="4" y="5.5" width="16" height="15" rx="2" fill="#f8fafc" fill-opacity="0.15" stroke="#e2e8f0" stroke-width="1.5"/><path d="M4 10h16" stroke="#ef4444" stroke-width="2"/><path d="M8.5 3.5v4M15.5 3.5v4" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/><path d="M9 14l2 2 4-4" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
       store: `<path d="M4 9.5L5.5 4.5h13L20 9.5z" fill="#ef4444" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 9.5v10.5h14V9.5" stroke="#e2e8f0" stroke-width="1.5"/><rect x="10" y="14" width="4" height="6" fill="#38bdf8" fill-opacity="0.45" stroke="#bae6fd" stroke-width="1.1"/>`,
-      tree: `<path d="M12 3l5.5 7.5h-3l4 5.5h-13l4-5.5h-3z" fill="#16a34a" fill-opacity="0.5" stroke="#86efac" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 16v5" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>`
+      tree: `<path d="M12 3l5.5 7.5h-3l4 5.5h-13l4-5.5h-3z" fill="#16a34a" fill-opacity="0.5" stroke="#86efac" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 16v5" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>`,
+      // --- 追加: 選択肢・ラベル用（走る/矢印/カート/閉じる など） ---
+      run: `<circle cx="14.6" cy="4.2" r="2.3" fill="#fde68a"/><path d="M13.6 7.6l-2.4 6" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><path d="M13.2 8.6l-3.6 1.6-1.6 3M13.2 8.6l2.6 2.6 3.2.4" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.2 13.6l3.6 2.6-.8 4.8M11.2 13.6l-2 3.6-4 .6" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 8.5h3.5M1.5 12h3.5M2.5 15.5h2.5" stroke="#a8a29e" stroke-width="1.3" stroke-linecap="round"/>`,
+      arrow_right: `<path d="M4 12h13" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/><path d="M13 6.5l6 5.5-6 5.5z" fill="#fbbf24" stroke="#fcd34d" stroke-width="1.2" stroke-linejoin="round"/>`,
+      cart: `<path d="M2.5 4.5h3l2.4 10.5h10l2-7.5H6.6" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 8.6h11.9l-1.6 5.4H8.6z" fill="#38bdf8" fill-opacity="0.35"/><circle cx="9.5" cy="18.8" r="1.7" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="16.5" cy="18.8" r="1.7" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>`,
+      close: `<path d="M6 6l12 12M18 6L6 18" stroke="#e7e5e4" stroke-width="2.4" stroke-linecap="round"/>`,
+      cross_mark: `<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#f87171" stroke-width="2.6" stroke-linecap="round"/>`,
+      check_mark: `<path d="M5 12.5l4.5 4.5L19 7" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      pickaxe: `<path d="M8 16L19.5 4.5" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 7.5C7 3.8 12.5 3 16.5 4.2c-3.8.8-7.6 3-10.2 6.6z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.3" stroke-linejoin="round"/><path d="M15 2.8c1.6 2.2 3.6 4.2 6.2 5.8" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round"/><path d="M8 16l-3.5 3.5" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>`,
+      rock: `<path d="M3 18.5l2.5-6.5 4-4.5 5 .5 4 3.5 2.5 7z" fill="#78716c" fill-opacity="0.6" stroke="#d6d3d1" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 7.5l1.5 5 4.5 1M11 12.5l-3 3" stroke="#a8a29e" stroke-width="1.1" stroke-linecap="round"/>`,
+      top_hat: `<path d="M3 17.5c2.5 1.6 15.5 1.6 18 0" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 17V5.5c0-.8 11-.8 11 0V17c-2 .9-9 .9-11 0z" fill="#1c1917" stroke="#a8a29e" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.6 13.2c2.2.8 8.6.8 10.8 0v2c-2.2.8-8.6.8-10.8 0z" fill="#dc2626" fill-opacity="0.8"/>`,
+      oak_tree: `<path d="M12 14v7" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><path d="M12 16.5l-3-2M12 15.5l2.6-2" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/><path d="M7 14.5a3.4 3.4 0 0 1-1-6.4A4.2 4.2 0 0 1 12 4a4.2 4.2 0 0 1 6 4.1 3.4 3.4 0 0 1-1 6.4z" fill="#16a34a" fill-opacity="0.5" stroke="#86efac" stroke-width="1.4" stroke-linejoin="round"/>`,
+      plug: `<path d="M9 3v4M15 3v4" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/><path d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 16v3.5c0 1.4-1 2-2.5 2" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>`,
+      moon: `<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.5A7 7 0 0 1 15.5 3.5z" fill="#fde68a" fill-opacity="0.45" stroke="#fef3c7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.5" cy="6" r="0.8" fill="#fef3c7"/><circle cx="20.5" cy="10" r="0.6" fill="#fef3c7"/>`,
+      speak: `<circle cx="8.5" cy="9" r="3.6" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5"/><path d="M2.5 20.5c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5" fill="#38bdf8" fill-opacity="0.3" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"/><path d="M15 6.5c1 .8 1.5 1.6 1.5 2.5s-.5 1.7-1.5 2.5M17.6 4.5c1.6 1.3 2.4 2.8 2.4 4.5s-.8 3.2-2.4 4.5" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
+      numpad: `<rect x="4.5" y="3" width="15" height="18" rx="2" fill="#334155" fill-opacity="0.6" stroke="#cbd5e1" stroke-width="1.4"/><g fill="#7dd3fc"><rect x="7" y="5.5" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="5.5" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="5.5" width="2.6" height="2.6" rx=".5"/><rect x="7" y="9.6" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="9.6" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="9.6" width="2.6" height="2.6" rx=".5"/><rect x="7" y="13.7" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="13.7" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="13.7" width="2.6" height="2.6" rx=".5"/></g><rect x="10.7" y="17.6" width="2.6" height="2" rx=".5" fill="#fbbf24"/>`,
+      sad: `<circle cx="12" cy="12" r="8.5" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5"/><path d="M7.8 10.2c.8-.6 1.8-.6 2.6 0M13.6 10.2c.8-.6 1.8-.6 2.6 0" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><path d="M8.8 16.4c1.8-1.6 4.6-1.6 6.4 0" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round"/>`,
+      binoculars: `<path d="M7 6.5h3.5v4M17 6.5h-3.5v4" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><rect x="10.5" y="9" width="3" height="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.1"/><path d="M5 10h5.5v4.5M19 10h-5.5v4.5" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="7" cy="16" r="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="17" cy="16" r="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="7" cy="16" r="2" fill="#38bdf8" fill-opacity="0.6"/><circle cx="17" cy="16" r="2" fill="#38bdf8" fill-opacity="0.6"/>`,
+      window_frame: `<rect x="4" y="3.5" width="16" height="17" rx="1" fill="#38bdf8" fill-opacity="0.3" stroke="#e2e8f0" stroke-width="1.6"/><path d="M12 3.5v17M4 12h16" stroke="#e2e8f0" stroke-width="1.5"/><path d="M6.5 6.5l3 3M14.5 6.5l2 2" stroke="#e0f2fe" stroke-width="1.1" stroke-linecap="round"/><path d="M2.5 20.5h19" stroke="#a8a29e" stroke-width="1.6" stroke-linecap="round"/>`,
+      fork_knife: `<path d="M7 3v5.5a2 2 0 0 0 4 0V3M9 3v18" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><path d="M16.5 21V3c-2 1.5-3 4.5-3 8h3" fill="#94a3b8" fill-opacity="0.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      boar: `<path d="M3.5 13.5c0-3.5 3.5-6 8-6 3 0 5.5 1 7 3l2.5.8-.5 2.7-2.4.8c-1.2 2-3.7 3.2-6.6 3.2-4.5 0-8-1.5-8-4.5z" fill="#57534e" fill-opacity="0.7" stroke="#d6d3d1" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 8.5l-1-2.5 2.6 1.4M8.5 7.6l1-2.5" stroke="#d6d3d1" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.8" cy="11" r="0.8" fill="#fef3c7"/><path d="M19.4 14.2l1.2-1.6" stroke="#fffbeb" stroke-width="1.4" stroke-linecap="round"/><path d="M6.5 17.5v2.5M10 18v2.5M13.5 18v2.5" stroke="#d6d3d1" stroke-width="1.4" stroke-linecap="round"/>`,
+      open_hands: `<path d="M2.5 11.5c1.5 0 2.5.6 3.2 2l2.3 4.5c.6 1.2 1.8 2 3.2 2h1.6c1.4 0 2.6-.8 3.2-2l2.3-4.5c.7-1.4 1.7-2 3.2-2" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.7 13.5c2 .5 4.2.8 6.3.8s4.3-.3 6.3-.8" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/><path d="M9 9.5l1-2.5M12 9V5.5M15 9.5l-1-2.5" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round"/>`,
+      village: `<path d="M2.5 12L7 8l4.5 4v8.5h-9z" fill="#b45309" fill-opacity="0.4" stroke="#fbbf24" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 10.5l5-4.5 5 4.5v10h-10z" fill="#4ade80" fill-opacity="0.3" stroke="#86efac" stroke-width="1.4" stroke-linejoin="round"/><rect x="5.6" y="15.5" width="2.8" height="5" fill="#1c1917" stroke="#fbbf24" stroke-width="0.9"/><rect x="15" y="12.5" width="3" height="3" fill="#fde047" fill-opacity="0.8"/><path d="M1.5 20.5h21" stroke="#a8a29e" stroke-width="1.4" stroke-linecap="round"/>`,
+      battery_low: `<rect x="2.5" y="7.5" width="17" height="9" rx="1.5" fill="#1c1917" stroke="#cbd5e1" stroke-width="1.5"/><rect x="19.5" y="10" width="2" height="4" rx=".6" fill="#cbd5e1"/><rect x="4.3" y="9.3" width="3" height="5.4" rx=".5" fill="#ef4444"/>`,
+      turn_back: `<path d="M9 5L4 10l5 5" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 10H14a5.5 5.5 0 0 1 0 11h-3" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>`,
     };
 
     // 絵文字 → SVGアイコン（UI_SVG_SHAPES または アイテム用 CUSTOM_SVG_SHAPES のキー）
@@ -2047,7 +2109,15 @@
       '🧼': 'soap', '📟': 'geiger_counter', '🟦': 'tarp', '🪤': 'rat_trap', '🪳': 'bug_spray', '🥬': 'fresh_greens',
       '🗝': 'mystery_key', '🧳': 'gun_case', '🍱': 'military_ration',
       '🐦': 'crow',
-      '🧸': 'teddy_bear', '🧧': 'handmade_charm', '📿': 'rosary', '🫙': 'burn_ointment', '🎁': 'gift', '▶': 'play'
+      '🧸': 'teddy_bear', '🧧': 'handmade_charm', '📿': 'rosary', '🫙': 'burn_ointment', '🎁': 'gift', '▶': 'play',
+      // 追加分（アイテムは既存のアイテムSVG、場所は探索ロケーションのSVGを使う）
+      '🥤': 'canteen', '🪙': 'trick_coin', '🦺': 'utility_vest', '💍': 'diamond_ring', '🔩': 'iron_scrap',
+      '🧥': 'leather_jacket', '👜': 'shoulder_bag', '🍀': 'lucky_clover', '🔮': 'crystal', '💎': 'shiny_stone',
+      '🐱': 'maneki_neko', '🌰': 'wild_nuts', '🏮': 'solar_lantern', '🕳': 'loc_cave', '☣': 'loc_bunker',
+      '🏃': 'run', '➔': 'arrow_right', '🛒': 'cart', '✕': 'close', '✗': 'cross_mark', '✓': 'check_mark',
+      '⛏': 'pickaxe', '🪨': 'rock', '🎩': 'top_hat', '🌳': 'oak_tree', '🔌': 'plug', '🌙': 'moon',
+      '🗣': 'speak', '🔢': 'numpad', '😔': 'sad', '🔭': 'binoculars', '🪟': 'window_frame', '🍴': 'fork_knife',
+      '🐗': 'boar', '🤲': 'open_hands', '🏘': 'village', '🪫': 'battery_low', '↩': 'turn_back'
     };
 
     const EMOJI_PATTERN = new RegExp(
@@ -2062,7 +2132,9 @@
     function emojiSvgMarkup(emoji) {
       const base = emoji.replace(/️/g, '');
       const key = EMOJI_ICON_MAP[base];
-      const inner = UI_SVG_SHAPES[key] || CUSTOM_SVG_SHAPES[key] || UI_SVG_SHAPES.generic;
+      let locSvg = null;
+      try { locSvg = LOCATION_SVG_ICONS[key] || null; } catch (_) {}
+      const inner = UI_SVG_SHAPES[key] || CUSTOM_SVG_SHAPES[key] || locSvg || UI_SVG_SHAPES.generic;
       return `<svg viewBox="0 0 24 24" fill="none" class="emoji-svg" aria-hidden="true">${inner}</svg>`;
     }
 
@@ -2166,7 +2238,7 @@
       { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
       { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
       { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
-      { id: 'iodine', consumable: true, name: 'ヨウ素剤', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
+      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
       { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
@@ -2198,7 +2270,7 @@
       { id: 'stun_gun', name: '高出力スタンガン', icon: '⚡', cat: '武器', tier: 2, cost: 10, usable: false, tags: ['weapon'], weaponTier: 3, equipSlot: 'hand', desc: '接近した侵入者を一撃で無力化' },
       { id: 'shotgun', name: 'ポンプ式散弾銃', icon: '🔫', cat: '武器', tier: 3, cost: 20, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '圧倒的火力で略奪者や猛獣を撃退' },
       { id: 'hunting_rifle', name: 'スコープ付き猟銃', icon: '🎯', cat: '武器', tier: 3, cost: 21, usable: false, tags: ['weapon'], weaponTier: 4, equipSlot: 'hand', desc: '遠距離狙撃で敵を寄せ付けない' },
-      { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, equipSlot: 'hand', desc: '軍事施設で敵兵を襲うか、鍵付きガンケースを開けて入手する最強の銃。あらゆる襲撃・危険探索の生還率を激増させる' },
+      { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, equipSlot: 'hand', desc: '軍事施設で巡回兵を襲うか、鍵付きガンケースを開けて入手する最強の銃。あらゆる襲撃・危険探索の生還率を激増させる' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
       { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '生活', tier: 1, cost: 2, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
@@ -2243,6 +2315,8 @@
       { id: 'empty_canteen', name: '空の水筒', icon: '🥤', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 4, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲むと「水筒（未浄化）」（2回分）になる容器' },
       { id: 'dirty_water', name: '溜め水（未浄水）', icon: '🪣', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, returnsBottle: true, effect: { water: 24 }, desc: 'ボトルの底に黒いなにかが溜まっている。このまま飲んでいいのだろうか。水分+24' },
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, desc: 'これをかぶれば守れる命もある' },
+      // ガスマスクの行商人を倒すと手に入る。頭に装備していないと、ガスが充満した「地下バンカー」には入れない（トゥルーエンドへの鍵）
+      { id: 'trader_gas_mask', unique: true, noTrade: true, name: '行商人のガスマスク', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, preventsPneumonia: true, desc: '行商人がかぶっていた使い込まれたガスマスク。頭に装備すると、探索で命を落とす確率が下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
       { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時治療' },
@@ -2538,7 +2612,7 @@
         name: '食中毒',
         icon: '🤢',
         cause: '生もの・毒きのこ・変質した食料・未浄水の溜め水の摂取',
-        dailyEffectText: '毎朝 体力 -8 / 水分 -6',
+        dailyEffectText: '毎日 体力 -8 / 水分 -6',
         dailyDeltas: { hp: -8, water: -6 },
         cureHint: '総合胃腸薬・抗生物質・経口補水液で治療可能'
       },
@@ -2547,16 +2621,16 @@
         name: '放射線症',
         icon: '☢️',
         cause: '軍事施設等の高濃度汚染エリアでの探索や黒い雨の被曝・未浄水の溜め水の摂取',
-        dailyEffectText: '毎朝 体力 -10 / 正気 -5',
+        dailyEffectText: '毎日 体力 -10 / 正気 -5',
         dailyDeltas: { hp: -10, sanity: -5 },
-        cureHint: 'ヨウ素剤（またはクリーンルーム等で除染）で治療可能'
+        cureHint: '除染タブレット（またはクリーンルーム等で除染）で治療可能'
       },
       bleeding: {
         id: 'bleeding',
         name: '出血',
         icon: '🩸',
         cause: '生存者との戦闘・瓦礫での負傷・トラップ接触',
-        dailyEffectText: '毎朝 体力 -5（放置すると「感染症」を併発することがある！）',
+        dailyEffectText: '毎日 体力 -5（放置すると「感染症」を併発することがある！）',
         dailyDeltas: { hp: -5 },
         cureHint: '滅菌包帯・強化包帯・救急キットで止血可能'
       },
@@ -2565,7 +2639,7 @@
         name: 'やけど',
         icon: '🔥',
         cause: '火災の消火中に炎や熱で負傷',
-        dailyEffectText: '毎朝 体力 -4 / 正気 -2（放置すると「感染症」を併発することがある！）',
+        dailyEffectText: '毎日 体力 -4 / 正気 -2（放置すると「感染症」を併発することがある！）',
         dailyDeltas: { hp: -4, sanity: -2 },
         cureHint: 'やけど用軟膏でのみ治療可能（日数が経てば自然治癒する）'
       },
@@ -2574,7 +2648,7 @@
         name: '感染症',
         icon: '🦠',
         cause: '出血の放置・傷口の化膿・害獣や害虫による咬傷',
-        dailyEffectText: '毎朝 体力 -9 / 正気 -4',
+        dailyEffectText: '毎日 体力 -9 / 正気 -4',
         dailyDeltas: { hp: -9, sanity: -4 },
         cureHint: '抗生物質・アルコール消毒液・救急キット・強化包帯で治療可能'
       },
@@ -2583,7 +2657,7 @@
         name: '肺炎',
         icon: '🫁',
         cause: 'マスクを着けずに外部探索へ出て、粉塵・灰・カビ胞子を吸い込む',
-        dailyEffectText: '毎朝 体力 -8 / 正気 -3',
+        dailyEffectText: '毎日 体力 -8 / 正気 -3',
         dailyDeltas: { hp: -8, sanity: -3 },
         cureHint: '抗生物質・本格救急キットで治療可能'
       },
@@ -2592,25 +2666,13 @@
         name: '閉所ストレス障害',
         icon: '🌀',
         cause: '長期の地下隔離・悪夢・停電ショックによる精神疲労',
-        dailyEffectText: '毎朝 正気 -7 / 満腹 -2',
+        dailyEffectText: '毎日 正気 -7 / 満腹 -2',
         dailyDeltas: { sanity: -7, food: -2 },
         cureHint: 'トランプ・文庫本・音楽プレイヤー等の娯楽や仲間との交流で回復'
       }
     };
 
     const COMPANIONS_DEF = {
-      traveler: {
-        id: 'traveler',
-        name: 'スカウト',
-        fixedName: 'マイク',
-        icon: '🧭',
-        isHuman: true,
-        survivalMod: 0.14,
-        combatPower: 1,
-        exploreTier: 3,
-        specialtyLabel: '生還率高め / 食料・水・日用品の大量調達が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 探索で食料・水の持ち帰り量が大幅UP / ときどき物資を調達してくる'
-      },
       engineer: {
         id: 'engineer',
         name: 'エンジニア',
@@ -2620,8 +2682,8 @@
         survivalMod: 0.08,
         combatPower: 1,
         exploreTier: 2,
-        specialtyLabel: '生還率標準 / 工具・パーツ・燃料調達＆罠解除が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 設備トラブルを自動修復 / クラフト作成数+1個ボーナス'
+        specialtyLabel: '工具・パーツ・燃料調達＆罠解除が得意',
+        buffText: '【毎日の消耗 満腹-2/水分-2 正気+2】設備トラブルに対応 / クラフト作成数+1個ボーナス'
       },
       medic: {
         id: 'medic',
@@ -2634,7 +2696,7 @@
         combatPower: 0,
         exploreTier: 1,
         specialtyLabel: '戦闘は苦手だが希少な医薬品（救急キット・抗生物質等）の発見率が抜群',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / デバフのスリップダメージ半減＆治癒期間短縮・医療イベント活躍'
+        buffText: '【毎日の消耗 満腹-2/水分-2 正気+2】デバフのスリップダメージ半減＆治癒期間短縮・医療イベント活躍'
       },
       guard: {
         id: 'guard',
@@ -2646,8 +2708,8 @@
         survivalMod: 0.22,
         combatPower: 3,
         exploreTier: 4,
-        specialtyLabel: '生還率最高クラス / 軍事施設・生存者コロニー強襲＆狩猟のエース',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 防衛力強化 / 探索・コロニー戦闘での戦利品と勝率を激増'
+        specialtyLabel: '軍事施設・生存者コロニー強襲＆狩猟のエース',
+        buffText: '【毎日の消耗 満腹-2/水分-2 正気+2】防衛力強化 / 探索・コロニー戦闘での戦利品と勝率を激増'
       },
       neighbor: {
         id: 'neighbor',
@@ -2659,8 +2721,8 @@
         survivalMod: 0.10,
         combatPower: 1,
         exploreTier: 2,
-        specialtyLabel: '生還率標準 / 住宅街・コロニー交渉での物資交換が得意',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / コロニーとの友好取引ボーナス / ときどきお裾分けをくれる'
+        specialtyLabel: '住宅街・コロニー交渉での物資交換が得意',
+        buffText: '【毎日の消耗 満腹-2/水分-2 正気+2】コロニーとの友好取引ボーナス / ときどきお裾分けをくれる'
       },
       // 無線の少女（3段階の無線イベントを最後まで応えると仲間になる。名前はクロエで固定）
       radio_girl: {
@@ -2675,7 +2737,21 @@
         combatPower: 0,
         exploreTier: 1,
         specialtyLabel: '戦闘は苦手だが無線の扱いはお手の物 / 通信機器がなくても無線を聞き取れる',
-        buffText: '【人間: 毎日の消耗 満腹-2/水分-2】毎朝 正気+2 / 無線機器がなくても無線傍受イベントで通信できる / 新しいロケーションが見つかる無線傍受イベントが起きやすくなる'
+        buffText: '【毎日の消耗 満腹-2/水分-2 正気+2】無線機器がなくても無線傍受イベントで通信できる / 新しいロケーションが見つかる無線傍受イベントが起きやすくなる'
+      },
+      // パイロット（ほかの仲間と同じレアの加入イベントで仲間になる。地下バンカーのトゥルーエンドでヘリを操縦する）
+      pilot: {
+        id: 'pilot',
+        name: 'パイロット',
+        fixedName: 'ピート',
+        icon: '🚁',
+        iconSvg: 'helicopter',  // 画面ではヘリのSVGアイコンを出す（文字だけの所は🚁）
+        isHuman: true,
+        survivalMod: 0.14,
+        combatPower: 1,
+        exploreTier: 3,
+        specialtyLabel: '食料・水・日用品の大量調達が得意',
+        buffText: '【毎日の消耗 満腹-2/水分-2 正気+2】探索で食料・水の持ち帰り量が大幅UP / ときどき物資を調達してくる'
       },
       dog: {
         id: 'dog',
@@ -2685,8 +2761,8 @@
         survivalMod: 0.16,
         combatPower: 2,
         exploreTier: 1,
-        specialtyLabel: '生還率高め / 嗅覚で隠れ物資や野生肉を発見＆襲撃警戒',
-        buffText: '【ペット: 消費増加なし】毎朝 正気+3 / 襲撃・戦闘の生存率UP / ときどき食料・肉を見つけてくる'
+        specialtyLabel: '嗅覚で隠れ物資や野生肉を発見＆襲撃警戒',
+        buffText: '【毎日の消耗 正気+3】ときどき食料・肉を見つけてくる'
       },
       cat: {
         id: 'cat',
@@ -2696,8 +2772,8 @@
         survivalMod: 0.12,
         combatPower: 0,
         exploreTier: 1,
-        specialtyLabel: '身軽で隠密性抜群 / 住宅街・廃墟の隙間から小物を発見',
-        buffText: '【ペット: 消費増加なし】毎朝 正気+3 / ネズミ・害虫による食料減少被害を完全無効化'
+        specialtyLabel: '住宅街・廃墟の隙間から小物を発見',
+        buffText: '【毎日の消耗 正気+3】ネズミ・害虫による食料減少被害を完全無効化'
       },
       crow: {
         id: 'crow',
@@ -2709,7 +2785,7 @@
         combatPower: 0,
         exploreTier: 1,
         specialtyLabel: '外を飛び回り、光る小物を拾ってくる',
-        buffText: '【ペット: 消費増加なし】毎朝 正気+3 / ときどき行商人に売れる小物をくわえて帰ってくる'
+        buffText: '【毎日の消耗 正気+3】ときどき行商人に売れる小物をくわえて帰ってくる'
       }
     };
 
@@ -2757,7 +2833,7 @@
         name: '廃病院',
         icon: '🏥',
         riskBadge: '危険度: やや高い',
-        lootHint: '救急キット・滅菌包帯・抗生物質・ヨウ素剤・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本・浄水タブレット・清潔な布',
+        lootHint: '救急キット・滅菌包帯・抗生物質・除染タブレット・胃腸薬・鎮痛剤・睡眠導入剤・ビタミン・防塵マスク・応急処置本・浄水タブレット・清潔な布',
         baseRisk: 0.16,
         exploreDeath: 0.40,
         lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask', 'burn_ointment', 'purify_tablets', 'cloth_rag'],
@@ -2790,7 +2866,7 @@
         name: '崩壊した軍事施設',
         icon: '🪖',
         riskBadge: '危険度: 高',
-        lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・暗視ゴーグル・防護服・無線機・ガイガーカウンター・戦闘術教本・カロリーバー ／ 敵兵を襲えば軍用ライフルを奪取',
+        lootHint: '散弾銃・狩猟用ライフル・鍵付きガンケース・軍用ヘルメット・暗視ゴーグル・防護服・無線機・ガイガーカウンター・戦闘術教本・カロリーバー ／ 武器・ハンター・戦闘術で「強襲」が可能',
         baseRisk: 0.32,
         exploreDeath: 0.60,
         isHighRad: true,
@@ -2805,7 +2881,7 @@
         name: '荒野の生存者コロニー',
         icon: '🏕️',
         riskBadge: '友好取引 or 武装強襲',
-        lootHint: '友好取引で安全交換 ／ 武器・ハンター・戦闘術で「強襲」して大量奪取も可能！',
+        lootHint: '友好取引で安全交換 ／ 武器・ハンター・戦闘術で「強襲」が可能',
         baseRisk: 0.14,
         exploreDeath: 0.35,
         isColony: true,
@@ -2823,6 +2899,21 @@
         exploreDeath: 0.20,
         requiresLight: true,
         lootPool: ['cave_water', 'crystal'],
+        baseDeltas: {}
+      },
+      {
+        // 地下バンカー：軍事施設の探索で30%の確率で見つかる隠しの探索先（見つかるまでは一覧にも出さない）
+        // ガスが充満していて、「行商人のガスマスク」を頭に装備したあなた自身でないと入れない。中のメモで真実が分かる（トゥルーエンド）
+        id: 'loc_bunker',
+        name: '地下バンカー',
+        icon: '☣️',
+        riskBadge: '危険度: ？？？',
+        lootHint: 'ガスが充満していて入れない。',
+        baseRisk: 0,
+        exploreDeath: 0,
+        isBunker: true,
+        isSecret: true,
+        lootPool: [],
         baseDeltas: {}
       }
     ];
@@ -2879,7 +2970,7 @@
               grantItem('iodine');
               grantItem('antibiotics');
               return {
-                text: '医療チームの手当てで、すべての状態異常がきれいに治り、体力と正気度も大きく回復した！別れ際にヨウ素剤と抗生物質を分けてくれた！',
+                text: '医療チームの手当てで、すべての状態異常がきれいに治り、体力と正気度も大きく回復した！別れ際に除染タブレットと抗生物質を分けてくれた！',
                 deltas: { hp: 35, sanity: 15 }
               };
             }
@@ -2994,23 +3085,23 @@
         ]
       },
 
-      // --- COMPANION & PET RECRUITMENT EVENTS ---
       {
-        id: 'comp_traveler_knock', recruits: 'traveler', cat: '仲間', rare: true,
-        title: '経験豊富なスカウトが合流を希望している',
-        desc: '「周辺の廃墟ルートを熟知している。食料と水を少し分けてくれるなら、毎日調達して恩返しするよ！」',
+        // パイロットの加入（ほかの仲間の加入イベントと同じ出やすさ）
+        id: 'comp_pilot_knock', recruits: 'pilot', cat: '仲間', rare: true,
+        title: '墜落したヘリのパイロットが扉を叩いた',
+        desc: '煤だらけのフライトジャケットの男が、扉の前でふらついている。「……頼む、開けてくれ。"あいつら"のヘリを奪って逃げてきたが、燃料が尽きて落ちちまった。操縦しか能はないが、いつか必ず役に立つ」',
         choices: [
           {
-            label: '🧭 スカウトを仲間として迎え入れる（毎日の消耗 満腹-2/水分-2増）',
+            label: '🚁 パイロットを仲間として迎え入れる（毎日の消耗 満腹-2/水分-2増）',
             recruitChoice: true,
             run: () => {
-              recruitCompanion('traveler');
-              return { text: `${getCompName('traveler')}が新たな仲間として加わった！探索での食料・水獲得量が大幅にアップ！`, deltas: {} };
+              recruitCompanion('pilot');
+              return { text: `${getCompName('pilot')}が新たな仲間として加わった！「空さえ飛べれば、どこへだって連れて行ってやる」`, deltas: {} };
             }
           },
           {
             label: '👋 今の備蓄では養えないと断る',
-            run: () => ({ text: 'スカウトは「わかった、無事でな」と言って立ち去った。', deltas: {} })
+            run: () => ({ text: 'パイロットは「……そうか。空の上から見た地上は、案外まだ捨てたもんじゃないぜ」と言い残して去っていった。', deltas: {} })
           }
         ]
       },
@@ -3065,10 +3156,10 @@
       },
       // 仲間・ペットが物資を持ち帰るイベント（カラスと同じ別枠・同じくらいの割合。その仲間がいるときだけ）
       {
-        id: 'scout_gift', cat: 'シェルター日常', requiresCompanion: 'traveler', isCrowGift: true,
-        title: 'スカウトが物資を調達してきた',
-        descFn: () => `夜明け前に出かけていた${getCompName('traveler')}が、膨らんだリュックを背負って戻ってきた。「近くの廃屋で見つけた。使えそうなものを持ってきたぞ」`,
-        desc: '夜明け前に出かけていたスカウトが、膨らんだリュックを背負って戻ってきた。',
+        id: 'scout_gift', cat: 'シェルター日常', requiresCompanion: 'pilot', isCrowGift: true,
+        title: 'パイロットが物資を調達してきた',
+        descFn: () => `夜明け前に出かけていた${getCompName('pilot')}が、膨らんだリュックを背負って戻ってきた。「近くの廃屋で見つけた。使えそうなものを持ってきたぞ」`,
+        desc: '夜明け前に出かけていたパイロットが、膨らんだリュックを背負って戻ってきた。',
         choices: [
           {
             label: '🎒 調達してきた物資を受け取る',
@@ -3076,7 +3167,7 @@
               const pool = ['mineral_water', 'hardtack', 'calorie_bar', 'canned_fruit'];
               const pick = pool[Math.floor(Math.random() * pool.length)];
               grantItem(pick);
-              return { text: `${getCompName('traveler')}から「${getItemDef(pick).name}」を受け取った。`, deltas: {} };
+              return { text: `${getCompName('pilot')}から「${getItemDef(pick).name}」を受け取った。`, deltas: {} };
             }
           }
         ]
@@ -3413,8 +3504,10 @@
                 for (let i = 0; i < n; i++) { grantItem(id); taken.push(id); }
                 stock[id] = 0;
               });
+              // 行商人がかぶっていたガスマスクも手に入る（地下バンカーに入るのに必要）
+              grantItem('trader_gas_mask');
               return {
-                text: `意表を突いた一撃で行商人を倒した。バックパックに残っていた商品をすべて奪い取った。`,
+                text: `意表を突いた一撃で行商人を倒した。バックパックに残っていた商品をすべて奪い取った。行商人の顔から外れた「行商人のガスマスク」も拾い上げた。`,
                 deltas: { sanity: -10 }
               };
             }
@@ -3809,9 +3902,9 @@
       {
         id: 'vis_scientist', cat: '来訪者・取引',
         title: '放射線測定を行う研究者の訪問',
-        desc: '「この区画のデータを記録させてくれ。お礼にヨウ素剤を渡そう」',
+        desc: '「この区画のデータを記録させてくれ。お礼に除染タブレットを渡そう」',
         choices: [
-          { label: '☢️ 測定に協力してヨウ素剤をもらう', run: () => { grantItem('iodine'); return { text: '測定データを共有し、貴重なヨウ素剤を受け取った！', deltas: { sanity: 3 } }; } },
+          { label: '☢️ 測定に協力して除染タブレットをもらう', run: () => { grantItem('iodine'); return { text: '測定データを共有し、貴重な除染タブレットを受け取った！', deltas: { sanity: 3 } }; } },
           { label: '👋 接触を避けて見送る', run: () => ({ text: '研究者は記録を終えて次の場所へ向かった。', deltas: {} }) }
         ]
       },
@@ -3908,9 +4001,9 @@
         desc: 'ガイガー警報が鳴り響いている。換気弁を閉じてやり過ごす必要がある。',
         choices: [
           { label: '😷 防護服で完全防御', reqAny: ['hazmat_suit'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
-          { label: '☢️ ヨウ素剤を服用して防御', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: 'ヨウ素剤を服用し、嵐を無傷で乗り切った。', deltas: { sanity: 3 } }) },
+          { label: '☢️ 除染タブレットを服用して防御', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットを服用し、嵐を無傷で乗り切った。', deltas: { sanity: 3 } }) },
           { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、被曝を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
-          { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { const days = inflictDebuff('radiation'); return { text: `隙間から入り込んだ微量の放射線で「放射線症（${days}日間）」になってしまった…。ヨウ素剤で治療しよう。`, deltas: { hp: -5, sanity: -6 } }; } }
+          { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { const days = inflictDebuff('radiation'); return { text: `隙間から入り込んだ微量の放射線で「放射線症（${days}日間）」になってしまった…。除染タブレットで治療しよう。`, deltas: { hp: -5, sanity: -6 } }; } }
         ]
       },
       {
@@ -4854,7 +4947,7 @@
         choices: [
           { label: '📟 ガイガーカウンターで汚染源を特定して遮断する', reqAny: ['geiger_counter'], run: () => ({ text: '汚染の入り口を特定し、的確に遮断した！', deltas: { sanity: 3 } }) },
           { label: '😷 防護服を着て線量が下がるまでやり過ごす', reqTag: 'rad_resist', run: () => ({ text: '防護服に身を包み、被曝することなく線量の上昇をやり過ごした！', deltas: { sanity: 2 } }) },
-          { label: '☢️ ヨウ素剤を予防的に服用する', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: 'ヨウ素剤のおかげで被曝の影響を防げた。', deltas: { hp: 2 } }) },
+          { label: '☢️ 除染タブレットを予防的に服用する', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットのおかげで被曝の影響を防げた。', deltas: { hp: 2 } }) },
           { label: '🧻 ガムテープ / 布で隙間を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '被曝はなんとか最小限に抑えられた。', deltas: { hp: -3 } }) },
           { label: '🧎 奥の部屋でうずくまる', run: () => { const d = inflictDebuff('radiation'); return { text: `汚染された空気を吸い込み、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -5 } }; } }
         ]
@@ -5727,7 +5820,7 @@
     ];
 
     // 軍事施設の死亡率（武器ティア1〜5）：どのティアでも他の場所の通常探索より危険にする
-    // 通常探索は工具・スキルでさらに下がる。敵兵の強襲は武器のティアだけで決まる（行商人の襲撃と同じ確率。防具・スキルは効かない）
+    // 通常探索は工具・スキルでさらに下がる。巡回兵の強襲は武器のティアだけで決まる（行商人の襲撃と同じ確率。防具・スキルは効かない）
     const MILITARY_NORMAL_DEATH = [0.60, 0.40, 0.28, 0.18, 0.12];
     const MILITARY_ASSAULT_DEATH = [0.99, 0.97, 0.92, 0.80, 0.40];
 
@@ -5751,6 +5844,16 @@
       if (!it || !it.weaponTier) return '';
       const st = WEAPON_TIER_STYLE[it.weaponTier];
       return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text}">ティア${it.weaponTier}</span>`;
+    }
+
+    // 武装レベルの表示：「武装レベル：」＋アイテムのティアと同じ枠付きバッジ（素手のティア1だけ白）
+    function getArmamentLabelHtml() {
+      const tier = getArmamentLevel() + 1;
+      const unarmed = !getEquippedHandWeapon();
+      const st = unarmed
+        ? { text: 'text-white', border: 'border-stone-300', bg: 'bg-stone-700/60' }
+        : WEAPON_TIER_STYLE[tier];
+      return `武装レベル：<span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text}">ティア${tier}</span>`;
     }
 
     // 0〜4（ARMAMENT_LEVELS の添字）＝ ティア1〜5
@@ -5939,11 +6042,11 @@
         state.companionNames[compId] = pool[Math.floor(Math.random() * pool.length)];
         return;
       }
-      // 人間の仲間は名前が決まっている（スカウトのマイク、無線の少女クロエなど）
+      // 人間の仲間は名前が決まっている（パイロットのピート、無線の少女クロエなど）
       state.companionNames[compId] = c.fixedName;
     }
 
-    // 表示名：「役割の名前」（例：スカウトのマイク、番犬のマックス）
+    // 表示名：「役割の名前」（例：パイロットのピート、番犬のマックス）
     function getCompName(compId) {
       const c = COMPANIONS_DEF[compId];
       if (!c) return compId;
@@ -6311,7 +6414,7 @@
     }
 
     // 人が扉を訪ねてくるイベント（発生時にドアを叩く音を鳴らす）
-    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_traveler_knock'];
+    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_pilot_knock'];
     const NON_VISIT_TRADE_EVENT_IDS = ['vis_courier', 'vis_military_patrol', 'vis_night_thief', 'ev_uniq_12', 'ev_uniq_31', 'ev2_radio_ham', 'ev2_child_drawing'];
     function isVisitorEvent(ev) {
       if (!ev) return false;
@@ -6516,24 +6619,63 @@
       renderDraftGrid();
     }
 
+    // ランダム編成：持ち込めるアイテム全部から完全にランダムに選び、予算に入る物がなくなるまで足していく
     function autoDraftBudget() {
       state.selectedDraftIds = [];
-      const core = ['mineral_water', 'mineral_water', 'canned_peach', 'mackerel_can', 'musenmai', 'cassette_stove', 'gas_canister', 'bandage', 'book_diy', 'portable_radio'];
-      core.forEach(id => {
-        const it = ITEMS_DB.find(i => i.id === id);
-        if (it && getUsedBudget() + it.cost <= 100) state.selectedDraftIds.push(id);
-      });
-      const pool = ITEMS_DB.filter(i => i.cost <= 12);
-      let guard = 0;
-      while (getUsedBudget() < 95 && guard < 40) {
-        guard++;
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        const atMax = pick.draftMax != null && state.selectedDraftIds.filter(x => x === pick.id).length >= pick.draftMax;
-        if (!atMax && getUsedBudget() + pick.cost <= 100) state.selectedDraftIds.push(pick.id);
+      const draftable = ITEMS_DB.filter(i => i.cost <= 100);
+      for (let guard = 0; guard < 300; guard++) {
+        const rem = 100 - getUsedBudget();
+        const fits = draftable.filter(it => it.cost <= rem
+          && !(it.draftMax != null && state.selectedDraftIds.filter(x => x === it.id).length >= it.draftMax));
+        if (fits.length === 0) break;
+        state.selectedDraftIds.push(fits[Math.floor(Math.random() * fits.length)].id);
       }
       updateDraftUI();
       renderDraftGrid();
-      showToast('🎲 バランス良く自動編成しました！');
+      showToast('🎲 ランダムに編成しました！');
+    }
+
+    // お気に入り（1つだけ）：このブラウザに保存し、次に開いたときも呼び出せる
+    const FAVORITE_DRAFT_KEY = 'shelter_favorite_draft_v1';
+    function loadFavoriteDraft() {
+      try {
+        const ids = JSON.parse(localStorage.getItem(FAVORITE_DRAFT_KEY) || 'null');
+        return Array.isArray(ids) ? ids : null;
+      } catch (_) { return null; }
+    }
+    function saveFavoriteDraft() {
+      if (state.selectedDraftIds.length === 0) {
+        showToast('⚠️ アイテムを選んでからお気に入りに保存してください');
+        return;
+      }
+      try { localStorage.setItem(FAVORITE_DRAFT_KEY, JSON.stringify(state.selectedDraftIds)); } catch (_) {}
+      renderFavoriteDraft();
+      showToast('⭐ 今の編成をお気に入りに保存しました！');
+    }
+    function applyFavoriteDraft() {
+      const ids = loadFavoriteDraft();
+      if (!ids || ids.length === 0) {
+        showToast('⚠️ お気に入りはまだ保存されていません');
+        return;
+      }
+      // 今のゲームで持ち込めない物・予算や個数の上限を超える分は外して呼び出す
+      state.selectedDraftIds = [];
+      ids.forEach(id => {
+        const it = ITEMS_DB.find(i => i.id === id);
+        if (!it || it.cost > 100) return;
+        if (it.draftMax != null && state.selectedDraftIds.filter(x => x === id).length >= it.draftMax) return;
+        if (getUsedBudget() + it.cost > 100) return;
+        state.selectedDraftIds.push(id);
+      });
+      updateDraftUI();
+      renderDraftGrid();
+      showToast('⭐ お気に入りの編成を呼び出しました！');
+    }
+    function renderFavoriteDraft() {
+      // 保存済みのお気に入りがあるときだけ「呼び出す」を押せるようにする
+      const ids = (loadFavoriteDraft() || []).filter(id => ITEMS_DB.some(i => i.id === id));
+      const loadBtn = document.getElementById('draft-favorite-load');
+      if (loadBtn) loadBtn.disabled = ids.length === 0;
     }
 
     function buildFormattedItemList(idsArray) {
@@ -6556,6 +6698,7 @@
     }
 
     function updateDraftUI() {
+      renderFavoriteDraft();
       const used = getUsedBudget();
       const rem = 100 - used;
       document.getElementById('draft-used').textContent = used;
@@ -6638,7 +6781,7 @@
       document.getElementById('phase-title').classList.add('hidden');
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
 
@@ -6685,7 +6828,7 @@
     function renderEquipTab() {
       const fig = document.getElementById('equip-figure');
       if (!fig) return;
-      document.getElementById('equip-armament-label').textContent = ARMAMENT_LEVELS[getArmamentLevel()].label;
+      document.getElementById('equip-armament-label').innerHTML = getArmamentLabelHtml();
 
       // 体の輪郭と、各部位から装備枠へ伸びる線
       const svg = `
@@ -6848,7 +6991,7 @@
       if (state.endlessMode) endlessBadge.classList.remove('hidden');
       else endlessBadge.classList.add('hidden');
 
-      document.getElementById('hud-weapon-tier').textContent = ARMAMENT_LEVELS[getArmamentLevel()].label;
+      document.getElementById('hud-weapon-tier').innerHTML = getArmamentLabelHtml();
 
       const drain = getDailyDrainBreakdown();
       const drainEl = document.getElementById('hud-daily-drain');
@@ -6940,8 +7083,7 @@
                 <span class="text-sm font-black text-red-300">${def.icon} ${def.name}</span>
                 <span class="text-xs font-mono-num text-red-200 bg-red-900/60 px-2 py-0.5 rounded">自然治癒まで約 ${Math.ceil(d.daysLeft)} 日</span>
               </div>
-              <div class="text-xs text-stone-300"><strong>原因:</strong> ${def.cause}</div>
-              <div class="text-xs text-red-300 font-bold"><strong>悪化効果:</strong> ${def.dailyEffectText}</div>
+              <div class="text-xs text-red-300 font-bold">${def.dailyEffectText}</div>
               <div class="text-xs text-amber-300"><strong>治療方法:</strong> ${def.cureHint}</div>
             </div>
           `;
@@ -6961,12 +7103,11 @@
           return `
             <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/60 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-black text-emerald-300">${getCompanionIconHtml(c)} ${getCompName(cid)}</span>
+                <span class="flex items-center gap-2 flex-wrap"><span class="text-sm font-black text-emerald-300">${getCompanionIconHtml(c)} ${getCompName(cid)}</span>${getCompanionSurvivalBadgeHtml(c)}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded bg-black/60 border border-emerald-700/50 text-emerald-200">
                   ${c.isHuman ? '仲間（人間）' : 'ペット'}
                 </span>
               </div>
-              <div class="text-xs text-amber-300 font-bold">探索適性: ${c.specialtyLabel}</div>
               <div class="text-xs text-stone-300">${c.buffText}</div>
             </div>
           `;
@@ -6974,9 +7115,11 @@
       }
 
       // Unlocked Locations
-      document.getElementById('status-loc-count').textContent = `${state.unlockedLocations.length} / ${EXPLORATION_LOCATIONS.length} 箇所`;
+      // 隠しの探索先（地下バンカー）は見つけるまで一覧にも数にも入れない
+      const listedLocs = EXPLORATION_LOCATIONS.filter(loc => !loc.isSecret || state.unlockedLocations.includes(loc.id));
+      document.getElementById('status-loc-count').textContent = `${state.unlockedLocations.length} / ${listedLocs.length} 箇所`;
       const locEl = document.getElementById('status-locations-list');
-      locEl.innerHTML = EXPLORATION_LOCATIONS.map(loc => {
+      locEl.innerHTML = listedLocs.map(loc => {
         const isUnlocked = state.unlockedLocations.includes(loc.id);
         return `
           <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
@@ -7149,7 +7292,11 @@
       } else if (it.cat === '食べ物' || it.cat === '要調理食材') {
         AudioCtrl.playEat();
       } else if (it.cat === '医療・防護') {
-        AudioCtrl.playHeal();
+        // デバフ治療薬（cure付き）は使っただけでは鳴らさず、実際に治ったとき cureDebuffs で回復音を鳴らす。
+        // ただしHP回復の効果があり、HPが減っているときは鳴らす
+        const isCureItem = !!(it.cure && it.cure.length > 0);
+        const healsHp = (effectCopy.hp || 0) > 0 && state.stats.hp < 100;
+        if (!isCureItem || healsHp) AudioCtrl.playHeal();
       }
 
       let cookBonusText = '';
@@ -7481,6 +7628,7 @@
               id: cid,
               icon: getCompanionIconHtml(c, 'w-7 h-7'),
               name: getCompName(cid),
+              badge: getCompanionSurvivalBadgeHtml(c),
               sub: c.specialtyLabel
             };
           })
@@ -7492,7 +7640,7 @@
             <div class="flex items-center gap-2.5">
               <span class="text-2xl">${ag.icon}</span>
               <div>
-                <div class="text-sm font-black text-white">${ag.name}</div>
+                <div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-black text-white">${ag.name}</span>${ag.badge || ''}</div>
                 <div class="text-xs text-stone-400">${ag.sub}</div>
               </div>
             </div>
@@ -7513,13 +7661,33 @@
         stepInd.textContent = 'どこに行くか選択してください';
 
         // 解放される順（最初から行ける森林 → 解放順）に上から並べる
-        const unlockRank = id => { const r = UNLOCKABLE_LOCATION_ORDER.indexOf(id); return r === -1 ? -1 : r; };
+        // 地下バンカー（隠しの探索先）はいちばん下に置く
+        const unlockRank = id => { if (id === 'loc_bunker') return 999; const r = UNLOCKABLE_LOCATION_ORDER.indexOf(id); return r === -1 ? -1 : r; };
         const availableLocs = EXPLORATION_LOCATIONS
           .filter(loc => state.unlockedLocations.includes(loc.id))
           .sort((a, b) => unlockRank(a.id) - unlockRank(b.id));
 
         optCont.innerHTML = availableLocs.map(loc => {
           // 洞窟などは明かりを装備していないと行けない
+          // 地下バンカーは「行商人のガスマスク」を頭に装備したあなた自身でないと行けない（条件は書かず「ガスが充満していて入れない。」とだけ出す）
+          if (loc.isBunker) {
+            const canEnter = canEnterBunker();
+            return `
+          <button onclick="selectExplorationLocation('${loc.id}')" ${canEnter ? '' : 'disabled'}
+            class="w-full min-h-[56px] text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${canEnter ? 'bg-stone-800/95 hover:bg-stone-700 border-stone-600 hover:border-amber-400 cursor-pointer' : 'bg-stone-950/60 border-stone-900 cursor-not-allowed opacity-60'}">
+            <div class="flex items-start gap-2.5">
+              <span class="text-2xl shrink-0">${getLocIconHtml(loc, 'w-8 h-8')}</span>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-black text-white">${loc.name}</span>
+                  <span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300">${loc.riskBadge}</span>
+                </div>
+                <div class="text-xs text-stone-400 mt-0.5">${canEnter ? '有毒ガスが充満している。ガスマスクをつけて中へ入る。' : loc.lootHint}</div>
+              </div>
+            </div>
+          </button>
+        `;
+          }
           const locked = loc.requiresLight && !hasEquippedTag('light');
           return `
           <button onclick="selectExplorationLocation('${loc.id}')" ${locked ? 'disabled' : ''}
@@ -7580,20 +7748,28 @@
         `;
       } else if (state.expStep === 4) {
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
-        const armLabel = state.expAgentId === 'player' ? ARMAMENT_LEVELS[getArmamentLevel()].label : '';
+        const armLabel = state.expAgentId === 'player' ? getArmamentLabelHtml() : '';
+        // 巡回兵を襲えるのはコロニーの強襲と同じ条件（武器ティア2以上を装備したあなた / ハンター / 番犬）
+        const canAssault = (state.expAgentId === 'player' && getEquippedWeaponTier() >= 2) || state.expAgentId === 'guard' || state.expAgentId === 'dog';
         stepInd.textContent = `軍事施設到着：【${agentName}】の行動を選択`;
 
         optCont.innerHTML = `
           <button onclick="resolveMilitaryEncounter('normal')"
             class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-stone-800/95 hover:bg-stone-700 border border-stone-500/70 transition cursor-pointer">
             <div class="text-sm font-black text-stone-100">🔦 通常探索を行う</div>
-            <div class="text-xs text-stone-300 mt-0.5">敵兵を避けながら施設内を探索する。まれに「鍵付きガンケース」が見つかることも。</div>
+            <div class="text-xs text-stone-300 mt-0.5">巡回兵を避けながら施設内を探索する。</div>
           </button>
-          <button onclick="resolveMilitaryEncounter('assault')"
-            class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
-            <div class="text-sm font-black text-red-300">⚔️ 敵兵を襲う</div>
-            <div class="text-xs text-stone-300 mt-0.5">巡回中の敵兵に戦闘を仕掛ける。生き残れば「軍用ライフル」を必ず奪取できる。${armLabel ? `（現在の${armLabel}）` : ''}</div>
-          </button>
+          ${canAssault ? `
+            <button onclick="resolveMilitaryEncounter('assault')"
+              class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
+              <div class="text-sm font-black text-red-300">⚔️ 巡回兵を襲う</div>
+              <div class="text-xs text-stone-300 mt-0.5">巡回兵に戦闘を仕掛ける。生き残れば「軍用ライフル」を必ず奪取できる。${armLabel ? `（現在の${armLabel}）` : ''}</div>
+            </button>
+          ` : `
+            <div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">
+              🔒 武器ティア2以上を装備していないため「強襲」は選択できません。
+            </div>
+          `}
         `;
 
         navCont.innerHTML = `
@@ -7614,6 +7790,10 @@
     function selectExplorationLocation(locId) {
       const loc = EXPLORATION_LOCATIONS.find(l => l.id === locId);
       if (loc && loc.requiresLight && !hasEquippedTag('light')) return;
+      if (loc && loc.isBunker) {
+        if (canEnterBunker()) startBunkerEvent();
+        return;
+      }
       state.expLocationId = locId;
       if (loc && loc.isColony) {
         state.expStep = 3;
@@ -7626,6 +7806,44 @@
         return;
       }
       resolveExplorationMission(loc, 'normal');
+    }
+
+    // 地下バンカーに入れるか：「行商人のガスマスク」を頭に装備したあなた自身が行くときだけ（仲間はガスマスクを装備できない）
+    function canEnterBunker() {
+      return state.expAgentId === 'player' && (getEquippedItem('head') || {}).id === 'trader_gas_mask';
+    }
+
+    // 地下バンカーの中：メモで"救助隊"の真実を知り、パイロットが仲間にいればヘリで脱出（トゥルーエンド）、いなければシェルターへ帰る
+    function startBunkerEvent() {
+      document.getElementById('exploration-planner').classList.add('hidden');
+      currentAcquiredItems = [];
+      currentUnlockedLocations = [];
+      currentRecruitedCompanions = [];
+      currentBrokenItems = [];
+      state.currentEvent = {
+        id: 'bunker_truth', cat: '外部探索（派遣）',
+        title: '地下バンカーの奥で、一冊のメモを見つけた',
+        desc: 'ガスマスク越しに荒い呼吸を繰り返しながら、黄色いガスの漂う通路を進んだ。最奥の管制室には、埃をかぶった無線設備と、机に置き去りにされた一冊のメモが残されていた。\n\n『政府は崩壊した。もう誰も残っていない。\n我々"救助隊"の任務は、各地のシェルターに残る生存者を回収することにある。\n健康な者は労働区画へ。それ以外は実験棟へ送る。\n回収の日まで、生存者を各自のシェルターに留めておくこと。そのために「外は危険だ、救助を待て」という放送を毎日流し続けよ。\nこの真実を、生存者に知られてはならない。』\n\nメモの最後のページには、バンカーの裏手にあるヘリポートの位置と、整備済みの機体の番号が記されていた。',
+        choices: [
+          {
+            label: '🚁 仲間を連れてヘリで脱出する（エンディングへ）',
+            reqCompanion: 'pilot',
+            isTrueEnding: true,
+            goldGlow: true
+          },
+          {
+            label: '🏠 シェルターへ帰る',
+            run: () => ({ text: 'メモを懐にしまい、ガスの充満した通路を引き返した。シェルターの鉄扉を閉めても、メモの文字が頭から離れない——あの救助のヘリが来る日まで、もう時間は多くない。', deltas: {} })
+          }
+        ]
+      };
+      state.eventResolved = false;
+      applyEventCategoryBadge(state.currentEvent);
+      document.getElementById('event-title').textContent = state.currentEvent.title;
+      document.getElementById('event-desc').textContent = state.currentEvent.desc;
+      document.getElementById('event-choices-list').classList.remove('hidden');
+      renderEventChoices();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resolveColonyEncounter(mode) {
@@ -7648,6 +7866,16 @@
         + `</g>`,
       loc_cave: `<path d="M1.5 21.5L5 11l3-3.5 2.5-4 3 1.2 2.8 3.8 3 4L22.5 21.5z" fill="#57534e" stroke="#a8a29e" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 3.5l-1 3.6 2.2-1.4 1.8 2.6" stroke="#78716c" stroke-width="0.9" fill="none" stroke-linejoin="round"/><path d="M5.5 21.5c0-6 2.8-10 6.5-10s6.5 4 6.5 10z" fill="#0c0a09" stroke="#292524" stroke-width="1"/><path d="M8.6 13.6l.8 2 .7-2.6M11.4 12l.6 2.4.7-2.4M14.3 12.8l.7 2.2.6-1.8" fill="#78716c" stroke="#a8a29e" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="12" cy="20.2" rx="3.6" ry="0.9" fill="#38bdf8" fill-opacity="0.35"/><path d="M10.2 18.4l.9-1.6.9 1.6M13 18.8l.6-1.1.6 1.1" fill="#a5f3fc" fill-opacity="0.8"/><path d="M3.5 19.5l2-1.5M18.8 18l1.8 1.6" stroke="#78716c" stroke-width="0.9" stroke-linecap="round"/>`
     };
+    // 地下バンカー：草に覆われた丘に埋まったコンクリートの入口（斜めの袖壁・奥まった開口部・暗い鉄扉・手前の段差）
+    LOCATION_SVG_ICONS.loc_bunker = `<path d="M1 16.5C3 11 6.5 7.6 12 7.2c5.5.4 9 3.8 11 9.3z" fill="#3f6212" stroke="#84cc16" stroke-width="0.9" stroke-linejoin="round"/>`
+      + `<path d="M3.2 12.6l1-.9.6.8.9-1.1M18.6 10.9l.9-.6.5.9.8-.5M8.6 8.4l.7-.8.5.7" stroke="#a3e635" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+      + `<path d="M2 20.5l5-10.2h10l5 10.2z" fill="#a8a29e" stroke="#e7e5e4" stroke-width="1" stroke-linejoin="round"/>`
+      + `<path d="M7 10.3h10v1.7H7z" fill="#d6d3d1" stroke="#e7e5e4" stroke-width="0.6"/>`
+      + `<path d="M8.6 12.6h6.8v7.6H8.6z" fill="#d6d3d1" stroke="#78716c" stroke-width="0.7"/>`
+      + `<path d="M9.8 13.8h4.4v6.4H9.8z" fill="#292524" stroke="#57534e" stroke-width="0.6"/><path d="M10.4 14.6h3.2v5.6h-3.2z" fill="#3a2a22"/>`
+      + `<path d="M4.2 16.4l1.3-.2M18.5 15.6l1.4.4M5.6 18.4l.9.3" stroke="#78716c" stroke-width="0.6" stroke-linecap="round"/>`
+      + `<path d="M1.5 20.5h21v1.4h-21z" fill="#78716c" stroke="#a8a29e" stroke-width="0.6"/><path d="M8 21.9h8v1H8z" fill="#57534e"/>`
+      + `<path d="M1 22.9h22" stroke="#4d7c0f" stroke-width="1" stroke-linecap="round"/>`;
     function getLocIconHtml(loc, sizeClass = 'w-6 h-6') {
       const svg = LOCATION_SVG_ICONS[loc.id];
       if (!svg) return escapeHtml(loc.icon || '');
@@ -7745,10 +7973,10 @@
         ]
       },
       'loc_military:assault': {
-        text: '巡回中の敵兵に奇襲を仕掛けた直後、思っていたより多くの兵が物陰から現れ、一斉に銃口をこちらへ向けた。',
+        text: '巡回兵に奇襲を仕掛けた直後、思っていたより多くの兵が物陰から現れ、一斉に銃口をこちらへ向けた。',
         choices: [
-          { label: '🔫 遮蔽物から撃ち返して押し切る', safe: '激しい撃ち合いの末、敵兵を退けることができた。', dead: '敵兵との撃ち合いの中で被弾し、命を落とした。' },
-          { label: '💨 煙に紛れて側面へ回り込む', safe: '煙に紛れて側面へ回り込み、敵兵の隙を突いて切り抜けた。', dead: '側面へ回り込んだ先で別の兵に見つかり、銃撃を受けて命を落とした。' }
+          { label: '🔫 遮蔽物から撃ち返して押し切る', safe: '激しい撃ち合いの末、巡回兵を退けることができた。', dead: '巡回兵との撃ち合いの中で被弾し、命を落とした。' },
+          { label: '💨 煙に紛れて側面へ回り込む', safe: '煙に紛れて側面へ回り込み、巡回兵の隙を突いて切り抜けた。', dead: '側面へ回り込んだ先で別の兵に見つかり、銃撃を受けて命を落とした。' }
         ]
       },
       'loc_colony:trade': {
@@ -7845,7 +8073,7 @@
       const roll = Math.random();
 
       // 死亡判定
-      // ・軍事施設：武器ティアごとの表で決める（どのティアでも他の場所の通常探索より危険。敵兵の強襲は武器ティアだけで決まり、行商人の襲撃と同じ確率）
+      // ・軍事施設：武器ティアごとの表で決める（どのティアでも他の場所の通常探索より危険。巡回兵の強襲は武器ティアだけで決まり、行商人の襲撃と同じ確率）
       //   プレイヤーの通常探索は、武器以外（工具・スキル）で下がった危険度の割合だけさらに引き下げる
       // ・プレイヤー：コロニー強襲は武装レベル（手の武器）の死亡率の1.5倍。
       //   通常探索・友好取引は場所ごとの死亡率（exploreDeath＝素手・補正なしの最大値。解放順に高くなる）を、装備やスキルで下がった危険度の量に応じて引き下げる
@@ -7876,7 +8104,19 @@
       // 危険が起きる確率と2択の結果を合わせて、死亡率が今まで（deathRate）と同じになるようにする
       let diedInCombat = false;
       let dangerNote = '';
-      if (isPlayer) {
+      // 強襲（コロニー強襲・軍事施設で巡回兵を襲う）は2択を出さず、失敗したらそのまま即死
+      const isAssaultMode = mode === 'raid' || mode === 'assault';
+      if (isPlayer && isAssaultMode) {
+        diedInCombat = Math.random() < deathRate;
+        if (diedInCombat) {
+          dangerResult = {
+            died: true,
+            deathText: mode === 'raid'
+              ? 'コロニーの守備隊に返り討ちにされ、命を落とした。'
+              : '巡回兵との銃撃戦に敗れ、命を落とした。'
+          };
+        }
+      } else if (isPlayer) {
         if (dangerResult) {
           diedInCombat = dangerResult.died;
           dangerNote = dangerResult.note || '';
@@ -7945,14 +8185,15 @@
             ? `（※防護服を着ていても外気の放射性物質を防ぎきれず、「放射線症（${d}日間）」を発症した！）`
             : `（※防護服なしで外気の放射性物質を浴び、「放射線症（${d}日間）」を発症した！）`;
         }
-        if ((getEquippedItem('face') || {}).id !== 'dust_mask' && Math.random() < 0.2) {
+        // 顔の防塵マスク、または頭の行商人のガスマスク（preventsPneumonia）をつけていれば肺炎にならない
+        if ((getEquippedItem('face') || {}).id !== 'dust_mask' && !(getEquippedItem('head') || {}).preventsPneumonia && Math.random() < 0.2) {
           const d = inflictDebuff('pneumonia');
           injuryNote += `（※マスクなしで粉塵や灰を吸い込み、「肺炎（${d}日間）」にかかってしまった！）`;
         }
       }
 
       let lootCount = 2;
-      if (agentId === 'traveler') lootCount += 2;
+      if (agentId === 'pilot') lootCount += 2;
       if (agentId === 'guard' && (loc.id === 'loc_military' || mode === 'raid')) lootCount += 2;
       if (agentId === 'engineer' && loc.id === 'loc_hardware') lootCount += 2;
       if (agentId === 'medic' && loc.id === 'loc_hospital') lootCount += 2;
@@ -7990,7 +8231,7 @@
         if (agentId === 'medic' && Math.random() < 0.65) {
           grantItem(Math.random() < 0.5 ? 'first_aid_kit' : 'antibiotics');
         }
-        if (agentId === 'traveler' && Math.random() < 0.65) {
+        if (agentId === 'pilot' && Math.random() < 0.65) {
           grantItem(Math.random() < 0.5 ? 'canned_peach' : 'mineral_water');
         }
       }
@@ -8012,19 +8253,26 @@
           extraDiscoveryNote = `\nさらに探索中に見つけた地図とメモから、新たな探索候補地【${nextLoc.icon} ${nextLoc.name}】を特定した！`;
         }
       }
+      // 軍事施設の探索から生きて帰ると、30%で隠しの探索先「地下バンカー」の入口を見つける（1回見つければ以降は出ない）
+      if (loc.id === 'loc_military' && !state.starveExploreActive && !state.unlockedLocations.includes('loc_bunker') && Math.random() < 0.3) {
+        state.unlockedLocations.push('loc_bunker');
+        const bunker = EXPLORATION_LOCATIONS.find(l => l.id === 'loc_bunker');
+        if (bunker) currentUnlockedLocations.push(bunker);
+        extraDiscoveryNote += `\n施設の奥で、分厚い防爆扉に閉ざされた【${bunker.icon} ${bunker.name}】への入口を見つけた。扉の隙間から、黄色いガスが漏れ出している……。`;
+      }
 
       const actionTitle = fishingTitle ? fishingTitle : mode === 'raid'
         ? `${agentName}は${loc.name}を武装強襲し、倉庫の備蓄物資をごっそり奪取して帰還した！`
         : mode === 'trade'
           ? `${agentName}は${loc.name}の住民と友好的な物々交換を行い、豊富な物資を持ち帰った！`
           : mode === 'assault'
-            ? `${agentName}は${loc.name}で巡回中の敵兵を襲撃して打ち倒し、軍用ライフルと物資を奪って帰還した！`
+            ? `${agentName}は${loc.name}で巡回兵を襲撃して打ち倒し、軍用ライフルと物資を奪って帰還した！`
             : `${agentName}は「${loc.name}」の探索を成功させ、物資を持ち帰った！`;
 
       // 装備が壊れるのはプレイヤー自身が持って出た場合のみ（仲間は装備しない）
       // 武器が壊れるのはコロニー・軍事施設の強襲だけ。通常の探索と友好取引では壊れない
       if (isPlayer && (mode === 'raid' || mode === 'assault')) rollEquipmentBreak();
-      // 敵兵を襲って生き残れば軍用ライフルを必ず奪取（奪った直後に壊れないよう破損判定の後に付与）
+      // 巡回兵を襲って生き残れば軍用ライフルを必ず奪取（奪った直後に壊れないよう破損判定の後に付与）
       if (mode === 'assault') {
         grantItem('assault_rifle');
       }
@@ -9182,6 +9430,19 @@
       return result;
     }
 
+    // 防塵マスクを使う選択肢は、行商人のガスマスクでも選べる。防塵マスクがなくガスマスクだけのときは「ガスマスクをつけて〜」の表記にする
+    function expandGasMaskChoices(choices) {
+      return choices.map(ch => {
+        // ガスマスクを持っていないときは何も変えない（条件未達の表示でガスマスクの存在を明かさない）
+        if (!Array.isArray(ch.reqAny) || !ch.reqAny.includes('dust_mask') || !hasItem('trader_gas_mask')) return ch;
+        const out = { ...ch, reqAny: [...ch.reqAny, 'trader_gas_mask'] };
+        if (!hasUsableItem('dust_mask')) {
+          out.label = ch.label.replace('🥽', '😷').replace(/防塵マスク/g, 'ガスマスク');
+        }
+        return out;
+      });
+    }
+
     // 明かりを使う選択肢：使えるライトを2種類以上持っているときは、ライトごとに選択肢を分けてどれを使うか選べるようにする
     function expandLightChoices(choices) {
       const result = [];
@@ -9459,7 +9720,7 @@
         // 外部探索（派遣）のイベントも通常の抽選から外し、前回から7〜10日の間に必ず1回出す
         // （7日目1/4・8日目1/3・9日目1/2・10日目は必ず → 7〜10日目のどれかに均等に来る）
         // カラスが小物をくわえて帰ってくるイベントも通常の抽選から外し、賭博師と同じくらいの割合で別枠として出す（カラスがいるときだけ）
-        // スカウト・合流者・番犬の物資イベントも同じ別枠。いる仲間の数だけ判定の割合を足し、当たったら1つを均等に選ぶ（1つあたり約2.5%）
+        // パイロット・合流者・番犬の物資イベントも同じ別枠。いる仲間の数だけ判定の割合を足し、当たったら1つを均等に選ぶ（1つあたり約2.5%）
         const giftPool = pool.filter(e => e.isCrowGift);
         const isSpecial = e => e.isGamblerEvent || e.isShopTrader || e.isExplorationTrigger || e.isCrowGift;
         const expPool = pool.filter(e => e.isExplorationTrigger);
@@ -9482,6 +9743,7 @@
       if (ev.choices) ev = { ...ev, choices: expandFillChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandFoodChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandLightChoices(ev.choices) };
+      if (ev.choices) ev = { ...ev, choices: expandGasMaskChoices(ev.choices) };
       // 仲間・ペットが出てくるイベントでは、「カラス」などの呼び方を「カラスの〇〇」のように名前つきにする
       ev = nameCompanionsInEvent(ev);
       // 無線の少女クロエがいれば、無線傍受イベントでクロエに通信を任せる選択肢が増える（ラジオ・トランシーバーを持っていても出る。電池は減らない）
@@ -9653,6 +9915,13 @@
         // ほかのエンディングと同じく、門を開ける音でリザルトへ
         AudioCtrl.playGate();
         triggerColonyEnding();
+        return;
+      }
+
+      if (ch.isTrueEnding) {
+        // 地下バンカーからヘリで脱出：ヘリの音でリザルトへ
+        AudioCtrl.playHeli();
+        triggerTrueEnding();
         return;
       }
 
@@ -10038,6 +10307,7 @@
     function getSurvivalRank(days, isRescue) {
       if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
       if (state.resultType === 'colony') return '称号: 地下コロニーの長';
+      if (state.resultType === 'true') return '称号: 真実を知る者';
       if (isRescue) return '称号: 100日生還の英雄';
       if (days >= 400) return '称号: 地下世界の神話';
       if (days >= 300) return '称号: 地下世界の伝説';
@@ -10120,16 +10390,16 @@
       const card = document.getElementById('result-card-box');
       card.className = 'white-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('gambler-page', 'colony-page');
+      document.body.classList.remove('gambler-page', 'colony-page', 'truth-page');
       document.body.classList.add('rescue-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black tracking-widest uppercase';
-      badge.textContent = 'ESCAPE // 脱出成功';
+      badge.textContent = 'ENDING1 脱出';
 
       document.getElementById('result-heading').textContent = '100日間の地下生活を生き抜き、ついに地上へ生還！';
       document.getElementById('result-submessage').textContent =
-        '重厚な鉄扉の向こうに広がっていたのは、澄み渡る青空と救助隊の温かい手だった。あなたの知恵と備え、そして選択が確かな未来を切り拓いた！';
+        '重厚な鉄扉の向こうに広がっていたのは、朝焼けに染まる空と、差し伸べられた救助隊の手だった。あなたの知恵と備え、そして選択が確かな未来を切り拓いた！';
       document.getElementById('result-epilogue').classList.remove('hidden');
 
       document.getElementById('result-days-display').innerHTML = `100 <span class="text-lg text-emerald-300">日間生還達成！</span>`;
@@ -10139,7 +10409,7 @@
       detailBox.className = 'bg-emerald-950/35 border border-emerald-700/70 rounded-2xl p-4 text-left';
       const detailLabel = document.getElementById('result-detail-label');
       detailLabel.className = 'text-xs font-bold text-emerald-400 mb-1';
-      detailLabel.textContent = '【生還記録・エピローグ】';
+      detailLabel.textContent = '【エピローグ】';
       document.getElementById('result-detail-text').textContent =
         '政府災害救助隊の救助ヘリに保護され、復興拠点へと無事に送り届けられた。100日間のサバイバル記録は、今後の人類復興の貴重な指針として語り継がれることだろう。';
 
@@ -10155,12 +10425,12 @@
       const card = document.getElementById('result-card-box');
       card.className = 'gold-frame gold-card rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'colony-page');
+      document.body.classList.remove('rescue-page', 'colony-page', 'truth-page');
       document.body.classList.add('gambler-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black tracking-widest uppercase';
-      badge.textContent = 'LEGEND // 伝説の賭博師';
+      badge.textContent = 'ENDING3 伝説の賭博師';
 
       document.getElementById('result-heading').textContent = '銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った';
       document.getElementById('result-epilogue').classList.add('hidden');
@@ -10174,7 +10444,7 @@
       detailBox.className = 'bg-amber-950/35 border border-amber-600/70 rounded-2xl p-4 text-left';
       const detailLabel = document.getElementById('result-detail-label');
       detailLabel.className = 'text-xs font-bold text-amber-300 mb-1';
-      detailLabel.textContent = '【賭博師の記録】';
+      detailLabel.textContent = '【エピローグ】';
       document.getElementById('result-detail-text').textContent =
         `${state.day}日目、闇の賭博師から金貨を受け取り、シェルターを去った。以来、荒野のどこかで「金貨を弾く謎の賭博師」の噂がささやかれるようになったという。`;
 
@@ -10204,6 +10474,42 @@
 
     // 特殊エンディング: 仲間・ペットを全員そろえ、地下にコロニーを築く
     let colonyTownImage = null;
+    // ENDING4 真実（トゥルーエンド）：地下バンカーで"救助隊"の正体を知り、パイロットの操縦するヘリで仲間と脱出する
+    // 見た目は100日生還と同じ明るい空の背景・白い枠
+    function triggerTrueEnding() {
+      state.phase = 'result';
+      state.resultType = 'true';
+
+      const card = document.getElementById('result-card-box');
+      card.className = 'white-frame bg-stone-900 rounded-3xl p-5 sm:p-8 text-center space-y-4';
+      document.getElementById('result-rescue-bg').classList.add('hidden');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
+      document.body.classList.add('truth-page');
+
+      const badge = document.getElementById('result-badge');
+      badge.className = 'inline-block px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-300 text-sky-200 text-xs font-black tracking-widest uppercase';
+      badge.textContent = 'ENDING4 真実';
+
+      document.getElementById('result-heading').textContent = '偽りの救助から逃れ、真実と共に空へ';
+      document.getElementById('result-epilogue').classList.add('hidden');
+      document.getElementById('result-submessage').textContent =
+        `${getCompName('pilot')}の操縦するヘリは、"救助隊"の追跡を振り切り、灰色の雲を突き抜けた。その先には、どこまでも澄んだ青空が広がっていた。`;
+
+      document.getElementById('result-days-display').innerHTML = `${state.day} <span class="text-lg text-sky-200">日目に真実へたどり着く</span>`;
+      document.getElementById('result-rank-text').textContent = getSurvivalRank(state.day, false);
+
+      const detailBox = document.getElementById('result-detail-box');
+      detailBox.className = 'bg-sky-950/40 border border-sky-600/70 rounded-2xl p-4 text-left';
+      const detailLabel = document.getElementById('result-detail-label');
+      detailLabel.className = 'text-xs font-bold text-sky-300 mb-1';
+      detailLabel.textContent = '【エピローグ】';
+      document.getElementById('result-detail-text').textContent =
+        `${state.day}日目、地下バンカーのメモで"救助隊"の正体を知った。政府はとうに崩壊し、彼らは生存者を回収して働かせ、実験に使う組織だった。「外は危険だ、救助を待て」という放送も、回収の日まで生存者をシェルターに留めておくためのものだった。あなたは仲間たちと共にヘリで飛び立ち、彼らの手の届かない空の向こうへ消えた。`;
+
+      addLog(`【${state.day}日目・トゥルーエンド】地下バンカーで真実を知り、仲間と共にヘリで脱出した。`);
+      renderResultScreenCommon();
+    }
+
     function triggerColonyEnding() {
       state.phase = 'result';
       state.resultType = 'colony';
@@ -10211,12 +10517,12 @@
       const card = document.getElementById('result-card-box');
       card.className = 'colony-frame colony-card rounded-3xl p-5 sm:p-8 text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'truth-page');
       document.body.classList.add('colony-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300 text-emerald-200 text-xs font-black tracking-widest uppercase';
-      badge.textContent = 'COLONY // 地下コロニーの長';
+      badge.textContent = 'ENDING2 共存';
 
       document.getElementById('result-heading').textContent = '仲間たちと共に、地下にコロニーを築いた';
       document.getElementById('result-epilogue').classList.add('hidden');
@@ -10232,7 +10538,7 @@
       detailBox.className = 'bg-emerald-950/45 border border-emerald-500/70 rounded-2xl p-4 text-left';
       const detailLabel = document.getElementById('result-detail-label');
       detailLabel.className = 'text-xs font-bold text-emerald-300 mb-1';
-      detailLabel.textContent = '【コロニーの記録】';
+      detailLabel.textContent = '【エピローグ】';
       document.getElementById('result-detail-text').textContent =
         `${state.day}日目、${humans}人の仲間と${pets}匹のペットと共に、シェルターを地下の町へと作り変えた。やがて噂を聞きつけた生存者たちが集まり、地下コロニーはいつしか荒野で最も明るい場所と呼ばれるようになったという。`;
 
@@ -10250,11 +10556,11 @@
       const card = document.getElementById('result-card-box');
       card.className = 'bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
-      badge.textContent = state.endlessMode ? 'ENDLESS SIGNAL LOST // エンドレス記録終了' : 'SIGNAL LOST // 生存反応消失';
+      badge.textContent = 'SIGNAL LOST';
 
       // エンドレス時の見出しは称号（生存日数）ごとに変える
       const endlessHeading = survivedDays >= 400 ? 'その生き様は神話となった'
@@ -10282,22 +10588,33 @@
       detailBox.className = 'bg-red-950/30 border border-red-900/60 rounded-2xl p-4 text-left';
       const detailLabel = document.getElementById('result-detail-label');
       detailLabel.className = 'text-xs font-bold text-red-400 mb-1';
-      detailLabel.textContent = '【死因・最期の記録】';
+      detailLabel.textContent = '【最期の記録】';
       document.getElementById('result-detail-text').textContent = causeText;
 
       addLog(`【${state.day}日目・ゲームオーバー】${causeText}`);
       renderResultScreenCommon();
     }
 
-    // シェア文は全部同じ形にそろえる: 記録 / 称号 / 仲間（いなければ「なし」。Xの文字数制限に収めるため「絵文字＋名前」で並べる）
+    // シェア文は全部同じ形にそろえる: 記録 / 称号（仲間は載せない）
+    // シェア文・保存画像用：絵文字（と矢印・チェック記号）を取り除いて文字だけにする
+    function stripEmojiText(str) {
+      return String(str)
+        .replace(/[\p{Extended_Pictographic}➔✕✓✗]️?(?:‍[\p{Extended_Pictographic}]️?)*/gu, '')
+        .replace(/[️‍]/g, '')
+        .replace(/[ 　]{2,}/g, ' ')
+        .replace(/^[ 　]+|[ 　]+$/gm, '');
+    }
+
     function buildSharePostText() {
       const isRescue = state.resultType === 'rescue';
       const isGambler = state.resultType === 'gambler';
       const isColony = state.resultType === 'colony';
-      const days = isRescue ? 100 : (isGambler || isColony) ? state.day : Math.max(0, state.day - 1);
+      const isTrueEnd = state.resultType === 'true';
+      const days = isRescue ? 100 : (isGambler || isColony || isTrueEnd) ? state.day : Math.max(0, state.day - 1);
 
       let recordText;
-      if (isGambler) recordText = `${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……`;
+      if (isTrueEnd) recordText = `${state.day}日目に"救助隊"の真実を知り、仲間と共にヘリで脱出した`;
+      else if (isGambler) recordText = `${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……`;
       else if (isColony) recordText = `${state.day}日目に仲間とペットを全員そろえ、地下にコロニーを築いた！`;
       else if (isRescue) recordText = '100日間の地下生活を生き抜き、救助隊と合流して地上へ生還！！';
       else if (state.endlessMode) recordText = `救助隊の救助を拒みエンドレスモードに入り${days}日間生存達成`;
@@ -10308,12 +10625,8 @@
         `記録: ${recordText}`,
         getSurvivalRank(days, isRescue)
       ];
-      const names = state.companions
-        .filter(cid => COMPANIONS_DEF[cid])
-        .map(cid => `${COMPANIONS_DEF[cid].icon}${(state.companionNames && state.companionNames[cid]) || COMPANIONS_DEF[cid].name}`);
-      lines.push(`仲間: ${names.length > 0 ? names.join('、') : 'なし'}`);
       lines.push('#SHELTER');
-      return lines.join('\n');
+      return stripEmojiText(lines.join('\n'));
     }
     function shareOnX() {
       const text = buildSharePostText();
@@ -10354,14 +10667,21 @@
     }
 
     function downloadResultImage() {
-      const isRescue = state.resultType === 'rescue';
+      // トゥルーエンド（ENDING4 真実）の画像は、100日生還と同じ明るい空の背景・白い枠にする
+      const isTrueEnd = state.resultType === 'true';
+      const isRescue = state.resultType === 'rescue' || isTrueEnd;
       const isGambler = state.resultType === 'gambler';
       const isColony = state.resultType === 'colony';
-      const days = isRescue ? 100 : (isGambler || isColony) ? state.day : Math.max(0, state.day - 1);
+      const days = isTrueEnd ? state.day : isRescue ? 100 : (isGambler || isColony) ? state.day : Math.max(0, state.day - 1);
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 675;
       const ctx = canvas.getContext('2d');
+      // 画像には絵文字を描かない（文字だけにする）
+      const rawFillText = ctx.fillText.bind(ctx);
+      const rawMeasureText = ctx.measureText.bind(ctx);
+      ctx.fillText = (t, ...rest) => rawFillText(stripEmojiText(String(t)), ...rest);
+      ctx.measureText = (t) => rawMeasureText(stripEmojiText(String(t)));
 
       const grad = ctx.createLinearGradient(0, 0, 1200, 675);
       grad.addColorStop(0, '#0c0a09');
@@ -10370,20 +10690,51 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1200, 675);
 
-      // 100日脱出: リザルト画面と同じ明るい背景（下から紺→青→黄→白）＋ブラウン管風の横線
+      // 100日脱出: リザルト画面と同じ朝焼け（下のオレンジから上の紺へ＋地平線の朝日）＋ブラウン管風の横線
       if (isRescue) {
         const sky = ctx.createLinearGradient(0, 675, 0, 0);
-        [[0, '#070d1c'], [0.22, '#0f2240'], [0.45, '#1e4a7a'], [0.62, '#4f86b8'], [0.82, '#f3d27a'], [0.92, '#fff3c4'], [1, '#ffffff']]
+        [[0, '#fb923c'], [0.18, '#f9a8a0'], [0.34, '#e88bb0'], [0.52, '#a78bce'], [0.7, '#5b4b9a'], [0.86, '#27265e'], [1, '#0f1538']]
           .forEach(([o, c]) => sky.addColorStop(o, c));
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, 1200, 675);
-        const glow = ctx.createRadialGradient(600, 0, 0, 600, 0, 520);
-        glow.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-        glow.addColorStop(0.5, 'rgba(255, 248, 220, 0.4)');
-        glow.addColorStop(1, 'rgba(255, 248, 220, 0)');
+        const glow = ctx.createRadialGradient(600, 675, 0, 600, 675, 560);
+        glow.addColorStop(0, 'rgba(255, 237, 180, 0.95)');
+        glow.addColorStop(0.5, 'rgba(253, 186, 116, 0.55)');
+        glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, 1200, 675);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
+      }
+
+      // ENDING4 真実: 雲の上の青空（上は濃い青→下に向かって明るく、下端に灰色の雲海）＋横線
+      if (isTrueEnd) {
+        const sky = ctx.createLinearGradient(0, 0, 0, 675);
+        [[0, '#0b2a6f'], [0.3, '#1e40af'], [0.55, '#2563eb'], [0.78, '#60a5fa'], [0.9, '#bfdbfe'], [1, '#94a3b8']]
+          .forEach(([o, c]) => sky.addColorStop(o, c));
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 1200, 675);
+        const glow = ctx.createRadialGradient(600, 0, 0, 600, 0, 480);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 1200, 675);
+        [[216, 690, 520, 110, 'rgba(203, 213, 225, 0.9)'], [864, 675, 460, 95, 'rgba(226, 232, 240, 0.9)'], [600, 715, 760, 130, 'rgba(100, 116, 139, 0.95)']]
+          .forEach(([cx, cy, rx, ry, c]) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(1, ry / rx);
+            const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+            cg.addColorStop(0, c);
+            cg.addColorStop(0.6, c);
+            cg.addColorStop(1, 'rgba(148, 163, 184, 0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(0, 0, rx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
         for (let sy = 0; sy < 675; sy += 3) ctx.fillRect(0, sy, 1200, 1);
       }
 
@@ -10509,7 +10860,7 @@
       ctx.fillText(String(days), 64, 196);
       const daysNumW = ctx.measureText(String(days)).width;
       ctx.font = '700 84px "Noto Sans JP", sans-serif';
-      ctx.fillText(isRescue ? '日間生還達成！' : isGambler ? '日目に伝説となる' : isColony ? '日目にコロニーを築く' : '日間生存', 64 + daysNumW + 4, 196);
+      ctx.fillText(isTrueEnd ? '日目に真実へたどり着く' : isRescue ? '日間生還達成！' : isGambler ? '日目に伝説となる' : isColony ? '日目にコロニーを築く' : '日間生存', 64 + daysNumW + 4, 196);
 
       // 称号（画面と同じく金の枠で囲む）
       const rankText = getSurvivalRank(days, isRescue);
@@ -10633,7 +10984,7 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
