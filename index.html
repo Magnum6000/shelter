@@ -83,6 +83,8 @@
       from { transform: scaleX(1); }
       to { transform: scaleX(0); }
     }
+    /* 死神の鎌など、ティアを伏せた武器の「ティア???」バッジ：暗い紫 */
+    .tier-dark { background: #1a0b2e; border: 1px solid #6b21a8; color: #c4b5fd; box-shadow: 0 0 6px rgba(107, 33, 168, 0.55); }
     /* 画面上部のタブ（イベント・ステータスなど）のアイコンを大きくして、文字の上に置く */
     .nav-tab-icon { display: block; font-size: 22px; line-height: 1.15; margin-bottom: 1px; }
     button[id^="nav-"] { padding-top: 5px; padding-bottom: 5px; }
@@ -730,7 +732,7 @@
                 <span class="text-sm font-black text-teal-300">トレード</span>
                 <span id="shop-bought-count" class="text-sm font-mono-num text-amber-400 font-bold shrink-0"></span>
               </div>
-              <div id="shop-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+              <div id="shop-product-grid" class="grid grid-cols-3 gap-2"></div>
               <div id="shop-product-detail" class="hidden bg-black/70 border border-teal-500/40 rounded-xl p-3 text-sm text-stone-300 leading-relaxed"></div>
 
               <div id="shop-pay-area" class="hidden space-y-2.5">
@@ -1854,7 +1856,7 @@
       bulletproof_vest: `<path d="M8 3.5l-3 2.5v13.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V6l-3-2.5c-.5 2-2 3-4 3s-3.5-1-4-3z" fill="#334155" fill-opacity="0.65" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 11h8M8 15h8" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><path d="M12 6.5V20" stroke="#64748b" stroke-width="1.1"/>`,
       leather_jacket: `<path d="M8 4.5l4 2 4-2 3.5 3.5-1.5 9-2-.8V20.5H8V16.2l-2 .8-1.5-9z" fill="#292524" fill-opacity="0.85" stroke="#a8a29e" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5l-2 4.5 2 9.5M12 6.5l2 4.5" stroke="#d6d3d1" stroke-width="1.2" stroke-linejoin="round" fill="none"/><path d="M14.5 13.5h2" stroke="#d6d3d1" stroke-width="1.2" stroke-linecap="round"/><circle cx="13" cy="15.5" r="0.7" fill="#e7e5e4"/><circle cx="13" cy="18" r="0.7" fill="#e7e5e4"/>`,
       utility_vest: `<path d="M8.5 3.5L5.5 6v14c0 .6.4 1 1 1h11c.6 0 1-.4 1-1V6l-3-2.5c-.4 2.2-1.6 3.5-3.5 3.5S8.9 5.7 8.5 3.5z" fill="#a16207" fill-opacity="0.45" stroke="#fcd34d" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7v14" stroke="#fde68a" stroke-width="1.1"/><rect x="6.8" y="10" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/><rect x="13.4" y="10" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/><rect x="6.8" y="15.2" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/><rect x="13.4" y="15.2" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/>`,
-      solar_lantern: `<path d="M9 3.5h6" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><path d="M10 3.5v2.5M14 3.5v2.5" stroke="#fde68a" stroke-width="1.2"/><rect x="7.5" y="6" width="9" height="13" rx="2.2" fill="#f59e0b" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.6"/><circle cx="12" cy="12.5" r="2.6" fill="#fef3c7"/><path d="M7.5 9.5h9M7.5 16h9" stroke="#fbbf24" stroke-width="1"/><path d="M9.5 21h5" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>`,
+      reaper_scythe: `<path d="M5.6 22.6L16.6 3.4" stroke="#57534e" stroke-width="2.2" stroke-linecap="round"/><path d="M5.6 22.6L16.6 3.4" stroke="#0a0a0a" stroke-width="1.3" stroke-linecap="round"/><path d="M7.9 18.4l1.6.9M8.8 16.8l1.6.9" stroke="#991b1b" stroke-width="0.7" stroke-linecap="round"/><path d="M16.9 3.3C10.4 0.1 2.8 3 0.6 13.4C3.4 9.1 8.3 6.8 12.9 7.2C14.1 7.3 15.2 7.7 16 8.1Z" fill="#050505" stroke="#a8a29e" stroke-width="0.6" stroke-linejoin="round"/><path d="M1.6 10.6C4.4 4.9 9.6 2.8 15.2 4.2" stroke="#e7e5e4" stroke-width="0.35" fill="none" opacity="0.85"/><path d="M3.2 10.4C6 7.2 10 5.8 14.4 6.4" stroke="#dc2626" stroke-width="0.5" fill="none" opacity="0.9"/><path d="M16.6 3.4C17.6 2.4 18.8 1.8 20.2 1.6C19.2 2.6 18.2 3.6 17.4 4.6Z" fill="#0a0a0a" stroke="#78716c" stroke-width="0.45"/><circle cx="15.6" cy="5.4" r="1.15" fill="#0a0a0a" stroke="#57534e" stroke-width="0.5"/><circle cx="15.6" cy="5.4" r="0.4" fill="#ef4444"/>`,
       trader_map: `<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="#a16207" fill-opacity="0.35" stroke="#fcd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.5v13" stroke="#fcd34d" stroke-width="1"/><path d="M6 13.5c2-1 3.5 1.5 6 0s3.5-3 6-2" stroke="#fef3c7" stroke-width="1.2" stroke-dasharray="1.4 1.2" stroke-linecap="round"/><path d="M16.5 9.2l1.6 1.6M18.1 9.2l-1.6 1.6" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>`,
       panacea: `<rect x="7.5" y="3.5" width="9" height="3" rx="1" fill="#e2e8f0" stroke="#f8fafc" stroke-width="1.2"/><path d="M8.5 6.5h7v12.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z" fill="#14b8a6" fill-opacity="0.4" stroke="#5eead4" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10.5v6M9 13.5h6" stroke="#f0fdfa" stroke-width="1.8" stroke-linecap="round"/>`,
       gold_ring: `<ellipse cx="12" cy="14.5" rx="6.5" ry="6" stroke="#facc15" stroke-width="2.4"/><ellipse cx="12" cy="14.5" rx="4.3" ry="3.9" stroke="#a16207" stroke-width="0.9"/><path d="M9.5 6.5L12 3.5l2.5 3L12 9z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.1" stroke-linejoin="round"/>`,
@@ -2102,7 +2104,7 @@
       // 追加分（アイテムは既存のアイテムSVG、場所は探索ロケーションのSVGを使う）
       '🥤': 'canteen', '🪙': 'trick_coin', '🦺': 'utility_vest', '💍': 'diamond_ring', '🔩': 'iron_scrap',
       '🧥': 'leather_jacket', '👜': 'shoulder_bag', '🍀': 'lucky_clover', '🔮': 'crystal', '💎': 'shiny_stone',
-      '🐱': 'maneki_neko', '🌰': 'wild_nuts', '🏮': 'solar_lantern', '🕳': 'loc_cave', '☣': 'loc_bunker',
+      '🐱': 'maneki_neko', '🌰': 'wild_nuts', '💀': 'reaper_scythe', '🕳': 'loc_cave', '☣': 'loc_bunker',
       '🏃': 'run', '➔': 'arrow_right', '🛒': 'cart', '✕': 'close', '✗': 'cross_mark', '✓': 'check_mark',
       '⛏': 'pickaxe', '🪨': 'rock', '🎩': 'top_hat', '🌳': 'oak_tree', '🔌': 'plug', '🌙': 'moon',
       '🗣': 'speak', '🔢': 'numpad', '😔': 'sad', '🔭': 'binoculars', '🪟': 'window_frame', '🍴': 'fork_knife',
@@ -2227,11 +2229,11 @@
       { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
       { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
       { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
-      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、被曝ダメージを和らげる' },
+      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、放射線のダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
       { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
-      { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 10, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などでの被曝を防ぐ。体に装備して探索すると放射線症を防ぐ' },
+      { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 10, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などで放射線を浴びるのを防ぐ。体に装備して探索すると放射線症を防ぐ' },
       { id: 'leather_jacket', name: 'ライダースジャケット', icon: '🧥', cat: '防具・バッグ', tier: 2, cost: 7, usable: false, equipSlot: 'body', injuryMult: 0, desc: '分厚い革のジャケット。体に装備すると探索で出血をしなくなる' },
       { id: 'utility_vest', name: '多機能ポケットベスト', icon: '🦺', cat: '防具・バッグ', tier: 1, cost: 15, usable: false, equipSlot: 'body', lootBonus: 1, desc: 'ポケットがたくさんついた作業用ベスト。体に装備すると、外部探索で持ち帰る物資が1個増える' },
       { id: 'painkiller', name: '鎮痛剤', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, effect: { hp: 12, sanity: 5 }, desc: '歯痛・捻挫・発熱の痛みを抑える。体力+12 / 正気+5' },
@@ -2327,8 +2329,8 @@
       // ガスマスクの行商人だけが売る品物（shopPrice＝値段pt）。拾うことも持ち込むこともできない
       { id: 'big_backpack', unique: true, name: '大容量バックパック', icon: '🎒', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'back', lootBonus: 3, shopPrice: 50, desc: '行商人から買った頑丈な大型ザック。背中に装備すると、外部探索で持ち帰る物資が3個増える' },
       { id: 'bulletproof_vest', unique: true, name: '防弾ベスト', icon: '🦺', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, noTrade: true, equipSlot: 'body', deathRateMult: 0.7, shopPrice: 50, desc: '体に装備すると、探索で命を落とす確率を大きく減らせる' },
-      { id: 'solar_lantern', unique: true, name: 'ソーラーランタン', icon: '🏮', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 20, desc: 'やさしい灯りのランタン。持っていると毎朝 正気+1' },
-      { id: 'trader_map', unique: true, name: '行商人の地図', icon: '🗺️', cat: '工具', tier: 3, cost: 999, usable: true, noTrade: true, unlocksLocation: true, shopPrice: 30, desc: '行商人が書き込んだ手描きの地図。使うと、まだ行けない探索先を1つ解放する' },
+      { id: 'reaper_scythe', unique: true, name: '死神の鎌', icon: '💀', cat: '武器', tier: 3, cost: 999, usable: false, noTrade: true, tags: ['weapon'], weaponTier: 4, weaponTierLabel: '???', equipSlot: 'hand', shopPrice: 50, desc: '不気味な気配をまとう大鎌。手に装備すると自分で行く強襲（コロニー・軍事施設）を一度だけ必ず成功させ、消える。行商人には通用しない' },
+      { id: 'trader_map', unique: true, name: '行商人の地図', icon: '🗺️', cat: '学習書', tier: 3, cost: 999, usable: true, noTrade: true, unlocksLocation: true, shopPrice: 30, desc: '行商人が書き込んだ手描きの地図。使うと、まだ行けない探索先を1つ解放する' },
       { id: 'panacea', name: '万病治療薬', icon: '💊', cat: '医療・防護', tier: 3, cost: 999, usable: true, cureAll: true, effect: { hp: 35, sanity: 5 }, shopPrice: 20, desc: '行商人が仕入れた特効薬。体力+35回復＆すべての状態異常を完全治療！' },
       // 換金用：空き家の探索でまれに見つかる。ガスマスクの行商人への支払いで100pt分になる（ギャンブルにも賭けられる）
       { id: 'iron_scrap', name: '鉄くず', icon: '🔩', cat: '生活', tier: 1, cost: 999, usable: false, tradeValue: 10, desc: 'カラスが拾ってきたさびた鉄の切れ端。ガスマスクの行商人への支払いに出すと10pt分になる' },
@@ -2609,10 +2611,10 @@
         id: 'radiation',
         name: '放射線症',
         icon: '☢️',
-        cause: '軍事施設等の高濃度汚染エリアでの探索や黒い雨の被曝・未浄水の溜め水の摂取',
+        cause: '軍事施設等の高濃度汚染エリアでの探索や黒い雨を浴びること・未浄水の溜め水の摂取',
         dailyEffectText: '毎日 体力 -10 / 正気 -5',
         dailyDeltas: { hp: -10, sanity: -5 },
-        cureHint: '除染タブレット（またはクリーンルーム等で除染）で治療可能'
+        cureHint: '除染タブレットで治療可能'
       },
       bleeding: {
         id: 'bleeding',
@@ -3980,8 +3982,8 @@
         desc: '放射能を含んだ黒い雨だが、うまく集めて浄化できれば水不足解消のチャンスにもなる。',
         choices: [
           { label: '🧴 空のペットボトルを外に出して雨水を貯める', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '入口から腕を伸ばして雨水を空のペットボトルに貯め、「溜め水（未浄水）」を1本確保した。そのまま飲むのは危険そうだ…。', deltas: { sanity: -2 } }; } },
-          { label: '😷 防護服を着て雨水のタンク回収に向かう', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで被曝せず雨水を確保できた！', deltas: { water: 18 } }) },
-          { label: '🛡️ シェルター内で雨が止むまで待機する', run: () => ({ text: '安全第一でやり過ごし、被曝を完全に防いだ。', deltas: { sanity: -3 } }) }
+          { label: '😷 防護服を着て雨水のタンク回収に向かう', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで放射線を浴びずに雨水を確保できた！', deltas: { water: 18 } }) },
+          { label: '🛡️ シェルター内で雨が止むまで待機する', run: () => ({ text: '安全第一でやり過ごし、放射線を浴びずに済んだ。', deltas: { sanity: -3 } }) }
         ]
       },
       {
@@ -3991,7 +3993,7 @@
         choices: [
           { label: '😷 防護服で完全防御', reqAny: ['hazmat_suit'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
           { label: '☢️ 除染タブレットを服用して防御', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットを服用し、嵐を無傷で乗り切った。', deltas: { sanity: 3 } }) },
-          { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、被曝を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
+          { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、浴びる放射線を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
           { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { const days = inflictDebuff('radiation'); return { text: `隙間から入り込んだ微量の放射線で「放射線症（${days}日間）」になってしまった…。除染タブレットで治療しよう。`, deltas: { hp: -5, sanity: -6 } }; } }
         ]
       },
@@ -4874,10 +4876,10 @@
         title: '空から灰色の灰が雪のように降り注ぐ',
         desc: '遠くの爆心地から運ばれてきた放射性の灰だ。入口付近に積もり始めている。',
         choices: [
-          { label: '📟 ガイガーカウンターで線量を測り、安全な区画に移る', reqAny: ['geiger_counter'], run: () => ({ text: '線量の低い区画を特定し、被曝を避けられた！', deltas: { sanity: 3 } }) },
+          { label: '📟 ガイガーカウンターで線量を測り、安全な区画に移る', reqAny: ['geiger_counter'], run: () => ({ text: '線量の低い区画を特定し、放射線を浴びずに済んだ！', deltas: { sanity: 3 } }) },
           { label: '😷 防護服を着て入口の灰を除去する', reqTag: 'rad_resist', run: () => ({ text: '灰を安全に除去し、汚染の拡大を防いだ！', deltas: { sanity: 2 } }) },
           { label: '🧻 ガムテープで扉の隙間を密閉する', reqAny: ['duct_tape'], run: () => ({ text: '灰の侵入をある程度防げた。', deltas: { hp: -2 } }) },
-          { label: '🛌 気にせず普段通り過ごす', run: () => { const d = inflictDebuff('radiation'); return { text: `舞い込んだ灰で被曝し、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -4, sanity: -4 } }; } }
+          { label: '🛌 気にせず普段通り過ごす', run: () => { const d = inflictDebuff('radiation'); return { text: `舞い込んだ灰で放射線を浴び、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -4, sanity: -4 } }; } }
         ]
       },
       {
@@ -4935,9 +4937,9 @@
         desc: '風向きが変わり、汚染された空気が流れ込んでいるらしい。',
         choices: [
           { label: '📟 ガイガーカウンターで汚染源を特定して遮断する', reqAny: ['geiger_counter'], run: () => ({ text: '汚染の入り口を特定し、的確に遮断した！', deltas: { sanity: 3 } }) },
-          { label: '😷 防護服を着て線量が下がるまでやり過ごす', reqTag: 'rad_resist', run: () => ({ text: '防護服に身を包み、被曝することなく線量の上昇をやり過ごした！', deltas: { sanity: 2 } }) },
-          { label: '☢️ 除染タブレットを予防的に服用する', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットのおかげで被曝の影響を防げた。', deltas: { hp: 2 } }) },
-          { label: '🧻 ガムテープ / 布で隙間を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '被曝はなんとか最小限に抑えられた。', deltas: { hp: -3 } }) },
+          { label: '😷 防護服を着て線量が下がるまでやり過ごす', reqTag: 'rad_resist', run: () => ({ text: '防護服に身を包み、放射線を浴びることなく線量の上昇をやり過ごした！', deltas: { sanity: 2 } }) },
+          { label: '☢️ 除染タブレットを予防的に服用する', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットのおかげで放射線の影響を防げた。', deltas: { hp: 2 } }) },
+          { label: '🧻 ガムテープ / 布で隙間を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '浴びる放射線はなんとか最小限に抑えられた。', deltas: { hp: -3 } }) },
           { label: '🧎 奥の部屋でうずくまる', run: () => { const d = inflictDebuff('radiation'); return { text: `汚染された空気を吸い込み、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -5 } }; } }
         ]
       },
@@ -5203,7 +5205,7 @@
         desc: '通路の先に、天井が今にも崩れ落ちそうな古い倉庫があった。奥の棚には手つかずの箱が積まれているのが見える。',
         choices: [
           { label: '🔦 入口付近だけ漁って引き返す', run: () => { pickRiskyDraftableIds(() => true, 1).forEach(id => grantItem(id)); return { text: '崩れる前に、入口の箱をひとつだけ持ち出した。', deltas: {} }; } },
-          { label: '🏃 崩れる前に奥まで潜り込む', baseDeath: 0.5, deathMsg: '倉庫の奥で天井が崩れ落ち、瓦礫の下敷きになった。', run: () => { pickRiskyDraftableIds(() => true, 6).forEach(id => grantItem(id)); return { text: '崩落の音に背を押されながら、奥の棚の物資を抱えられるだけ抱えて飛び出した！', deltas: { sanity: 5 } }; } }
+          { label: '🏃 天井が崩れる危険を冒して、奥まで潜り込む', baseDeath: 0.5, deathMsg: '倉庫の奥で天井が崩れ落ち、瓦礫の下敷きになった。', run: () => { pickRiskyDraftableIds(() => true, 6).forEach(id => grantItem(id)); return { text: '崩落の音に背を押されながら、奥の棚の物資を抱えられるだけ抱えて飛び出した！', deltas: { sanity: 5 } }; } }
         ]
       },
       {
@@ -5213,7 +5215,7 @@
         desc: '監視スコープの先、放射線量の高い区域の真ん中で、軍の補給トラックが横転していた。荷台からは木箱がのぞいている。',
         choices: [
           {
-            label: '☢️ 汚染区域へ走って荷台を漁る', baseDeath: 0.225, deathMsg: '汚染区域で大量の放射線を浴び、シェルターへ戻る前に力尽きた。',
+            label: '☢️ 放射線を浴びる危険を承知で、荷台を漁りに走る', baseDeath: 0.225, deathMsg: '汚染区域で大量の放射線を浴び、シェルターへ戻る前に力尽きた。',
             run: () => {
               if (Math.random() < 0.675 / 0.775) {
                 const d = inflictDebuff('radiation');
@@ -5242,7 +5244,7 @@
         choices: [
           { label: '🤫 聞かなかったことにする', run: () => ({ text: '壁はそのままにしておいた。水の音が少し恋しい。', deltas: {} }) },
           {
-            label: '⛏️ 壁を掘り抜く', baseDeath: 0.06, deathMsg: '掘り抜いた壁から濁流が噴き出し、逃げる間もなく呑み込まれた。',
+            label: '⛏️ 浸水の危険を承知で、壁を掘り抜く', baseDeath: 0.06, deathMsg: '掘り抜いた壁から濁流が噴き出し、逃げる間もなく呑み込まれた。',
             run: () => {
               if (Math.random() < 0.54 / 0.94) {
                 const lost = stealRandomItems(4);
@@ -5272,7 +5274,7 @@
         desc: '発電機が甲高い音を立てて回り続けている。このまま修理できれば出力が上がりそうだが、火花が激しく散っている。',
         choices: [
           {
-            label: '⚡ 危険だが修理を強行する', baseDeath: 0.06, deathMsg: '暴走する発電機に触れた瞬間、強烈な電流が全身を貫いた。',
+            label: '⚡ 感電覚悟で、暴走中の発電機の修理を強行する', baseDeath: 0.06, deathMsg: '暴走する発電機に触れた瞬間、強烈な電流が全身を貫いた。',
             run: () => {
               if (Math.random() < 0.54 / 0.94) {
                 const d = inflictDebuff('burn');
@@ -5303,11 +5305,11 @@
             // 手に武器を装備しているときだけ出る（持っているだけなら出ない）。選択肢に装備中の武器の名前が入る
             // 失敗率は武器のティアで決まる（ティア2：70% / 3：60% / 4：50% / 5：45%）。失敗のうち10%が即死、残りは出血。武器はほかの戦闘と同じく壊れることがある
             reqEquippedWeapon: true, reqTag: 'weapon',
-            labelFn: () => `${getEquippedHandWeapon().name}で大猪を仕留める`,
+            labelFn: () => `牙に貫かれる覚悟で、${getEquippedHandWeapon().name}で大猪に挑む`,
             // アイコンは装備中の武器のイラストにする
             iconFn: () => getEquippedHandWeapon().id,
             baseDeathFn: () => getBoarFailRate() * 0.1, deathMsg: '武器を構える間もなく大猪の突進を受け、鋭い牙に貫かれた。',
-            label: '🔫 武器で大猪を仕留める',
+            label: '🔫 牙に貫かれる覚悟で、武器で大猪に挑む',
             run: () => {
               const fail = getBoarFailRate(), death = fail * 0.1;
               if (Math.random() < (fail - death) / (1 - death)) {
@@ -5322,7 +5324,7 @@
           },
           {
             // 素手：失敗80%（うち10%が即死、残りは出血）
-            label: '🐗 素手で大猪を仕留める', baseDeath: 0.08, deathMsg: '大猪の突進をまともに受け、鋭い牙に貫かれた。',
+            label: '🐗 牙に貫かれる覚悟で、素手で大猪に挑む', baseDeath: 0.08, deathMsg: '大猪の突進をまともに受け、鋭い牙に貫かれた。',
             run: () => {
               if (Math.random() < 0.72 / 0.92) {
                 const d = inflictDebuff('bleeding');
@@ -5346,7 +5348,7 @@
         choices: [
           { label: '🛌 行かずに眠る', run: () => ({ text: '危ない橋は渡らないことにした。', deltas: {} }) },
           {
-            label: '🌙 夜のうちに闇市へ忍び込む',
+            label: '🌙 見つかれば袋叩きの危険を承知で、夜の闇市へ忍び込む',
             run: () => {
               if (Math.random() < 0.8) {
                 const lost = stealRandomItems(3);
@@ -5369,7 +5371,7 @@
         desc: 'シェルターとつながった古い地下鉄のトンネルの奥で、小さな灯りが揺れている。誰かの備蓄があるのかもしれない。',
         choices: [
           {
-            label: '🚇 灯りの方へ進んでみる',
+            label: '🚇 暗闇で迷う危険を承知で、灯りの方へ進む',
             run: () => {
               if (Math.random() < 0.7) {
                 inflictDebuff('claustrophobia');
@@ -5831,8 +5833,14 @@
 
     function getWeaponTierBadgeHtml(it) {
       if (!it || !it.weaponTier) return '';
+      if (it.weaponTierLabel) return getRainbowTierBadgeHtml(it.weaponTierLabel);
       const st = WEAPON_TIER_STYLE[it.weaponTier];
       return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text}">ティア${it.weaponTier}</span>`;
+    }
+
+    // ティアを伏せた武器（死神の鎌）のバッジ：暗い紫
+    function getRainbowTierBadgeHtml(label) {
+      return `<span class="tier-dark inline-block px-1.5 py-0.5 rounded text-[10px] font-black">ティア${label}</span>`;
     }
 
     // 武装レベルの表示：「武装レベル：」＋アイテムのティアと同じ枠付きバッジ（素手のティア1だけ白）
@@ -5842,6 +5850,9 @@
       const st = unarmed
         ? { text: 'text-white', border: 'border-stone-300', bg: 'bg-stone-700/60' }
         : WEAPON_TIER_STYLE[tier];
+      // 死神の鎌など、ティアを伏せた武器は「ティア???」と表示する
+      const label = !unarmed && getEquippedHandWeapon().weaponTierLabel;
+      if (label) return `武装レベル：${getRainbowTierBadgeHtml(label)}`;
       return `武装レベル：<span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text}">ティア${tier}</span>`;
     }
 
@@ -5869,7 +5880,8 @@
     // 行商人の襲撃に勝てる確率（手の武器のティア1〜5）。ヘルメット・防弾ベスト・スキルは効かない
     const TRADER_RAID_WIN = [0.01, 0.03, 0.08, 0.20, 0.60];
     function computeInternalDeathProbability(choice) {
-      if (choice.traderRaid) return 1 - TRADER_RAID_WIN[getArmamentLevel()];
+      // 死神の鎌は行商人には通用しない（素手と同じ扱い）
+      if (choice.traderRaid) return 1 - TRADER_RAID_WIN[(getEquippedHandWeapon() || {}).id === 'reaper_scythe' ? 0 : getArmamentLevel()];
       // baseDeathFn：装備などで変わる死亡率（大猪のイベントの武器の選択肢など）
       const base = choice.combat ? getCombatDeathRate() : (typeof choice.baseDeathFn === 'function' ? choice.baseDeathFn() : (choice.baseDeath || 0));
       // 防弾ベスト・軍用ヘルメット・暗視ゴーグルは探索でだけ効く（イベントの死亡率は下げない）。戦闘術の1割減はイベントでも効く
@@ -6326,6 +6338,8 @@
     // 武器の破損率: メレー系20%、重火器系（スタンガン・ボウ含む）15%、軍用ライフル10%
     const FIREARM_WEAPON_IDS = ['shotgun', 'hunting_rifle', 'stun_gun', 'crossbow'];
     function getWeaponBreakChance(id) {
+      // 死神の鎌は壊れない（強襲で一度使うと消える）
+      if (id === 'reaper_scythe') return 0;
       if (id === 'assault_rifle') return 0.1;
       if (FIREARM_WEAPON_IDS.includes(id)) return 0.15;
       return 0.2;
@@ -8092,7 +8106,15 @@
       let dangerNote = '';
       // 強襲（コロニー強襲・軍事施設で巡回兵を襲う）は2択を出さず、失敗したらそのまま即死
       const isAssaultMode = mode === 'raid' || mode === 'assault';
-      if (isPlayer && isAssaultMode) {
+      // 死神の鎌を手に装備して自分で強襲すると、必ず成功して鎌は消える
+      let usedScythe = false;
+      if (isPlayer && isAssaultMode && (getEquippedHandWeapon() || {}).id === 'reaper_scythe') {
+        const scytheInv = getEquippedInv('hand');
+        state.inventory = state.inventory.filter(i => i.uid !== scytheInv.uid);
+        ensureEquipmentState().hand = null;
+        usedScythe = true;
+        dangerNote = '死神の鎌が不気味な光を放ち、立ちはだかる者は一人残らず倒れ伏した。役目を終えた鎌は、霧のように消えていった。';
+      } else if (isPlayer && isAssaultMode) {
         diedInCombat = Math.random() < deathRate;
         if (diedInCombat) {
           dangerResult = {
@@ -8918,8 +8940,8 @@
     // 16. GAS-MASK TRADER SHOP (ガスマスク姿の行商人の買い物)
     // =========================================================================
     // 毎回8品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
-    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'solar_lantern', 'maneki_neko', 'trick_coin', 'trader_map', 'night_vision', 'big_backpack', 'bulletproof_vest'];
-    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, solar_lantern: 1, maneki_neko: 1, trick_coin: 1, trader_map: 2, night_vision: 1, big_backpack: 1, bulletproof_vest: 1 };
+    const SHOP_PRODUCTS = ['military_ration', 'panacea', 'maneki_neko', 'trick_coin', 'trader_map', 'night_vision', 'big_backpack', 'bulletproof_vest', 'reaper_scythe'];
+    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, reaper_scythe: 1, maneki_neko: 1, trick_coin: 1, trader_map: 2, night_vision: 1, big_backpack: 1, bulletproof_vest: 1 };
     // おつりに使う食べ物（キャンディー以外）：ペットフードを除く 4〜8pt の食べ物
     const SHOP_CHANGE_FOOD_MIN = 4;
     const SHOP_CHANGE_FOOD_MAX = 8;
@@ -10263,10 +10285,6 @@
       if (hasItem('rosary')) {
         state.stats.sanity = clamp(state.stats.sanity + 2, 0, 100);
         dailyNotes.push('ロザリオの祈り(正気+2)');
-      }
-      if (hasItem('solar_lantern')) {
-        state.stats.sanity = clamp(state.stats.sanity + 1, 0, 100);
-        dailyNotes.push('ソーラーランタンの灯り(正気+1)');
       }
 
       if (dailyNotes.length > 0) {
