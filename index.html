@@ -451,27 +451,15 @@
     ====================================================================== -->
     <section id="phase-draft" class="hidden space-y-3">
       <div class="bg-stone-900/95 border border-stone-700 rounded-2xl p-3.5 shadow-xl space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex-1 min-w-[15rem]">
+        <div class="flex items-center justify-between gap-2">
+          <div>
             <div class="text-[11px] font-bold text-red-500">⚠️ 警報発令中!! 100pt以内で物資を選べ</div>
             <h2 class="text-base sm:text-lg font-black text-white">予算 <span class="text-amber-400 font-mono-num">100pt</span> 以内で避難物資を編成</h2>
           </div>
-          <div class="flex items-stretch gap-1.5 w-full sm:w-auto sm:shrink-0">
-            <!-- お気に入り（1つだけ。このブラウザに保存）：ランダム編成の左 -->
-            <div class="flex-[2] sm:flex-none rounded-xl bg-stone-800/60 border border-amber-700/50 px-1.5 py-1 flex flex-col items-center justify-center gap-1">
-              <div class="text-[10px] font-bold text-amber-300 whitespace-nowrap">⭐ お気に入り</div>
-              <div class="flex gap-1 w-full">
-                <button id="draft-favorite-load" onclick="applyFavoriteDraft()"
-                  class="flex-1 min-h-[34px] sm:min-h-0 px-3 sm:px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:bg-stone-800 disabled:text-stone-600 disabled:border-stone-700 disabled:cursor-not-allowed border border-amber-500 text-[11px] font-bold text-white cursor-pointer whitespace-nowrap">呼び出す</button>
-                <button onclick="saveFavoriteDraft()"
-                  class="flex-1 min-h-[34px] sm:min-h-0 px-3 sm:px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-[11px] font-bold text-stone-200 cursor-pointer whitespace-nowrap">保存</button>
-              </div>
-            </div>
-            <button onclick="autoDraftBudget()"
-              class="flex-1 sm:flex-none min-h-[42px] px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 sm:shrink-0 cursor-pointer">
-              🎲 ランダム編成
-            </button>
-          </div>
+          <button onclick="autoDraftBudget()"
+            class="min-h-[42px] px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-stone-200 shrink-0 cursor-pointer">
+            🎲 ランダム編成
+          </button>
         </div>
 
         <p class="text-xs text-stone-400 leading-relaxed">
@@ -6635,47 +6623,27 @@
       showToast('🎲 ランダムに編成しました！');
     }
 
-    // お気に入り（1つだけ）：このブラウザに保存し、次に開いたときも呼び出せる
-    const FAVORITE_DRAFT_KEY = 'shelter_favorite_draft_v1';
-    function loadFavoriteDraft() {
-      try {
-        const ids = JSON.parse(localStorage.getItem(FAVORITE_DRAFT_KEY) || 'null');
-        return Array.isArray(ids) ? ids : null;
-      } catch (_) { return null; }
+    // 前回のランで持ち込んだ装備をこのブラウザに保存し、次に開いたときの準備画面で選択した状態にする
+    const LAST_LOADOUT_KEY = 'shelter_last_loadout_v1';
+    function saveLastLoadout(ids) {
+      try { localStorage.setItem(LAST_LOADOUT_KEY, JSON.stringify(ids || [])); } catch (_) {}
     }
-    function saveFavoriteDraft() {
-      if (state.selectedDraftIds.length === 0) {
-        showToast('⚠️ アイテムを選んでからお気に入りに保存してください');
-        return;
-      }
-      try { localStorage.setItem(FAVORITE_DRAFT_KEY, JSON.stringify(state.selectedDraftIds)); } catch (_) {}
-      renderFavoriteDraft();
-      showToast('⭐ 今の編成をお気に入りに保存しました！');
-    }
-    function applyFavoriteDraft() {
-      const ids = loadFavoriteDraft();
-      if (!ids || ids.length === 0) {
-        showToast('⚠️ お気に入りはまだ保存されていません');
-        return;
-      }
-      // 今のゲームで持ち込めない物・予算や個数の上限を超える分は外して呼び出す
-      state.selectedDraftIds = [];
+    // 今のゲームで持ち込めない物・予算や個数の上限を超える分は外す
+    function loadLastLoadout() {
+      let ids = null;
+      try { ids = JSON.parse(localStorage.getItem(LAST_LOADOUT_KEY) || 'null'); } catch (_) {}
+      if (!Array.isArray(ids)) return [];
+      const out = [];
+      let used = 0;
       ids.forEach(id => {
         const it = ITEMS_DB.find(i => i.id === id);
         if (!it || it.cost > 100) return;
-        if (it.draftMax != null && state.selectedDraftIds.filter(x => x === id).length >= it.draftMax) return;
-        if (getUsedBudget() + it.cost > 100) return;
-        state.selectedDraftIds.push(id);
+        if (it.draftMax != null && out.filter(x => x === id).length >= it.draftMax) return;
+        if (used + it.cost > 100) return;
+        out.push(id);
+        used += it.cost;
       });
-      updateDraftUI();
-      renderDraftGrid();
-      showToast('⭐ お気に入りの編成を呼び出しました！');
-    }
-    function renderFavoriteDraft() {
-      // 保存済みのお気に入りがあるときだけ「呼び出す」を押せるようにする
-      const ids = (loadFavoriteDraft() || []).filter(id => ITEMS_DB.some(i => i.id === id));
-      const loadBtn = document.getElementById('draft-favorite-load');
-      if (loadBtn) loadBtn.disabled = ids.length === 0;
+      return out;
     }
 
     function buildFormattedItemList(idsArray) {
@@ -6698,7 +6666,6 @@
     }
 
     function updateDraftUI() {
-      renderFavoriteDraft();
       const used = getUsedBudget();
       const rem = 100 - used;
       document.getElementById('draft-used').textContent = used;
@@ -6746,6 +6713,7 @@
       state.stats = { hp: 100, food: 100, water: 100, sanity: 100 };
       shownStats = null; // 前のゲームの値との増減は出さない
       state.initialLoadoutSummary = [...state.selectedDraftIds];
+      saveLastLoadout(state.initialLoadoutSummary);  // 次に開いたときの準備画面用
       state.inventory = state.selectedDraftIds.map(id => ({
         uid: Math.random().toString(36).slice(2),
         id,
@@ -11002,6 +10970,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       svgifyEmojiIn(document.body);
       emojiObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+      // 前回のランで持ち込んだ装備を、準備画面で選択した状態にしておく（以前のお気に入り保存は使わないので消す）
+      try { localStorage.removeItem('shelter_favorite_draft_v1'); } catch (_) {}
+      if (state.selectedDraftIds.length === 0) state.selectedDraftIds = loadLastLoadout();
       AudioCtrl.initListeners();
       AudioCtrl.updateUI();
     });
