@@ -70,17 +70,18 @@
       50% { opacity: 0.35; border-color: rgba(239, 68, 68, 0.3); }
     }
     .hp-danger-blink { animation: hp-danger-blink 0.9s ease-in-out infinite; }
-    /* 日付が変わったときの増減表示：減った分はゲージに赤く残してから縮め、増えた分は緑に光らせる。数値の横に「-5」「+2」を約3秒出す */
+    /* 増減表示：減った分はゲージに赤く残してから縮め、増えた分は緑を出してから本来の色のゲージが伸びて押しつぶす。数値の横に「-5」「+2」を約3秒出す */
     .daily-delta-ghost { position: absolute; top: 0; bottom: 0; pointer-events: none; transform-origin: left center; }
     .daily-delta-ghost.loss { background: #ef4444; animation: dailyGhostLoss 3s ease-out forwards; }
-    .daily-delta-ghost.gain { background: #86efac; animation: dailyGhostGain 3s ease-out forwards; }
+    /* 増えた分：緑を出してから、本来の色のゲージがぐーっと伸びて緑を右へ押しつぶす（バーの伸びと同じ時間・同じ動き） */
+    .daily-delta-ghost.gain { background: #86efac; transform-origin: right center; animation: dailyGhostGain 1.8s ease-in-out 0.7s both; }
     @keyframes dailyGhostLoss {
       0%, 35% { transform: scaleX(1); opacity: 1; }
       100% { transform: scaleX(0); opacity: 0.6; }
     }
     @keyframes dailyGhostGain {
-      0%, 35% { opacity: 1; }
-      100% { opacity: 0; }
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
     }
     /* 画面上部のタブ（イベント・ステータスなど）のアイコンを大きくして、文字の上に置く */
     .nav-tab-icon { display: block; font-size: 22px; line-height: 1.15; margin-bottom: 1px; }
@@ -6730,6 +6731,9 @@
       state.usedEventIds = [];
       state.pendingThanks = [];
       state.starveExploreActive = false;
+      // 強行探索の途中でリセットしても、元のイベントに戻るボタンや戻り先が残らないようにする
+      radExploreReturn = null;
+      document.getElementById('rad-return-wrap').classList.add('hidden');
       state.radPopupDay = 0;
       state.radPopupPendingDay = 0;
       state.radPopupDeferred = false;
@@ -6930,6 +6934,15 @@
         const diff = after - before;
         if (diff === 0) return;
         if (key === 'hp' && diff < 0) flashHpDamageVignette(-diff);
+        // 増えたとき：バーをいったん元の長さに戻し、緑の分を押しつぶすように同じ動きでぐーっと伸ばす
+        if (diff > 0) {
+          bar.style.transition = 'none';
+          bar.style.width = `${before}%`;
+          void bar.offsetWidth;
+          bar.style.transition = 'width 1.8s ease-in-out 0.7s';
+          bar.style.width = `${after}%`;
+          bar.addEventListener('transitionend', () => { bar.style.transition = ''; }, { once: true });
+        }
         const track = bar.parentElement;
         track.querySelectorAll('.daily-delta-ghost').forEach(g => g.remove());
         track.style.position = 'relative';
@@ -7161,8 +7174,10 @@
           actionBtnLabel = alreadyLearned ? '読み返す' : '読む（習得）';
           actionBtnClass = alreadyLearned ? 'bg-stone-700 hover:bg-stone-600 border-stone-500' : 'bg-amber-600 hover:bg-amber-500 border-amber-400 text-black';
         } else if (it.entertainment) {
-          actionBtnLabel = '遊ぶ（回復）';
           actionBtnClass = 'bg-purple-700 hover:bg-purple-600 border-purple-500';
+        } else if (it.rawWater) {
+          // 未浄化の水（溜め水・水筒（未浄化））は飲むと危険なので赤いボタン
+          actionBtnClass = 'bg-red-700 hover:bg-red-600 border-red-500';
         }
 
         // ユニークアイテム（感謝の小箱でまれに手に入る記念品4種）はゴールドの枠と光で目立たせる
@@ -7558,6 +7573,9 @@
       const bonusNote = hasEngineer ? `（エンジニア効果で${createdCount}個完成！）` : (createdCount > 1 ? `（${createdCount}個完成！）` : '');
       addLog(`【${state.day}日目・クラフト】「${rec.name}」を作成した。${bonusNote}${brokenNote}${bottleNote}${canteenNote}`);
       showToast(`🔨 ${rec.name}を作成しました！${bonusNote}${brokenNote}${bottleNote}${canteenNote}`);
+      // 食べ物・飲み物を作るクラフトで材料の食べ物・飲み物が尽きても、強行探索の警告は出さない
+      const resultDef = getItemDef(rec.resultId);
+      if (isEdibleFood(resultDef) || isDrinkable(resultDef)) state.provisionHad = getProvisionState();
       refreshAllSurvivalUI();
     }
 
@@ -9367,10 +9385,20 @@
           // 容器のアイコンを先頭に出すので、ラベル側の 🧴 は外す
           const base = ch.label.replace(/^🧴\s*/, '');
           const label = id === 'empty_canteen' ? base.replace(/空のペットボトル/g, '空の水筒').replace(/ペットボトル/g, '水筒') : base;
-          result.push({ ...ch, label, iconItem: id, reqAny: [id], consumeOne: [id], fillWith: id });
+          result.push({ ...ch, label, iconItem: id, reqAny: [id], consumeOne: [id], fillWith: id, _fillBase: ch });
         });
       });
       return result;
+    }
+
+    // イベント表示中に持ち物が変わった（水筒を飲み切って空の水筒ができた等）ときに、容器ごとの選択肢を作り直す
+    function refreshFillChoices(choices) {
+      const bases = [];
+      choices.forEach(ch => {
+        const base = ch._fillBase || ch;
+        if (!bases.includes(base)) bases.push(base);
+      });
+      return expandFillChoices(bases);
     }
 
     function expandFoodChoices(choices) {
@@ -9612,6 +9640,7 @@
       document.getElementById('event-outcome-box').classList.add('hidden');
       document.getElementById('outcome-text-wrap').classList.add('hidden');
       document.getElementById('next-day-wrap').classList.add('hidden');
+      document.getElementById('rad-return-wrap').classList.add('hidden');  // 強行探索から戻るボタンも片付ける
       document.getElementById('exploration-planner').classList.add('hidden');
       document.getElementById('gambler-panel').classList.add('hidden');
       document.getElementById('gambler-lose-next').classList.add('hidden');
@@ -9770,6 +9799,7 @@
     function renderEventChoices() {
       const ev = state.currentEvent;
       if (!ev || state.eventResolved || ev.isExplorationTrigger || ev.isGamblerEvent || shop || !ev.choices) return;
+      if (ev.choices.some(c => c.fillWater)) ev.choices = refreshFillChoices(ev.choices);
       const choicesEl = document.getElementById('event-choices-list');
       choicesEl.innerHTML = ev.choices.map((ch, idx) => {
         // 手に武器を装備しているときだけ出す選択肢（持っているだけなら出さない）
