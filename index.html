@@ -87,7 +87,9 @@
     .tier-dark { background: #1a0b2e; border: 1px solid #6b21a8; color: #c4b5fd; box-shadow: 0 0 6px rgba(107, 33, 168, 0.55); }
     /* 画面上部のタブ（イベント・ステータスなど）のアイコンを大きくして、文字の上に置く */
     .nav-tab-icon { display: block; font-size: 22px; line-height: 1.15; margin-bottom: 1px; }
-    button[id^="nav-"] { padding-top: 5px; padding-bottom: 5px; }
+    button[id^="nav-"] { padding-top: 5px; padding-bottom: 5px; white-space: nowrap; letter-spacing: -0.03em; }
+    /* スマホ幅ではタブの文字が改行されないよう少し小さくする */
+    @media (max-width: 639px) { button[id^="nav-"] { font-size: 10px; letter-spacing: -0.06em; } .nav-bag-count { font-size: 9px; letter-spacing: -0.08em; } }
     /* 体力が減ったとき、撃たれたときのように画面の外周を赤く光らせる */
     #hp-damage-vignette {
       position: fixed; inset: 0; pointer-events: none; z-index: 9000; opacity: 0;
@@ -526,18 +528,22 @@
     <section id="phase-survival" class="hidden space-y-3">
       <!-- Sticky Top HUD -->
       <div class="sticky top-0 z-20 bg-stone-950/95 backdrop-blur-md border border-stone-700 rounded-2xl p-2.5 sm:p-3 shadow-2xl space-y-2.5">
-        <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-950/60 via-stone-900 to-stone-900 border border-amber-500/35 rounded-xl px-3 py-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-base sm:text-xl font-black text-amber-400">
-              避難生活 <span id="hud-day" class="text-2xl sm:text-3xl text-white font-mono-num underline decoration-amber-500 underline-offset-4">1</span> 日目
+        <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-950/60 via-stone-900 to-stone-900 border border-amber-500/35 rounded-xl px-2 sm:px-3 py-2">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
+            <span class="whitespace-nowrap text-sm sm:text-xl font-black text-amber-400">
+              避難生活 <span id="hud-day" class="text-base sm:text-3xl text-white font-mono-num underline decoration-amber-500 underline-offset-4">1</span> 日目
             </span>
             <span id="hud-endless-badge" class="hidden px-2 py-0.5 rounded bg-purple-950 border border-purple-500/60 text-purple-300 text-[11px] font-bold">
               ENDLESS MODE
             </span>
           </div>
-          <div class="text-right text-[11px] font-mono-num text-stone-300">
-            <div><span id="hud-weapon-tier" class="text-amber-300 font-bold">武装レベル：ティア1</span></div>
-            <div id="hud-daily-drain" class="flex flex-wrap justify-end items-center gap-1 mt-1 text-[11px]"></div>
+          <!-- 武装レベルと毎日の消耗：ラベルを左の列にそろえ、バッジの頭も縦にそろえる -->
+          <div class="shrink-0 grid grid-cols-[auto_auto] items-center gap-x-1 sm:gap-x-1.5 gap-y-1 text-[10px] sm:text-[11px] font-mono-num">
+            <span class="text-right text-stone-400 font-bold whitespace-nowrap">武装レベル</span>
+            <span id="hud-weapon-tier" class="flex items-center leading-none"></span>
+            <span class="text-right text-stone-400 font-bold whitespace-nowrap">毎日の消耗</span>
+            <div id="hud-daily-drain" class="leading-none flex items-center gap-0.5 sm:gap-1 whitespace-nowrap"></div>
+            <span id="hud-drain-humans" class="hidden col-start-2 text-stone-500 whitespace-nowrap"></span>
           </div>
         </div>
 
@@ -586,7 +592,7 @@
       </div>
 
       <!-- 6 Navigation Tabs -->
-      <div class="grid grid-cols-6 gap-1 bg-stone-900/95 p-1.5 rounded-2xl border border-stone-800">
+      <div class="grid grid-cols-6 gap-0.5 sm:gap-1 bg-stone-900/95 p-1 sm:p-1.5 rounded-2xl border border-stone-800">
         <button id="nav-event" onclick="switchTab('event')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-black bg-amber-500 text-black shadow cursor-pointer">
           <span class="nav-tab-icon">📋</span>イベント
         </button>
@@ -594,7 +600,7 @@
           <span class="nav-tab-icon">📊</span>ステータス
         </button>
         <button id="nav-bag" onclick="switchTab('bag')" style="position: relative;" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
-          <span class="nav-tab-icon">🎒</span>アイテム(<span id="bag-count-badge">0</span>)
+          <span class="nav-tab-icon">🎒</span>アイテム<span class="nav-bag-count">(<span id="bag-count-badge">0</span>)</span>
           <span id="nav-bag-badge" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 border border-red-300 text-white text-[10px] font-black leading-[16px] text-center shadow pointer-events-none">0</span>
         </button>
         <button id="nav-equip" onclick="switchTab('equip')" class="min-h-[44px] rounded-xl text-[11px] sm:text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 cursor-pointer">
@@ -853,9 +859,9 @@
 
       <!-- TAB 3: INVENTORY / BAG -->
       <div id="tab-bag" class="hidden bg-stone-900/95 border border-stone-700 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-          <h3 class="text-sm font-black text-amber-400">🎒 シェルター保管庫（所持品一覧）</h3>
-          <span class="text-[11px] text-stone-400">✨ NEW は最近入手したアイテム</span>
+        <div class="flex items-center justify-between gap-2 border-b border-stone-800 pb-2">
+          <h3 class="whitespace-nowrap text-sm font-black text-amber-400">🎒 アイテム</h3>
+          <span class="whitespace-nowrap text-[11px] text-stone-400">✨ NEW は最近入手したアイテム</span>
         </div>
         <div id="bag-cat-tabs" class="flex flex-wrap gap-1.5 pb-1"></div>
         <div id="bag-items-list" class="space-y-2"></div>
@@ -5883,6 +5889,11 @@
 
     // 武装レベルの表示：「武装レベル：」＋アイテムのティアと同じ枠付きバッジ（素手のティア1だけ白）
     function getArmamentLabelHtml() {
+      return `<span class="whitespace-nowrap">武装レベル：${getArmamentBadgesHtml()}</span>`;
+    }
+
+    // 武装レベルのバッジ（ティア＋威力）だけ。画面上部の表示ではラベルを別の列に置くので、こちらを使う
+    function getArmamentBadgesHtml() {
       const tier = getArmamentLevel() + 1;
       const unarmed = !getEquippedHandWeapon();
       const st = unarmed
@@ -5890,8 +5901,8 @@
         : WEAPON_TIER_STYLE[tier];
       // 死神の鎌など、ティアを伏せた武器は「ティア???」と表示する
       const label = !unarmed && getEquippedHandWeapon().weaponTierLabel;
-      if (label) return `<span class="whitespace-nowrap">武装レベル：${wrapTierBadges(getRainbowTierBadgeHtml(label) + getWeaponGradeBadgeHtml(getEquippedHandWeapon(), getInvWeaponGrade(getEquippedInv('hand'))))}</span>`;
-      return `<span class="whitespace-nowrap">武装レベル：${wrapTierBadges(`<span class="px-1 sm:px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text} whitespace-nowrap">ティア${tier}</span>${getWeaponGradeBadgeHtml(getEquippedHandWeapon() || UNARMED_WEAPON, getInvWeaponGrade(getEquippedInv('hand')))}`)}</span>`;
+      if (label) return wrapTierBadges(getRainbowTierBadgeHtml(label) + getWeaponGradeBadgeHtml(getEquippedHandWeapon(), getInvWeaponGrade(getEquippedInv('hand'))));
+      return wrapTierBadges(`<span class="px-1 sm:px-1.5 py-0.5 rounded text-[10px] font-black border ${st.border} ${st.bg} ${st.text} whitespace-nowrap">ティア${tier}</span>${getWeaponGradeBadgeHtml(getEquippedHandWeapon() || UNARMED_WEAPON, getInvWeaponGrade(getEquippedInv('hand')))}`);
     }
 
     // 0〜4（ARMAMENT_LEVELS の添字）＝ ティア1〜5
@@ -7040,16 +7051,18 @@
       if (state.endlessMode) endlessBadge.classList.remove('hidden');
       else endlessBadge.classList.add('hidden');
 
-      document.getElementById('hud-weapon-tier').innerHTML = getArmamentLabelHtml();
+      document.getElementById('hud-weapon-tier').innerHTML = getArmamentBadgesHtml();
 
+      // 消耗のチップは武装レベルのバッジと同じ大きさ・形にそろえる
       const drain = getDailyDrainBreakdown();
-      const drainEl = document.getElementById('hud-daily-drain');
-      const drainChip = (label, v, cls) => `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-stone-900/80 border ${cls} font-bold leading-none">${label} -${v}</span>`;
-      drainEl.innerHTML = '<span class="text-stone-400 font-bold mr-0.5">毎日の消耗</span>'
-        + drainChip('満腹', drain.totalFood, 'border-orange-700/70 text-orange-300')
-        + drainChip('水分', drain.totalWater, 'border-sky-700/70 text-sky-300')
-        + `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-stone-900/80 border border-purple-700/70 text-purple-300 font-bold leading-none">正気 ${formatSignedNumber(drain.netSanity)}</span>`
-        + (drain.humans > 0 ? `<span class="text-stone-400">(仲間+${drain.humans}人分)</span>` : '');
+      const drainChip = (text, cls) => `<span class="px-1 sm:px-1.5 py-0.5 rounded text-[10px] font-black border bg-stone-900/80 ${cls} whitespace-nowrap">${text}</span>`;
+      document.getElementById('hud-daily-drain').innerHTML =
+        drainChip(`満腹-${drain.totalFood}`, 'border-orange-700/70 text-orange-300')
+        + drainChip(`水分-${drain.totalWater}`, 'border-sky-700/70 text-sky-300')
+        + drainChip(`正気${formatSignedNumber(drain.netSanity)}`, 'border-purple-700/70 text-purple-300');
+      const humansEl = document.getElementById('hud-drain-humans');
+      humansEl.textContent = drain.humans > 0 ? `（仲間+${drain.humans}人分）` : '';
+      humansEl.classList.toggle('hidden', drain.humans <= 0);
 
       renderStatGauges();
 
