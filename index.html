@@ -730,9 +730,9 @@
             <div class="bg-gradient-to-b from-teal-950/50 via-stone-950 to-black border-2 border-teal-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
               <div class="flex items-center justify-between border-b border-teal-900/60 pb-2 gap-2">
                 <span class="text-sm font-black text-teal-300">トレード</span>
-                <span id="shop-bought-count" class="text-sm font-mono-num text-amber-400 font-bold shrink-0"></span>
+                
               </div>
-              <div id="shop-product-grid" class="grid grid-cols-3 gap-2"></div>
+              <div id="shop-product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
               <div id="shop-product-detail" class="hidden bg-black/70 border border-teal-500/40 rounded-xl p-3 text-sm text-stone-300 leading-relaxed"></div>
 
               <div id="shop-pay-area" class="hidden space-y-2.5">
@@ -6924,8 +6924,8 @@
         const it = getItemDef(inv.id);
         if (!it || it.equipSlot !== equipPickerSlot) return false;
         if (current && inv.uid === current.uid) return false;
-        // ライトは残量ごとに、カスタムパーツで強化した武器は威力ごとに分ける
-        const key = `${inv.id}:${getBatteryCharge(inv)}:${inv.gradeBonus || 0}`;
+        // ライトは残量ごとに分ける。武器は1本ずつ表示する
+        const key = it.weaponTier ? `w:${inv.uid}` : `${inv.id}:${getBatteryCharge(inv)}`;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -6944,7 +6944,7 @@
           ? `<div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">${current ? 'ほかに装備できるアイテムはありません。' : '装備できるアイテムを持っていません。'}</div>`
           : candidates.map(inv => {
               const it = getItemDef(inv.id);
-              const cnt = state.inventory.filter(x => x.id === inv.id && getBatteryCharge(x) === getBatteryCharge(inv) && (x.gradeBonus || 0) === (inv.gradeBonus || 0) && !(current && x.uid === current.uid)).length;
+              const cnt = it.weaponTier ? 1 : state.inventory.filter(x => x.id === inv.id && getBatteryCharge(x) === getBatteryCharge(inv) && !(current && x.uid === current.uid)).length;
               const st = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
               return `
                 <button type="button" data-se="none" onclick="equipItem('${inv.uid}')"
@@ -7223,8 +7223,8 @@
         const eq = isEquippedUid(inv.uid);
         // バッテリーのあるライトは残量ごとに分けて表示する
         const charge = getBatteryCharge(inv);
-        // カスタムパーツで強化した武器は、威力ごとに分けて表示する
-        const key = eq ? `eq:${inv.uid}` : `${inv.id}:${charge}:${inv.gradeBonus || 0}`;
+        // 武器は同じ物が複数あってもまとめず、1本ずつ表示する（カスタムパーツで威力が変わるため）
+        const key = eq ? `eq:${inv.uid}` : ((getItemDef(inv.id) || {}).weaponTier ? `w:${inv.uid}` : `${inv.id}:${charge}`);
         if (!stackByKey[key]) {
           stackByKey[key] = { inv, count: 0, isNew: false, equipped: eq };
           stacks.push(stackByKey[key]);
@@ -7289,17 +7289,20 @@
       }).join('');
     }
 
+    function isEquippedInvUid(uid) {
+      const eq = ensureEquipmentState();
+      return EQUIP_SLOTS.some(sl => eq[sl.id] === uid);
+    }
+
     // カスタムパーツを使う武器を選ぶポップアップ（クラフトの素材選びと同じ画面を使う）
-    // 同じ武器・同じ威力のものは1つにまとめる。威力が最大（10）の武器は選べない
+    // 武器は1本ずつ並べる（装備中の武器には「装備中」と出す）。威力が最大（10）の武器は選べない
     function openCustomPartsChoice() {
       const groups = [];
       state.inventory.forEach(inv => {
         const it = getItemDef(inv.id);
         if (!it || !it.weaponTier || it.weaponGrade == null) return;
         const grade = getInvWeaponGrade(inv);
-        const g = groups.find(x => x.id === inv.id && x.grade === grade);
-        if (g) g.count++;
-        else groups.push({ id: inv.id, grade, count: 1, uid: inv.uid });
+        groups.push({ id: inv.id, grade, count: 1, uid: inv.uid });
       });
       if (groups.length === 0) {
         showToast('🪛 カスタムパーツを取り付けられる武器を持っていない');
@@ -7316,7 +7319,8 @@
             <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800">${getItemIconHtml(it, 'w-6 h-6')}</span>
             <span class="min-w-0 flex-1">
               <span class="flex items-center gap-1.5">
-                <span class="min-w-0 text-xs sm:text-sm font-black text-white">${it.name}${g.count > 1 ? ` ×${g.count}` : ''}</span>
+                <span class="min-w-0 text-xs sm:text-sm font-black text-white">${it.name}</span>
+                ${isEquippedInvUid(g.uid) ? '<span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-600/70 text-[10px] font-bold text-amber-300">装備中</span>' : ''}
                 ${getWeaponTierBadgeHtml(it, g.grade)}
               </span>
               <span class="block text-[11px] ${maxed ? 'text-stone-500' : 'text-amber-300'} mt-0.5">${maxed ? '威力はこれ以上上げられない' : `威力 ${g.grade} → ${g.grade + 1}`}</span>
@@ -7336,7 +7340,7 @@
       if (before >= MAX_WEAPON_GRADE) return;
       inv.gradeBonus = (inv.gradeBonus || 0) + 1;
       consumeById('custom_parts', 1);
-      AudioCtrl.playUnlock();
+      AudioCtrl.playEquip();
       showToast(`🪛 「${it.name}」にカスタムパーツを取り付けた！威力 ${before} → ${getInvWeaponGrade(inv)}`);
       addLog(`【${state.day}日目・改造】「${it.name}」にカスタムパーツを取り付け、威力が${getInvWeaponGrade(inv)}になった。`);
       refreshAllSurvivalUI();
@@ -9071,7 +9075,7 @@
     const SHOP_CHANGE_FOOD_MIN = 4;
     const SHOP_CHANGE_FOOD_MAX = 8;
 
-    // shop = { selected: 商品id | null, pay: {itemId: 個数}, bought: [商品id...] }
+    // shop = { selected: [商品id...]（複数選べる）, pay: {itemId: 個数}, bought: [商品id...] }
     let shop = null;
 
     function ensureShopStock() {
@@ -9098,6 +9102,7 @@
     const NO_SHOP_PAY_IDS = ['empty_bottle', 'empty_canteen'];
 
     // 支払いに出せる所持品（装備中の物・空き容器は除く）
+    // 武器は1本ずつ別の行にして、どれを出すか選べるようにする（キーは「u:+uid」。それ以外はアイテムID）
     function getShopPayableCounts() {
       const equippedUids = Object.values(ensureEquipmentState()).filter(Boolean);
       const counts = {};
@@ -9107,18 +9112,31 @@
         if (NO_SHOP_PAY_IDS.includes(inv.id)) return;
         const def = getItemDef(inv.id);
         if (getShopValue(def) <= 0) return;
-        if (!(inv.id in counts)) {
-          counts[inv.id] = 0;
-          order.push(inv.id);
+        const key = def.weaponTier ? 'u:' + inv.uid : inv.id;
+        if (!(key in counts)) {
+          counts[key] = 0;
+          order.push(key);
         }
-        counts[inv.id]++;
+        counts[key]++;
       });
-      order.sort((a, b) => getShopValue(getItemDef(b)) - getShopValue(getItemDef(a)));
+      order.sort((a, b) => getShopValue(getItemDef(shopPayKeyItemId(b))) - getShopValue(getItemDef(shopPayKeyItemId(a))));
       return { counts, order };
     }
 
+    // 支払いのキーからアイテムIDを取り出す（武器は「u:+uid」）
+    function shopPayKeyItemId(key) {
+      if (!key.startsWith('u:')) return key;
+      const inv = state.inventory.find(i => i.uid === key.slice(2));
+      return inv ? inv.id : '';
+    }
+
+    // 選んだ品物の合計価格
+    function getShopSelectedPrice() {
+      return shop ? shop.selected.reduce((sum, id) => sum + getItemDef(id).shopPrice, 0) : 0;
+    }
+
     function getShopPaidTotal() {
-      return Object.entries(shop ? shop.pay : {}).reduce((sum, [id, n]) => sum + getShopValue(getItemDef(id)) * n, 0);
+      return Object.entries(shop ? shop.pay : {}).reduce((sum, [key, n]) => sum + getShopValue(getItemDef(shopPayKeyItemId(key))) * n, 0);
     }
 
     // 行商人の品物がすべて売り切れたか（売り切れたら行商人はもう来ない）
@@ -9128,7 +9146,7 @@
 
     function startShopEvent() {
       ensureShopStock();
-      shop = { selected: null, pay: {}, bought: [] };
+      shop = { selected: [], pay: {}, bought: [] };
       document.getElementById('event-choices-list').classList.add('hidden');
       document.getElementById('shop-panel').classList.remove('hidden');
       renderShopPanel();
@@ -9136,15 +9154,15 @@
 
     function selectShopProduct(id) {
       if (!shop || getShopStock(id) <= 0) return;
-      shop.selected = shop.selected === id ? null : id;
+      shop.selected = shop.selected.includes(id) ? shop.selected.filter(s => s !== id) : [...shop.selected, id];
       shop.pay = {};
       renderShopPanel();
     }
 
     function adjustShopPayment(id, delta) {
-      if (!shop || !shop.selected) return;
+      if (!shop || shop.selected.length === 0) return;
       const { counts } = getShopPayableCounts();
-      const price = getItemDef(shop.selected).shopPrice;
+      const price = getShopSelectedPrice();
       // 足りたらそれ以上は出せない（減らすのは自由）
       if (delta > 0 && getShopPaidTotal() >= price) return;
       const next = clamp((shop.pay[id] || 0) + delta, 0, counts[id] || 0);
@@ -9169,43 +9187,55 @@
         else delete shop.pay[id];
       });
 
-      document.getElementById('shop-bought-count').textContent = shop.bought.length > 0 ? `購入: ${shop.bought.length}品` : '';
 
       document.getElementById('shop-product-grid').innerHTML = SHOP_PRODUCTS.map(id => {
         const it = getItemDef(id);
         const stock = getShopStock(id);
         const soldOut = stock <= 0;
-        const sel = shop.selected === id;
+        const sel = shop.selected.includes(id);
         const stockLabel = soldOut ? '在庫切れ' : (stock === Infinity ? '在庫あり' : `残り${stock}`);
+        const tierSt = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
         const frame = soldOut
-          ? 'bg-stone-950 border-stone-800 opacity-50 cursor-not-allowed'
-          : sel ? 'bg-teal-900/50 border-teal-300 cursor-pointer' : 'bg-black/60 border-stone-700 hover:border-teal-500 cursor-pointer';
+          ? 'bg-stone-950/60 border-stone-900 opacity-45 cursor-not-allowed'
+          : sel ? 'bg-teal-950/50 border-teal-300 cursor-pointer' : `bg-stone-900/90 ${tierSt ? tierSt.border : 'border-stone-800'} hover:border-stone-600 cursor-pointer`;
+        // 準備画面と同じ形のカード。説明はカーソルを乗せる（スマホはタップ）と出るカードで見せる
         return `
-          <button type="button" onclick="selectShopProduct('${id}')" ${soldOut ? 'disabled' : ''}
-            class="relative flex flex-col items-center gap-1 p-2 rounded-xl border-2 text-center transition ${frame}">
-            <span class="flex items-center justify-center w-11 h-11 rounded-lg bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-8 h-8')}</span>
-            <span class="text-sm font-bold text-white leading-tight">${it.name}</span>
-            <span class="text-sm font-black font-mono-num text-amber-300">${it.shopPrice}pt</span>
-            <span class="text-xs font-bold ${soldOut ? 'text-red-400' : 'text-stone-400'}">${stockLabel}</span>
-          </button>
+          <div onclick="selectShopProduct('${id}')" data-tip="item:${id}" data-tip-pass="1" data-tip-key="shop:${id}"
+            class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${frame}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="min-w-0 text-xs sm:text-sm font-black ${tierSt ? tierSt.text : 'text-white'}">${it.name}</span>
+                  ${getWeaponTierBadgeHtml(it)}
+                  ${sel ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-black bg-teal-400 text-black">選択中</span>' : ''}
+                </div>
+                <div class="text-[11px] font-bold mt-1 ${soldOut ? 'text-red-400' : 'text-stone-400'}">${stockLabel}</div>
+              </div>
+            </div>
+            <span class="shrink-0 inline-block px-2.5 py-1 rounded-lg bg-black border border-stone-700 font-mono-num text-xs font-black ${soldOut ? 'text-stone-600' : 'text-amber-400'}">${it.shopPrice}pt</span>
+          </div>
         `;
       }).join('');
 
       const detailEl = document.getElementById('shop-product-detail');
       const payArea = document.getElementById('shop-pay-area');
       const buyBtn = document.getElementById('btn-shop-buy');
-      if (!shop.selected) {
+      if (shop.selected.length === 0) {
         detailEl.classList.remove('hidden');
-        detailEl.innerHTML = '「さあ、どれにする？支払いは物資でいい。物資ごとに値打ち(pt)をつけてやる」<br><span class="text-stone-500">品物を選ぶと、支払いに出す物資を選べます。</span>';
+        detailEl.innerHTML = '「さあ、どれにする？支払いは物資でいい。物資ごとに値打ち(pt)をつけてやる」<br><span class="text-stone-500">品物を選ぶと（いくつでも選べます）、支払いに出す物資を選べます。</span>';
         payArea.classList.add('hidden');
         buyBtn.disabled = true;
         return;
       }
 
-      const product = getItemDef(shop.selected);
-      const price = product.shopPrice;
+      const price = getShopSelectedPrice();
       detailEl.classList.remove('hidden');
-      detailEl.innerHTML = `<span class="font-black text-teal-200">${product.name}（${price}pt）</span><br>${product.desc}`;
+      // 選んだ品物はバッジで並べる（説明はバッジにカーソルを乗せると出る）
+      detailEl.innerHTML = `<div class="flex flex-wrap gap-1.5">${shop.selected.map(id => {
+        const p = getItemDef(id);
+        return `<span data-tip="item:${id}" class="cursor-help inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-950/60 border border-teal-500/60 text-teal-100 text-xs font-bold">${getItemIconHtml(p, 'w-4 h-4')}<span>${p.name}</span><span class="font-mono-num text-amber-300">${p.shopPrice}pt</span></span>`;
+      }).join('')}</div><div class="mt-2 pt-2 border-t border-teal-500/40 font-black text-amber-300">合計 ${price}pt</div>`;
       payArea.classList.remove('hidden');
 
       const paid = getShopPaidTotal();
@@ -9215,16 +9245,20 @@
         listEl.innerHTML = '<div class="text-xs text-stone-500 text-center py-4 border border-dashed border-stone-800 rounded-xl">支払いに出せる物資を持っていない…</div>';
       } else {
         listEl.innerHTML = order.map(id => {
-          const it = getItemDef(id);
+          const it = getItemDef(shopPayKeyItemId(id));
           const n = shop.pay[id] || 0;
           const canAdd = !enough && n < counts[id];
+          // 武器は1本ずつの行で、ティアと威力（カスタムパーツで上げた分も）を出す
+          const weaponInv = id.startsWith('u:') ? state.inventory.find(i => i.uid === id.slice(2)) : null;
           return `
             <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${n > 0 ? 'bg-teal-950/40 border-teal-500/70' : 'bg-black/60 border-stone-800'}">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
                 <div class="min-w-0">
-                  <div class="text-sm font-bold text-white truncate">${it.name}</div>
-                  <div class="text-xs text-stone-400 font-mono-num">${getShopValue(it)}pt ／ 所持 ${counts[id]}個</div>
+                  ${weaponInv
+                    ? `<div class="flex items-center gap-1.5"><span class="min-w-0 text-xs sm:text-sm font-bold text-white">${it.name}</span>${getWeaponTierBadgeHtml(it, getInvWeaponGrade(weaponInv))}</div>`
+                    : `<div class="text-sm font-bold text-white truncate">${it.name}</div>`}
+                  <div class="text-xs text-stone-400 font-mono-num">${getShopValue(it)}pt${weaponInv ? '' : ` ／ 所持 ${counts[id]}個`}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -9273,15 +9307,22 @@
     }
 
     function executeShopTrade() {
-      if (!shop || !shop.selected || state.eventResolved) return;
-      const product = getItemDef(shop.selected);
-      if (getShopStock(product.id) <= 0) return;
+      if (!shop || shop.selected.length === 0 || state.eventResolved) return;
+      const products = shop.selected.map(id => getItemDef(id));
+      if (products.some(p => getShopStock(p.id) <= 0)) return;
+      const price = getShopSelectedPrice();
       const paid = getShopPaidTotal();
-      if (paid < product.shopPrice) return;
+      if (paid < price) return;
 
       // 支払い（装備中でない物から渡す）
       const equippedUids = Object.values(ensureEquipmentState()).filter(Boolean);
       Object.entries(shop.pay).forEach(([id, n]) => {
+        // 武器は選んだ1本を渡す
+        if (id.startsWith('u:')) {
+          const i = state.inventory.findIndex(inv => inv.uid === id.slice(2) && !equippedUids.includes(inv.uid));
+          if (i !== -1) state.inventory.splice(i, 1);
+          return;
+        }
         let left = n;
         for (let i = state.inventory.length - 1; i >= 0 && left > 0; i--) {
           const inv = state.inventory[i];
@@ -9292,18 +9333,21 @@
         }
       });
 
-      grantItem(product.id);
-      if (product.id in ensureShopStock()) state.shopStock[product.id]--;
-      const changeIds = buildShopChange(paid - product.shopPrice);
+      products.forEach(product => {
+        grantItem(product.id);
+        if (product.id in ensureShopStock()) state.shopStock[product.id]--;
+        shop.bought.push(product.id);
+      });
+      const changeIds = buildShopChange(paid - price);
       changeIds.forEach(id => grantItem(id));
-      shop.bought.push(product.id);
       shop.pay = {};
-      if (getShopStock(product.id) <= 0) shop.selected = null;
+      shop.selected = shop.selected.filter(id => getShopStock(id) > 0);
 
       AudioCtrl.playPurchase();
+      const names = products.map(p => `「${p.name}」`).join('');
       const changeText = changeIds.length > 0 ? `（おつり：${describeItemCounts(countIds(changeIds))}）` : '';
-      addLog(`【${state.day}日目・取引】ガスマスクの行商人から「${product.name}」を${product.shopPrice}pt分の物資で買った。${changeText}`);
-      showToast(`🛒 「${product.name}」を手に入れた！${changeText}`);
+      addLog(`【${state.day}日目・取引】ガスマスクの行商人から${names}を${price}pt分の物資で買った。${changeText}`);
+      showToast(`🛒 ${names}を手に入れた！${changeText}`);
       refreshAllSurvivalUI();
       renderShopPanel();
     }
