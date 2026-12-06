@@ -9206,8 +9206,6 @@
         if (n > 0) shop.pay[id] = n;
         else delete shop.pay[id];
       });
-
-
       document.getElementById('shop-product-grid').innerHTML = SHOP_PRODUCTS.map(id => {
         const it = getItemDef(id);
         const stock = getShopStock(id);
@@ -9216,10 +9214,10 @@
         const sel = count > 0;
         const canAdd = !soldOut && count < stock;
         const stockLabel = soldOut ? '在庫切れ' : (stock === Infinity ? '在庫あり' : `残り${stock}`);
-        const tierSt = it.weaponTier ? WEAPON_TIER_STYLE[it.weaponTier] : null;
+        // 行商人の品は武器（死神の鎌）でもティア・威力のバッジや色枠をつけず、ほかの品と同じ見た目にする
         const frame = soldOut
           ? 'bg-stone-950/60 border-stone-900 opacity-45 cursor-not-allowed'
-          : sel ? 'bg-teal-950/50 border-teal-300 cursor-pointer' : `bg-stone-900/90 ${tierSt ? tierSt.border : 'border-stone-800'} hover:border-stone-600 cursor-pointer`;
+          : sel ? 'bg-teal-950/50 border-teal-300 cursor-pointer' : `bg-stone-900/90 border-stone-800 hover:border-stone-600 cursor-pointer`;
         // 準備画面と同じ形のカード（説明もカードの中に出す）。＋−で買う数を決める（色は行商人のティール）
         return `
           <div onclick="selectShopProduct('${id}')"
@@ -9228,8 +9226,7 @@
               <span class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="min-w-0 text-xs sm:text-sm font-black ${tierSt ? tierSt.text : 'text-white'}">${it.name}</span>
-                  ${getWeaponTierBadgeHtml(it)}
+                  <span class="min-w-0 text-xs sm:text-sm font-black text-white">${it.name}</span>
                   ${count > 0 ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-black bg-teal-400 text-black">×${count}</span>` : ''}
                 </div>
                 <p class="text-[11px] text-stone-400 mt-1 leading-snug">${it.desc}</p>
