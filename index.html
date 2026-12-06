@@ -8729,7 +8729,7 @@
             const staked = gamble.stake[id] || 0;
             return `
               <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${staked > 0 ? 'bg-amber-950/40 border-amber-500/70' : 'bg-black/60 border-stone-800'}">
-                <div class="flex items-center gap-2 min-w-0">
+                <div data-tip="item:${it.id}" class="flex items-center gap-2 min-w-0 cursor-help">
                   <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-white truncate">${it.name}</div>
@@ -9291,7 +9291,7 @@
           const weaponInv = id.startsWith('u:') ? state.inventory.find(i => i.uid === id.slice(2)) : null;
           return `
             <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${n > 0 ? 'bg-teal-950/40 border-teal-500/70' : 'bg-black/60 border-stone-800'}">
-              <div class="flex items-center gap-2 min-w-0">
+              <div data-tip="item:${it.id}" class="flex items-center gap-2 min-w-0 cursor-help">
                 <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
                 <div class="min-w-0">
                   ${weaponInv
