@@ -9221,13 +9221,13 @@
         // 準備画面と同じ形のカード（説明もカードの中に出す）。＋−で買う数を決める（色は行商人のティール）
         return `
           <div onclick="selectShopProduct('${id}')"
-            class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${frame}">
+            class="relative p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${frame}">
+            ${count > 0 ? `<span class="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-md text-[11px] font-black bg-teal-400 text-black shadow">×${count}</span>` : ''}
             <div class="flex items-start gap-2.5 min-w-0">
               <span class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-stone-950/90 border border-stone-800/90 shadow-inner">${getItemIconHtml(it, 'w-6 h-6')}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="min-w-0 text-xs sm:text-sm font-black text-white">${it.name}</span>
-                  ${count > 0 ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-black bg-teal-400 text-black">×${count}</span>` : ''}
                 </div>
                 <p class="text-[11px] text-stone-400 mt-1 leading-snug">${it.desc}</p>
                 <div class="text-[11px] font-bold mt-1 ${soldOut ? 'text-red-400' : 'text-stone-500'}">${stockLabel}</div>
