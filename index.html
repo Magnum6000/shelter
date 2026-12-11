@@ -3590,6 +3590,7 @@
               // 行商人がかぶっていたガスマスクも手に入る（地下バンカーに入るのに必要）
               grantItem('trader_gas_mask');
               state.traderKilled = true;
+              state.plagueTraderDay = state.day + 10 + Math.floor(Math.random() * 11);
               return {
                 text: `意表を突いた一撃で行商人を倒した。バックパックに残っていた商品をすべて奪い取った。行商人の顔から外れた「行商人のガスマスク」も拾い上げた。`,
                 deltas: { sanity: -10 }
@@ -3606,10 +3607,10 @@
         ]
       },
       {
-        // ガスマスクの行商人を倒したあとにだけ来る、兄のペストマスクの行商人（1度だけ）。選択肢は戦う1択
+        // ガスマスクの行商人を倒した10〜20日後に必ず来る、兄のペストマスクの行商人（1度だけ）。選択肢は戦う1択
         // 勝てる確率は行商人の襲撃と同じ（手の武器のティアで決まる。死神の鎌の必ず勝てる効果は効かない）。負けたら死亡
         id: 'vis_plague_trader', cat: '襲撃・警戒',
-        eligibleIf: () => state.traderKilled && !state.plagueTraderDone,
+        eligibleIf: () => false,  // 通常の抽選では出ない（倒した10〜20日後に必ず来る）
         title: 'ペストマスク姿の行商人が扉をノックした',
         descFn: () => {
           state.plagueTraderDone = true;
@@ -5762,6 +5763,7 @@
       oldDoorDay: null,
       traderKilled: false,     // ガスマスクの行商人を襲撃して倒した（兄のペストマスクの行商人が来るようになる）
       plagueTraderDone: false, // ペストマスクの行商人がもう来た
+      plagueTraderDay: null,   // ペストマスクの行商人が来る日（行商人を倒した10〜20日後）
       nextBirthdayDay: null,  // 次の誕生日（1度目の誕生日イベントの365日後）
       birthdayCount: 0,
       chloeChain: null,
@@ -7067,6 +7069,7 @@
       state.oldDoorDay = null;
       state.traderKilled = false;
       state.plagueTraderDone = false;
+      state.plagueTraderDay = null;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
       state.chloeChain = null;
@@ -10380,6 +10383,10 @@
         // 断ったら二度と出ない
         state.colonyOfferDone = true;
         ev = COLONY_ENDING_EVENT;
+        state.usedEventIds.push(ev.id);
+      } else if (state.plagueTraderDay && !state.plagueTraderDone && state.day >= state.plagueTraderDay) {
+        // ガスマスクの行商人を倒した10〜20日後に、兄のペストマスクの行商人が必ず来る
+        ev = EVENTS_100.find(e => e.id === 'vis_plague_trader');
         state.usedEventIds.push(ev.id);
       } else if (state.nextBirthdayDay && state.day >= state.nextBirthdayDay) {
         // 1度目の誕生日からちょうど1年後（365日後）に、もう一度誕生日が来る
