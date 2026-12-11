@@ -119,6 +119,16 @@
     }
     .starve-popup-glow { animation: starve-popup-glow 1.4s ease-in-out infinite; }
 
+    /* 占い師のタロット：伏せたカードを選ぶと、真ん中を軸に回って表になる */
+    .tarot-card { width: 88px; height: 140px; border-radius: 12px; transition: transform .2s, opacity .3s, box-shadow .2s; }
+    @media (min-width: 640px) { .tarot-card { width: 104px; height: 166px; } }
+    .tarot-card.is-back { cursor: pointer; }
+    .tarot-card.is-back:hover { transform: translateY(-6px); box-shadow: 0 0 18px rgba(192, 132, 252, .55); }
+    .tarot-card.is-flipping { animation: tarot-flip .46s ease-in-out; }
+    .tarot-card.is-other { opacity: .4; }
+    .tarot-card.is-picked { box-shadow: 0 0 22px rgba(251, 191, 36, .7); }
+    @keyframes tarot-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+
     @keyframes fade-in {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -837,6 +847,35 @@
                   class="min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs sm:text-sm cursor-pointer">
                   店を出る
                 </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 占い師：見料（10pt分の物資）を払い、伏せたタロット3枚から1枚引く（来訪者なのでノック音が鳴る） -->
+          <div id="fortune-panel" class="hidden space-y-3 pt-1 animate-fade-in">
+            <div class="bg-gradient-to-b from-purple-950/60 via-stone-950 to-black border-2 border-purple-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
+              <div class="flex items-center justify-between border-b border-purple-900/60 pb-2 gap-2">
+                <span class="text-sm font-black text-purple-300">🔮 タロット占い</span>
+                <span id="fortune-fee-label" class="px-2 py-0.5 rounded-md bg-black border border-purple-500/60 text-xs font-black text-amber-300 font-mono-num">見料 10pt</span>
+              </div>
+              <div id="fortune-pay-stage" class="space-y-2.5">
+                <div class="text-sm font-bold text-stone-300">見料に出す物資を選ぶ（物資の価値＝pt。多く払った分は食料で返ってくる）</div>
+                <div id="fortune-pay-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+                <div id="fortune-pay-status" class="text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-stone-800">
+                  <button id="btn-fortune-pay" type="button" onclick="payFortune()" disabled
+                    class="min-h-[48px] px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-stone-800 disabled:text-stone-500 border border-purple-300 disabled:border-stone-700 text-black font-black text-sm cursor-pointer disabled:cursor-not-allowed">
+                    見料を払う
+                  </button>
+                  <button id="btn-fortune-leave" type="button" onclick="leaveFortune()"
+                    class="min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs sm:text-sm cursor-pointer">
+                    やめておく
+                  </button>
+                </div>
+              </div>
+              <div id="fortune-card-stage" class="hidden space-y-3">
+                <div id="fortune-card-text" class="text-sm font-bold text-purple-100 text-center">「さあ、心の赴くままに1枚お選びなさい……」</div>
+                <div id="fortune-cards" class="flex justify-center gap-3 sm:gap-5 py-2"></div>
               </div>
             </div>
           </div>
@@ -1990,6 +2029,7 @@
       playing_cards: `<rect x="6" y="5.5" width="9" height="12.5" rx="1.5" transform="rotate(-10 10.5 11.7)" fill="#f8fafc" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.4"/><rect x="9" y="6.5" width="9" height="12.5" rx="1.5" transform="rotate(8 13.5 12.7)" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/><path d="M13.5 11l1.5 1.8-1.5 1.8-1.5-1.8 1.5-1.8z" fill="#ef4444"/>`,
       paperback_book: `<path d="M5 6.5c2.5-1 5 0 7 1.5 2-1.5 4.5-2.5 7-1.5v11.5c-2.5-1-5 0-7 1.5-2-1.5-4.5-2.5-7-1.5V6.5z" fill="#38bdf8" fill-opacity="0.22" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8v11.5" stroke="#bae6fd" stroke-width="1.4"/>`,
       handheld_game: `<rect x="2.5" y="7" width="19" height="10.5" rx="3.5" fill="#ef4444" fill-opacity="0.28" stroke="#fca5a5" stroke-width="1.5"/><rect x="8" y="9" width="8" height="6.5" rx="0.8" fill="#a7f3d0" fill-opacity="0.4" stroke="#d1fae5" stroke-width="1"/><path d="M5.2 12.2h2M6.2 11.2v2" stroke="#fee2e2" stroke-width="1.2" stroke-linecap="round"/><circle cx="18.2" cy="11.4" r="0.9" fill="#fee2e2"/><circle cx="17.2" cy="13.2" r="0.9" fill="#fee2e2"/>`,
+      mystery_pill: `<rect x="9" y="3" width="6" height="3" rx="0.8" fill="#57534e" stroke="#a8a29e" stroke-width="1"/><path d="M9.5 6h5v2.5c2.5 1 4 3 4 5.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V14c0-2.5 1.5-4.5 4-5.5z" fill="#92400e" fill-opacity="0.55" stroke="#d6a36a" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12.5l4 6M13 11l5 7" stroke="#e7e5e4" stroke-opacity="0.35" stroke-width="1.2"/><path d="M10.6 13.4a1.6 1.6 0 1 1 2.2 1.5c-.5.2-.8.6-.8 1.1v.4" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round" fill="none"/><circle cx="12" cy="18.2" r="0.8" fill="#fef3c7"/>`,
       dirty_rag: `<path d="M5 7.5c3-1.5 5 1.5 8 0s5.5 1 5.5 1l-.8 8.5c-2-1-4.2 1.6-7 0s-5.2 1-5.2 1z" fill="#a8a29e" fill-opacity="0.35" stroke="#d6d3d1" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 7.6l-.6 2.2M14.5 7.8l.8 1.8M7.6 17.6l.6-1.6" stroke="#d6d3d1" stroke-width="1" stroke-linecap="round"/><ellipse cx="9.5" cy="12.5" rx="1.8" ry="1.3" fill="#57534e" fill-opacity="0.85"/><ellipse cx="14.6" cy="14.2" rx="1.4" ry="1" fill="#78350f" fill-opacity="0.8"/><circle cx="13" cy="10.8" r="0.7" fill="#57534e"/>`,
       cigarettes: `<rect x="4" y="6.5" width="11" height="14" rx="1.2" fill="#f8fafc" fill-opacity="0.22" stroke="#e7e5e4" stroke-width="1.4"/><path d="M4 10.5h11" stroke="#dc2626" stroke-width="1.6"/><rect x="6.5" y="3.5" width="2.2" height="5" rx="0.5" fill="#f5f5f4"/><rect x="6.5" y="3.5" width="2.2" height="1.6" rx="0.5" fill="#f59e0b"/><rect x="10" y="4.5" width="2.2" height="4" rx="0.5" fill="#f5f5f4"/><rect x="10" y="4.5" width="2.2" height="1.6" rx="0.5" fill="#f59e0b"/><path d="M17.5 13c1.6-1.2 1.6-2.6.4-3.8s-1.2-2.6.4-3.8" stroke="#a8a29e" stroke-width="1.2" stroke-linecap="round"/><path d="M19.8 15c1.2-.9 1.2-2 .3-2.9" stroke="#78716c" stroke-width="1.1" stroke-linecap="round"/>`,
       rubiks_cube: `<path d="M12 3.5l7.5 4.2L12 11.9 4.5 7.7z" fill="#facc15" fill-opacity="0.8"/><path d="M4.5 7.7L12 11.9v8.6l-7.5-4.2z" fill="#ef4444" fill-opacity="0.75"/><path d="M19.5 7.7L12 11.9v8.6l7.5-4.2z" fill="#3b82f6" fill-opacity="0.75"/><path d="M7 6.3l7.5 4.2M9.5 4.9L17 9.1M9.5 10.5L17 6.3M7 9.1l7.5-4.2M4.5 10.6L12 14.8l7.5-4.2M4.5 13.5L12 17.7l7.5-4.2M7 9.1v8.6M9.5 10.5v8.6M14.5 10.5v8.6M17 9.1v8.6" stroke="#1c1917" stroke-width="0.9"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7zM12 11.9v8.6M4.5 7.7L12 11.9l7.5-4.2" stroke="#e7e5e4" stroke-width="1.1" stroke-linejoin="round"/>`,
@@ -2174,6 +2214,12 @@
       speak: `<circle cx="8.5" cy="9" r="3.6" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5"/><path d="M2.5 20.5c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5" fill="#38bdf8" fill-opacity="0.3" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"/><path d="M15 6.5c1 .8 1.5 1.6 1.5 2.5s-.5 1.7-1.5 2.5M17.6 4.5c1.6 1.3 2.4 2.8 2.4 4.5s-.8 3.2-2.4 4.5" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
       numpad: `<rect x="4.5" y="3" width="15" height="18" rx="2" fill="#334155" fill-opacity="0.6" stroke="#cbd5e1" stroke-width="1.4"/><g fill="#7dd3fc"><rect x="7" y="5.5" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="5.5" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="5.5" width="2.6" height="2.6" rx=".5"/><rect x="7" y="9.6" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="9.6" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="9.6" width="2.6" height="2.6" rx=".5"/><rect x="7" y="13.7" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="13.7" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="13.7" width="2.6" height="2.6" rx=".5"/></g><rect x="10.7" y="17.6" width="2.6" height="2" rx=".5" fill="#fbbf24"/>`,
       sad: `<circle cx="12" cy="12" r="8.5" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5"/><path d="M7.8 10.2c.8-.6 1.8-.6 2.6 0M13.6 10.2c.8-.6 1.8-.6 2.6 0" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><path d="M8.8 16.4c1.8-1.6 4.6-1.6 6.4 0" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round"/>`,
+      // 耳（鏡の中の自分の話を聞く）
+      ear: `<path d="M8 9.5a5 5 0 0 1 10 0c0 2.6-1.6 3.6-2.6 4.6-1 1-1.1 2-1.4 3.4-.4 1.8-1.6 2.9-3.2 2.9-1.5 0-2.6-1-2.9-2.3" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8 9.8a2.3 2.3 0 0 1 4.4-.4c.3 1-.3 1.8-1.1 2.3-.6.4-.9 1-.9 1.7" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><path d="M3.5 9.5c.5-1 1.2-1.8 2-2.4M3 13c.1-.6.3-1.2.5-1.7" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>`,
+      // 握りこぶし（鏡を叩き割る）。左上に衝撃のギザギザ
+      fist: `<path d="M8 10.5V8.3a1.5 1.5 0 0 1 3 0V8a1.5 1.5 0 0 1 3 0v.3a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v4.2c0 3.6-2.6 6.5-6.2 6.5h-1.3C9.9 20 8 18 8 15.5" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11.2h3.6a1.6 1.6 0 0 1 0 3.2H9.6" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 8v2.6M14 8.3v2.4M17 9.3v1.6" stroke="#fef3c7" stroke-width="1.1" stroke-linecap="round"/><path d="M2.5 4.5l2.2 1.4-.4-2.4 1.9 1.8.6-2.3M2.6 9l2.4-.4M4.4 12.3l1.6-1.4" stroke="#f87171" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+      // 両手で目をふさいだ顔（目をそらす・見なかったことにする）
+      hide_eyes: `<circle cx="12" cy="12.5" r="8.5" fill="#fcd34d" fill-opacity="0.3" stroke="#fde68a" stroke-width="1.5"/><path d="M8.6 16.8c1.9 1.3 4.9 1.3 6.8 0" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><rect x="3.8" y="8" width="7.4" height="4.6" rx="2.3" fill="#fbbf24" fill-opacity="0.55" stroke="#fde68a" stroke-width="1.3"/><rect x="12.8" y="8" width="7.4" height="4.6" rx="2.3" fill="#fbbf24" fill-opacity="0.55" stroke="#fde68a" stroke-width="1.3"/><path d="M6 8v4.6M8.4 8v4.6M15.6 8v4.6M18 8v4.6" stroke="#fef3c7" stroke-width="0.9" stroke-linecap="round" opacity="0.8"/>`,
       binoculars: `<path d="M7 6.5h3.5v4M17 6.5h-3.5v4" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><rect x="10.5" y="9" width="3" height="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.1"/><path d="M5 10h5.5v4.5M19 10h-5.5v4.5" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="7" cy="16" r="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="17" cy="16" r="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="7" cy="16" r="2" fill="#38bdf8" fill-opacity="0.6"/><circle cx="17" cy="16" r="2" fill="#38bdf8" fill-opacity="0.6"/>`,
       window_frame: `<rect x="4" y="3.5" width="16" height="17" rx="1" fill="#38bdf8" fill-opacity="0.3" stroke="#e2e8f0" stroke-width="1.6"/><path d="M12 3.5v17M4 12h16" stroke="#e2e8f0" stroke-width="1.5"/><path d="M6.5 6.5l3 3M14.5 6.5l2 2" stroke="#e0f2fe" stroke-width="1.1" stroke-linecap="round"/><path d="M2.5 20.5h19" stroke="#a8a29e" stroke-width="1.6" stroke-linecap="round"/>`,
       fork_knife: `<path d="M7 3v5.5a2 2 0 0 0 4 0V3M9 3v18" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><path d="M16.5 21V3c-2 1.5-3 4.5-3 8h3" fill="#94a3b8" fill-opacity="0.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -2196,7 +2242,7 @@
       '🍳': 'pan', '🐹': 'ferret', '🥋': 'martial', '🍙': 'crafted_onigiri', '🔧': 'wrench', '🤢': 'sick',
       '🥫': 'corned_beef', '🃏': 'playing_cards', '🍫': 'chocolate', '🎲': 'dice', '🥣': 'fd_misosoup',
       '☀': 'sun', '😮‍💨': 'sigh', '😮': 'sigh', '💨': 'wind', '🐾': 'paw', '🩸': 'blood', '🧣': 'cloth_rag',
-      '🚁': 'helicopter', '📙': 'book_scavenge', '💊': 'antibiotics', '🎧': 'music_player', '🎮': 'handheld_game', '🧊': 'rubiks_cube', '🚬': 'cigarettes', '🧦': 'dirty_rag',
+      '🚁': 'helicopter', '📙': 'book_scavenge', '💊': 'antibiotics', '🎧': 'music_player', '🎮': 'handheld_game', '🧊': 'rubiks_cube', '🚬': 'cigarettes', '🧦': 'dirty_rag', '⚗': 'mystery_pill',
       '🍖': 'wild_meat', '🏥': 'hospital', '🪣': 'bucket', '🍚': 'pack_rice', '🎒': 'backpack', '🧠': 'brain',
       '⚠': 'warning', '🗑': 'trash', '☕': 'canned_coffee', '🪖': 'helmet', '🔱': 'crafted_spear',
       '🧭': 'compass', '📋': 'clipboard', '🔄': 'cycle', '🍘': 'hardtack', '🎶': 'music', '🤝': 'handshake',
@@ -2224,7 +2270,8 @@
       '🏃': 'run', '➔': 'arrow_right', '🛒': 'cart', '✕': 'close', '✗': 'cross_mark', '✓': 'check_mark',
       '⛏': 'pickaxe', '🪨': 'rock', '🎩': 'top_hat', '🌳': 'oak_tree', '🔌': 'plug', '🌙': 'moon',
       '🗣': 'speak', '🔢': 'numpad', '😔': 'sad', '🔭': 'binoculars', '🪟': 'window_frame', '🍴': 'fork_knife',
-      '🐗': 'boar', '🤲': 'open_hands', '🏘': 'village', '🪫': 'battery_low', '↩': 'turn_back'
+      '🐗': 'boar', '🤲': 'open_hands', '🏘': 'village', '🪫': 'battery_low', '↩': 'turn_back',
+      '👂': 'ear', '👊': 'fist', '🙈': 'hide_eyes'
     };
 
     const EMOJI_PATTERN = new RegExp(
@@ -2348,6 +2395,7 @@
       { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、放射線のダメージを和らげる' },
       { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
       { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
+      { id: 'mystery_pill', consumable: true, name: '正体不明の薬', icon: '⚗', cat: '医療・防護', tier: 1, cost: 999, usable: true, mysteryMed: true, desc: 'ラベルの剥がれた古い薬瓶。よく効く薬なのか、毒なのか。飲んでみるまでわからない' },
       { id: 'dirty_rag', consumable: true, name: 'ぼろ切れ', icon: '🧦', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['bleeding'], infectionChance: 0.2, effect: {}, desc: '「出血」を止血できる。ただし、黒ずんだシミだらけの汚れた布だ。傷口に巻くのは少し不安が残る' },
       { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
       { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 15, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などで放射線を浴びるのを防ぐ。体に装備して探索すると放射線症を防ぐ' },
@@ -3324,7 +3372,7 @@
         ]
       },
       {
-        // カラスが仲間にいるときだけ、賭博師と同じ1日あたり2.5%の別枠で出る
+        // カラスが仲間にいるときだけ、1日あたり約2.5%の別枠で出る
         id: 'crow_gift', cat: 'シェルター日常', requiresCompanion: 'crow', isCrowGift: true,
         title: 'カラスが何かをくわえて帰ってきた',
         desc: '換気口からカラスが舞い戻り、得意げに胸を張っている。くちばしの先で、何かがきらりと光った。',
@@ -3441,6 +3489,123 @@
               return { text: `「${it.name}」をよく煮て食べた。少し酸っぱい気がしたが、体に異常はなかった。`, deltas };
             }
           }
+        ]
+      },
+      {
+        // 飲めば1/3で全快・1/3で何もなし・1/3で食中毒。取っておけば「正体不明の薬」として好きなときに飲める
+        id: 'ev_mystery_bottle', cat: 'シェルター日常',
+        title: 'ラベルの剥がれた薬瓶',
+        desc: '棚の奥から、ラベルがすっかり剥がれた古い薬瓶が出てきた。中には錠剤が数粒。よく効く薬なのか、それとも毒なのか……。',
+        choices: [
+          {
+            label: '💊 思い切って飲んでみる',
+            run: () => {
+              const m = rollMysteryMedicine();
+              if (m.kind === 'good') {
+                return { text: `しばらくすると、体の奥から力が湧いてきた！当たりの薬だったようだ。${m.cured.length > 0 ? `（${m.cured.join('・')}も治った！）` : ''}`, deltas: m.deltas };
+              }
+              if (m.kind === 'none') return { text: '錠剤を飲み込んで待ったが……何も起きなかった。ただの古いビタミン剤だったのかもしれない。', deltas: {} };
+              return { text: `飲んで間もなく、ひどい吐き気に襲われた。「食中毒（${m.days}日間）」になってしまった……。`, deltas: m.deltas };
+            }
+          },
+          { label: '🗑️ 気味が悪いので捨てる', run: () => ({ text: '得体の知れない物を口に入れるのはやめておいた。薬瓶は外のゴミ袋に放り込んだ。', deltas: {} }) },
+          {
+            label: '🎒 いざというときのために取っておく',
+            run: () => {
+              grantItem('mystery_pill');
+              return { text: '薬瓶をポケットにしまった。追い詰められたら、これに賭けるしかないかもしれない。', deltas: {} };
+            }
+          }
+        ]
+      },
+      {
+        id: 'ev_rusty_tank', cat: 'シェルター日常',
+        title: '錆びた貯水タンクに水が残っている',
+        desc: '使われていなかった古い貯水タンクの底に、まだ水が残っていた。ただ、内側は赤茶色の錆だらけで、水もかすかに濁っている。',
+        choices: [
+          {
+            label: '🚰 喉の渇きには勝てない。飲む',
+            run: () => {
+              if (Math.random() < 0.35) {
+                const d = inflictDebuff('food_poisoning');
+                return { text: `鉄の味がする水で喉を潤した……が、夜になって腹を下した。「食中毒（${d}日間）」になってしまった。`, deltas: { water: 30 } };
+              }
+              return { text: '鉄くさい水だったが、体に異常はなかった。久しぶりにたっぷり水を飲めた。', deltas: { water: 30 } };
+            }
+          },
+          { label: '🗑️ 危ないので捨てる', run: () => ({ text: '濁った水をすべて排水口に流した。もったいないが、腹を壊すよりはましだ。', deltas: {} }) }
+        ]
+      },
+      {
+        // まだ見つけていない探索先があるときだけ出る
+        id: 'ev_old_map', cat: 'シェルター日常',
+        eligibleIf: () => UNLOCKABLE_LOCATION_ORDER.some(id => !state.unlockedLocations.includes(id)),
+        title: '前の住人が残した手書きの地図',
+        desc: '本棚の隙間から、手書きの地図が出てきた。シェルターの周りの道と、いくつかの場所に丸印が付けられている。ただ、書かれたのはずいぶん前のようだ。',
+        choices: [
+          {
+            label: '🧭 地図を信じて確かめに行く',
+            run: () => {
+              if (Math.random() < 0.6) {
+                const loc = unlockNextLocation();
+                if (loc) return { text: `丸印の場所へ向かうと、地図のとおりに道が続いていた！新たな探索ロケーション【${loc.icon} ${loc.name}】を発見した！`, deltas: {} };
+              }
+              return { text: '丸印の場所までたどり着いたが、そこは瓦礫の山に埋もれていた。重い足取りで引き返した。', deltas: { hp: -10 } };
+            }
+          },
+          { label: '🔥 古い地図など当てにならない。燃やして暖を取る', run: () => ({ text: '地図を燃やして、小さな炎で手を温めた。揺れる火を見ていると、少しだけ心が落ち着いた。', deltas: { sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'ev_old_whiskey', cat: 'シェルター日常',
+        title: '古いウイスキーの瓶を見つけた',
+        desc: '物置の奥から、封の切られていないウイスキーの瓶が出てきた。琥珀色の液体が揺れている。',
+        choices: [
+          { label: '🥃 今夜はこれで嫌なことを忘れる', run: () => ({ text: '久しぶりの酒に、張りつめていた心がほどけた。……ただ、翌朝はひどい二日酔いで、喉がからからに渇いていた。', deltas: { sanity: 20, water: -15 } }) },
+          {
+            label: '🧴 消毒用に取っておく',
+            run: () => {
+              grantItem('alcohol_disinfect');
+              return { text: '強い酒は傷の消毒にも使える。飲みたい気持ちをこらえて、消毒用に取っておいた。', deltas: {} };
+            }
+          }
+        ]
+      },
+      {
+        id: 'ev_broken_alarm', cat: 'シェルター日常',
+        title: '鳴り止まない古い警報機',
+        desc: '壁に取り付けられた古い警報機が、突然けたたましく鳴り出した。止めるスイッチは見当たらない。むき出しの配線から、ときおり火花が散っている。',
+        choices: [
+          {
+            label: '🔨 叩き壊して黙らせる',
+            run: () => {
+              if (Math.random() < 0.25) {
+                const d = inflictDebuff('burn');
+                return { text: `警報機を叩き壊した瞬間、配線から火花が噴き出した！指に「やけど（${d}日間）」を負ってしまった。`, deltas: {} };
+              }
+              return { text: '何度か叩くと、警報機はようやく黙り込んだ。シェルターに静けさが戻った。', deltas: {} };
+            }
+          },
+          { label: '😣 下手に触らず、鳴り止むまで我慢する', run: () => ({ text: '警報は一晩中鳴り続け、明け方にやっと止まった。一睡もできず、頭ががんがんする。', deltas: { sanity: -8 } }) }
+        ]
+      },
+      {
+        id: 'ev_raider_bag', cat: 'シェルター日常',
+        title: '略奪者が置いていった荷物',
+        desc: '扉の前に、略奪者のものらしき大きなリュックが置き去りにされていた。中身はぱんぱんだが、なぜ置いていったのだろう……。',
+        choices: [
+          {
+            label: '🎒 慎重に開けて中身を確かめる',
+            run: () => {
+              if (Math.random() < 0.5) {
+                pickRandomDraftableIds(['飲み物', '食べ物', '要調理食材', '医療・防護', '工具'], 3).forEach(id => grantItem(id));
+                return { text: 'リュックの中には、物資がぎっしり詰まっていた！慌てて逃げるときに置いていったのだろう。', deltas: {} };
+              }
+              const d = inflictDebuff('burn');
+              return { text: `ジッパーを開けた瞬間、中に仕掛けられていた罠が炸裂した！爆風に吹き飛ばされ、「やけど（${d}日間）」を負ってしまった。`, deltas: { hp: -20 } };
+            }
+          },
+          { label: '🚫 罠かもしれない。触らずに放っておく', run: () => ({ text: 'リュックには手を付けず、扉を閉めた。翌朝には、リュックはどこかへ消えていた。', deltas: {} }) }
         ]
       },
       {
@@ -3751,6 +3916,88 @@
         ]
       },
 
+      // --- 占い師の来訪：見料（10pt分の取引できる物資）を払うと、伏せたタロット3枚から1枚引ける（良い札60%・悪い札40%） ---
+      // 出現は行商人・賭博師と同じ別枠（1日あたり約1.67%。pickDailyEvent の isFortuneTeller）
+      {
+        id: 'vis_fortune_teller', cat: '来訪者・取引', isFortuneTeller: true,
+        title: '占い師が扉をノックした',
+        desc: '「……あなたの行く末が、少しだけ見えるわ。見料は物資で10pt分。カードを1枚、引いてごらんなさい」\nフードを深くかぶった老婆が、扉の隙間から古びたタロットカードの束を差し出している。',
+        choices: [
+          { label: '🔮 占ってもらう（見料：10pt分の物資）', openFortune: true },
+          { label: '🚪 断って扉を閉める', run: () => ({ text: '占いは断った。扉の向こうで老婆が「運命からは逃げられないよ……」とつぶやき、足音が遠ざかっていった。', deltas: {} }) }
+        ]
+      },
+
+      // --- 仲間同士の喧嘩（人間の仲間が2人以上のときだけ）：味方しなかった方はすぐ出ていく（50%で5〜20日後に戻ってくる） ---
+      // 甘い物（キャンディー / 板チョコレート）を1つ使って仲裁すれば、誰も出ていかない
+      {
+        id: 'ev_companion_quarrel', cat: '仲間',
+        eligibleIf: () => getHumanCompanions().length >= 2,
+        title: '仲間同士が激しく言い争っている',
+        desc: '仲間同士が言い争っている。',
+        descFn: () => {
+          const humans = getHumanCompanions();
+          const a = humans.splice(Math.floor(Math.random() * humans.length), 1)[0];
+          const b = humans[Math.floor(Math.random() * humans.length)];
+          quarrelPair = [a, b];
+          const reason = QUARREL_REASONS[Math.floor(Math.random() * QUARREL_REASONS.length)];
+          return `${getCompName(a)}と${getCompName(b)}が、${reason}\n「どっちが正しいか、はっきり言ってくれ！」二人がこちらをにらんでいる。`;
+        },
+        choicesFn: () => {
+          const [a, b] = quarrelPair;
+          const side = (win, lose) => ({
+            label: `🗣️ ${getCompName(win)}の味方をする`,
+            run: () => {
+              const winName = getCompName(win);
+              const loseName = leaveAfterQuarrel(lose);
+              return { text: `${winName}の言い分が正しいと告げた。${loseName}は「……わかったよ。ここを出ていく」と言い残し、荷物をまとめて出ていってしまった。`, deltas: { sanity: -5 } };
+            }
+          });
+          return [
+            side(a, b),
+            side(b, a),
+            {
+              label: '🍬 キャンディー / 板チョコレートを分けて仲裁する',
+              reqAny: ['candy', 'chocolate'],
+              consumeOne: ['candy', 'chocolate'],
+              run: () => ({ text: `間に入って甘い物を分け合い、二人の話をじっくり聞いた。${getCompName(a)}と${getCompName(b)}はばつが悪そうに顔を見合わせ、やがて小さく笑い合った。`, deltas: { sanity: 3 } })
+            }
+          ];
+        }
+      },
+
+      // --- 鏡の中の自分（正気30以下のときだけ）：話を聞く（50%で物資3つ / 50%で正気-15）・割る（正気+15、50%で出血）・目をそらす（正気-3） ---
+      {
+        id: 'ev_mirror_self', cat: 'シェルター日常',
+        eligibleIf: () => state.stats.sanity <= 30,
+        title: '鏡の中の自分が、話しかけてくる',
+        desc: 'ひび割れた鏡をのぞき込むと、映った自分がにやりと笑った。\n「なあ……いいことを教えてやろうか」鏡の中の自分が、こちらの声で話しかけてくる。',
+        choices: [
+          {
+            label: '👂 鏡の中の自分の話を聞く',
+            run: () => {
+              if (Math.random() < 0.5) {
+                const ids = pickRandomDraftableIds(['飲み物', '食べ物', '医療・防護', '工具'], 3);
+                ids.forEach(id => grantItem(id));
+                return { text: `鏡の中の自分は、シェルターの床下にある「隠し場所」を教えてくれた。半信半疑で床板をはがすと、本当に物資が隠されていた……。（${describeItemCounts(countIds(ids))}）`, deltas: {} };
+              }
+              return { text: '「お前なんて、もうとっくに死んでいるんだよ」鏡の中の自分は、夜通しささやき続けた。耳をふさいでも、声は頭の中から消えなかった……。', deltas: { sanity: -15 } };
+            }
+          },
+          {
+            label: '👊 鏡を叩き割る',
+            run: () => {
+              if (Math.random() < 0.5) {
+                const d = inflictDebuff('bleeding');
+                return { text: `拳で鏡を叩き割った。声はぴたりと止み、胸がすっとした。だが、飛び散った破片で手を切り、「出血（${d}日間）」してしまった。`, deltas: { sanity: 15 } };
+              }
+              return { text: '拳で鏡を叩き割った。声はぴたりと止み、胸の奥のもやが晴れていく。割れた鏡には、もう何も映っていない。', deltas: { sanity: 15 } };
+            }
+          },
+          { label: '🙈 目をそらす', run: () => ({ text: '鏡から目をそらし、布をかけた。……布の向こうで、まだ誰かが笑っている気がする。', deltas: { sanity: -3 } }) }
+        ]
+      },
+
       // --- RAIDER & WILD ANIMAL HOWLING EVENTS ---
       {
         id: 'vis_raider_scout', cat: '襲撃・警戒',
@@ -3830,31 +4077,34 @@
 
       // --- ITEM-BASED SHARING EVENTS ---
       {
-        id: 'vis_injured_survivor', cat: '来訪者・取引',
-        title: '血を流した避難民が助けを求めている',
-        desc: '「瓦礫で足を切ってしまった…包帯か消毒液、あるいは飲み水を分けてもらえないか…」',
+        // 覗き窓から見えた負傷者：強襲（物資3つ・正気-15・25%で出血）/ 医療品で助ける（感謝の小箱あり）/ 見なかったことにする（正気-4）
+        // 扉を叩かれるわけではないので、ノック音は鳴らさない（NON_VISIT_TRADE_EVENT_IDS に入れてある）
+        id: 'vis_limping_survivor', cat: '来訪者・取引',
+        title: '覗き窓の向こうを、負傷した生存者が通り過ぎていく',
+        desc: '扉の覗き窓から外を見ると、血のにじんだ足を引きずりながら、一人の生存者がシェルターの前をゆっくりと通り過ぎていく。背中には、ふくらんだリュックを背負っている。こちらには気づいていないようだ。',
         choices: [
           {
-            label: '🩹 滅菌包帯 / 消毒液 / 救急キットを1つ渡して助ける', thanks: 'refugee',
-            reqAny: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'],
-            consumeOne: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage'],
-            run: () => { grantItem('retort_curry'); return { text: '避難民は深く感謝し、お礼にとレトルトカレーを譲ってくれた！', deltas: { sanity: 6 } }; }
+            // 強襲：手の武器のティアで成功率が決まる（失敗すると死亡。LIMPING_RAID_DEATH）。成功すると物資3つ・正気-15、25%で出血
+            label: '🔪 弱っている今のうちに襲って、リュックを奪う',
+            dangerChoice: true,
+            baseDeathFn: () => LIMPING_RAID_DEATH[getArmamentLevel()],
+            deathMsg: '背後から襲いかかったが、生存者は隠し持っていたナイフで必死に反撃してきた。深く刺され、その場に崩れ落ちた。',
+            run: () => {
+              pickRandomDraftableIds(['飲み物', '食べ物', '要調理食材', '医療・防護'], 3).forEach(id => grantItem(id));
+              if (Math.random() < 0.25) {
+                const d = inflictDebuff('bleeding');
+                return { text: `背後から飛びかかってリュックを奪い取った。だが、必死に抵抗され、腕を切りつけられて「出血（${d}日間）」してしまった。逃げていく後ろ姿が、頭から離れない……。`, deltas: { sanity: -15 } };
+              }
+              return { text: '背後から飛びかかり、リュックを奪い取った。生存者は何も言わず、足を引きずって去っていった。手に入れた物資の重さが、やけに胸にのしかかる……。', deltas: { sanity: -15 } };
+            }
           },
           {
-            label: '🩺 【セルフ医療知識】手持ちの布で応急処置を施してあげる', thanks: 'refugee',
-            reqSkill: 'first_aid_skill',
-            run: () => { grantItem('mineral_water'); return { text: 'アイテムを消費せず的確な止血処置を行い、お礼にミネラルウォーターをもらった！', deltas: { sanity: 6 } }; }
+            label: '🩹 滅菌包帯 / 消毒液 / 救急キット / ぼろ切れで手当てしてあげる', thanks: 'refugee',
+            reqAny: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage', 'dirty_rag'],
+            consumeOne: ['bandage', 'alcohol_disinfect', 'first_aid_kit', 'crafted_med_bandage', 'dirty_rag'],
+            run: () => ({ text: '扉を開けて呼び止め、傷の手当てをしてあげた。生存者は驚いた顔をしたあと、「……ありがとう。この恩は忘れない」と何度も頭を下げて去っていった。', deltas: { sanity: 8 } })
           },
-          {
-            label: '💧 飲料水（ミネラルウォーター / 水筒等）を1本渡す', thanks: 'refugee',
-            reqTag: 'water_source',
-            consumeOneTag: 'water_source',
-            run: () => ({ text: '水を飲んだ避難民は「ありがとう、一生忘れない」と言って去っていった。', deltas: { sanity: 4 } })
-          },
-          {
-            label: '🚪 罠を警戒して扉を開けない',
-            run: () => ({ text: '自分の生き残りを優先し、静かに見送った。', deltas: { sanity: -6 } })
-          }
+          { label: '🙈 見なかったことにする', run: () => ({ text: '覗き窓を閉じ、その場を離れた。今は自分が生き延びることだけを考えるしかない。……それでも、引きずる足音がしばらく耳に残った。', deltas: { sanity: -4 } }) }
         ]
       },
       {
@@ -5500,6 +5750,7 @@
         ]
       },
       // ---- ハイリスク・ハイリターンのイベント（アイテム不要。失敗の確率はイベントごとに60〜90%。画面には出さない） ----
+      // 危険な方の選択肢は riskChoice で赤く表示する（成功率の行は出さない。大猪は襲撃と同じ dangerChoice で成功率も出す）
       {
         // 失敗50%＝即死のみ
         id: 'risk_collapsing_storage', highRisk: true, cat: 'シェルター日常',
@@ -5507,7 +5758,7 @@
         desc: '通路の先に、天井が今にも崩れ落ちそうな古い倉庫があった。奥の棚には手つかずの箱が積まれているのが見える。',
         choices: [
           { label: '🔦 入口付近だけ漁って引き返す', run: () => { pickRiskyDraftableIds(() => true, 1).forEach(id => grantItem(id)); return { text: '崩れる前に、入口の箱をひとつだけ持ち出した。', deltas: {} }; } },
-          { label: '🏃 天井が崩れる危険を冒して、奥まで潜り込む', baseDeath: 0.5, deathMsg: '倉庫の奥で天井が崩れ落ち、瓦礫の下敷きになった。', run: () => { pickRiskyDraftableIds(() => true, 6).forEach(id => grantItem(id)); return { text: '崩落の音に背を押されながら、奥の棚の物資を抱えられるだけ抱えて飛び出した！', deltas: { sanity: 5 } }; } }
+          { riskChoice: true, label: '🏃 天井が崩れる危険を冒して、奥まで潜り込む', baseDeath: 0.5, deathMsg: '倉庫の奥で天井が崩れ落ち、瓦礫の下敷きになった。', run: () => { pickRiskyDraftableIds(() => true, 6).forEach(id => grantItem(id)); return { text: '崩落の音に背を押されながら、奥の棚の物資を抱えられるだけ抱えて飛び出した！', deltas: { sanity: 5 } }; } }
         ]
       },
       {
@@ -5517,7 +5768,7 @@
         desc: '監視スコープの先、放射線量の高い区域の真ん中で、軍の補給トラックが横転していた。荷台からは木箱がのぞいている。',
         choices: [
           {
-            label: '☢️ 放射線を浴びる危険を承知で、荷台を漁りに走る', baseDeath: 0.225, deathMsg: '汚染区域で大量の放射線を浴び、シェルターへ戻る前に力尽きた。',
+            riskChoice: true, label: '☢️ 放射線を浴びる危険を承知で、荷台を漁りに走る', baseDeath: 0.225, deathMsg: '汚染区域で大量の放射線を浴び、シェルターへ戻る前に力尽きた。',
             run: () => {
               if (Math.random() < 0.675 / 0.775) {
                 const d = inflictDebuff('radiation');
@@ -5546,7 +5797,7 @@
         choices: [
           { label: '🤫 聞かなかったことにする', run: () => ({ text: '壁はそのままにしておいた。水の音が少し恋しい。', deltas: {} }) },
           {
-            label: '⛏️ 浸水の危険を承知で、壁を掘り抜く', baseDeath: 0.06, deathMsg: '掘り抜いた壁から濁流が噴き出し、逃げる間もなく呑み込まれた。',
+            riskChoice: true, label: '⛏️ 浸水の危険を承知で、壁を掘り抜く', baseDeath: 0.06, deathMsg: '掘り抜いた壁から濁流が噴き出し、逃げる間もなく呑み込まれた。',
             run: () => {
               if (Math.random() < 0.54 / 0.94) {
                 const lost = stealRandomItems(4);
@@ -5576,7 +5827,7 @@
         desc: '発電機が甲高い音を立てて回り続けている。このまま修理できれば出力が上がりそうだが、火花が激しく散っている。',
         choices: [
           {
-            label: '⚡ 感電覚悟で、暴走中の発電機の修理を強行する', baseDeath: 0.06, deathMsg: '暴走する発電機に触れた瞬間、強烈な電流が全身を貫いた。',
+            riskChoice: true, label: '⚡ 感電覚悟で、暴走中の発電機の修理を強行する', baseDeath: 0.06, deathMsg: '暴走する発電機に触れた瞬間、強烈な電流が全身を貫いた。',
             run: () => {
               if (Math.random() < 0.54 / 0.94) {
                 const d = inflictDebuff('burn');
@@ -5597,16 +5848,18 @@
         ]
       },
       {
-        // 素手：失敗80%／武器を装備：ティア2で70%・3で60%・4で50%・5で45%（どれも失敗のうち10%が即死、残りは出血）
-        // 成功で満腹度が満タン＋獣の肉3つ（水脈・発電機のイベントと対になる）
+        // 仕留められる確率は覗き窓の負傷者を襲うときと同じ（素手30%／武器を装備：ティア2で50%・3で60%・4で79%・5で95%）。失敗のうち10%が即死
+        // 成功で獣の肉6つ（満腹は回復しない）
         id: 'risk_wild_boar', highRisk: true, cat: 'シェルター日常',
         title: '入口の近くに興奮した大猪が迷い込んできた',
         desc: '興奮した大きな猪が、シェルターの入口近くで鼻息を荒くして地面を掘り返している。仕留められれば当分は食べ物に困らないが、牙は鋭い。',
         choices: [
           {
             // 手に武器を装備しているときだけ出る（持っているだけなら出ない）。選択肢に装備中の武器の名前が入る
-            // 失敗率は武器のティアで決まる（ティア2：70% / 3：60% / 4：50% / 5：45%）。失敗のうち10%が即死、残りは出血。武器はほかの戦闘と同じく壊れることがある
-            reqEquippedWeapon: true, reqTag: 'weapon',
+            // 失敗率は武器のティアで決まる（ティア2：50% / 3：40% / 4：21% / 5：5%）。失敗のうち10%が即死、残りは出血。武器はほかの戦闘と同じく壊れることがある
+            // 襲撃と同じく赤く表示し、武装レベルのバッジと成功率（仕留められる確率）を出す
+            reqEquippedWeapon: true, reqTag: 'weapon', dangerChoice: true,
+            successRateFn: () => 1 - getBoarFailRate(),
             labelFn: () => `牙に貫かれる覚悟で、${getEquippedHandWeapon().name}で大猪に挑む`,
             // アイコンは装備中の武器のイラストにする
             iconFn: () => getEquippedHandWeapon().id,
@@ -5618,17 +5871,18 @@
                 const d = inflictDebuff('bleeding');
                 return { text: `仕留めそこねた大猪の牙が脚をかすめ、「出血（${d}日間）」を負ってしまった！猪は森の奥へ逃げていった…。`, deltas: { hp: -8 } };
               }
-              grantItem('wild_meat');
-              grantItem('wild_meat');
-              grantItem('wild_meat');
-              return { text: '武器で急所を捉え、大猪を仕留めた！その場で焼いた肉で腹いっぱいになり、残りの肉も持ち帰った！', deltas: { food: 100 } };
+              for (let i = 0; i < 6; i++) grantItem('wild_meat');
+              return { text: '武器で急所を捉え、大猪を仕留めた！大量の肉を持ち帰った！', deltas: {} };
             }
           },
           {
-            // 素手：失敗80%（うち10%が即死、残りは出血・骨折・出血と骨折の両方が3分の1ずつ）
-            label: '🐗 牙に貫かれる覚悟で、素手で大猪に挑む', baseDeath: 0.08, deathMsg: '大猪の突進をまともに受け、鋭い牙に貫かれた。',
+            // 素手：失敗70%（うち10%が即死、残りは出血・骨折・出血と骨折の両方が3分の1ずつ）
+            // 手に武器を装備しているときは出さない（武器の選択肢だけになる）。成功率20%
+            label: '🐗 牙に貫かれる覚悟で、素手で大猪に挑む', baseDeathFn: () => getBoarFailRate() * 0.1, deathMsg: '大猪の突進をまともに受け、鋭い牙に貫かれた。',
+            reqUnarmed: true, dangerChoice: true, successRateFn: () => 1 - getBoarFailRate(),
             run: () => {
-              if (Math.random() < 0.72 / 0.92) {
+              const fail = getBoarFailRate(), death = fail * 0.1;
+              if (Math.random() < (fail - death) / (1 - death)) {
                 const r = Math.random();
                 if (r < 1 / 3) {
                   const d = inflictDebuff('bleeding');
@@ -5642,10 +5896,8 @@
                 const fr = inflictDebuff('fracture');
                 return { text: `大猪の突進で吹き飛ばされ、牙で脚も裂かれた！「出血（${b}日間）」と「骨折（${fr}日間）」を負ってしまった…。猪は森の奥へ逃げていった…。`, deltas: { hp: -8 } };
               }
-              grantItem('wild_meat');
-              grantItem('wild_meat');
-              grantItem('wild_meat');
-              return { text: '死闘の末に大猪を仕留めた！その場で焼いた肉で腹いっぱいになり、残りの肉も持ち帰った！', deltas: { food: 100 } };
+              for (let i = 0; i < 6; i++) grantItem('wild_meat');
+              return { text: '死闘の末に大猪を仕留めた！大量の肉を持ち帰った！', deltas: {} };
             }
           },
           { label: '🚪 扉を閉めて立ち去るのを待つ', run: () => ({ text: '息をひそめているうちに、大猪はどこかへ去っていった。', deltas: {} }) }
@@ -5660,7 +5912,7 @@
         choices: [
           { label: '🛌 行かずに眠る', run: () => ({ text: '危ない橋は渡らないことにした。', deltas: {} }) },
           {
-            label: '🌙 見つかれば袋叩きの危険を承知で、夜の闇市へ忍び込む',
+            riskChoice: true, label: '🌙 見つかれば袋叩きの危険を承知で、夜の闇市へ忍び込む',
             run: () => {
               if (Math.random() < 0.8) {
                 const lost = stealRandomItems(3);
@@ -5683,7 +5935,7 @@
         desc: 'シェルターとつながった古い地下鉄のトンネルの奥で、小さな灯りが揺れている。誰かの備蓄があるのかもしれない。',
         choices: [
           {
-            label: '🚇 暗闇で迷う危険を承知で、灯りの方へ進む',
+            riskChoice: true, label: '🚇 暗闇で迷う危険を承知で、灯りの方へ進む',
             run: () => {
               if (Math.random() < 0.7) {
                 inflictDebuff('claustrophobia');
@@ -5823,7 +6075,7 @@
       currentBrokenItems = [];
       currentUsedItems = [];
       card.classList.remove('danger-glow', 'recruit-glow');
-      ['event-outcome-box', 'outcome-text-wrap', 'next-day-wrap', 'gambler-panel', 'shop-panel'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['event-outcome-box', 'outcome-text-wrap', 'next-day-wrap', 'gambler-panel', 'shop-panel', 'fortune-panel'].forEach(id => document.getElementById(id).classList.add('hidden'));
       applyEventCategoryBadge(state.currentEvent);
       document.getElementById('event-title').textContent = '☢️ 放射線の中の強行探索';
       document.getElementById('event-desc').textContent = '防護の手段も乏しいまま、汚染された地上へ足を踏み出す。どこを探すか決めよう。';
@@ -6120,8 +6372,8 @@
       return it && it.weaponTier ? it : null;
     }
 
-    // 大猪のイベントの失敗率（武器ティア1＝素手：80% / 2：70% / 3：60% / 4：50% / 5：45%）
-    const BOAR_FAIL_BY_TIER = [0.80, 0.70, 0.60, 0.50, 0.45];
+    // 大猪のイベントの失敗率（武器ティア1＝素手：70% / 2：50% / 3：40% / 4：21% / 5：5%。覗き窓の負傷者を襲うときと同じ）
+    const BOAR_FAIL_BY_TIER = [0.70, 0.50, 0.40, 0.21, 0.05];
     function getBoarFailRate() {
       return BOAR_FAIL_BY_TIER[getArmamentLevel()];
     }
@@ -6242,6 +6494,51 @@
 
     // 行商人の襲撃に勝てる確率（手の武器のティア1〜5）。ヘルメット・防弾ベスト・スキルは効かない
     const TRADER_RAID_WIN = [0.01, 0.03, 0.08, 0.15, 0.80];
+    // 覗き窓から見えた負傷者を襲って失敗（死亡）する確率（手の武器のティア1〜5。素手はティア1）。成功率は 30/50/60/79/95%
+    const LIMPING_RAID_DEATH = [0.70, 0.50, 0.40, 0.21, 0.05];
+
+    // 強襲の成功率を5段階で表す（1〜10% 最低 / 11〜39% 低 / 40〜60% 中 / 61〜79% 高 / 80〜100% 最高）
+    function getSuccessRankInfo(successRate) {
+      const pct = Math.round(Math.max(0, Math.min(1, successRate)) * 100);
+      if (pct <= 10) return { label: '最低', cls: 'text-red-400' };
+      if (pct <= 39) return { label: '低', cls: 'text-orange-400' };
+      if (pct <= 60) return { label: '中', cls: 'text-yellow-300' };
+      if (pct <= 79) return { label: '高', cls: 'text-lime-300' };
+      return { label: '最高', cls: 'text-emerald-300' };
+    }
+
+    // 強襲の選択肢の下に出す「現在の武装レベル（武器）」と「成功率：〇〇」の行（showArm=false なら成功率だけ）
+    function getRaidOddsHtml(successRate, showArm = true) {
+      const r = getSuccessRankInfo(successRate);
+      return `<span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-stone-200 mt-1">${showArm ? `<span>現在の${getArmamentLabelHtml()}</span>` : ''}<span class="whitespace-nowrap">成功率：<span class="${r.cls} font-black">${r.label}</span></span></span>`;
+    }
+
+    // イベントの危険な選択肢（赤い選択肢）の成功率の行。武器ごとに分かれた選択肢は、その武器を持ったときの武装レベル・成功率を出す
+    // successRateFn があればそれを成功率に（大猪：仕留められる確率）、なければ「死なない確率」を成功率にする
+    function getDangerChoiceOddsHtml(ch) {
+      const eq = ensureEquipmentState();
+      const prevHand = eq.hand;
+      if (ch.useWeaponUid && state.inventory.some(i => i.uid === ch.useWeaponUid)) eq.hand = ch.useWeaponUid;
+      try {
+        return getRaidOddsHtml(ch.successRateFn ? ch.successRateFn() : 1 - computeInternalDeathProbability(ch));
+      } finally {
+        eq.hand = prevHand;
+      }
+    }
+
+    // 探索先の強襲（コロニー強襲・軍事施設で巡回兵を襲う）で死亡する確率。resolveExplorationMission と同じ計算（表示用）
+    function getAssaultDeathRate(locId, agentId) {
+      const mult = locId === 'loc_military' ? 4 : 3;
+      if (agentId === 'player') {
+        // 死神の鎌を手に装備して自分で強襲すると必ず成功する
+        if ((getEquippedHandWeapon() || {}).id === 'reaper_scythe') return 0;
+        return Math.min(1, getCombatDeathRate() * mult * getEquippedDeathRateMult());
+      }
+      const comp = COMPANIONS_DEF[agentId];
+      const compTier = comp ? (comp.exploreTier || 1) : 1;
+      const gradeMult = comp && comp.exploreGrade != null ? getWeaponGradeDeathMult({ weaponTier: compTier, weaponGrade: comp.exploreGrade }) : 1;
+      return Math.min(1, ARMAMENT_LEVELS[compTier - 1].deathRate * mult * gradeMult);
+    }
     function computeInternalDeathProbability(choice) {
       // 死神の鎌は内部ではティア4・威力10の武器として扱う（行商人の襲撃ではティア4の勝率。必ず成功する効果は行商人には効かない）
       if (choice.traderRaid || choice.plagueRaid) return 1 - TRADER_RAID_WIN[getArmamentLevel()];
@@ -6524,6 +6821,77 @@
       }
     }
 
+    // =========================================================================
+    // 仲間同士の喧嘩：味方しなかった方はすぐ出ていく。50%で5〜20日後に戻ってきて、仲間に戻すか選べる（残り50%は二度と戻らない）
+    // =========================================================================
+    // 喧嘩で出ていって、戻ってくるのを待っているか、二度と戻らないと決まった仲間か
+    function isCompanionAwayAfterQuarrel(compId) {
+      return !!((state.companionReturn && state.companionReturn.id === compId) || (state.quarrelGoneIds || []).includes(compId));
+    }
+
+    // 人間の仲間（ペットは喧嘩しない）
+    function getHumanCompanions() {
+      return state.companions.filter(id => COMPANIONS_DEF[id] && COMPANIONS_DEF[id].isHuman);
+    }
+
+    // 喧嘩で出ていく：名前は覚えておき、戻ってきたら同じ名前で仲間に戻す
+    function leaveAfterQuarrel(compId) {
+      const name = state.companionNames ? state.companionNames[compId] : undefined;
+      const fullName = getCompName(compId);
+      state.companions = state.companions.filter(x => x !== compId);
+      if (state.companionNames) delete state.companionNames[compId];
+      if (Math.random() < 0.5) {
+        state.companionReturn = { id: compId, name, day: state.day + 5 + Math.floor(Math.random() * 16) };
+      } else {
+        state.quarrelGoneIds = [...(state.quarrelGoneIds || []), compId];
+      }
+      return fullName;
+    }
+
+    // 出ていった仲間が戻ってきたイベント（迎え入れるか、断るか）
+    function buildCompanionReturnEvent(ret) {
+      const def = COMPANIONS_DEF[ret.id];
+      const fullName = ret.name ? (def.noNameJoiner ? `${def.name}${ret.name}` : `${def.name}の${ret.name}`) : def.name;
+      return {
+        id: 'ev_companion_return', cat: '仲間',
+        title: `出ていった${fullName}が戻ってきた`,
+        desc: `扉を叩く音に覗き窓を開けると、あの喧嘩の日に出ていった${fullName}が立っていた。\n「……外は思っていた以上にひどかった。あのときは悪かった。もう一度、ここに置いてもらえないか」`,
+        choices: [
+          {
+            label: '🤝 もう一度、仲間に迎え入れる',
+            recruitChoice: true,
+            recruitId: ret.id,
+            run: () => {
+              if (!state.companions.includes(ret.id)) {
+                state.companions.push(ret.id);
+                if (ret.name) { state.companionNames = state.companionNames || {}; state.companionNames[ret.id] = ret.name; }
+                else assignCompanionName(ret.id);
+                currentRecruitedCompanions.push({ ...def, name: getCompName(ret.id) });
+              }
+              return { text: `${getCompName(ret.id)}を迎え入れた。照れくさそうに笑い、「ただいま」とつぶやいた。`, deltas: { sanity: 5 } };
+            }
+          },
+          {
+            label: '🚪 断って扉を閉める',
+            run: () => {
+              state.quarrelGoneIds = [...(state.quarrelGoneIds || []), ret.id];
+              return { text: `「……そうか。そうだよな」${fullName}はうつむき、廃墟の奥へ去っていった。もう戻ってくることはないだろう。`, deltas: { sanity: -5 } };
+            }
+          }
+        ]
+      };
+    }
+
+    // 喧嘩のきっかけ（ランダム）
+    const QUARREL_REASONS = [
+      '見張りの順番を、どちらがサボったかで言い争っている。',
+      '食料の分け方が不公平だと、互いに声を荒らげている。',
+      '寝床の場所をめぐって、つかみ合いになりかけている。',
+      '外へ物資を探しに行くべきかどうかで、意見が真っ二つに割れている。',
+      '残り少ない水を、どちらかが勝手に飲んだと責め合っている。'
+    ];
+    let quarrelPair = null;
+
     function unlockNextLocation() {
       const nextId = UNLOCKABLE_LOCATION_ORDER.find(id => !state.unlockedLocations.includes(id));
       if (!nextId) return null;
@@ -6740,6 +7108,18 @@
       return curedNames;
     }
 
+    // 正体不明の薬：1/3で体力+30＆状態異常が全部治る、1/3で何も起きない、1/3で食中毒＋正気-10
+    // （薬瓶のイベントでその場で飲んだときも、取っておいた「正体不明の薬」を飲んだときも同じ）
+    function rollMysteryMedicine() {
+      const r = Math.random();
+      if (r < 1 / 3) {
+        AudioCtrl.playHeal();
+        return { kind: 'good', deltas: { hp: 30 }, cured: cureDebuffs(Object.keys(DEBUFFS_DEF)) };
+      }
+      if (r < 2 / 3) return { kind: 'none', deltas: {}, cured: [] };
+      return { kind: 'bad', deltas: { sanity: -10 }, days: inflictDebuff('food_poisoning'), cured: [] };
+    }
+
     // =========================================================================
     // 9b. ITEM BREAKAGE (装備・道具の破損)
     // =========================================================================
@@ -6856,7 +7236,7 @@
 
     // 人が扉を訪ねてくるイベント（発生時にドアを叩く音を鳴らす）
     const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_pilot_knock', 'vis_plague_trader'];
-    const NON_VISIT_TRADE_EVENT_IDS = ['vis_courier', 'vis_military_patrol', 'vis_night_thief', 'ev_uniq_12', 'ev_uniq_31', 'ev2_radio_ham', 'ev2_child_drawing'];
+    const NON_VISIT_TRADE_EVENT_IDS = ['vis_limping_survivor', 'vis_courier', 'vis_military_patrol', 'vis_night_thief', 'ev_uniq_12', 'ev_uniq_31', 'ev2_radio_ham', 'ev2_child_drawing'];
     function isVisitorEvent(ev) {
       if (!ev) return false;
       if (VISITOR_EXTRA_EVENT_IDS.includes(ev.id)) return true;
@@ -7832,6 +8212,23 @@
         return;
       }
 
+      // 正体不明の薬：飲んでみるまで効果がわからない（rollMysteryMedicine）
+      if (it.mysteryMed) {
+        state.inventory.splice(idx, 1);
+        const m = rollMysteryMedicine();
+        applyStatDeltas(m.deltas);
+        const msg = m.kind === 'good'
+          ? `体の奥から力が湧いてきた！体力+30${m.cured.length > 0 ? `（${m.cured.join('・')}も治った！）` : ''}`
+          : m.kind === 'none'
+          ? '……しばらく待ったが、何も起きなかった。'
+          : `ひどい吐き気に襲われ「食中毒（${m.days}日間）」になってしまった。正気-10`;
+        addLog(`【${state.day}日目】「${it.name}」を飲んだ。${msg}`);
+        showToast(`【使用】${it.name}　${msg}`);
+        refreshAllSurvivalUI();
+        checkDeathCondition();
+        return;
+      }
+
       // 携帯ゲーム機・携帯音楽プレイヤー（バッテリーで動く娯楽）は、バッテリーが切れていると使えない
       const usesBattery = !!(it.batteryMax && !it.chargeKind);
       if (usesBattery && isBatteryEmpty(inv)) {
@@ -8394,6 +8791,7 @@
               class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
               <div class="text-sm font-black text-red-300">⚔️ 武装強襲を仕掛けて備蓄物資を奪取する（ハイリスク・大量戦利品）</div>
               <div class="text-xs text-stone-300 mt-0.5">武装力や戦闘術を活かしてコロニーの倉庫を強襲！成功すれば武器・缶詰・薬を一気に大量獲得。</div>
+              ${getRaidOddsHtml(1 - getAssaultDeathRate('loc_colony', state.expAgentId), state.expAgentId === 'player')}
             </button>
           ` : `
             <div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">
@@ -8410,7 +8808,6 @@
         `;
       } else if (state.expStep === 4) {
         const agentName = state.expAgentId === 'player' ? 'あなた自身' : getCompName(state.expAgentId);
-        const armLabel = state.expAgentId === 'player' ? getArmamentLabelHtml() : '';
         // 巡回兵を襲えるのはコロニーの強襲と同じ条件（武器ティア2以上を装備したあなた / ハンター / 番犬）
         const canAssault = (state.expAgentId === 'player' && getEquippedWeaponTier() >= 2) || state.expAgentId === 'guard' || state.expAgentId === 'dog';
         stepInd.textContent = `軍事施設到着：【${agentName}】の行動を選択`;
@@ -8425,7 +8822,8 @@
             <button onclick="resolveMilitaryEncounter('assault')"
               class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
               <div class="text-sm font-black text-red-300">⚔️ 巡回兵を襲う</div>
-              <div class="text-xs text-stone-300 mt-0.5">巡回兵に戦闘を仕掛ける。生き残れば「軍用ライフル」を必ず奪取できる。${armLabel ? `（現在の${armLabel}）` : ''}</div>
+              <div class="text-xs text-stone-300 mt-0.5">巡回兵に戦闘を仕掛ける。生き残れば「軍用ライフル」を必ず奪取できる。</div>
+              ${getRaidOddsHtml(1 - getAssaultDeathRate('loc_military', state.expAgentId), state.expAgentId === 'player')}
             </button>
           ` : `
             <div class="p-3 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-500">
@@ -10172,6 +10570,245 @@
       return map;
     }
 
+    // =========================================================================
+    // 16b. FORTUNE TELLER (占い師のタロット)
+    // =========================================================================
+    // 見料は10pt分の物資（行商人と同じく取引できる物資だけ。装備中の物・空き容器は出せない。多く払った分は食料で返す）
+    // 見料を払うと伏せたカードが3枚並び、1枚選ぶ。選んだあと、残りの2枚も表にして見せる
+    const FORTUNE_FEE = 10;
+    // タロットの裏面の真ん中の紋章：トランプ（ハイアンドロー）の裏面と同じ、月と星の丸い紋章
+    const TAROT_BACK_EMBLEM_SVG = `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" style="display:block">
+      <circle cx="20" cy="20" r="17" fill="#2e1065" stroke="#facc15" stroke-width="1.6"/>
+      <path d="M25 10a11 11 0 1 0 0 20 9 9 0 1 1 0-20z" fill="#facc15"/>
+      <path d="M26.5 16.5l1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#fef08a"/>
+    </svg>`;
+    // 運命の輪の絵：白い円盤に、金色の二重の円・8本の輻（や）・T A R O の文字と記号をデフォルメして描く
+    const TAROT_WHEEL_SVG = (() => {
+      const G = '#ca8a04';
+      const pt = (r, deg) => { const t = (deg - 90) * Math.PI / 180; return [(50 + r * Math.cos(t)).toFixed(2), (50 + r * Math.sin(t)).toFixed(2)]; };
+      const spokes = [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const [x1, y1] = pt(9, a), [x2, y2] = pt(33, a); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('');
+      // 上下左右に T A R O、ななめにヘブライ文字ふうの記号
+      const letters = [['T', 0], ['A', 90], ['R', 180], ['O', 270]].map(([s, a]) => { const [x, y] = pt(40, a); return `<text x="${x}" y="${y}" transform="rotate(${a} ${x} ${y})">${s}</text>`; }).join('');
+      const marks = [['י', 45], ['ה', 135], ['ו', 225], ['ה', 315]].map(([s, a]) => { const [x, y] = pt(40, a); return `<text x="${x}" y="${y}" transform="rotate(${a} ${x} ${y})" font-size="9">${s}</text>`; }).join('');
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display:block">
+        <circle cx="50" cy="50" r="47" fill="#ffffff" stroke="${G}" stroke-width="3"/>
+        <g fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round">
+          <circle cx="50" cy="50" r="33"/>
+          <circle cx="50" cy="50" r="9"/>
+          ${spokes}
+          <!-- 輻の先の記号：上＝水銀、右＝硫黄、下＝水瓶、左＝塩 -->
+          <circle cx="50" cy="22" r="2.6"/><path d="M47.2 18.2a2.8 2.8 0 0 0 5.6 0M50 24.6v3.4M48.4 26.6h3.2"/>
+          <path d="M74 50l4-3.4v6.8zM72 50h-3M70.5 48.3v3.4"/>
+          <path d="M45.5 75.5q1.5-1.5 3 0t3 0 3 0M45.5 78.5q1.5-1.5 3 0t3 0 3 0"/>
+          <circle cx="23.5" cy="50" r="2.8"/><path d="M20.7 50h5.6"/>
+        </g>
+        <g fill="${G}" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="11" text-anchor="middle" dominant-baseline="central">
+          ${letters}${marks}
+        </g>
+      </svg>`;
+    })();
+    // 良い札3種（各20%）・悪い札3種（各約13.3%）＝良い札60%・悪い札40%
+    const TAROT_CARDS = [
+      { id: 'sun', num: 'XIX', name: '太陽', icon: '☀️', good: true, weight: 20,
+        apply: () => ({ text: '「太陽……光があなたを照らしているわ」胸の奥のもやが晴れ、心が満たされた。', deltas: { sanity: 100 } }) },
+      { id: 'star', num: 'XVII', name: '星', icon: '⭐', good: true, weight: 20,
+        apply: () => {
+          const cured = cureDebuffs(Object.keys(DEBUFFS_DEF));
+          AudioCtrl.playHeal();
+          return { text: `「星……傷はやがて癒えるでしょう」不思議と体が軽くなり、力がみなぎってきた。${cured.length ? `（${cured.map(n => `「${n}」`).join('')}が治った）` : ''}`, deltas: { hp: 100 } };
+        } },
+      { id: 'wheel', num: 'X', name: '運命の輪', icon: '🎡', svg: TAROT_WHEEL_SVG, good: true, weight: 20,
+        apply: () => {
+          const ids = pickRandomDraftableIds(['飲み物', '食べ物', '医療・防護', '工具'], 5);
+          ids.forEach(id => grantItem(id));
+          return { text: `「運命の輪……巡り合わせがあなたに味方している」老婆は荷物の中から物資を取り出し、置いていった。（${describeItemCounts(countIds(ids))}）`, deltas: {} };
+        } },
+      { id: 'tower', num: 'XVI', name: '塔', icon: '🗼', good: false, weight: 40 / 3,
+        apply: () => {
+          const lost = stealRandomItems(2);
+          const names = lost.map(it => `「${it.name}」`).join('');
+          return { text: `「塔……築いたものが崩れ去る暗示ね」その夜、棚が崩れ落ちた。${names ? `${names}が壊れて使えなくなった……。` : '幸い、失う物は何もなかった。'}`, deltas: { sanity: -3 } };
+        } },
+      { id: 'moon', num: 'XVIII', name: '月', icon: '🌙', good: false, weight: 40 / 3,
+        apply: () => ({ text: '「月……不安と迷いがあなたを包んでいる」その言葉が頭から離れず、夜通しうなされた。', deltas: { sanity: -15 } }) },
+      { id: 'death', num: 'XIII', name: '死神', icon: '💀', good: false, weight: 40 / 3,
+        apply: () => ({ text: '「死神……」老婆は青ざめ、何も言わずに去っていった。その直後、激しいめまいと吐き気に襲われた。', deltas: { hp: -20 } }) }
+    ];
+
+    // fortune = { pay: {キー: 個数}, cards: [3枚], picked: 選んだ番号 or null }
+    let fortune = null;
+
+    function drawTarotCard() {
+      const total = TAROT_CARDS.reduce((s, c) => s + c.weight, 0);
+      let r = Math.random() * total;
+      for (const c of TAROT_CARDS) { if ((r -= c.weight) < 0) return c; }
+      return TAROT_CARDS[TAROT_CARDS.length - 1];
+    }
+
+    function getFortunePaidTotal() {
+      return Object.entries(fortune ? fortune.pay : {}).reduce((sum, [key, n]) => sum + getShopValue(getItemDef(shopPayKeyItemId(key))) * n, 0);
+    }
+
+    function startFortuneEvent() {
+      fortune = { pay: {}, cards: null, picked: null };
+      document.getElementById('event-choices-list').classList.add('hidden');
+      document.getElementById('fortune-panel').classList.remove('hidden');
+      document.getElementById('fortune-pay-stage').classList.remove('hidden');
+      document.getElementById('fortune-card-stage').classList.add('hidden');
+      renderFortunePanel();
+    }
+
+    function adjustFortunePayment(key, delta) {
+      if (!fortune || fortune.cards) return;
+      const { counts } = getShopPayableCounts();
+      if (delta > 0 && getFortunePaidTotal() >= FORTUNE_FEE) return;
+      const next = clamp((fortune.pay[key] || 0) + delta, 0, counts[key] || 0);
+      if (next === 0) delete fortune.pay[key];
+      else fortune.pay[key] = next;
+      renderFortunePanel();
+    }
+
+    function renderFortunePanel() {
+      if (!fortune || fortune.cards) return;
+      const { counts, order } = getShopPayableCounts();
+      Object.keys(fortune.pay).forEach(k => {
+        const n = Math.min(fortune.pay[k], counts[k] || 0);
+        if (n > 0) fortune.pay[k] = n; else delete fortune.pay[k];
+      });
+      const paid = getFortunePaidTotal();
+      const enough = paid >= FORTUNE_FEE;
+      const listEl = document.getElementById('fortune-pay-list');
+      if (order.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-stone-500 text-center py-4 border border-dashed border-stone-800 rounded-xl">見料に出せる物資を持っていない…</div>';
+      } else {
+        listEl.innerHTML = order.map(key => {
+          const it = getItemDef(shopPayKeyItemId(key));
+          const n = fortune.pay[key] || 0;
+          const canAdd = !enough && n < counts[key];
+          const weaponInv = key.startsWith('u:') ? state.inventory.find(i => i.uid === key.slice(2)) : null;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${n > 0 ? 'bg-purple-950/40 border-purple-500/70' : 'bg-black/60 border-stone-800'}">
+              <div data-tip="item:${it.id}" class="flex items-center gap-2 min-w-0 cursor-help">
+                <span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-stone-900/90 border border-stone-800">${getItemIconHtml(it, 'w-5 h-5')}</span>
+                <div class="min-w-0">
+                  ${weaponInv
+                    ? `<div class="flex items-center gap-1.5"><span class="min-w-0 text-xs sm:text-sm font-bold text-white">${it.name}</span>${getWeaponTierBadgeHtml(it, getInvWeaponGrade(weaponInv))}</div>`
+                    : `<div class="text-sm font-bold text-white truncate">${it.name}</div>`}
+                  <div class="text-xs text-stone-400 font-mono-num">${getShopValue(it)}pt${weaponInv ? '' : ` ／ 所持 ${counts[key]}個`}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="adjustFortunePayment('${key}', -1)" ${n > 0 ? '' : 'disabled'}
+                  class="w-8 h-8 rounded-lg border text-base font-black leading-none flex items-center justify-center ${n > 0 ? 'bg-stone-800 border-stone-600 text-purple-300 cursor-pointer' : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'}">−</button>
+                <span class="w-8 text-center text-sm font-black font-mono-num ${n > 0 ? 'text-purple-300' : 'text-stone-500'}">${n}</span>
+                <button type="button" onclick="adjustFortunePayment('${key}', 1)" ${canAdd ? '' : 'disabled'}
+                  class="w-8 h-8 rounded-lg border text-base font-black leading-none flex items-center justify-center ${canAdd ? 'bg-purple-500 border-purple-300 text-black cursor-pointer' : 'bg-stone-950 border-stone-900 text-stone-700 cursor-not-allowed'}">＋</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const statusEl = document.getElementById('fortune-pay-status');
+      if (!enough) {
+        statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800 text-stone-300';
+        statusEl.textContent = `見料 ${paid}pt ／ ${FORTUNE_FEE}pt（あと${FORTUNE_FEE - paid}pt）`;
+      } else {
+        statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-purple-950/60 border border-purple-500/60 text-purple-200';
+        statusEl.textContent = paid > FORTUNE_FEE
+          ? `見料 ${paid}pt ／ ${FORTUNE_FEE}pt（おつり${paid - FORTUNE_FEE}pt分を食料で受け取る）`
+          : `見料 ${paid}pt ／ ${FORTUNE_FEE}pt（ぴったり）`;
+      }
+      document.getElementById('btn-fortune-pay').disabled = !enough;
+    }
+
+    function tarotCardHtml(card) {
+      if (!card) {
+        // 裏面
+        return `<div class="w-full h-full rounded-xl border-2 border-purple-400/80 bg-gradient-to-br from-purple-900 via-indigo-950 to-black flex items-center justify-center shadow-lg">
+          <div class="w-[78%] h-[85%] rounded-lg border border-amber-300/50 flex flex-col items-center justify-center gap-1 text-amber-200/80">
+            <span class="text-lg">✦</span>${TAROT_BACK_EMBLEM_SVG}<span class="text-lg">✦</span>
+          </div></div>`;
+      }
+      const frame = card.good ? 'border-amber-300 from-amber-50 to-amber-200' : 'border-red-400 from-stone-300 to-stone-500';
+      return `<div class="w-full h-full rounded-xl border-2 ${frame} bg-gradient-to-b flex flex-col items-center justify-between py-2 shadow-lg text-stone-900">
+        <span class="text-[11px] font-black tracking-widest">${card.num}</span>
+        ${card.svg ? `<span class="block w-14 h-14 sm:w-16 sm:h-16">${card.svg}</span>` : `<span class="text-4xl sm:text-5xl leading-none">${card.icon}</span>`}
+        <span class="text-sm font-black">${card.name}</span>
+      </div>`;
+    }
+
+    function renderFortuneCards() {
+      const el = document.getElementById('fortune-cards');
+      el.innerHTML = fortune.cards.map((c, i) => {
+        const shown = fortune.picked !== null;
+        const cls = !shown ? 'is-back' : (i === fortune.picked ? 'is-picked' : 'is-other');
+        return `<div class="tarot-card ${cls}" data-idx="${i}" ${shown ? '' : `onclick="pickFortuneCard(${i})"`}>${tarotCardHtml(shown && i !== fortune.picked ? c : null)}</div>`;
+      }).join('');
+    }
+
+    function payFortune() {
+      if (!fortune || fortune.cards || state.eventResolved) return;
+      const paid = getFortunePaidTotal();
+      if (paid < FORTUNE_FEE) return;
+      // 見料を渡す（装備中でない物から。武器は選んだ1本）
+      const equippedUids = Object.values(ensureEquipmentState()).filter(Boolean);
+      Object.entries(fortune.pay).forEach(([key, n]) => {
+        if (key.startsWith('u:')) {
+          const i = state.inventory.findIndex(inv => inv.uid === key.slice(2) && !equippedUids.includes(inv.uid));
+          if (i !== -1) state.inventory.splice(i, 1);
+          return;
+        }
+        let left = n;
+        for (let i = state.inventory.length - 1; i >= 0 && left > 0; i--) {
+          const inv = state.inventory[i];
+          if (inv.id === key && !equippedUids.includes(inv.uid)) { state.inventory.splice(i, 1); left--; }
+        }
+      });
+      fortune.change = buildShopChange(paid - FORTUNE_FEE);
+      fortune.change.forEach(id => grantItem(id));
+      fortune.pay = {};
+      fortune.cards = [drawTarotCard(), drawTarotCard(), drawTarotCard()];
+      AudioCtrl.playCoin();
+      document.getElementById('fortune-pay-stage').classList.add('hidden');
+      document.getElementById('fortune-card-stage').classList.remove('hidden');
+      document.getElementById('fortune-card-text').textContent = '「さあ、心の赴くままに1枚お選びなさい……」';
+      renderFortuneCards();
+      refreshAllSurvivalUI();
+    }
+
+    function pickFortuneCard(idx) {
+      if (!fortune || !fortune.cards || fortune.picked !== null || state.eventResolved) return;
+      fortune.picked = idx;
+      const card = fortune.cards[idx];
+      const el = document.querySelector(`#fortune-cards [data-idx="${idx}"]`);
+      // 選ばなかった2枚は触れないようにする
+      document.querySelectorAll('#fortune-cards .tarot-card').forEach(c => { c.classList.remove('is-back'); c.removeAttribute('onclick'); });
+      el.classList.add('is-flipping');
+      playCardFlipSound();
+      setTimeout(() => { el.innerHTML = tarotCardHtml(card); }, 230);
+      // 選んだ札が表になったら、残りの2枚も表にして結果を出す
+      setTimeout(() => {
+        if (!fortune) return;
+        document.querySelectorAll('#fortune-cards .tarot-card').forEach((c, i) => {
+          if (i === idx) { c.classList.remove('is-flipping'); c.classList.add('is-picked'); return; }
+          c.classList.add('is-flipping', 'is-other');
+          setTimeout(() => { c.innerHTML = tarotCardHtml(fortune ? fortune.cards[i] : null); }, 230);
+        });
+        if (card.good) AudioCtrl.playGambleWin(); else AudioCtrl.playGambleLose();
+        document.getElementById('fortune-card-text').innerHTML = `あなたが引いたのは <span class="${card.good ? 'text-amber-300' : 'text-red-400'} font-black">「${card.num} ${card.name}」</span>`;
+        const out = card.apply();
+        const change = fortune.change && fortune.change.length ? `（見料のおつり：${describeItemCounts(countIds(fortune.change))}）` : '';
+        finalizeEventOutcome({ text: `見料を払い、タロットを1枚引いた。${out.text}${change}`, deltas: out.deltas });
+      }, 700);
+    }
+
+    function leaveFortune() {
+      if (!fortune || fortune.cards || state.eventResolved) return;
+      fortune = null;
+      document.getElementById('fortune-panel').classList.add('hidden');
+      finalizeEventOutcome({ text: '占いはやめておいた。老婆は「運命からは逃げられないよ……」とつぶやき、去っていった。', deltas: {} });
+    }
+
     function leaveShop() {
       if (!shop || state.eventResolved) return;
       const bought = shop.bought;
@@ -10573,7 +11210,8 @@
           else if (listed.length > 0 && body.includes('で')) label = `${name}で${body.slice(body.indexOf('で') + 1)}`;
           else label = `${name}で${body}`;
           const { reqTag, reqEquippedWeapon, labelFn, iconFn, ...rest } = ch;
-          result.push({ ...rest, label, iconItem: inv.id, reqAny: [inv.id], armed: true, useWeaponUid: inv.uid });
+          // 手に装備しているときだけ出す選択肢（大猪など）は、武器ごとに分けたあとも素手のときは出さない
+          result.push({ ...rest, label, iconItem: inv.id, reqAny: [inv.id], armed: true, useWeaponUid: inv.uid, onlyWhenArmed: !!reqEquippedWeapon });
         });
       });
       return result;
@@ -10801,6 +11439,8 @@
       document.getElementById('gambler-lose-next').classList.add('hidden');
       pendingGambleLoss = null;
       document.getElementById('shop-panel').classList.add('hidden');
+      document.getElementById('fortune-panel').classList.add('hidden');
+      fortune = null;
       document.getElementById('event-choices-list').classList.remove('hidden');
       gamble = null;
       shop = null;
@@ -10834,6 +11474,11 @@
         // ガスマスクの行商人を倒した10〜20日後に、兄のペストマスクの行商人が必ず来る
         ev = EVENTS_100.find(e => e.id === 'vis_plague_trader');
         state.usedEventIds.push(ev.id);
+      } else if (state.companionReturn && state.day >= state.companionReturn.day && !state.companions.includes(state.companionReturn.id)) {
+        // 喧嘩で出ていった仲間が、決めた日に戻ってくる（仲間に戻すか選べる）
+        ev = buildCompanionReturnEvent(state.companionReturn);
+        state.companionReturn = null;
+        state.usedEventIds.push(ev.id);
       } else if (state.nextBirthdayDay && state.day >= state.nextBirthdayDay) {
         // 1度目の誕生日からちょうど1年後（365日後）に、もう一度誕生日が来る
         ev = EVENTS_100.find(e => e.id === 'ev2_birthday');
@@ -10858,6 +11503,9 @@
         // すでにシェルターにいる仲間・ペットの加入イベントは発生させない
         // クロエの1回目は、交信が続いている間と仲間になったあとは出さない
         const isEligible = e => !(e.recruits && state.companions.includes(e.recruits))
+          // 喧嘩で出ていった仲間は、戻ってくるのを待っている間も、戻らないと決まったあとも、加入イベントでは出さない
+          && !(e.recruits && isCompanionAwayAfterQuarrel(e.recruits))
+          && !(e.isChloeSignal && isCompanionAwayAfterQuarrel('radio_girl'))
           && !(e.isChloeSignal && (state.chloeChain || state.companions.includes('radio_girl')))
           && !(e.isShopTrader && isShopSoldOut())
           // 無線傍受のイベントは、電池の残っている携帯ラジオかトランシーバー（comms）を持っているときだけ出る（無線の少女クロエが仲間なら機器なしでも出る）
@@ -10876,8 +11524,12 @@
         const weightedPool = [];
         pool.forEach(item => {
           if (item.rare) {
-            // 仲間・ペットのレアイベントは毎日候補に入れる（ほかのレアイベントの2倍出やすい）
-            if (item.recruits || Math.random() < 0.5) weightedPool.push(item);
+            // 仲間・ペットの加入イベントは重み1.5（毎日1つ入れ、さらに50%でもう1つ。通常の4分の3。全部合わせて1日あたり約3%）
+            // ほかのレアイベントは重み0.5（50%で1つ入れる。全部合わせて1日あたり約0.6%）
+            if (item.recruits) {
+              weightedPool.push(item);
+              if (Math.random() < 0.5) weightedPool.push(item);
+            } else if (Math.random() < 0.5) weightedPool.push(item);
           } else {
             weightedPool.push(item);
             weightedPool.push(item);
@@ -10888,25 +11540,30 @@
             }
           }
         });
-        // 闇の賭博師だけは通常の抽選から外し、1日あたり2.5%で別枠として出す（賭博師のコイン1枚につき+2.5%、最大2枚で7.5%）
-        // ガスマスク姿の行商人（買い物）も通常の抽選から外し、賭博師と同じ1日あたり2.5%で別枠として出す
+        // 闇の賭博師だけは通常の抽選から外し、1日あたり約1.67%で別枠として出す（賭博師のコイン1枚につき+1.67%、最大2枚で5%）
+        // ガスマスク姿の行商人（買い物）も通常の抽選から外し、賭博師と同じ1日あたり約1.67%で別枠として出す
         const gambler = pool.find(e => e.isGamblerEvent);
         const trader = pool.find(e => e.isShopTrader);
+        // 占い師も通常の抽選から外し、行商人・賭博師と同じ1日あたり約1.67%（3つ合わせて約5%）で別枠として出す
+        const fortuneTeller = pool.find(e => e.isFortuneTeller);
         // 外部探索（派遣）のイベントも通常の抽選から外し、前回から7〜10日の間に必ず1回出す
         // （7日目1/4・8日目1/3・9日目1/2・10日目は必ず → 7〜10日目のどれかに均等に来る）
         // カラスが小物をくわえて帰ってくるイベントも通常の抽選から外し、賭博師と同じくらいの割合で別枠として出す（カラスがいるときだけ）
         // パイロット・合流者・番犬の物資イベントも同じ別枠。いる仲間の数だけ判定の割合を足し、当たったら1つを均等に選ぶ（1つあたり約2.5%）
         const giftPool = pool.filter(e => e.isCrowGift);
-        const isSpecial = e => e.isGamblerEvent || e.isShopTrader || e.isExplorationTrigger || e.isCrowGift;
+        const isSpecial = e => e.isGamblerEvent || e.isShopTrader || e.isFortuneTeller || e.isExplorationTrigger || e.isCrowGift;
         const expPool = pool.filter(e => e.isExplorationTrigger);
         const daysSinceExp = state.day - (state.lastExplorationDay ?? 0);
         const expChance = daysSinceExp >= 10 ? 1 : daysSinceExp >= 7 ? 1 / (11 - daysSinceExp) : 0;
         const otherPool = weightedPool.filter(e => !isSpecial(e));
         const finalPool = otherPool.length > 0 ? otherPool : pool.filter(e => !isSpecial(e));
         if (expPool.length > 0 && Math.random() < expChance) ev = expPool[Math.floor(Math.random() * expPool.length)];
-        else if (gambler && Math.random() < 0.025 * (1 + Math.min(2, countGamblerCoins()))) ev = gambler;
-        else if (trader && Math.random() < 0.025) ev = trader;
-        // 判定が最後なので、ほかの別枠に取られる分を見込んで少し高め（実際に出る割合は賭博師とほぼ同じ約2.5%）
+        else if (gambler && Math.random() < (1 / 60) * (1 + Math.min(2, countGamblerCoins()))) ev = gambler;
+        // 賭博師のあとに判定するので、取られる分を見込んで少し高め（実際に出る割合は約1.67%）
+        else if (trader && Math.random() < 0.017) ev = trader;
+        // 行商人のあとに判定するので、取られる分を見込んで少し高め（実際に出る割合は行商人・賭博師とほぼ同じ約1.67%）
+        else if (fortuneTeller && Math.random() < 0.0173) ev = fortuneTeller;
+        // 判定が最後なので、ほかの別枠に取られる分を見込んで少し高め（実際に出る割合は1つあたり約2.5%）
         else if (giftPool.length > 0 && Math.random() < 0.0265 * giftPool.length) ev = giftPool[Math.floor(Math.random() * giftPool.length)];
         else ev = finalPool[Math.floor(Math.random() * finalPool.length)];
         state.usedEventIds.push(ev.id);
@@ -11036,7 +11693,9 @@
       const choicesEl = document.getElementById('event-choices-list');
       choicesEl.innerHTML = ev.choices.map((ch, idx) => {
         // 手に武器を装備しているときだけ出す選択肢（持っているだけなら出さない）
-        if (ch.reqEquippedWeapon && !getEquippedHandWeapon()) return '';
+        if ((ch.reqEquippedWeapon || ch.onlyWhenArmed) && !getEquippedHandWeapon()) return '';
+        // 素手のときだけ出す選択肢（大猪に素手で挑む）は、手に武器を装備していたら出さない
+        if (ch.reqUnarmed && getEquippedHandWeapon()) return '';
         const check = evaluateChoiceCondition(ch);
         // centered: true の選択肢は文字を中央ぞろえにする（偽の救助隊の放送など）
         return `
@@ -11044,8 +11703,8 @@
             class="w-full min-h-[50px] ${ch.centered ? 'text-center justify-center' : 'text-left justify-between'} px-4 py-3 rounded-xl border transition flex items-center gap-2 ${
               check.ok && ch.goldGlow
                 ? 'gold-choice cursor-pointer'
-                : check.ok && ch.dangerChoice
-                ? 'bg-red-700 hover:bg-red-600 active:bg-red-500 border-red-400 text-white cursor-pointer'
+                : check.ok && (ch.dangerChoice || ch.riskChoice)
+                ? 'bg-red-950/50 hover:bg-red-900/60 active:bg-red-900/80 border-red-600/80 text-red-300 cursor-pointer'
                 : check.ok && ch.openShop
                 ? 'bg-gradient-to-b from-teal-950/50 via-stone-950 to-black hover:border-teal-300 border-teal-500/60 text-teal-100 cursor-pointer'
                 : check.ok && ch.recruitChoice
@@ -11057,6 +11716,7 @@
             <div class="text-xs sm:text-sm font-bold leading-snug">
               <span>${(ch.iconItem || ch.iconFn) ? `${getItemIconHtml(ch.iconFn ? ch.iconFn() : ch.iconItem, 'w-5 h-5 mr-1')} ` : ''}${typeof ch.labelFn === 'function' ? escapeHtml(ch.labelFn()) : ch.label}${(() => { const note = check.ok ? getChargeUseNote(ch) : ''; return note ? `<span class="ml-1 text-[11px] font-bold text-amber-300/90">（${note}）</span>` : ''; })()}</span>
               ${ch.recruitId ? getRecruitInfoHtml(ch.recruitId) : ''}
+              ${ch.dangerChoice && check.ok ? getDangerChoiceOddsHtml(ch) : ''}
               ${!check.ok ? `<span class="block text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${check.reason}</span>` : ''}
             </div>          </button>
         `;
@@ -11137,6 +11797,12 @@
       // ガスマスク姿の行商人：「取引する」を選ぶとトレード画面を開く
       if (ch.openShop) {
         startShopEvent();
+        return;
+      }
+
+      // 占い師：「占ってもらう」を選ぶと見料の支払い画面を開く
+      if (ch.openFortune) {
+        startFortuneEvent();
         return;
       }
 
