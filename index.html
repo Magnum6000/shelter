@@ -131,6 +131,48 @@
       text-transform: uppercase;
     }
 
+    /* 闇の賭博師: ハイアンドロー（めくったカードが左から重なっていく。伏せたカードは真ん中を軸に回転してめくれる） */
+    .hilo-stage { display: flex; align-items: center; justify-content: center; perspective: 700px; }
+    .hilo-stack { position: relative; height: 110px; }
+    .hilo-card {
+      position: absolute;
+      top: 0;
+      width: 78px;
+      height: 110px;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.22s ease-in;
+      box-shadow: -4px 2px 10px rgba(0, 0, 0, 0.6);
+    }
+    .hilo-card.is-lifting { transform: rotateY(90deg); }
+    .hilo-card.is-landing { transition: transform 0.22s ease-out; }
+    /* 伏せたカードを重ねて置くとき：右から滑り込む */
+    .hilo-card.is-dealt { animation: hilo-deal 0.3s ease-out; }
+    @keyframes hilo-deal {
+      from { opacity: 0; transform: translateX(28px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hilo-face-up {
+      position: absolute;
+      inset: 0;
+      background: #fafaf9;
+      border: 2px solid #d6d3d1;
+      border-radius: 8px;
+    }
+    .hilo-corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+    }
+    .hilo-corner.tl { top: 5px; left: 5px; }
+    .hilo-corner.br { bottom: 5px; right: 5px; transform: rotate(180deg); }
+    .hilo-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+
     /* 闇の賭博師: 3Dコインフリップ */
     .coin-stage { perspective: 900px; }
     .coin-3d {
@@ -392,6 +434,8 @@
   <audio id="audio-unlock" src="./audio/unlock.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-purchase" src="./audio/purchase.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-book" src="./audio/book.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-gamble-win" src="./audio/gamble_win.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-gamble-lose" src="./audio/gamble_lose.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -644,7 +688,7 @@
 
           <!-- Dark Gambler: Double-or-Nothing Coin Flip Panel -->
           <div id="gambler-panel" class="hidden space-y-3 pt-1 animate-fade-in">
-            <div class="bg-gradient-to-b from-purple-950/50 via-stone-950 to-black border-2 border-purple-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
+            <div id="gambler-panel-box" class="bg-gradient-to-b from-green-900/70 via-stone-950 to-black border-2 border-purple-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
               <div class="flex items-center justify-between border-b border-purple-900/60 pb-2 gap-2">
                 <span id="gambler-round-badge" class="text-xs font-black text-purple-300">闇のコインフリップ // 賭ける物資を選択</span>
                 <span id="gambler-pot-count" class="text-xs font-mono-num text-amber-400 font-bold shrink-0">賭け数: 0個</span>
@@ -656,6 +700,10 @@
                 <div id="gambler-wheel-stage" class="wheel-stage hidden">
                   <svg class="wheel-pointer" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 33L2 6a13 13 0 0 1 26 0z" fill="#facc15" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="3.5" fill="#78350f"/></svg>
                   <svg id="gambler-wheel" class="wheel-disc" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+                </div>
+                <!-- ハイアンドロー (バリエーション)：めくったカードが左から重なっていき、一番右に次に めくる伏せたカードを重ねて置く -->
+                <div id="gambler-hilo-stage" class="hilo-stage hidden w-full">
+                  <div id="gambler-hilo-stack" class="hilo-stack"></div>
                 </div>
                 <div id="gambler-coin-stage" class="coin-stage">
                   <div id="gambler-coin-toss" class="coin-toss">
@@ -673,6 +721,17 @@
                 </div>
                 <div id="gambler-status-text" class="text-xs font-bold text-stone-300 text-center min-h-[18px]">
                   「表（天使）」なら賭けた物資がすべて2倍！「裏（悪魔）」ならすべて没収だ…
+                </div>
+                <!-- ハイアンドロー：高いか低いかを選んで勝負する -->
+                <div id="gambler-hilo-controls" class="hidden w-full grid grid-cols-2 gap-2">
+                  <button id="btn-gambler-high" type="button" onclick="executeGamblerHiLo('high')"
+                    class="min-h-[48px] px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-stone-800 disabled:text-stone-500 border border-rose-300 disabled:border-stone-700 text-white font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed">
+                    ▲ 高い
+                  </button>
+                  <button id="btn-gambler-low" type="button" onclick="executeGamblerHiLo('low')"
+                    class="min-h-[48px] px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-stone-800 disabled:text-stone-500 border border-sky-300 disabled:border-stone-700 text-white font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed">
+                    ▼ 低い
+                  </button>
                 </div>
                 <!-- イカサマコイン：持っていれば次の1回だけ両面とも表のコインにすり替えられる -->
                 <button id="gambler-cheat-toggle" type="button" onclick="toggleTrickCoin()"
@@ -714,7 +773,7 @@
                   <div id="gambler-pot-chips" class="flex flex-wrap gap-1.5"></div>
                 </div>
                 <div id="gambler-double-controls" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  <button type="button" onclick="executeGamblerFlip()"
+                  <button id="btn-gambler-double" type="button" onclick="executeGamblerFlip()"
                     class="min-h-[50px] px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-300 text-white font-black text-sm shadow-lg transition cursor-pointer">
                     ダブル・オア・ナッシング（さらに倍プッシュ！）
                   </button>
@@ -819,7 +878,6 @@
             <button onclick="advanceToNextDay()" data-se="none"
               class="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
               <span id="next-day-label">日記を書いて2日目へ進む</span>
-              <span>➔</span>
             </button>
           </div>
           <!-- 放射線の中の強行探索が終わったあと、元のイベントに戻るボタン -->
@@ -1612,6 +1670,9 @@
       playDrink() { this.playClip('audio-drink', 'drink', 1.15); },
       playHeal() { this.playClip('audio-heal', 'heal', 1.15); },
       playCoin() { this.playClip('audio-coin', 'coin', 1.15); },
+      // ギャンブル（コインフリップ・フォーチュンホイール・ハイアンドロー）の勝ち・負けが決まった瞬間の音
+      playGambleWin() { this.playClip('audio-gamble-win', 'rare', 1.0); },
+      playGambleLose() { this.playClip('audio-gamble-lose', 'door', 1.0); },
       playEquip() { this.playClip('audio-equip', 'equip', 1.0); },
       // 来訪者のノック：重い鉄扉を拳の側面で2回「ドン、ドン」と叩く音（音声ファイルは使わずその場で作る。反響なし）
       playKnock() {
@@ -2380,7 +2441,7 @@
       { id: 'maneki_neko', unique: true, name: '幸運の招き猫', icon: '🐱', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '持っているとギャンブルで勝ちやすくなる' },
       { id: 'trick_coin', unique: true, name: 'イカサマコイン', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, shopPrice: 30, desc: '両面とも表のコイン。コインフリップで使うと、一度だけ必ず表が出る' },
       { id: 'lucky_clover', name: '幸運のクローバー', icon: '🍀', cat: '生活', tier: 1, cost: 5, draftMax: 1, noGamble: true, draftOnly: true, usable: false, desc: '持っているとギャンブルで少しだけ勝ちやすくなる' },
-      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。持っていると毎朝 正気+2' },
+      { id: 'rosary', unique: true, name: 'ロザリオ', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '修道女が祈りを込めた十字架の数珠。状態異常が少しだけ早く治るようになる' },
       { id: 'gambler_copper_coin', unique: true, name: '賭博師の銅貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた1枚目のコイン。持っていると賭博師が訪れやすくなる（銀貨と合わせると効果が重なる）' },
       { id: 'gambler_silver_coin', unique: true, name: '賭博師の銀貨', icon: '🪙', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '闇の賭博師から譲り受けた2枚目のコイン。持っていると賭博師が訪れやすくなる（銅貨と合わせると効果が重なる）' },
       // ガスマスクの行商人だけが売る品物（shopPrice＝値段pt）。拾うことも持ち込むこともできない
@@ -2963,8 +3024,8 @@
         // 強襲したときだけ、散弾銃・猟銃・ハンドガン・狩猟用の弓も奪える（友好取引では出ない）
         raidLootPool: ['shotgun', 'hunting_rifle', 'handgun', 'hunting_bow'],
         lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'canned_peach', 'painkiller', 'fishing_kit', 'beef_jerky', 'alpha_rice', 'survival_knife', 'fd_misosoup', 'canned_coffee', 'mixed_nuts', 'oatmeal', 'bandage', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets'],
-        // 追加した医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
-        lootWeights: { bandage: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
+        // 医薬品は民家・スーパーと同じく、ふつうの物資の1/3の出やすさ
+        lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
       },
       {
@@ -3065,7 +3126,9 @@
         id: 'rare_dark_gambler', cat: '特別イベント', rare: true, isGamblerEvent: true,
         title: '闇の賭博師が「ダブル・オア・ナッシング」を持ちかけてきた',
         desc: 'シルクハットを目深に被った謎の男が鉄扉の前に立ち、古びた銀貨を指先で弄んでいる。\n「退屈しのぎに一勝負どうだい？好きな物資を好きなだけ賭けな。表が出れば2倍にして返そう。裏が出れば……賭けた品はすべていただく。勝ったらさらに倍プッシュも大歓迎だ」',
-        // 50%でこちらのバリエーション（フォーチュンホイール）になる
+        // 1/3ずつで、コインフリップ（上の title / desc）・フォーチュンホイール・ハイアンドローのどれかになる
+        hiloTitle: '闇の賭博師が「ハイ・アンド・ロー」を持ちかけてきた',
+        hiloDesc: 'シルクハットの男が鉄扉の前にしゃがみ込み、使い込まれたトランプの束を慣れた手つきで切っている。\n「今夜はカードで遊ぼう。次にめくるカードが前のカードより高いか低いか、当てるだけの簡単な勝負だ。当たれば2倍、外れたら……賭けた品はすべていただく。同じ数字も俺の勝ちだ」',
         wheelTitle: '闇の賭博師が「フォーチュンホイール」を持ち込んできた',
         wheelDesc: 'シルクハットの男が、色とりどりに塗り分けられた大きな円盤を鉄扉の前に据え付けた。\n「今日はこいつで遊ぼうじゃないか。好きな物資を好きなだけ賭けて、ホイールを回しな。止まった目の倍率で返してやる。ただし「0」に止まったら……賭けた品はすべていただく」',
         choices: []
@@ -5782,6 +5845,8 @@
       plagueTraderDay: null,   // ペストマスクの行商人が来る日（行商人を倒した10〜20日後）
       nextBirthdayDay: null,  // 次の誕生日（1度目の誕生日イベントの365日後）
       birthdayCount: 0,
+      broadcastDays: null,    // 偽の救助隊の放送（3段階）が流れる日。ランの始めに決める
+      broadcastStage: 0,      // 流れた放送の数（0〜3）
       chloeChain: null,
       colonyOfferDone: false,
       shopStock: null,
@@ -7088,6 +7153,10 @@
       state.plagueTraderDay = null;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
+      // 偽の救助隊の放送：①10〜25日目 / ②35〜55日目 / ③65〜85日目 のどこかで必ず流れる
+      const randDay = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+      state.broadcastDays = [randDay(10, 25), randDay(35, 55), randDay(65, 85)];
+      state.broadcastStage = 0;
       state.chloeChain = null;
       state.colonyOfferDone = false;
       state.shopStock = null;
@@ -8954,13 +9023,13 @@
     }
 
     // --- フォーチュンホイール ---
-    // 円周360°を倍率ごとに配分: 0倍=217.8°(60.5%) / 2倍=102.6°(28.5%) / 5倍=28.8°(8%) / ?=10.8°(3%)
-    // 平均の戻りは約1.27倍（?を10倍として計算）。「?」は賭けた物資が10倍になって戻る
+    // 円周360°を倍率ごとに配分: 0倍=207°(57.5%) / 2倍=102.6°(28.5%) / 5倍=28.8°(8%) / ?=21.6°(6%)
+    // 平均の戻りは約1.57倍（?を10倍として計算）。「?」は賭けた物資が10倍になって戻る
     // どのマスも「0」で挟み、当たりのマス同士が隣り合わないように並べる
     const GAMBLER_WHEEL_SEGMENTS = [
-      { mult: 0, deg: 43.56 }, { mult: 2, deg: 34.2 }, { mult: 0, deg: 43.56 }, { mult: 5, deg: 28.8 },
-      { mult: 0, deg: 43.56 }, { mult: 2, deg: 34.2 }, { mult: 0, deg: 43.56 }, { mult: 1, bonus: true, deg: 10.8 },
-      { mult: 0, deg: 43.56 }, { mult: 2, deg: 34.2 }
+      { mult: 0, deg: 41.4 }, { mult: 2, deg: 34.2 }, { mult: 0, deg: 41.4 }, { mult: 5, deg: 28.8 },
+      { mult: 0, deg: 41.4 }, { mult: 2, deg: 34.2 }, { mult: 0, deg: 41.4 }, { mult: 1, bonus: true, deg: 21.6 },
+      { mult: 0, deg: 41.4 }, { mult: 2, deg: 34.2 }
     ];
     const GAMBLER_WHEEL_STYLE = {
       0: { fill: '#1c1917', stroke: '#57534e', text: '#f87171', label: '0' },
@@ -8985,8 +9054,9 @@
         const end = start + seg.deg;
         const mid = start + seg.deg / 2;
         html += `<path d="M0 0 L${pt(start, R)} A${R} ${R} 0 0 1 ${pt(end, R)} Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.2"/>`;
-        const fs = seg.bonus ? 13 : seg.mult === 10 ? 8 : seg.mult === 5 ? 14 : seg.mult === 3 ? 14 : 15;
-        html += `<text transform="rotate(${mid}) translate(0 -62) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" fill="${s.text}" font-family="'Noto Sans JP', sans-serif">${s.label}</text>`;
+        const fs = seg.bonus ? 17 : seg.mult === 10 ? 8 : seg.mult === 5 ? 14 : seg.mult === 3 ? 14 : 15;
+        // 「?」は横倒しだと読みにくいので、針の位置で正立するように外向きに立てる
+        html += `<text transform="rotate(${mid}) translate(0 -62)${seg.bonus ? '' : ' rotate(-90)'}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" fill="${s.text}" font-family="'Noto Sans JP', sans-serif">${s.label}</text>`;
         start = end;
       });
       for (let a = 0; a < 360; a += 15) {
@@ -9006,13 +9076,13 @@
     }
 
     // 均等な乱数で円周上の位置を選ぶ = 各マスの角度がそのまま当選確率になる
-    // 幸運のお守り：招き猫は+20ポイント、クローバーは+8ポイント（両方で+28ポイント）勝ちやすくなる
+    // 幸運のお守り：招き猫は+10ポイント、クローバーは+5ポイント（両方で+15ポイント）勝ちやすくなる
     function getGambleLuckBonus() {
-      return (hasItem('maneki_neko') ? 0.20 : 0) + (hasItem('lucky_clover') ? 0.08 : 0);
+      return (hasItem('maneki_neko') ? 0.10 : 0) + (hasItem('lucky_clover') ? 0.05 : 0);
     }
-    // ホイールのハズレ（0）率を60.5%からボーナス分だけ下げる
+    // ホイールのハズレ（0）率を57.5%からボーナス分だけ下げる
     // まずハズレか当たりかを決め、そのグループの中でマスの角度どおりに選ぶ（当たりの各マスはもとの比率のまま増える）
-    const WHEEL_LOSS_RATE = 0.605;
+    const WHEEL_LOSS_RATE = 0.575;
     function pickGamblerWheelResult() {
       const bonus = getGambleLuckBonus();
       if (!bonus) return pickGamblerWheelResultRaw();
@@ -9045,14 +9115,123 @@
       }
     }
 
+    // 連勝で勝負が終わり、賭博師のコインがもらえる回数
+    const COIN_WIN_STREAK = 4;
+    const HILO_WIN_STREAK = 5;
+
+    // ===== ハイアンドロー =====
+    // 52枚（ジョーカーなし）。強さは 2 が一番弱く、A（14）が一番強い。同じ数字は負け
+    const HILO_SUITS = [
+      { key: 'spade', sym: '♠', color: '#1c1917' },
+      { key: 'heart', sym: '♥', color: '#dc2626' },
+      { key: 'diamond', sym: '♦', color: '#dc2626' },
+      { key: 'club', sym: '♣', color: '#1c1917' }
+    ];
+    function hiloRankLabel(rank) {
+      return { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }[rank] || String(rank);
+    }
+    function hiloCardName(card) {
+      return `${HILO_SUITS[card.suit].sym}${hiloRankLabel(card.rank)}`;
+    }
+    function hiloSuitSvg(suitIdx, size) {
+      const s = HILO_SUITS[suitIdx];
+      const shape = {
+        spade: '<path d="M12 2C9 5.6 4 9 4 13.2 4 16 6 18 8.5 18c1.3 0 2.4-.5 3-1.3-.2 2-1 3.6-2.5 5.3h6c-1.5-1.7-2.3-3.3-2.5-5.3.6.8 1.7 1.3 3 1.3 2.5 0 4.5-2 4.5-4.8C20 9 15 5.6 12 2z"/>',
+        heart: '<path d="M12 21C8 18 2.5 14 2.5 8.8 2.5 6 4.6 4 7.2 4c2 0 3.6 1.2 4.8 3 1.2-1.8 2.8-3 4.8-3 2.6 0 4.7 2 4.7 4.8C21.5 14 16 18 12 21z"/>',
+        diamond: '<path d="M12 2l7.5 10L12 22 4.5 12z"/>',
+        club: '<circle cx="12" cy="7" r="4.2"/><circle cx="6.8" cy="13.4" r="4.2"/><circle cx="17.2" cy="13.4" r="4.2"/><path d="M10.6 11h2.8l1.4 11h-5.6z"/>'
+      }[s.key];
+      return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${s.color}" aria-hidden="true">${shape}</svg>`;
+    }
+    function hiloCardFaceHtml(card) {
+      const s = HILO_SUITS[card.suit];
+      const corner = `<span>${hiloRankLabel(card.rank)}</span>${hiloSuitSvg(card.suit, 13)}`;
+      return `<div class="hilo-face-up" style="color:${s.color}">
+        <div class="hilo-corner tl">${corner}</div>
+        <div class="hilo-center">${hiloSuitSvg(card.suit, 40)}</div>
+        <div class="hilo-corner br">${corner}</div>
+      </div>`;
+    }
+    // 裏面：闇の賭博師らしい紫地に金の菱形模様、真ん中に三日月と星
+    function hiloCardBackHtml() {
+      let lattice = '';
+      for (let x = -110; x <= 110; x += 11) {
+        lattice += `<path d="M${x} 0l110 110M${x + 110} 0l-110 110" />`;
+      }
+      return `<svg viewBox="0 0 78 110" width="100%" height="100%" aria-hidden="true" style="display:block">
+        <rect x="1" y="1" width="76" height="108" rx="7" fill="#2e1065" stroke="#facc15" stroke-width="2"/>
+        <rect x="6" y="6" width="66" height="98" rx="4" fill="#3b0764" stroke="#a16207" stroke-width="1"/>
+        <g stroke="#7e22ce" stroke-width="1" opacity="0.8">
+          <svg x="6" y="6" width="66" height="98" viewBox="0 0 66 98" overflow="hidden">${lattice}</svg>
+        </g>
+        <circle cx="39" cy="55" r="17" fill="#2e1065" stroke="#facc15" stroke-width="1.6"/>
+        <path d="M44 45a11 11 0 1 0 0 20 9 9 0 1 1 0-20z" fill="#facc15"/>
+        <path d="M45.5 51.5l1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#fef08a"/>
+      </svg>`;
+    }
+    function buildHiloDeck() {
+      const deck = [];
+      for (let suit = 0; suit < 4; suit++) {
+        for (let rank = 2; rank <= 14; rank++) deck.push({ rank, suit });
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+    // めくったカード（表）を左から少しずつずらして重ね、一番右に伏せたカードを重ねて置く
+    // 置き場の幅は、最大枚数（最初の1枚＋5連勝分）が収まる大きさで固定し、カードは左から順に積んでいく
+    const HILO_CARD_W = 78;
+    function getHiloCardOffset() {
+      const stageW = document.getElementById('gambler-hilo-stage').clientWidth || 300;
+      return Math.max(14, Math.min(30, Math.floor((stageW - HILO_CARD_W) / HILO_WIN_STREAK)));
+    }
+    function renderHiloCards(dealNew = false) {
+      if (!gamble || !gamble.history) return;
+      const stack = document.getElementById('gambler-hilo-stack');
+      const off = getHiloCardOffset();
+      stack.style.width = `${HILO_CARD_W + off * HILO_WIN_STREAK}px`;
+      const cardDiv = (i, inner, extraCls = '') => `<div class="hilo-card ${extraCls}" style="left:${i * off}px">${inner}</div>`;
+      stack.innerHTML = gamble.history.map((c, i) => cardDiv(i, hiloCardFaceHtml(c))).join('')
+        + cardDiv(gamble.history.length, hiloCardBackHtml(), dealNew ? 'is-dealt' : '');
+    }
+    function playCardFlipSound() {
+      AudioCtrl.playTone(1400, 700, 0.05, 'triangle', 0.16, 0);
+      AudioCtrl.playTone(900, 500, 0.06, 'triangle', 0.12, 0.22);
+    }
+    // 伏せたカードが真ん中を軸に回転し、真横を向いたところで表に変わってこちらを向く
+    function flipHiloNextCard(card) {
+      const el = document.getElementById('gambler-hilo-stack').lastElementChild;
+      if (!el) return;
+      el.classList.remove('is-dealt', 'is-landing');
+      void el.offsetWidth;
+      el.classList.add('is-lifting');
+      playCardFlipSound();
+      setTimeout(() => {
+        el.innerHTML = hiloCardFaceHtml(card);
+        el.classList.add('is-landing');
+        el.classList.remove('is-lifting');
+      }, 230);
+    }
+
     function startGamblerEvent(mode = 'coin') {
       gamble = { stake: {}, pot: null, wins: 0, flipping: false, mode };
       document.getElementById('event-choices-list').classList.add('hidden');
       document.getElementById('gambler-panel').classList.remove('hidden');
       const isWheel = mode === 'wheel';
-      document.getElementById('gambler-coin-stage').classList.toggle('hidden', isWheel);
+      const isHilo = mode === 'hilo';
+      document.getElementById('gambler-coin-stage').classList.toggle('hidden', mode !== 'coin');
       document.getElementById('gambler-wheel-stage').classList.toggle('hidden', !isWheel);
-      if (isWheel) {
+      document.getElementById('gambler-hilo-stage').classList.toggle('hidden', !isHilo);
+      if (isHilo) {
+        gamble.deck = buildHiloDeck();
+        gamble.prev = gamble.deck.pop();
+        gamble.history = [gamble.prev];
+        renderHiloCards();
+        document.getElementById('gambler-status-text').textContent =
+          '次のカードが「高い」か「低い」か、当たれば賭けた物資がすべて2倍！外れればすべて没収だ…（Aが最強・2が最弱、同じ数字は負け）';
+      } else if (isWheel) {
         buildGamblerWheelSvg();
         resetGamblerWheel();
         document.getElementById('gambler-status-text').textContent =
@@ -9094,10 +9273,15 @@
       const badge = document.getElementById('gambler-round-badge');
       const potCount = document.getElementById('gambler-pot-count');
       const isWheel = gamble.mode === 'wheel';
-      const gameName = isWheel ? '闇のフォーチュンホイール' : '闇のコインフリップ';
+      const isHilo = gamble.mode === 'hilo';
+      const gameName = isWheel ? '闇のフォーチュンホイール' : isHilo ? '闇のハイアンドロー' : '闇のコインフリップ';
       document.getElementById('gambler-pot-label').textContent = isWheel
         ? '現在の賭け場（止まった目の倍率で返還 / 「0」なら全没収）:'
+        : isHilo ? '現在の賭け場（当たれば2倍 / 外れれば全没収）:'
         : '現在の賭け場（勝てば2倍 / 負ければ全没収）:';
+      // ハイアンドローは「勝負！」「倍プッシュ」の代わりに「高い」「低い」のボタンで勝負する
+      document.getElementById('btn-gambler-flip').classList.toggle('hidden', isHilo);
+      document.getElementById('btn-gambler-double').classList.toggle('hidden', isHilo);
 
       if (!gamble.pot) {
         stakeSel.classList.toggle('hidden', gamble.flipping);
@@ -9153,13 +9337,20 @@
         }).join('');
         doubleCtrls.classList.toggle('hidden', gamble.flipping || gamble.wins === 0);
       }
+      const hiloReady = isHilo && !gamble.flipping && (!gamble.pot || gamble.wins > 0);
+      document.getElementById('gambler-hilo-controls').classList.toggle('hidden', !hiloReady);
+      if (hiloReady) {
+        const noStake = !gamble.pot && sumCounts(gamble.stake) === 0;
+        document.getElementById('btn-gambler-high').disabled = noStake;
+        document.getElementById('btn-gambler-low').disabled = noStake;
+      }
       renderTrickCoinToggle();
     }
 
     // イカサマコイン：コインフリップで、次の1回だけ両面とも表のコインにすり替える（使うとなくなる）
     function renderTrickCoinToggle() {
       const btn = document.getElementById('gambler-cheat-toggle');
-      const canUse = gamble && gamble.mode !== 'wheel' && !gamble.flipping && hasItem('trick_coin')
+      const canUse = gamble && gamble.mode === 'coin' && !gamble.flipping && hasItem('trick_coin')
         && (!gamble.pot || gamble.wins > 0);
       if (!canUse) {
         btn.classList.add('hidden');
@@ -9220,7 +9411,7 @@
       gamble.useTrick = false;
       if (usedTrick) consumeById('trick_coin', 1);
       setCoinBackToFront(usedTrick);
-      // 幸運の招き猫で+20ポイント、幸運のクローバーで+8ポイント（両方で勝率78%）
+      // 幸運の招き猫で+10ポイント、幸運のクローバーで+5ポイント（両方で勝率65%）
       const win = usedTrick || Math.random() < 0.5 + getGambleLuckBonus();
 
       const coin = document.getElementById('gambler-coin');
@@ -9241,13 +9432,14 @@
       setTimeout(() => {
         if (!gamble) return;
         gamble.flipping = false;
+        if (win) AudioCtrl.playGambleWin(); else AudioCtrl.playGambleLose();
         if (win) {
           Object.keys(gamble.pot).forEach(id => { gamble.pot[id] *= 2; });
           gamble.wins++;
-          // 5連勝したら勝負は終わり。賭け場の物資と賭博師のコインがもらえる
-          if (gamble.wins >= 5) {
+          // 4連勝したら勝負は終わり。賭け場の物資と賭博師のコインがもらえる
+          if (gamble.wins >= COIN_WIN_STREAK) {
             const pot = gamble.pot;
-            document.getElementById('gambler-status-text').textContent = '「表」だ！ついに5連勝……！賭博師が勝負を打ち切った。';
+            document.getElementById('gambler-status-text').textContent = `「表」だ！ついに${COIN_WIN_STREAK}連勝……！賭博師が勝負を打ち切った。`;
             gamble = null;
             renderGamblerPanelDone();
             resolveGamblerCoinReward('coin', pot);
@@ -9271,6 +9463,78 @@
           });
         }
       }, 1500);
+    }
+
+    // ハイアンドロー：1回目は賭けた物資を賭け場へ移して勝負 / 2回目以降は賭け場のまま次のカードに賭ける
+    function executeGamblerHiLo(choice) {
+      if (!gamble || gamble.mode !== 'hilo' || gamble.flipping || state.eventResolved) return;
+      if (gamble.pot && gamble.wins === 0) return;
+      if (!gamble.pot) {
+        renderGamblerPanel(); // 所持数に合わせて賭け数を補正
+        if (sumCounts(gamble.stake) === 0) return;
+        Object.entries(gamble.stake).forEach(([id, n]) => consumeById(id, n));
+        gamble.pot = { ...gamble.stake };
+        gamble.stake = {};
+        refreshAllSurvivalUI();
+      }
+
+      gamble.flipping = true;
+      const prev = gamble.prev;
+      const next = gamble.deck.pop();
+      const win = choice === 'high' ? next.rank > prev.rank : next.rank < prev.rank;
+      const tie = next.rank === prev.rank;
+      const choiceWord = choice === 'high' ? '高い' : '低い';
+      document.getElementById('gambler-status-text').textContent = `「${choiceWord}」に賭けた……カードをめくる！`;
+      renderGamblerPanel();
+      flipHiloNextCard(next);
+
+      setTimeout(() => {
+        if (!gamble) return;
+        const name = hiloCardName(next);
+        if (win) AudioCtrl.playGambleWin(); else AudioCtrl.playGambleLose();
+        if (win) {
+          Object.keys(gamble.pot).forEach(id => { gamble.pot[id] *= 2; });
+          gamble.wins++;
+          // 5連勝したら勝負は終わり。賭け場の物資と賭博師のコインがもらえる
+          if (gamble.wins >= HILO_WIN_STREAK) {
+            const pot = gamble.pot;
+            document.getElementById('gambler-status-text').textContent = `「${name}」で当たり！ついに${HILO_WIN_STREAK}連勝……！賭博師が勝負を打ち切った。`;
+            gamble = null;
+            document.getElementById('gambler-hilo-controls').classList.add('hidden');
+            renderGamblerPanelDone();
+            resolveGamblerCoinReward('hilo', pot);
+            return;
+          }
+          document.getElementById('gambler-status-text').textContent =
+            `「${name}」で当たり！賭け場の物資が2倍になった！（${gamble.wins}連勝）次のカードに賭けるか、勝ち逃げするか…`;
+          // めくったカードはそのまま重なりに加わり、その上に次のカードを伏せて置く
+          setTimeout(() => {
+            if (!gamble) return;
+            gamble.prev = next;
+            gamble.history.push(next);
+            gamble.flipping = false;
+            renderHiloCards(true);
+            renderGamblerPanel();
+          }, 700);
+        } else {
+          gamble.flipping = false;
+          document.getElementById('gambler-status-text').textContent = tie
+            ? `「${name}」……同じ数字で負けだ！賭けた物資はすべて没収された。`
+            : `「${name}」……外れだ！賭けた物資はすべて没収された。`;
+          const lost = describeItemCounts(gamble.pot);
+          const wins = gamble.wins;
+          const how = tie ? `めくれたのは前と同じ数字の「${name}」` : `めくれたのは「${name}」`;
+          gamble = null;
+          showGambleLoseNext({
+            text: wins > 0
+              ? `${wins}連勝の勢いで「${choiceWord}」に賭けたが、${how}。賭け場の物資（${lost}）はすべて賭博師に持ち去られた……。`
+              : `「${choiceWord}」に賭けたが、${how}。賭けた物資（${lost}）はすべて賭博師に没収された……。`,
+            afterTitle: '賭博師との勝負に負けた',
+            afterDesc: '勝負は終わった。賭博師は巻き上げた物資を袋に詰め、闇の中へ消えていった。',
+            deltas: { sanity: -8 }
+          });
+        }
+      }, 650);
     }
 
     // 負けた画面を見せたまま待ち、「次へ」を押したら行動結果へ進む
@@ -9329,6 +9593,7 @@
         if (!gamble) return;
         const pot = gamble.pot;
         gamble.flipping = false;
+        if (result.mult === 0) AudioCtrl.playGambleLose(); else AudioCtrl.playGambleWin();
         if (result.mult === 0) {
           document.getElementById('gambler-status-text').textContent = '「0」に止まった……！賭けた物資はすべて没収された。';
           const lost = describeItemCounts(pot);
@@ -9395,7 +9660,7 @@
         const extra = isFirst ? '' : '「銅貨、銀貨……次は何が出るかな」と、賭博師は意味ありげに笑った。';
         const text = source === 'wheel'
           ? `ホイールは緑の「?」で停止！賭博師は「ほう、珍しい目が出たな」と笑い、賭けた物資を10倍にして（${describeItemCounts(pot)}）返すと、${coinWord}を1枚こちらへ弾いてよこした。「${coinName}」を手に入れた！${extra}`
-          : `5連勝！賭博師は目を細め「ここまで勝たれたのは久しぶりだ」と勝負を打ち切った。賭け場の物資（${describeItemCounts(pot)}）を持ち帰り、さらに${coinWord}を1枚受け取った。「${coinName}」を手に入れた！${extra}`;
+          : `${source === 'hilo' ? HILO_WIN_STREAK : COIN_WIN_STREAK}連勝！賭博師は目を細め「ここまで勝たれたのは久しぶりだ」と勝負を打ち切った。賭け場の物資（${describeItemCounts(pot)}）を持ち帰り、さらに${coinWord}を1枚受け取った。「${coinName}」を手に入れた！${extra}`;
         finalizeEventOutcome({
           text, deltas: { sanity: 5 },
           afterTitle: `賭博師から${coinWord}を受け取った`,
@@ -9408,7 +9673,7 @@
     function showGamblerEndingOffer(source, pot) {
       const opening = source === 'wheel'
         ? 'ホイールは再び緑の「?」で止まった。'
-        : '5連勝が決まった瞬間、賭博師は勝負を打ち切った。';
+        : `${source === 'hilo' ? HILO_WIN_STREAK : COIN_WIN_STREAK}連勝が決まった瞬間、賭博師は勝負を打ち切った。`;
       state.currentEvent = {
         id: 'gambler_ending_offer', cat: 'ギャンブル',
         title: '「金貨を受け取る覚悟はあるか？」',
@@ -9446,13 +9711,16 @@
 
     function declineGamble() {
       if (!gamble || gamble.pot || gamble.flipping) return;
-      const isWheel = gamble.mode === 'wheel';
+      const mode = gamble.mode;
       gamble = null;
       renderTrickCoinToggle();
+      document.getElementById('gambler-hilo-controls').classList.add('hidden');
       finalizeEventOutcome({
-        text: isWheel
+        text: mode === 'wheel'
           ? '「回さない？つまらない奴だ」賭博師はホイールを担いで闇の中へ消えていった。'
-          : '「賭けない？つまらない奴だ」賭博師は銀貨を弾きながら闇の中へ消えていった。',
+          : mode === 'hilo'
+            ? '「勝負しない？つまらない奴だ」賭博師はトランプの束を懐にしまい、闇の中へ消えていった。'
+            : '「賭けない？つまらない奴だ」賭博師は銀貨を弾きながら闇の中へ消えていった。',
         afterTitle: '賭博師の誘いを断った',
         afterDesc: '勝負には乗らなかった。賭博師の姿は、もう闇の中に見えない。',
         deltas: {}
@@ -9913,6 +10181,37 @@
       const pickFrom = (pool, n) => Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)].id);
       return [...pickFrom(food, 14), ...pickFrom(med, 4), ...pickFrom(other, 2)];
     }
+
+    // 偽の救助隊の放送（トゥルーエンドの伏線）：シェルターの非常用スピーカーから「外は危険だ、救助を待て」と流れる
+    // ①頼もしい放送 → ②毎回まったく同じ録音だと気づく → ③放送の裏の「回収」の声が漏れる、の順に1回ずつ流れる
+    // フックになる言葉は赤い太字で強調する（richDesc で本文を描くと OUTCOME_RED_OPEN〜CLOSE が赤字になる）
+    const bcRed = s => `${OUTCOME_RED_OPEN}${s}${OUTCOME_RED_CLOSE}`;
+    const RESCUE_BROADCAST_EVENTS = [
+      {
+        id: 'broadcast_rescue_1', cat: 'シェルター日常', richDesc: true,
+        title: '非常用スピーカーから救助隊の放送が流れた',
+        desc: `天井の非常用スピーカーが、ザザッというノイズのあとに鳴り出した。\n「こちら国家災害救助隊。地上は依然として危険な状態にある。生存者はシェルターから出ず、救助を待て。救助は必ず来る。繰り返す——${bcRed('外は危険だ。救助を待て')}」`,
+        choices: [
+          { label: '救助が来ると信じて耐える', centered: true, run: () => ({ text: '「救助は必ず来る」その言葉が、地下の暗さを少しだけ和らげてくれた。', deltas: { sanity: 5 } }) }
+        ]
+      },
+      {
+        id: 'broadcast_rescue_2', cat: 'シェルター日常', richDesc: true,
+        title: 'またあの放送が流れている',
+        desc: `今日も非常用スピーカーから、救助隊の放送が流れてきた。\n「こちら国家災害救助隊。地上は依然として危険な状態にある。生存者はシェルターから出ず、救助を待て——」\n言葉も、間の取り方も、途中で入る咳払いまで、前に聞いたときとまったく同じだ。まるで同じ${bcRed('録音')}を繰り返し流しているように。`,
+        choices: [
+          { label: '放送の時刻と内容を書き留める', centered: true, run: () => ({ text: `書き留めて見比べると、毎回${bcRed('一字一句同じ')}だった。生きた人間が話しているとは思えない。`, deltas: { sanity: -5 } }) }
+        ]
+      },
+      {
+        id: 'broadcast_rescue_3', cat: 'シェルター日常', richDesc: true,
+        title: '放送の裏で、別の声がした',
+        desc: `いつもの救助隊の放送が終わる直前、ブツッという音とともに、スピーカーの向こうの声が切り替わった。\n「……第七地区、生存者の反応あり。健康状態は良好。${bcRed('回収')}予定のリストに加えておけ。${bcRed('回収')}の日までは、放送をそのまま流し続けろ。外は危険だと思わせておけば、勝手に待っていてくれる——」\n直後に激しいノイズが走り、放送はいつもの「救助を待て」に戻った。`,
+        choices: [
+          { label: '震える手で、黙り込んだスピーカーを見つめる', centered: true, run: () => ({ text: `あれは聞き間違いだ。そう自分に言い聞かせても、${bcRed('回収')}という言葉が頭から離れなかった。`, deltas: { sanity: -10 } }) }
+        ]
+      }
+    ];
 
     const OLD_DOOR_EVENT = {
       id: 'old_door', cat: 'シェルター日常', rare: true, artHtml: OLD_DOOR_SVG,
@@ -10418,6 +10717,12 @@
         // 1度目の誕生日からちょうど1年後（365日後）に、もう一度誕生日が来る
         ev = EVENTS_100.find(e => e.id === 'ev2_birthday');
         state.usedEventIds.push(ev.id);
+      } else if (state.broadcastDays && state.broadcastStage < RESCUE_BROADCAST_EVENTS.length
+        && state.day >= state.broadcastDays[state.broadcastStage]) {
+        // 偽の救助隊の放送：決めた日に順番に流れる（その日がほかの決まったイベントと重なったら翌日以降にずれる）
+        ev = RESCUE_BROADCAST_EVENTS[state.broadcastStage];
+        state.broadcastStage++;
+        state.usedEventIds.push(ev.id);
       } else if (state.oldDoorDay && state.day >= state.oldDoorDay && hasItem('old_key')) {
         state.oldDoorDay = null;
         ev = OLD_DOOR_EVENT;
@@ -10545,11 +10850,15 @@
       }
 
       if (ev.isGamblerEvent) {
-        // 50%でコインフリップ / 50%でフォーチュンホイール
-        const mode = Math.random() < 0.5 ? 'coin' : 'wheel';
+        // 1/3ずつでコインフリップ / フォーチュンホイール / ハイアンドロー
+        const r = Math.random();
+        const mode = r < 1 / 3 ? 'coin' : r < 2 / 3 ? 'wheel' : 'hilo';
         if (mode === 'wheel') {
           document.getElementById('event-title').textContent = ev.wheelTitle;
           document.getElementById('event-desc').textContent = ev.wheelDesc;
+        } else if (mode === 'hilo') {
+          document.getElementById('event-title').textContent = ev.hiloTitle;
+          document.getElementById('event-desc').textContent = ev.hiloDesc;
         }
         startGamblerEvent(mode);
         return;
@@ -10581,9 +10890,10 @@
         // 手に武器を装備しているときだけ出す選択肢（持っているだけなら出さない）
         if (ch.reqEquippedWeapon && !getEquippedHandWeapon()) return '';
         const check = evaluateChoiceCondition(ch);
+        // centered: true の選択肢は文字を中央ぞろえにする（偽の救助隊の放送など）
         return `
           <button onclick="selectEventChoice(${idx})" ${check.ok ? '' : 'disabled'}
-            class="w-full min-h-[50px] text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+            class="w-full min-h-[50px] ${ch.centered ? 'text-center justify-center' : 'text-left justify-between'} px-4 py-3 rounded-xl border transition flex items-center gap-2 ${
               check.ok && ch.goldGlow
                 ? 'gold-choice cursor-pointer'
                 : check.ok && ch.dangerChoice
@@ -11030,7 +11340,8 @@
       if (state.debuffs.length > 0) {
         const hasMedicalSupport = state.companions.includes('medic') || hasSkill('first_aid_skill');
         const dmgMult = hasMedicalSupport ? 0.5 : 1.0;
-        const recoveryStep = hasMedicalSupport ? 1.5 : 1.0;
+        // ロザリオ：衛生兵・セルフ医療知識と同じく、状態異常の残り日数が毎日1.5日減る（重ねても1.5日）
+        const recoveryStep = (hasMedicalSupport || hasItem('rosary')) ? 1.5 : 1.0;
 
         state.debuffs.forEach(d => {
           const def = DEBUFFS_DEF[d.id];
@@ -11066,11 +11377,6 @@
         });
         state.stats.sanity = clamp(state.stats.sanity + compSanity, 0, 100);
 
-      }
-
-      if (hasItem('rosary')) {
-        state.stats.sanity = clamp(state.stats.sanity + 2, 0, 100);
-        dailyNotes.push('ロザリオの祈り(正気+2)');
       }
 
       if (dailyNotes.length > 0) {
