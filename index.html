@@ -2947,8 +2947,8 @@
         isHighRad: true,
         isMilitary: true,
         lootPool: ['shotgun', 'hunting_rifle', 'handgun', 'gun_case', 'military_helmet', 'night_vision', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment', 'calorie_bar'],
-        // ガンケースは他の物資の1/5程度しか出ない
-        lootWeights: { gun_case: 0.2 },
+        // ガンケースは1回の抽選で約4%出る（ほかの物資の重み1に対して0.43）
+        lootWeights: { gun_case: 0.43 },
         baseDeltas: {}
       },
       {
