@@ -1770,6 +1770,11 @@
     // 3. COMPLETE ITEM DATABASE
     // =========================================================================
     const CUSTOM_SVG_SHAPES = {
+      // ペストマスク：くちばしのように前へ伸びた革のマスクに、丸いガラスの2つのレンズ
+      plague_mask: `<path d="M4.5 8.5c0-3 2.6-5 6-5 2.8 0 5 1.4 5.8 3.6l5 7.4c.5.8-.1 1.7-1 1.5l-6.8-1.6c-.6 2.6-2.4 4.6-5 4.6-2.4 0-4-2.2-4-5.2z" fill="#44403c" stroke="#a8a29e" stroke-width="1.3" stroke-linejoin="round"/>`
+        + `<path d="M16.3 7.1l5 7.4" stroke="#78716c" stroke-width="1" stroke-linecap="round"/>`
+        + `<circle cx="7.6" cy="8.8" r="2" fill="#0c0a09" stroke="#fbbf24" stroke-width="1.1"/><circle cx="12" cy="9.4" r="2" fill="#0c0a09" stroke="#fbbf24" stroke-width="1.1"/>`
+        + `<path d="M5.2 15.4c1.4.6 3 .6 4.4 0" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/>`,
       // 行商人のガスマスク：くすんだゴムの面体に丸い2つのレンズ、口元の吸気弁と下に突き出たフィルター缶、頭の後ろへ回るベルト
       trader_gas_mask: `<path d="M3.2 9.5l2.6-.6M20.8 9.5l-2.6-.6M3.4 14.5l2.8.4M20.6 14.5l-2.8.4" stroke="#57534e" stroke-width="1.6" stroke-linecap="round"/>`
         + `<path d="M6 7.5c1.8-2.2 3.8-3 6-3s4.2.8 6 3c.8 2.6.6 5.4-.6 7.6-1.4 2.4-3.4 3.6-5.4 3.6s-4-1.2-5.4-3.6C5.4 12.9 5.2 10.1 6 7.5z" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1.3" stroke-linejoin="round"/>`
@@ -2356,6 +2361,7 @@
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, desc: 'これをかぶれば守れる命もある' },
       // ガスマスクの行商人を倒すと手に入る。頭に装備していないと、ガスが充満した「地下バンカー」には入れない（トゥルーエンドへの鍵）
       { id: 'trader_gas_mask', unique: true, noTrade: true, name: '行商人のガスマスク', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, preventsPneumonia: true, desc: '行商人がかぶっていた使い込まれたガスマスク。頭に装備すると、探索で命を落とす確率が下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
+      { id: 'plague_mask', unique: true, noTrade: true, name: 'ペストマスク', icon: '🎭', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, preventsPneumonia: true, desc: '鳥のくちばしのような形をした古い革のマスク。頭に装備すると、探索で命を落とす確率が下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
       { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時治療' },
@@ -3583,6 +3589,7 @@
               });
               // 行商人がかぶっていたガスマスクも手に入る（地下バンカーに入るのに必要）
               grantItem('trader_gas_mask');
+              state.traderKilled = true;
               return {
                 text: `意表を突いた一撃で行商人を倒した。バックパックに残っていた商品をすべて奪い取った。行商人の顔から外れた「行商人のガスマスク」も拾い上げた。`,
                 deltas: { sanity: -10 }
@@ -3595,6 +3602,33 @@
               text: '取引を断り、扉を閉めた。扉の向こうで行商人が「気が変わったらまた来な」とガスマスク越しにくぐもった声で笑い、去っていった。',
               deltas: {}
             })
+          }
+        ]
+      },
+      {
+        // ガスマスクの行商人を倒したあとにだけ来る、兄のペストマスクの行商人（1度だけ）。選択肢は戦う1択
+        // 勝てる確率は行商人の襲撃と同じ（手の武器のティアで決まる。死神の鎌の必ず勝てる効果は効かない）。負けたら死亡
+        id: 'vis_plague_trader', cat: '襲撃・警戒',
+        eligibleIf: () => state.traderKilled && !state.plagueTraderDone,
+        title: 'ペストマスク姿の行商人が扉をノックした',
+        descFn: () => {
+          state.plagueTraderDone = true;
+          return '「……弟を探している。ガスマスクをかぶった行商人だ。この辺りを回っていたはずなんだが、知らないか？」\n鳥のくちばしのようなマスクの男が、扉の隙間からこちらを覗き込む。ふと、その視線が止まった。\n「……そのガスマスク、見覚えがある」\n男は無言で銃を抜いた。';
+        },
+        desc: 'ペストマスク姿の行商人が扉の前に立っている。',
+        choices: [
+          {
+            label: '⚔️ 応戦する',
+            dangerChoice: true,
+            plagueRaid: true,
+            deathMsg: 'ペストマスクの行商人に弟の仇を討たれ、命を落とした。',
+            run: () => {
+              grantItem('plague_mask');
+              return {
+                text: 'ペストマスクの男は、弟と同じように崩れ落ちた。男の顔から外れた「ペストマスク」を拾い上げた。',
+                deltas: { sanity: -10 }
+              };
+            }
           }
         ]
       },
@@ -5726,6 +5760,8 @@
       safeOpened: false,
       swollenCanId: null,
       oldDoorDay: null,
+      traderKilled: false,     // ガスマスクの行商人を襲撃して倒した（兄のペストマスクの行商人が来るようになる）
+      plagueTraderDone: false, // ペストマスクの行商人がもう来た
       nextBirthdayDay: null,  // 次の誕生日（1度目の誕生日イベントの365日後）
       birthdayCount: 0,
       chloeChain: null,
@@ -6051,10 +6087,10 @@
     }
 
     // 行商人の襲撃に勝てる確率（手の武器のティア1〜5）。ヘルメット・防弾ベスト・スキルは効かない
-    const TRADER_RAID_WIN = [0.01, 0.03, 0.08, 0.15, 0.60];
+    const TRADER_RAID_WIN = [0.01, 0.03, 0.08, 0.15, 0.80];
     function computeInternalDeathProbability(choice) {
       // 死神の鎌は内部ではティア4・威力10の武器として扱う（行商人の襲撃ではティア4の勝率。必ず成功する効果は行商人には効かない）
-      if (choice.traderRaid) return 1 - TRADER_RAID_WIN[getArmamentLevel()];
+      if (choice.traderRaid || choice.plagueRaid) return 1 - TRADER_RAID_WIN[getArmamentLevel()];
       // baseDeathFn：装備などで変わる死亡率（大猪のイベントの武器の選択肢など）
       const base = choice.combat ? getCombatDeathRate() : (typeof choice.baseDeathFn === 'function' ? choice.baseDeathFn() : (choice.baseDeath || 0));
       // 防弾ベスト・軍用ヘルメット・暗視ゴーグルは探索でだけ効く（イベントの死亡率は下げない）。戦闘術の1割減はイベントでも効く
@@ -6665,7 +6701,7 @@
     }
 
     // 人が扉を訪ねてくるイベント（発生時にドアを叩く音を鳴らす）
-    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_pilot_knock'];
+    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_pilot_knock', 'vis_plague_trader'];
     const NON_VISIT_TRADE_EVENT_IDS = ['vis_courier', 'vis_military_patrol', 'vis_night_thief', 'ev_uniq_12', 'ev_uniq_31', 'ev2_radio_ham', 'ev2_child_drawing'];
     function isVisitorEvent(ev) {
       if (!ev) return false;
@@ -7029,6 +7065,8 @@
       state.safeOpened = false;
       state.swollenCanId = null;
       state.oldDoorDay = null;
+      state.traderKilled = false;
+      state.plagueTraderDone = false;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
       state.chloeChain = null;
@@ -8235,7 +8273,7 @@
 
     // 地下バンカーに入れるか：「行商人のガスマスク」を頭に装備したあなた自身が行くときだけ（仲間はガスマスクを装備できない）
     function canEnterBunker() {
-      return state.expAgentId === 'player' && (getEquippedItem('head') || {}).id === 'trader_gas_mask';
+      return state.expAgentId === 'player' && ['trader_gas_mask', 'plague_mask'].includes((getEquippedItem('head') || {}).id);
     }
 
     // 地下バンカーの中：メモで"救助隊"の真実を知り、パイロットが仲間にいればヘリで脱出（トゥルーエンド）、いなければシェルターへ帰る
