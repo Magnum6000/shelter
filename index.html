@@ -877,7 +877,7 @@
           <div id="next-day-wrap" class="hidden pt-2 border-t border-stone-800">
             <button onclick="advanceToNextDay()" data-se="none"
               class="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-black font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-              <span id="next-day-label">日記を書いて2日目へ進む</span>
+              <span id="next-day-label">日記を書いて次の日へ進む</span>
             </button>
           </div>
           <!-- 放射線の中の強行探索が終わったあと、元のイベントに戻るボタン -->
@@ -5250,13 +5250,33 @@
         ]
       },
       {
+        // 今日が何日目かを当てるミニゲーム：正解の日と、前後5日から選んだ3つの日を、並べ替えて4択で出す
+        // 11日目から出る。100日目の前後（95〜105日目）は出さない
         id: 'ev2_san_countdays', cat: '精神・孤独',
-        title: '何日目なのか数え間違えていたことに気づいた',
-        desc: '壁の印を数え直すと、記憶と数が合わない。いつからずれていたのだろう。',
-        choices: [
-          { label: '📅 落ち着いて記録を付け直す', run: () => ({ text: '記録を正したが、自分の記憶が信用できなくなった。', deltas: { sanity: -6 } }) },
-          { label: '🧠 何度も数え直してしまう', run: () => ({ text: '数えるたびに数が変わる気がする…。', deltas: { sanity: -11 } }) }
-        ]
+        eligibleIf: () => state.day >= 11 && !(state.day >= 95 && state.day <= 105),
+        title: '避難生活は何日目だっただろうか',
+        desc: '壁の印を数え直していたら、途中でわからなくなってしまった。今日は避難生活の何日目だっただろうか……？',
+        choicesFn: () => {
+          const today = state.day;
+          const others = [];
+          for (let d = today - 5; d <= today + 5; d++) if (d !== today && d >= 1) others.push(d);
+          for (let i = others.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [others[i], others[j]] = [others[j], others[i]];
+          }
+          const options = [today, ...others.slice(0, 3)];
+          for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+          }
+          return options.map(d => ({
+            label: `${d}日目`,
+            run: () => d === today
+              ? { text: `そうだ、今日は${today}日目だ。記憶はまだしっかりしている。`, deltas: { sanity: 5 } }
+              : { text: `壁の印を一つずつ数え直すと、今日は${today}日目だった。自分の記憶が信用できなくなってきた……。`, deltas: { sanity: -5 } }
+          }));
+        },
+        choices: []
       },
       {
         id: 'ev2_san_doll', cat: '精神・孤独',
@@ -5847,6 +5867,7 @@
       birthdayCount: 0,
       broadcastDays: null,    // 偽の救助隊の放送（3段階）が流れる日。ランの始めに決める
       broadcastStage: 0,      // 流れた放送の数（0〜3）
+      dayHidden: false,       // 「避難生活は何日目だっただろうか」の日：上部の日数を「?」にして日記を開けなくする
       chloeChain: null,
       colonyOfferDone: false,
       shopStock: null,
@@ -7157,6 +7178,8 @@
       const randDay = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
       state.broadcastDays = [randDay(10, 25), randDay(35, 55), randDay(65, 85)];
       state.broadcastStage = 0;
+      state.dayHidden = false;
+      pendingDailyEvent = null;
       state.chloeChain = null;
       state.colonyOfferDone = false;
       state.shopStock = null;
@@ -7180,7 +7203,19 @@
     // =========================================================================
     // 11. PHASE 2: UI TABS & HUD UPDATES
     // =========================================================================
+    // 「避難生活は何日目だっただろうか」の日：上部の日数を「?」にし、日記のタブを押せなくする（日記を開いていたらイベントへ戻す）
+    function applyDayHiddenLock() {
+      document.getElementById('hud-day').textContent = state.dayHidden ? '?' : state.day;
+      const btn = document.getElementById('nav-log');
+      btn.disabled = !!state.dayHidden;
+      btn.classList.toggle('opacity-40', !!state.dayHidden);
+      btn.classList.toggle('cursor-not-allowed', !!state.dayHidden);
+      btn.classList.toggle('cursor-pointer', !state.dayHidden);
+      if (state.dayHidden && state.activeTab === 'log') switchTab('event');
+    }
+
     function switchTab(tab) {
+      if (tab === 'log' && state.dayHidden) return;
       state.activeTab = tab;
       ['event', 'status', 'bag', 'equip', 'craft', 'log'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
@@ -7194,6 +7229,7 @@
         }
       });
 
+      applyDayHiddenLock();
       if (tab === 'status') renderStatusTab();
       if (tab === 'bag') renderBagTab();
       if (tab === 'equip') renderEquipTab();
@@ -7381,7 +7417,7 @@
       checkProvisionsOut();
       provisionSource = 'event';
       const { hp, food, water, sanity } = state.stats;
-      document.getElementById('hud-day').textContent = state.day;
+      document.getElementById('hud-day').textContent = state.dayHidden ? '?' : state.day;
 
       const endlessBadge = document.getElementById('hud-endless-badge');
       if (state.endlessMode) endlessBadge.classList.remove('hidden');
@@ -10695,15 +10731,24 @@
       explorationDanger = null;
       document.getElementById('event-card').classList.remove('danger-glow');
 
-      let ev = null;
-      let thanksGroup = null;
-      let chloeEvent = null;
       state.starveExploreActive = false;
       radExploreReturn = null;
       hideStarveExplorePopup();
+      // 進むボタンで「〇日目」を出す前に、その日のイベントを先に決めてある（pendingDailyEvent）。なければここで決める
+      let ev = pendingDailyEvent || pickDailyEvent();
+      pendingDailyEvent = null;
+      if (ev === DAY_100_RESCUE_EVENT) AudioCtrl.playHeli();
+      finishDailyEvent(ev);
+    }
+
+    // その日のイベントを抽選する（決まった日のイベント → 通常の抽選）。進むボタンで「〇日目」を出す前にも使う
+    let pendingDailyEvent = null;
+    function pickDailyEvent() {
+      let ev = null;
+      let thanksGroup = null;
+      let chloeEvent = null;
       if (state.day === 100 && !state.endlessMode) {
         ev = DAY_100_RESCUE_EVENT;
-        AudioCtrl.playHeli();
       } else if (!state.colonyOfferDone && hasAllCompanions()) {
         // 断ったら二度と出ない
         state.colonyOfferDone = true;
@@ -10791,11 +10836,17 @@
         state.usedEventIds.push(ev.id);
         if (ev.isExplorationTrigger) state.lastExplorationDay = state.day;
       }
+      return ev;
+    }
 
+    function finishDailyEvent(ev) {
       // 誕生日が来たら、次の誕生日をちょうど1年後（365日後）に予約する
       if (ev.id === 'ev2_birthday') { state.nextBirthdayDay = state.day + 365; state.birthdayCount = (state.birthdayCount || 0) + 1; }
       if (typeof ev.descFn === 'function') ev = { ...ev, desc: ev.descFn() };
       if (typeof ev.choicesFn === 'function') ev = { ...ev, choices: ev.choicesFn() };
+      // 「避難生活は何日目だっただろうか」の日は、その日のあいだ上部の日数を「?」にして、日記も開けなくする
+      state.dayHidden = ev.id === 'ev2_san_countdays';
+      applyDayHiddenLock();
       if ((ev.choices || []).some(c => c.feedItem)) ev = { ...ev, choices: expandFeedChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandFillChoices(ev.choices) };
       if (ev.choices) ev = { ...ev, choices: expandFoodChoices(ev.choices) };
@@ -11251,7 +11302,7 @@
         document.getElementById('rad-return-wrap').classList.remove('hidden');
         return;
       }
-      document.getElementById('next-day-label').textContent = `日記を書いて${state.day + 1}日目へ進む`;
+      document.getElementById('next-day-label').textContent = '日記を書いて次の日へ進む';
       document.getElementById('next-day-wrap').classList.remove('hidden');
       tryShowPendingRadPopup();
     }
@@ -11263,7 +11314,7 @@
       if (deltas.sanity) state.stats.sanity = clamp(state.stats.sanity + deltas.sanity, 0, 100);
     }
 
-    // 進むボタン: ペンの音 → 中央に「〇〇日目」をフェード表示 → 通常画面へ
+    // 進むボタン: ペンの音 → 中央に「〇〇日目」をフェード表示（何日目イベントの日は「？日目」）→ 通常画面へ
     let dayTransitionBusy = false;
     function advanceToNextDay() {
       if (!state.eventResolved || dayTransitionBusy) return;
@@ -11274,7 +11325,11 @@
       const text = document.getElementById('day-transition-text');
       // 美咲フォントは半角数字が細く小さいため、全角数字で表示する
       const fullWidthDay = String(state.day + 1).replace(/[0-9]/g, d => String.fromCharCode(d.charCodeAt(0) + 0xFEE0));
-      text.textContent = `${fullWidthDay}日目`;
+      // 翌日のイベントを先に決めておく（「避難生活は何日目だっただろうか」の日は「？日目」と出す）
+      state.day += 1;
+      pendingDailyEvent = pickDailyEvent();
+      state.day -= 1;
+      text.textContent = pendingDailyEvent.id === 'ev2_san_countdays' ? '？日目' : `${fullWidthDay}日目`;
       overlay.style.opacity = '0';
       text.style.opacity = '0';
       overlay.classList.remove('hidden');
@@ -11286,6 +11341,7 @@
         // 「〇日目」の画面の裏でゲージが先に減って見えないよう、画面が消えるまでは前の日の値のまま止めておく
         holdStatGauges = true;
         const alive = doAdvanceToNextDay(true);
+        if (!alive) pendingDailyEvent = null;
         overlay.style.opacity = '0';
         setTimeout(() => {
           overlay.classList.add('hidden');
