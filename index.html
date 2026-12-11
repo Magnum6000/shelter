@@ -10115,7 +10115,7 @@
     }
 
     // 武器を使う選択肢：手に装備している武器ではなく、持っている武器1本ずつに選択肢を分けて、どれで戦うか選べるようにする
-    // （同じ武器を2本以上持っているときは、威力も書き添えて見分けられるようにする）
+    // （同じ武器で威力が同じものは1つにまとめる。同じ武器で威力が違うものは、威力も書き添えて見分けられるようにする）
     function expandWeaponChoices(choices) {
       const result = [];
       choices.forEach(ch => {
@@ -10132,9 +10132,19 @@
         // 武器以外（戦闘術のスキルなど）でも選べる選択肢は、元の選択肢も残す
         if (listed.length > 0 && ch.reqAny.some(t => !listed.includes(t) && (hasSkill(t) || state.companions.includes(t)))) result.push(ch);
         const body = ch.label.replace(/^[^\p{L}\p{N}（(【]+/u, '');
+        // 同じ武器で威力も同じものは1つの選択肢にまとめる。どれかを手に装備しているときは、装備していない方を使う
+        const handUid = ensureEquipmentState().hand;
+        const groups = [];
         held.forEach(inv => {
+          const key = `${inv.id}:${getInvWeaponGrade(inv)}`;
+          const g = groups.find(x => x.key === key);
+          if (!g) groups.push({ key, inv });
+          else if (g.inv.uid === handUid) g.inv = inv;
+        });
+        const picks = groups.map(g => g.inv);
+        picks.forEach(inv => {
           const it = getItemDef(inv.id);
-          const sameCount = held.filter(h => h.id === inv.id).length;
+          const sameCount = picks.filter(h => h.id === inv.id).length;
           const name = sameCount > 1 ? `${it.name}（威力${getInvWeaponGrade(inv)}）` : it.name;
           let label;
           if (/所持武器|武器や戦闘術|武器/.test(body)) label = body.replace(/所持武器|武器や戦闘術|武器/, name);
