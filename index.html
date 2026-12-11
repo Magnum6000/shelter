@@ -329,6 +329,8 @@
       overflow-y: auto; overscroll-behavior: contain;
     }
     #ending-epilogue.hidden { display: none; }
+    /* 画面右下の小さなバージョン表記（アップロードのたびに通し番号を1つ増やす） */
+    #game-version { position: fixed; right: 4px; bottom: 2px; z-index: 80; font-size: 9px; line-height: 1; color: rgba(168, 162, 158, 0.5); pointer-events: none; user-select: none; font-family: ui-monospace, monospace; }
     /* 文書の場面の暗転：透明から黒へ */
     #ending-epilogue.from-clear { background: rgba(0, 0, 0, 0); transition: none; }
     /* 絵を背景にするとき（地下バンカーの文書）：真っ暗な画面から絵がフェードで出る。ほかの画面と同じ黒い横線を重ね、文字が読めるよう少し暗くする */
@@ -502,6 +504,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
+  <div id="game-version">v1.0.1</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -939,7 +942,7 @@
                 <span id="fortune-fee-label" class="px-2 py-0.5 rounded-md bg-black border border-purple-500/60 text-xs font-black text-amber-300 font-mono-num">鑑定料 10pt</span>
               </div>
               <div id="fortune-pay-stage" class="space-y-2.5">
-                <div class="text-sm font-bold text-stone-300">鑑定料に出す物資を選ぶ（物資の価値＝pt。多く払った分は食料で返ってくる）</div>
+                <div class="text-sm font-bold text-stone-300">鑑定料に出す物資を選ぶ（物資の価値＝pt。多く払った分は10pt分まで食料で返ってくる）</div>
                 <div id="fortune-pay-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
                 <div id="fortune-pay-status" class="text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-stone-800">
@@ -2496,22 +2499,22 @@
 
       // --- 医療・防護 (Medical & Protection) ---
       { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を治療！（最大10日分）' },
-      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する（最大10日分）' },
-      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する（最大10日分）' },
-      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、放射線のダメージを和らげる（最大10日分）' },
-      { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える（最大10日分）' },
-      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する（最大10日分）。体力+8' },
+      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: {}, desc: '「出血」を止血する（最大10日分）' },
+      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: {}, desc: '「感染症」「食中毒」「肺炎」を治療する（最大10日分）' },
+      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: {}, desc: '「放射線症」を治療し、放射線のダメージを和らげる（最大10日分）' },
+      { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: {}, desc: '「食中毒」を治療し、胃腸の調子を整える（最大10日分）' },
+      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: {}, desc: '患部に塗って「やけど」を治療する（最大10日分）' },
       { id: 'mystery_pill', consumable: true, name: '正体不明の薬', icon: '⚗', cat: '医療・防護', tier: 1, cost: 999, usable: true, mysteryMed: true, desc: 'ラベルの剥がれた古い薬瓶。よく効く薬なのか、毒なのか。飲んでみるまでわからない' },
       { id: 'dirty_rag', consumable: true, name: 'ぼろ切れ', icon: '🧦', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['bleeding'], infectionChance: 0.2, effect: {}, desc: '「出血」を止血できる（最大10日分）。ただし、黒ずんだシミだらけの汚れた布だ。傷口に巻くのは少し不安が残る' },
-      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ、治療する（最大10日分）' },
+      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: {}, desc: '傷口の「感染症」を防ぎ、治療する（最大10日分）' },
       { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 15, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などで放射線を浴びるのを防ぐ。体に装備して探索すると放射線症を防ぐ' },
       { id: 'leather_jacket', name: 'ライダースジャケット', icon: '🧥', cat: '防具・バッグ', tier: 2, cost: 7, usable: false, equipSlot: 'body', injuryMult: 0, desc: '分厚い革のジャケット。体に装備すると探索で出血をしなくなる' },
       { id: 'utility_vest', name: '多機能ポケットベスト', icon: '🦺', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, equipSlot: 'body', lootBonus: 1, desc: 'ポケットがたくさんついた作業用ベスト。体に装備すると、外部探索で持ち帰る物資が1個増える' },
       { id: 'fashion_cardigan', name: 'おしゃれなカーディガン', icon: '🧥', cat: '防具・バッグ', tier: 1, cost: 999, tradeValue: 3, usable: false, equipSlot: 'body', deathRateMult: 0.95, desc: 'ふんわりしたニットのカーディガン。体に装備すると、探索で命を落とす確率がほんの少しだけ下がる。クラフトでぼろ切れにできる' },
       { id: 'band_tshirt', name: '知らないバンドのTシャツ', icon: '👕', cat: '防具・バッグ', tier: 1, cost: 999, tradeValue: 3, usable: false, equipSlot: 'body', deathRateMult: 0.95, desc: '聞いたこともないバンドのロゴが入った黒いTシャツ。体に装備すると、探索で命を落とす確率がほんの少しだけ下がる。クラフトでぼろ切れにできる' },
       { id: 'white_blouse', name: '白いブラウス', icon: '👚', cat: '防具・バッグ', tier: 1, cost: 999, tradeValue: 3, usable: false, equipSlot: 'body', deathRateMult: 0.95, desc: '襟のついた白いブラウス。体に装備すると、探索で命を落とす確率がほんの少しだけ下がる。クラフトでぼろ切れにできる' },
-      { id: 'painkiller', name: 'モルヒネ', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['fracture'], effect: { hp: 12, sanity: 5 }, desc: '強力な鎮痛剤。体力+12 / 正気+5＆「骨折」を治療する（最大10日分）' },
-      { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する（最大10日分）' },
+      { id: 'painkiller', name: 'モルヒネ', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['fracture'], effect: { sanity: 5 }, desc: '強力な鎮痛剤。正気+5＆「骨折」を治療する（最大10日分）' },
+      { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { sanity: 12 }, desc: '眠れない夜に。正気+12＆「閉所ストレス障害」を治療する（最大10日分）' },
       { id: 'vitamin_tabs', name: 'マルチビタミン錠', icon: '🍬', cat: '医療・防護', tier: 1, cost: 4, usable: true, effect: { hp: 10, sanity: 2 }, desc: '地下生活で不足しがちな栄養を補う。体力+10 / 正気+2' },
       { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '防具・バッグ', tier: 1, cost: 4, usable: false, equipSlot: 'face', desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る。顔に装備して探索すると肺炎を防ぐ' },
       { id: 'headlight', name: 'ヘッドライト', icon: '🔦', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, tags: ['light'], batteryMax: 3, equipSlot: 'head', desc: '頭につけるLEDライト。3回使うとバッテリーが切れる。' },
@@ -2593,7 +2596,7 @@
       { id: 'plague_mask', unique: true, noTrade: true, name: 'ペストマスク', icon: '🎭', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.7, preventsPneumonia: true, desc: '鳥のくちばしのような形をした古い革のマスク。頭に装備すると、探索で命を落とす確率が大きく下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
-      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時に治療（最大10日分）' },
+      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: {}, desc: '「出血」「感染症」を同時に治療（最大10日分）' },
       { id: 'splint', consumable: true, name: '添え木', icon: '🩼', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['fracture'], effect: {}, desc: '木の棒を包帯で縛りつけた添え木。折れた骨を固定して「骨折」を治療する（最大10日分）' },
       { id: 'swollen_can', name: '膨らんだ缶詰', icon: '🥫', cat: '食べ物', tier: 1, cost: 999, usable: false, noTrade: true, desc: 'パンパンに膨らんだ缶詰。中で何かが起きている。捨てるか食べるか、イベントで決める' },
       { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, weaponGrade: 9, equipSlot: 'hand', desc: '棒の先に刃物を固く縛りつけた手製の槍。間合いの長さが心強い' },
@@ -6207,7 +6210,7 @@
           <div style="display:flex;justify-content:center;margin:10px 0 12px;">${RADIATION_MARK_SVG}</div>
           <div style="font-size:17px;font-weight:900;color:#fecaca;margin-bottom:8px;">放射線量が高い中、強引に探索へ出るか？</div>
           <div style="font-size:13px;color:#e7e5e4;line-height:1.7;">${lack}底をついた。地上の放射線量はまだ危険なほど高いが、このままではシェルターの中で力尽きてしまう。</div>
-          <div style="font-size:13px;font-weight:900;color:#f87171;margin-top:10px;line-height:1.6;">⚠️ 強引に外へ出ると、放射線症になる危険性が高い。<br>防護服を着ていても、耐えられるかはわからない。</div>
+          <div style="font-size:13px;font-weight:900;color:#f87171;margin-top:10px;line-height:1.6;">⚠️ 強引に外へ出ると、放射線症になる危険性が高い。<br>防護服を着ていても、耐えられるかはわからない。<br>出るたびに体力が10減る。</div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
             ${isPlayerFractured()
               ? '<button type="button" disabled style="min-height:48px;border-radius:12px;background:#1c1917;border:1px solid #44403c;color:#f87171;font-weight:900;font-size:14px;cursor:not-allowed;">🦴 骨折していて探索に出られない</button>'
@@ -9611,6 +9614,11 @@
       if (roll < injuryRisk && isPlayer) {
         deltas.hp = (deltas.hp || 0) - 8;
       }
+      // 強行探索（食料・水分切れのポップアップから出た探索）は、出るたびに必ず体力-10
+      if (isPlayer && state.starveExploreActive) {
+        deltas.hp = (deltas.hp || 0) - 10;
+        injuryNote += '（※汚染された地上を強引に歩き回り、体力を大きく消耗した）';
+      }
 
       let extraDiscoveryNote = '';
       // 探索中の偶然の発見（無線機持ちで100日生き延びた場合に、約5プレイに1回軍事施設まで解放される程度に調整）
@@ -10546,6 +10554,8 @@
     // おつりに使う食べ物（キャンディー以外）：ペットフードを除く 4〜8pt の食べ物
     const SHOP_CHANGE_FOOD_MIN = 4;
     const SHOP_CHANGE_FOOD_MAX = 8;
+    // 行商人・占い師のおつりは10pt分まで（それより多く払った分は戻ってこない）
+    const SHOP_CHANGE_LIMIT = 10;
 
     // shop = { selected: [商品id...]（複数選べる）, pay: {itemId: 個数}, bought: [商品id...] }
     let shop = null;
@@ -10791,7 +10801,9 @@
       } else {
         statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-teal-950/60 border border-teal-500/60 text-teal-200';
         statusEl.textContent = paid > price
-          ? `支払い ${paid}pt ／ ${price}pt（おつり${paid - price}pt分を食料で受け取る）`
+          ? (paid - price > SHOP_CHANGE_LIMIT
+            ? `支払い ${paid}pt ／ ${price}pt（おつりは${SHOP_CHANGE_LIMIT}pt分まで食料で受け取る。残り${paid - price - SHOP_CHANGE_LIMIT}pt分は戻らない）`
+            : `支払い ${paid}pt ／ ${price}pt（おつり${paid - price}pt分を食料で受け取る）`)
           : `支払い ${paid}pt ／ ${price}pt（ぴったり）`;
       }
       buyBtn.disabled = !enough;
@@ -10854,7 +10866,7 @@
         state.traderSoldOut = true;
         state.plagueTraderDay = state.day + 10 + Math.floor(Math.random() * 11);
       }
-      const changeIds = buildShopChange(paid - price);
+      const changeIds = buildShopChange(Math.min(paid - price, SHOP_CHANGE_LIMIT));
       changeIds.forEach(id => grantItem(id));
       shop.pay = {};
       // 取引が済んだら、選んでいた品物はすべて選んでいない状態に戻す
@@ -11020,7 +11032,9 @@
       } else {
         statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-purple-950/60 border border-purple-500/60 text-purple-200';
         statusEl.textContent = paid > FORTUNE_FEE
-          ? `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（おつり${paid - FORTUNE_FEE}pt分を食料で受け取る）`
+          ? (paid - FORTUNE_FEE > SHOP_CHANGE_LIMIT
+            ? `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（おつりは${SHOP_CHANGE_LIMIT}pt分まで食料で受け取る。残り${paid - FORTUNE_FEE - SHOP_CHANGE_LIMIT}pt分は戻らない）`
+            : `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（おつり${paid - FORTUNE_FEE}pt分を食料で受け取る）`)
           : `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（ぴったり）`;
       }
       document.getElementById('btn-fortune-pay').disabled = !enough;
@@ -11074,7 +11088,7 @@
           if (inv.id === key && !equippedUids.includes(inv.uid)) { state.inventory.splice(i, 1); left--; }
         }
       });
-      fortune.change = buildShopChange(paid - FORTUNE_FEE);
+      fortune.change = buildShopChange(Math.min(paid - FORTUNE_FEE, SHOP_CHANGE_LIMIT));
       fortune.change.forEach(id => grantItem(id));
       fortune.pay = {};
       fortune.cards = [drawTarotCard(), drawTarotCard(), drawTarotCard()];
