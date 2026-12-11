@@ -3027,8 +3027,13 @@
               grantItem('first_aid_kit');
               grantItem('canned_peach');
               grantItem('canteen');
+              // 30%で鍵付きガンケースも入っている
+              const hasCase = Math.random() < 0.3;
+              if (hasCase) grantItem('gun_case');
               return {
-                text: '中から軍用糧食（レーション）、軍用ヘルメット、本格救急キット、桃の缶詰、水筒を手に入れた！備蓄が一気に跳ね上がった！',
+                text: hasCase
+                  ? '中から軍用糧食（レーション）、軍用ヘルメット、本格救急キット、桃の缶詰、水筒、そして鍵付きガンケースを手に入れた！備蓄が一気に跳ね上がった！'
+                  : '中から軍用糧食（レーション）、軍用ヘルメット、本格救急キット、桃の缶詰、水筒を手に入れた！備蓄が一気に跳ね上がった！',
                 deltas: { sanity: 15 }
               };
             }
