@@ -6,7 +6,7 @@
   <!-- もともと暗い配色のページなので、ブラウザ拡張（Dark Reader など）やブラウザのダークモードで色を変えさせない -->
   <meta name="color-scheme" content="dark" />
   <meta name="darkreader-lock" />
-  <title>SHELTER - 地下シェルターサバイバル</title>
+  <title>SHELTER NO.7 - 地下シェルターサバイバル</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@800&family=Noto+Sans+JP:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <style>
@@ -360,8 +360,9 @@
     #ending-epilogue-text .epi-choice:hover { background: rgba(255, 255, 255, .14); }
     #ending-epilogue-text .epi-choice.is-gold { border-color: #fbbf24; color: #1c1917; background: linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #fcd34d 100%); box-shadow: 0 0 16px rgba(251, 191, 36, .55); }
     #ending-epilogue-text .epi-choice.is-gold:hover { filter: brightness(1.08); }
-    #ending-epilogue-text .epi-choice:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.6); box-shadow: none; }
-    #ending-epilogue-text .epi-choice-note { display: block; margin-top: .25em; font-size: .8em; font-weight: 600; color: #fca5a5; }
+    /* 押せない選択肢：全体を薄くすると「条件未達」の赤い文字まで読みにくくなるので、ボタンの色だけ落ち着いた灰色にする */
+    #ending-epilogue-text .epi-choice.is-locked, #ending-epilogue-text .epi-choice.is-gold.is-locked { cursor: not-allowed; background: rgba(28, 25, 23, .85); border-color: rgba(120, 113, 108, .7); color: #a8a29e; box-shadow: none; filter: none; }
+    #ending-epilogue-text .epi-choice-note { display: block; margin-top: .25em; font-size: .85em; font-weight: 700; color: #fca5a5; }
     #ending-epilogue.is-revealed { background: rgba(0, 0, 0, 0.35); }
     /* 流し終わったら：背景の暗さは消して、文字だけフェードで消す */
     #ending-epilogue.is-leaving { background: rgba(0, 0, 0, 0); pointer-events: none; }
@@ -535,7 +536,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping shrink-0"></div>
         <h1 class="text-lg sm:text-2xl font-black tracking-widest text-amber-500 font-retro truncate">
-          <span class="header-logo">SHELTER</span> <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">地下シェルターでの極限サバイバル</span>
+          <span class="header-logo">SHELTER NO.7</span> <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">地下シェルターでの極限サバイバル</span>
         </h1>
       </div>
 
@@ -577,7 +578,7 @@
     <section id="phase-title" class="min-h-[82vh] flex flex-col items-center justify-center text-center px-4 space-y-7 animate-fade-in">
       <div class="space-y-3">
         <h1 class="text-5xl sm:text-6xl font-black tracking-[0.22em] text-amber-500 drop-shadow-[0_4px_22px_rgba(245,158,11,0.45)] pl-[0.22em]">
-          SHELTER
+          SHELTER<span class="block sm:inline sm:ml-[0.3em] text-3xl sm:text-6xl">NO.7</span>
         </h1>
         <p class="text-sm sm:text-base text-stone-400 tracking-wider font-medium">
           地下シェルターでの極限サバイバル
@@ -1187,7 +1188,7 @@
         <p id="result-submessage" class="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-lg mx-auto"></p>
 
         <div id="result-score-box" class="bg-black/75 border border-stone-800 rounded-2xl p-4">
-          <div class="text-xs text-stone-400 uppercase tracking-wider">SHELTER 生存記録</div>
+          <div class="text-xs text-stone-400 uppercase tracking-wider">SHELTER NO.7 生存記録</div>
           <div id="result-days-display" class="text-4xl sm:text-5xl font-black font-mono-num text-amber-500 my-1">
             0 <span class="text-lg text-stone-300">日間生存</span>
           </div>
@@ -1231,7 +1232,7 @@
         <div id="result-share-box" class="bg-stone-950/85 border border-stone-700 rounded-2xl p-4 text-left space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-stone-300">記録の保存・シェア</span>
-            <span class="text-[10px] text-amber-400 font-mono-num">#SHELTER</span>
+            <span class="text-[10px] text-amber-400 font-mono-num">#SHELTER7</span>
           </div>
           <pre id="share-preview-text" class="text-xs text-stone-300 bg-black/80 border border-stone-800 rounded-xl p-3 whitespace-pre-wrap font-sans leading-relaxed"></pre>
           <div class="grid grid-cols-2 gap-2.5">
@@ -1557,8 +1558,9 @@
       },
 
       unlockAndStartBgm() {
-        // 地下バンカーの文書の場面などで止めているあいだは、クリックしても流し直さない
-        if (this.bgmHeld) return;
+        // 地下バンカーの文書の場面などでBGMを止めているあいだも、音の再生（効果音）が一時停止していれば戻しておく
+        // （iPhoneでほかのアプリから戻ったときなど）。BGMそのものは流し直さない
+        if (this.bgmHeld) { if (!this.muted && this.volume > 0) this.ensureContext(); return; }
         if (this.muted || this.volume <= 0) return;
         this.ensureContext();
         const bgm = document.getElementById('audio-bgm');
@@ -6271,6 +6273,7 @@
       birthdayCount: 0,
       broadcastDays: null,    // 偽の救助隊の放送（3段階）が流れる日。ランの始めに決める
       broadcastStage: 0,      // 流れた放送の数（0〜3）
+      truthKnown: false,      // 地下バンカーで真実の文書を見たか（見たあとは救助隊の放送は流れない）
       dayHidden: false,       // 「避難生活は何日目だっただろうか」の日：上部の日数を「?」にして日記を開けなくする
       chloeChain: null,
       colonyOfferDone: false,
@@ -7737,6 +7740,7 @@
       const randDay = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
       state.broadcastDays = [randDay(10, 25), randDay(35, 55), randDay(65, 85)];
       state.broadcastStage = 0;
+      state.truthKnown = false;
       state.dayHidden = false;
       pendingDailyEvent = null;
       state.chloeChain = null;
@@ -9011,6 +9015,8 @@
 
     // 地下バンカーの中：メモで"救助隊"の真実を知り、パイロットが仲間にいればヘリで脱出（トゥルーエンド）、いなければシェルターへ帰る
     function startBunkerEvent() {
+      // 真実の文書を見た：これ以降、偽の救助隊の放送（非常用スピーカー）は流れない
+      state.truthKnown = true;
       currentAcquiredItems = [];
       currentUnlockedLocations = [];
       currentRecruitedCompanions = [];
@@ -9019,7 +9025,7 @@
       state.currentEvent = {
         id: 'bunker_truth', cat: '外部探索（派遣）',
         title: '地下バンカーの奥で、一冊の文書を見つけた',
-        desc: 'ガスマスク越しに荒い呼吸を繰り返しながら、黄色いガスの漂う通路を進んだ。最奥の管制室には、埃をかぶった無線設備と、机に置き去りにされた一冊のメモが残されていた。\n\n『政府は崩壊した。もう誰も残っていない。\n我々"救助隊"の任務は、各地のシェルターに残る生存者を回収することにある。\n健康な者は労働区画へ。それ以外は実験棟へ送る。\n回収の日まで、生存者を各自のシェルターに留めておくこと。そのために「外は危険だ、救助を待て」という放送を毎日流し続けよ。\nこの真実を、生存者に知られてはならない。』\n\nメモの最後のページには、バンカーの裏手にあるヘリポートの位置と、整備済みの機体の番号が記されていた。',
+        desc: 'ガスマスク越しに荒い呼吸を繰り返しながら、黄色いガスの漂う通路を進んだ。最奥の管制室には、埃をかぶった無線設備と、机に置き去りにされた一冊のメモが残されていた。\n\n『政府は崩壊した。もう誰も残っていない。\n我々"救助隊"の任務は、各地のシェルターに残る生存者を回収することにある。\n健康な者は労働区画へ。それ以外は実験棟へ送る。\n回収の日まで、生存者を各自のシェルターに留めておくこと。そのために「外は危険だ、救助を待て」という放送を毎日流し続けよ。\n回収予定：シェルターNo.3 ― 済　No.5 ― 済　No.7 ― 100日目\nこの真実を、生存者に知られてはならない。』\n\nメモの最後のページには、バンカーの裏手にあるヘリポートの位置と、整備済みの機体の番号が記されていた。',
         choices: [
           {
             label: '🚁 仲間を連れてヘリで脱出する（エンディングへ）',
@@ -9029,7 +9035,7 @@
           },
           {
             label: '🏠 シェルターへ帰る',
-            run: () => ({ text: 'メモを懐にしまい、ガスの充満した通路を引き返した。シェルターの鉄扉を閉めても、メモの文字が頭から離れない——あの救助のヘリが来る日まで、もう時間は多くない。', deltas: {} })
+            run: () => ({ text: 'メモを懐にしまい、ガスの充満した通路を引き返した。シェルターの鉄扉を閉めても、メモの文字が頭から離れない。', deltas: {} })
           }
         ]
       };
@@ -9052,8 +9058,8 @@
     function playBunkerTruthScene(onDark) {
       const ev = state.currentEvent;
       const lines = [{ text: ev.title, heading: true }];
-      // 文書の中の「政府は崩壊した」「労働区画」「実験棟」は赤い文字で出す
-      const red = ['政府は崩壊した', '労働区画', '実験棟'];
+      // 文書の中の「政府は崩壊した」「労働区画」「実験棟」「No.7」は赤い文字で出す
+      const red = ['政府は崩壊した', '労働区画', '実験棟', 'No.7'];
       ev.desc.split('\n').forEach(t => lines.push(t.trim() ? { text: t, red } : { gap: true }));
       playEndingEpilogue(lines, null, {
         image: true,
@@ -9070,6 +9076,7 @@
             const locked = ch.reqCompanion && !state.companions.includes(ch.reqCompanion);
             if (locked) {
               btn.disabled = true;
+              btn.classList.add('is-locked');
               const note = document.createElement('span');
               note.className = 'epi-choice-note';
               note.textContent = `🔒 条件未達: ${getCompName(ch.reqCompanion)}が仲間にいない`;
@@ -9082,8 +9089,12 @@
                 // エンディングへ：そのまま真実のエピローグへ続ける（エピローグが文書の画面を引き継ぐ）
                 selectEventChoice(idx);
               } else {
-                // シェルターへ帰る：文字と絵をフェードで消してから、いつもの結果を出す
-                leave(() => { AudioCtrl.restartBgm(); selectEventChoice(idx); }, 0);
+                // シェルターへ帰る：先に裏のイベント画面を結果の表示にしてから、文字と絵をフェードで消す
+                // （消えていく途中で、裏の選択肢が見えてしまわないように）
+                // BGMは押した瞬間に流し直す（iPhoneは画面をさわった瞬間でないと音を流し始められないことがあるため）
+                AudioCtrl.restartBgm();
+                selectEventChoice(idx);
+                leave(() => {}, 0);
               }
             };
             box.appendChild(btn);
@@ -11155,7 +11166,7 @@
       {
         id: 'broadcast_rescue_3', cat: 'シェルター日常', richDesc: true,
         title: '放送の裏で、別の声がした',
-        desc: `いつもの救助隊の放送が終わる直前、ブツッという音とともに、スピーカーの向こうの声が切り替わった。\n「……第七地区、生存者の反応あり。健康状態は良好。${bcRed('回収')}予定のリストに加えておけ。${bcRed('回収')}の日までは、放送をそのまま流し続けろ。外は危険だと思わせておけば、勝手に待っていてくれる——」\n直後に激しいノイズが走り、放送はいつもの「救助を待て」に戻った。`,
+        desc: `いつもの救助隊の放送が終わる直前、ブツッという音とともに、スピーカーの向こうの声が切り替わった。\n「……${bcRed('シェルターNo.7')}、生存者の反応あり。健康状態は良好。${bcRed('回収')}予定のリストに加えておけ。${bcRed('回収')}の日までは、放送をそのまま流し続けろ。外は危険だと思わせておけば、勝手に待っていてくれる——」\n直後に激しいノイズが走り、放送はいつもの「救助を待て」に戻った。`,
         choices: [
           { label: '震える手で、黙り込んだスピーカーを見つめる', centered: true, run: () => ({ text: `あれは聞き間違いだ。そう自分に言い聞かせても、${bcRed('回収')}という言葉が頭から離れなかった。`, deltas: { sanity: -10 } }) }
         ]
@@ -11689,7 +11700,7 @@
         // 1度目の誕生日からちょうど1年後（365日後）に、もう一度誕生日が来る
         ev = EVENTS_100.find(e => e.id === 'ev2_birthday');
         state.usedEventIds.push(ev.id);
-      } else if (state.broadcastDays && state.broadcastStage < RESCUE_BROADCAST_EVENTS.length
+      } else if (state.broadcastDays && !state.truthKnown && state.broadcastStage < RESCUE_BROADCAST_EVENTS.length
         && state.day >= state.broadcastDays[state.broadcastStage]) {
         // 偽の救助隊の放送：決めた日に順番に流れる（その日がほかの決まったイベントと重なったら翌日以降にずれる）
         ev = RESCUE_BROADCAST_EVENTS[state.broadcastStage];
@@ -12460,7 +12471,7 @@
     function preloadResultImageFonts() {
       if (!document.fonts || !document.fonts.load) return;
       ['800 84px "Inter"', '700 84px "Noto Sans JP"', '900 44px "Noto Sans JP"', '500 22px "Noto Sans JP"']
-        .forEach(f => document.fonts.load(f, '0123456789日間生存還達成！SHELTER地下シェルターでの極限サバイバル').catch(() => {}));
+        .forEach(f => document.fonts.load(f, '0123456789日間生存還達成！SHELTER NO.7地下シェルターでの極限サバイバル').catch(() => {}));
     }
 
     // エンディングのエピローグ：選択肢でエンディングへ進んだら、リザルトの前に背景の上で1文字ずつ流す
@@ -12921,11 +12932,11 @@
       else recordText = `${days}日間生存`;
 
       const lines = [
-        '【SHELTER - 地下シェルターでの極限サバイバル】',
+        '【SHELTER NO.7 - 地下シェルターでの極限サバイバル】',
         `記録: ${recordText}`,
         getSurvivalRank(days, isRescue)
       ];
-      lines.push('#SHELTER');
+      lines.push('#SHELTER7');
       return stripEmojiText(lines.join('\n'));
     }
     function shareOnX() {
@@ -13135,15 +13146,15 @@
       ctx.stroke();
       ctx.restore();
 
-      // ロゴ: タイトル画面と同じ「SHELTER」（Noto Sans JP 900・字間0.22em・オレンジ・光らせる）
+      // ロゴ: タイトル画面と同じ「SHELTER NO.7」（Noto Sans JP 900・字間0.22em・オレンジ・光らせる）
       ctx.save();
       ctx.font = '900 44px "Noto Sans JP", sans-serif';
       if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(44 * 0.22)}px`;
       ctx.fillStyle = '#f59e0b';
       ctx.shadowColor = 'rgba(245, 158, 11, 0.7)';
       ctx.shadowBlur = 22;
-      ctx.fillText('SHELTER', 64, 98);
-      const logoW = ctx.measureText('SHELTER').width;
+      ctx.fillText('SHELTER NO.7', 64, 98);
+      const logoW = ctx.measureText('SHELTER NO.7').width;
       ctx.restore();
       // 右側にタイトル画面と同じサブタイトル
       ctx.save();
@@ -13268,7 +13279,7 @@
         y += 26;
       });
       const link = document.createElement('a');
-      link.download = `SHELTER_Day${days}_Result.png`;
+      link.download = `SHELTER_NO7_Day${days}_Result.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       showToast('🖼️ 結果画像を保存しました！X投稿時に添付できます');
