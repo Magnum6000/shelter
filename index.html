@@ -319,6 +319,79 @@
       border: 3px solid #fbbf24;
       box-shadow: 0 0 18px rgba(251, 191, 36, 0.55), 0 0 42px rgba(251, 191, 36, 0.25);
     }
+    /* エンディングのエピローグ：リザルトの背景の上に、1文字ずつ打ち込むように文を出す（画面の真ん中・スマホでも崩れない） */
+    #ending-epilogue {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 20px;
+      background: rgba(0, 0, 0, 1);
+      transition: background-color 1.6s ease, opacity 1.2s ease;
+      overflow-y: auto; overscroll-behavior: contain;
+    }
+    #ending-epilogue.hidden { display: none; }
+    /* 文書の場面の暗転：透明から黒へ */
+    #ending-epilogue.from-clear { background: rgba(0, 0, 0, 0); transition: none; }
+    /* 絵を背景にするとき（地下バンカーの文書）：真っ暗な画面から絵がフェードで出る。ほかの画面と同じ黒い横線を重ね、文字が読めるよう少し暗くする */
+    #ending-epilogue::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; opacity: 0;
+      transition: opacity 2s ease;
+    }
+    #ending-epilogue.has-image::before {
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px),
+        linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+        url('./images/bunker_memo.jpg');
+      background-size: auto, auto, cover;
+      background-position: center;
+    }
+    #ending-epilogue.has-image.image-shown::before { opacity: 1; }
+    #ending-epilogue.has-image.is-leaving::before { opacity: 0; }
+    /* 文が長くて画面に収まらないときはスクロールできるように（上下の余白は auto で中央に） */
+    #ending-epilogue-text { position: relative; z-index: 1; margin: auto 0; }
+    #ending-epilogue.has-image #ending-epilogue-text { font-size: clamp(13px, 3.7vw, 16px); line-height: 1.95; }
+    /* 見出し（地下バンカーの奥で、一冊の文書を見つけた）と空行 */
+    #ending-epilogue-text .epi-line.is-heading { color: #fcd34d; font-size: 1.1em; margin-bottom: 1.2em; }
+    #ending-epilogue-text .epi-ch.is-red { color: #f87171; }
+    #ending-epilogue-text .epi-line.is-gap { min-height: .6em; margin-bottom: 0; }
+    /* 選択肢（絵文字なし・中央ぞろえ） */
+    #ending-epilogue-text .epi-choices { display: flex; flex-direction: column; align-items: center; gap: .7em; margin-top: 1.8em; opacity: 0; transition: opacity 1.2s ease; }
+    #ending-epilogue-text .epi-choices.is-shown { opacity: 1; }
+    #ending-epilogue-text .epi-choice { width: 100%; max-width: 24rem; padding: .7em 1em; border-radius: .9em; border: 1px solid rgba(250, 250, 249, .55); background: rgba(0, 0, 0, .55); color: #fafaf9; font-size: .85em; font-weight: 800; text-align: center; cursor: pointer; transition: background-color .2s ease; }
+    #ending-epilogue-text .epi-choice:hover { background: rgba(255, 255, 255, .14); }
+    #ending-epilogue-text .epi-choice.is-gold { border-color: #fbbf24; color: #1c1917; background: linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #fcd34d 100%); box-shadow: 0 0 16px rgba(251, 191, 36, .55); }
+    #ending-epilogue-text .epi-choice.is-gold:hover { filter: brightness(1.08); }
+    #ending-epilogue-text .epi-choice:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.6); box-shadow: none; }
+    #ending-epilogue-text .epi-choice-note { display: block; margin-top: .25em; font-size: .8em; font-weight: 600; color: #fca5a5; }
+    #ending-epilogue.is-revealed { background: rgba(0, 0, 0, 0.35); }
+    /* 流し終わったら：背景の暗さは消して、文字だけフェードで消す */
+    #ending-epilogue.is-leaving { background: rgba(0, 0, 0, 0); pointer-events: none; }
+    #ending-epilogue.is-leaving #ending-epilogue-text { opacity: 0; }
+    #ending-epilogue-text {
+      width: 100%; max-width: 34rem;
+      color: #fafaf9; text-align: center;
+      font-size: clamp(15px, 4.2vw, 19px); font-weight: 700; line-height: 2.1; letter-spacing: .04em;
+      word-break: normal; overflow-wrap: anywhere; line-break: strict;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, .9), 0 0 18px rgba(0, 0, 0, .7);
+      transition: opacity 1.4s ease;
+    }
+    /* 1行分の文字を先に透明で並べておき、1文字ずつ見せる（打ち込み中に行の折り返しや中央寄せがずれない） */
+    #ending-epilogue-text .epi-line { display: block; min-height: 2.1em; margin-bottom: .7em; text-wrap: balance; }
+    #ending-epilogue-text .epi-ch { opacity: 0; }
+    #ending-epilogue-text .epi-ch.is-typed { opacity: 1; }
+    /* カーソルは幅0の箱に入れて文字の並びを動かさない。文字と同じ高さ・位置に重ねる */
+    #ending-epilogue-text .epi-caret { position: relative; display: inline; }
+    #ending-epilogue-text .epi-caret-mark { position: absolute; left: .05em; top: 0; line-height: normal; animation: epi-caret-blink 1s steps(1) infinite; }
+    /* 100日エンドの「――ただ、ひとつだけ…」：リザルトと同じく、グレーの斜体で少し間をあけて出す */
+    #ending-epilogue-text .epi-line.is-muted { color: #a8a29e; font-style: italic; font-weight: 500; }
+    #ending-epilogue-text .epi-line.is-muted-first { margin-top: 1.6em; }
+    /* つながった1本のダッシュ（――） */
+    /* 全部の文を出し終えたあとにフェードで出る「リザルト画面へ」ボタン */
+    #ending-epilogue-text .epi-next-btn { display: inline-block; margin-top: 1.8em; padding: .55em 1.8em; border-radius: 9999px; border: 1px solid rgba(250, 250, 249, .7); background: rgba(0, 0, 0, .45); color: #fafaf9; font-size: .85em; font-weight: 800; font-style: normal; letter-spacing: .12em; opacity: 0; transition: opacity 1.2s ease, background-color .2s ease; cursor: pointer; }
+    #ending-epilogue-text .epi-next-btn.is-shown { opacity: 1; }
+    #ending-epilogue-text .epi-next-btn:hover { background: rgba(255, 255, 255, .15); }
+    #ending-epilogue-text .epi-dash { display: inline-block; height: 1px; background: currentColor; vertical-align: .32em; margin: 0 .04em; }
+    @keyframes epi-caret-blink { 50% { opacity: 0; } }
+
     /* 100日脱出リザルト：地上に出て初めて見る朝焼け（上は紺、下に向かって薄紫→ピンク→オレンジ、地平線に朝日の光） */
     body.rescue-page {
       background-color: #3b2a5a !important;
@@ -452,6 +525,9 @@
   <audio id="audio-gamble-win" src="./audio/gamble_win.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-gamble-lose" src="./audio/gamble_lose.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-card-fan" src="./audio/card_fan.mp3" preload="auto" crossorigin="anonymous"></audio>
+
+  <!-- エンディングのエピローグ（リザルトの前に、背景の上で1文字ずつ流す） -->
+  <div id="ending-epilogue" class="hidden" aria-live="polite"><div id="ending-epilogue-text"></div></div>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -1481,6 +1557,8 @@
       },
 
       unlockAndStartBgm() {
+        // 地下バンカーの文書の場面などで止めているあいだは、クリックしても流し直さない
+        if (this.bgmHeld) return;
         if (this.muted || this.volume <= 0) return;
         this.ensureContext();
         const bgm = document.getElementById('audio-bgm');
@@ -1707,6 +1785,22 @@
       },
 
       playBgm() {
+        this.unlockAndStartBgm();
+      },
+
+      // BGMを止めておく（地下バンカーの文書の場面）。restartBgm を呼ぶまで、クリックしても流れない
+      bgmHeld: false,
+      stopBgm() {
+        this.bgmHeld = true;
+        const bgm = document.getElementById('audio-bgm');
+        if (bgm) bgm.pause();
+      },
+      // 止めていたBGMを最初から流し直す
+      restartBgm() {
+        if (!this.bgmHeld) return;
+        this.bgmHeld = false;
+        const bgm = document.getElementById('audio-bgm');
+        if (bgm) { try { bgm.currentTime = 0; } catch (_) {} }
         this.unlockAndStartBgm();
       },
 
@@ -2350,7 +2444,7 @@
       { id: 'cave_water', name: '洞窟の天然水', icon: '💧', cat: '飲み物', tier: 1, cost: 999, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '洞窟の奥からくんだ澄んだ湧き水。水分+28' },
       { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '飲みやすいペットボトル水。水分+20（飲むと空のペットボトルが残る）' },
       { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5（飲むと空のペットボトルが残る）' },
-      { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6（飲むと空のペットボトルが残る）' },
+      { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6＆「食中毒」を10日分治療（飲むと空のペットボトルが残る）' },
       { id: 'vegetable_juice', name: '濃厚野菜ジュース', icon: '🍅', cat: '飲み物', tier: 1, cost: 6, usable: true, effect: { water: 16, food: 10, hp: 4 }, desc: 'ビタミン補給に最適。水分+16 / 満腹+10 / 体力+4' },
       { id: 'canned_coffee', name: '缶コーヒー', icon: '☕', cat: '飲み物', tier: 1, cost: 5, usable: true, effect: { water: 12, sanity: 6 }, desc: 'ほろ苦い香りで心が落ち着く。水分+12 / 正気+6' },
       { id: 'green_tea', name: '緑茶ペットボトル', icon: '🍵', cat: '飲み物', tier: 1, cost: 5, usable: true, tags: ['water_source'], effect: { water: 20, sanity: 4 }, desc: '日本人の心の友。水分+20 / 正気+4' },
@@ -2398,20 +2492,20 @@
       { id: 'oil_lighter', name: 'オイルライター', icon: '🧨', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: '暖を取ったり物を燃やしたりできる。調理はできない' },
 
       // --- 医療・防護 (Medical & Protection) ---
-      { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を完全治療！' },
-      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する' },
-      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する' },
-      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、放射線のダメージを和らげる' },
-      { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える' },
-      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する。体力+8' },
+      { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を10日分治療！' },
+      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を10日分止血する' },
+      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を10日分治療する' },
+      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を10日分治療し、放射線のダメージを和らげる' },
+      { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を10日分治療し、胃腸の調子を整える' },
+      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を10日分治療する。体力+8' },
       { id: 'mystery_pill', consumable: true, name: '正体不明の薬', icon: '⚗', cat: '医療・防護', tier: 1, cost: 999, usable: true, mysteryMed: true, desc: 'ラベルの剥がれた古い薬瓶。よく効く薬なのか、毒なのか。飲んでみるまでわからない' },
-      { id: 'dirty_rag', consumable: true, name: 'ぼろ切れ', icon: '🧦', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['bleeding'], infectionChance: 0.2, effect: {}, desc: '「出血」を止血できる。ただし、黒ずんだシミだらけの汚れた布だ。傷口に巻くのは少し不安が残る' },
-      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ治療する' },
+      { id: 'dirty_rag', consumable: true, name: 'ぼろ切れ', icon: '🧦', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['bleeding'], infectionChance: 0.2, effect: {}, desc: '「出血」を10日分止血できる。ただし、黒ずんだシミだらけの汚れた布だ。傷口に巻くのは少し不安が残る' },
+      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ、10日分治療する' },
       { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 15, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などで放射線を浴びるのを防ぐ。体に装備して探索すると放射線症を防ぐ' },
       { id: 'leather_jacket', name: 'ライダースジャケット', icon: '🧥', cat: '防具・バッグ', tier: 2, cost: 7, usable: false, equipSlot: 'body', injuryMult: 0, desc: '分厚い革のジャケット。体に装備すると探索で出血をしなくなる' },
       { id: 'utility_vest', name: '多機能ポケットベスト', icon: '🦺', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, equipSlot: 'body', lootBonus: 1, desc: 'ポケットがたくさんついた作業用ベスト。体に装備すると、外部探索で持ち帰る物資が1個増える' },
-      { id: 'painkiller', name: 'モルヒネ', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['fracture'], effect: { hp: 12, sanity: 5 }, desc: '強力な鎮痛剤。体力+12 / 正気+5＆「骨折」を治療する' },
-      { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する' },
+      { id: 'painkiller', name: 'モルヒネ', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['fracture'], effect: { hp: 12, sanity: 5 }, desc: '強力な鎮痛剤。体力+12 / 正気+5＆「骨折」を10日分治療する' },
+      { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を10日分治療する' },
       { id: 'vitamin_tabs', name: 'マルチビタミン錠', icon: '🍬', cat: '医療・防護', tier: 1, cost: 4, usable: true, effect: { hp: 10, sanity: 2 }, desc: '地下生活で不足しがちな栄養を補う。体力+10 / 正気+2' },
       { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '防具・バッグ', tier: 1, cost: 4, usable: false, equipSlot: 'face', desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る。顔に装備して探索すると肺炎を防ぐ' },
       { id: 'headlight', name: 'ヘッドライト', icon: '🔦', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, tags: ['light'], batteryMax: 3, equipSlot: 'head', desc: '頭につけるLEDライト。3回使うとバッテリーが切れる。' },
@@ -2494,8 +2588,8 @@
       { id: 'plague_mask', unique: true, noTrade: true, name: 'ペストマスク', icon: '🎭', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.7, preventsPneumonia: true, desc: '鳥のくちばしのような形をした古い革のマスク。頭に装備すると、探索で命を落とす確率が大きく下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
-      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時治療' },
-      { id: 'splint', consumable: true, name: '添え木', icon: '🩼', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['fracture'], effect: {}, desc: '木の棒を包帯で縛りつけた添え木。折れた骨を固定して「骨折」を治療する' },
+      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時に10日分治療' },
+      { id: 'splint', consumable: true, name: '添え木', icon: '🩼', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['fracture'], effect: {}, desc: '木の棒を包帯で縛りつけた添え木。折れた骨を固定して「骨折」を10日分治療する' },
       { id: 'swollen_can', name: '膨らんだ缶詰', icon: '🥫', cat: '食べ物', tier: 1, cost: 999, usable: false, noTrade: true, desc: 'パンパンに膨らんだ缶詰。中で何かが起きている。捨てるか食べるか、イベントで決める' },
       { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, weaponGrade: 9, equipSlot: 'hand', desc: '棒の先に刃物を固く縛りつけた手製の槍。間合いの長さが心強い' },
 
@@ -4310,8 +4404,8 @@
               const deltas = {};
               if (eff.hp) deltas.hp = eff.hp;
               if (eff.sanity) deltas.sanity = eff.sanity;
-              const cured = cureDebuffs(it.cure || []);
-              const cureMsg = cured.length > 0 ? `（${cured.join('・')}も治療！）` : '';
+              const cured = cureDebuffs(it.cure || [], CURE_ITEM_DAYS);
+              const cureMsg = formatCureNote(cured, 'も治療！');
               return { text: `素早い消毒と止血で綺麗に治まった！（「${it.name}」を使った）${cureMsg}`, deltas };
             }
           },
@@ -7102,19 +7196,40 @@
       return days;
     }
 
-    function cureDebuffs(cureList) {
-      if (!cureList || cureList.length === 0) return [];
+    // 状態異常を治すアイテムは、一律で10日分だけ治す（残り15日なら残り5日になる。10日以下なら治りきる）
+    const CURE_ITEM_DAYS = 10;
+
+    // days を渡すと、その日数分だけ残り日数を減らす（0以下になったら治る）。省略すると全部治す（万病治療薬・正体不明の薬など）
+    // 戻り値：治りきった状態異常の名前の配列。治りきらなかったものは .partial に { name, left }（残り日数）で入る
+    function cureDebuffs(cureList, days = null) {
       const curedNames = [];
+      curedNames.partial = [];
+      if (!cureList || cureList.length === 0) return curedNames;
       state.debuffs = state.debuffs.filter(d => {
         if (cureList.includes(d.id)) {
-          if (DEBUFFS_DEF[d.id]) curedNames.push(DEBUFFS_DEF[d.id].name);
+          const name = DEBUFFS_DEF[d.id] ? DEBUFFS_DEF[d.id].name : d.id;
+          if (days !== null && d.daysLeft > days) {
+            d.daysLeft -= days;
+            curedNames.partial.push({ name, left: d.daysLeft });
+            return true;
+          }
+          if (DEBUFFS_DEF[d.id]) curedNames.push(name);
           return false;
         }
         return true;
       });
-      // デバフが実際に治ったときは、何で治しても回復音を鳴らす（医療品で既に鳴っている場合は頭から鳴り直すだけで二重にはならない）
-      if (curedNames.length > 0) AudioCtrl.playHeal();
+      // デバフが実際に治ったとき（日数が減ったときも）は、何で治しても回復音を鳴らす（医療品で既に鳴っている場合は頭から鳴り直すだけで二重にはならない）
+      if (curedNames.length > 0 || curedNames.partial.length > 0) AudioCtrl.playHeal();
       return curedNames;
+    }
+
+    // 治療の結果の一言：治りきったものは「（食中毒を治療！）」、治りきらなかったものは「（食中毒を10日分治療・残り5日）」
+    function formatCureNote(cured, fullSuffix = 'を治療！') {
+      if (!cured) return '';
+      const parts = [];
+      if (cured.length > 0) parts.push(`（${cured.join('・')}${fullSuffix}）`);
+      (cured.partial || []).forEach(p => parts.push(`（${p.name}を${CURE_ITEM_DAYS}日分治療・残り${p.left}日）`));
+      return parts.join('');
     }
 
     // 正体不明の薬：1/3で体力+30＆状態異常が全部治る、1/3で何も起きない、1/3で食中毒＋正気-10
@@ -7634,6 +7749,7 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
       document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
+      stopEndingEpilogue();
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
 
@@ -8312,7 +8428,8 @@
       applyStatDeltas(effectCopy);
       const curesToRun = it.cureAll ? Object.keys(DEBUFFS_DEF) : [...(it.cure || [])];
       if (it.entertainment) curesToRun.push('claustrophobia');
-      const cured = cureDebuffs(curesToRun);
+      // 万病治療薬は全部治す。それ以外の治療アイテム（娯楽アイテムの閉所恐怖症も）は10日分だけ治す
+      const cured = cureDebuffs(curesToRun, it.cureAll ? null : CURE_ITEM_DAYS);
       // 水筒は1回分だけ減る（飲み切ると空の水筒になる）
       lastCanteenNote = '';
       // バッテリーで動く娯楽はなくならず、バッテリーが1回分減る
@@ -8347,7 +8464,7 @@
         bottleMsg = '（空のペットボトルが残った）';
       }
 
-      const cureMsg = cured.length > 0 ? `（${cured.join('・')}を治療！）` : '';
+      const cureMsg = formatCureNote(cured);
       addLog(`【${state.day}日目】「${it.name}」を使用した。${cookBonusText}${compBonusText}${cureMsg}${rawWaterMsg}${smokeMsg}${bottleMsg}${canteenMsg}`);
       showToast(`【使用】${it.name}！${cookBonusText}${compBonusText}${cureMsg}${rawWaterMsg}${smokeMsg}${bottleMsg}${canteenMsg}`);
 
@@ -8869,7 +8986,8 @@
       const loc = EXPLORATION_LOCATIONS.find(l => l.id === locId);
       if (loc && !canAgentEnterDarkLocation(loc, state.expAgentId)) return;
       if (loc && loc.isBunker) {
-        if (canEnterBunker()) startBunkerEvent();
+        // 押した瞬間にBGMを止める（真実のエピローグ・シェルターへ帰るで最初から流し直す）
+        if (canEnterBunker()) { AudioCtrl.stopBgm(); startBunkerEvent(); }
         return;
       }
       state.expLocationId = locId;
@@ -8893,7 +9011,6 @@
 
     // 地下バンカーの中：メモで"救助隊"の真実を知り、パイロットが仲間にいればヘリで脱出（トゥルーエンド）、いなければシェルターへ帰る
     function startBunkerEvent() {
-      document.getElementById('exploration-planner').classList.add('hidden');
       currentAcquiredItems = [];
       currentUnlockedLocations = [];
       currentRecruitedCompanions = [];
@@ -8901,7 +9018,7 @@
       currentUsedItems = [];
       state.currentEvent = {
         id: 'bunker_truth', cat: '外部探索（派遣）',
-        title: '地下バンカーの奥で、一冊のメモを見つけた',
+        title: '地下バンカーの奥で、一冊の文書を見つけた',
         desc: 'ガスマスク越しに荒い呼吸を繰り返しながら、黄色いガスの漂う通路を進んだ。最奥の管制室には、埃をかぶった無線設備と、机に置き去りにされた一冊のメモが残されていた。\n\n『政府は崩壊した。もう誰も残っていない。\n我々"救助隊"の任務は、各地のシェルターに残る生存者を回収することにある。\n健康な者は労働区画へ。それ以外は実験棟へ送る。\n回収の日まで、生存者を各自のシェルターに留めておくこと。そのために「外は危険だ、救助を待て」という放送を毎日流し続けよ。\nこの真実を、生存者に知られてはならない。』\n\nメモの最後のページには、バンカーの裏手にあるヘリポートの位置と、整備済みの機体の番号が記されていた。',
         choices: [
           {
@@ -8917,12 +9034,64 @@
         ]
       };
       state.eventResolved = false;
-      applyEventCategoryBadge(state.currentEvent);
-      document.getElementById('event-title').textContent = state.currentEvent.title;
-      document.getElementById('event-desc').textContent = state.currentEvent.desc;
-      document.getElementById('event-choices-list').classList.remove('hidden');
-      renderEventChoices();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // 暗転しきるまでは、今の画面（行き先を選ぶ画面）のままにしておき、真っ暗になってからイベント画面を作る
+      const renderCard = () => {
+        document.getElementById('exploration-planner').classList.add('hidden');
+        applyEventCategoryBadge(state.currentEvent);
+        document.getElementById('event-title').textContent = state.currentEvent.title;
+        document.getElementById('event-desc').textContent = state.currentEvent.desc;
+        document.getElementById('event-choices-list').classList.remove('hidden');
+        renderEventChoices();
+        window.scrollTo(0, 0);
+      };
+      playBunkerTruthScene(renderCard);
+    }
+
+    // 地下バンカーの文書：文書の絵をフェードで出し、その上に見出しと本文を1文字ずつ打ち込む。
+    // 打ち終えたら、選択肢（絵文字なし・中央ぞろえ）を出す。選んだらいつもの選択肢と同じ処理へ
+    function playBunkerTruthScene(onDark) {
+      const ev = state.currentEvent;
+      const lines = [{ text: ev.title, heading: true }];
+      // 文書の中の「政府は崩壊した」「労働区画」「実験棟」は赤い文字で出す
+      const red = ['政府は崩壊した', '労働区画', '実験棟'];
+      ev.desc.split('\n').forEach(t => lines.push(t.trim() ? { text: t, red } : { gap: true }));
+      playEndingEpilogue(lines, null, {
+        image: true,
+        onDark,
+        finish: (textEl, leave) => {
+          const box = document.createElement('div');
+          box.className = 'epi-choices';
+          ev.choices.forEach((ch, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'epi-choice' + (ch.isTrueEnding ? ' is-gold' : '');
+            // 頭の絵文字は外す
+            btn.textContent = ch.label.replace(/^[^\s]*\p{Extended_Pictographic}[^\s]*\s*/u, '');
+            const locked = ch.reqCompanion && !state.companions.includes(ch.reqCompanion);
+            if (locked) {
+              btn.disabled = true;
+              const note = document.createElement('span');
+              note.className = 'epi-choice-note';
+              note.textContent = `🔒 条件未達: ${getCompName(ch.reqCompanion)}が仲間にいない`;
+              btn.appendChild(note);
+            }
+            btn.onclick = () => {
+              if (btn.disabled) return;
+              box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+              if (ch.isTrueEnding) {
+                // エンディングへ：そのまま真実のエピローグへ続ける（エピローグが文書の画面を引き継ぐ）
+                selectEventChoice(idx);
+              } else {
+                // シェルターへ帰る：文字と絵をフェードで消してから、いつもの結果を出す
+                leave(() => { AudioCtrl.restartBgm(); selectEventChoice(idx); }, 0);
+              }
+            };
+            box.appendChild(btn);
+          });
+          textEl.appendChild(box);
+          requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-shown')));
+        }
+      });
     }
 
     function resolveColonyEncounter(mode) {
@@ -12294,10 +12463,152 @@
         .forEach(f => document.fonts.load(f, '0123456789日間生存還達成！SHELTER地下シェルターでの極限サバイバル').catch(() => {}));
     }
 
-    function renderResultScreenCommon() {
-      preloadResultImageFonts();
-      document.getElementById('phase-survival').classList.add('hidden');
-      // リザルト画面はフェードでゆっくり表示する（クリア・死亡どちらも）
+    // エンディングのエピローグ：選択肢でエンディングへ進んだら、リザルトの前に背景の上で1文字ずつ流す
+    // （各エンディングの trigger 関数で pendingEndingEpilogue を true にする。文はリザルトの【エピローグ】と同じ。死亡のときは流さない）
+    let pendingEndingEpilogue = null;
+    const EPILOGUE_CHAR_MS = 75;      // 1文字ずつ打ち込む間隔
+    const EPILOGUE_LINE_PAUSE_MS = 700; // 行と行の間の間
+    const EPILOGUE_DARK_MS = 2200; // 文書の場面：暗転しきってから絵を出すまで
+    const EPILOGUE_MUTED_PAUSE_MS = 2000; // 100日エンドのグレーの文（――ただ、…）の前の間
+    const EPILOGUE_END_WAIT_MS = 1000;  // 全部出し終わってから、「リザルト画面へ」ボタンを出すまでの間
+
+    // リザルトの【エピローグ】と同じ文を、文（「。」）ごとに1行ずつに分ける
+    function splitEpilogueLines(text) {
+      return (String(text || '').match(/[^。]+。?/g) || []).map(s => s.trim()).filter(Boolean);
+    }
+
+    // 流している途中で新しいゲーム・リセットになったら、残りのタイマーは何もしない
+    let endingEpilogueRunId = 0;
+    function stopEndingEpilogue() {
+      endingEpilogueRunId++;
+      const wrap = document.getElementById('ending-epilogue');
+      if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('is-revealed', 'is-leaving', 'has-image', 'image-shown', 'from-clear'); }
+      AudioCtrl.restartBgm();
+    }
+
+    // lines：文字列、または { text, muted, mutedFirst, heading, gap }（gap は空行）
+    // opts.image：背景に絵を重ねる（地下バンカーの文書など。ほかの画面と同じ黒い横線つき）
+    // opts.finish(textEl, leave)：全部出し終えたあとの動き（省略時は「リザルト画面へ」ボタン → onDone）
+    function playEndingEpilogue(lines, onDone, opts = {}) {
+      const runId = ++endingEpilogueRunId;
+      const alive = () => runId === endingEpilogueRunId;
+      const wrap = document.getElementById('ending-epilogue');
+      const textEl = document.getElementById('ending-epilogue-text');
+      textEl.innerHTML = '';
+      // 文書の絵が出ている画面からそのままエピローグへ続くときは、絵をフェードで消す（いきなり消さない）
+      const fadeOutImage = !opts.image && !wrap.classList.contains('hidden') && wrap.classList.contains('image-shown');
+      wrap.classList.remove('hidden', 'is-revealed', 'is-leaving', 'image-shown', 'from-clear');
+      if (!fadeOutImage) wrap.classList.remove('has-image');
+      else setTimeout(() => { if (runId === endingEpilogueRunId) wrap.classList.remove('has-image'); }, 2100);
+      if (opts.image) wrap.classList.add('has-image');
+      // 絵の場面は、暗転しきってからスクロールを戻す（暗転中に画面が動かないように）
+      if (!opts.image) window.scrollTo(0, 0);
+      // 文書の場面で止めていたBGMは、エピローグで最初から流し直す
+      if (!opts.image) AudioCtrl.restartBgm();
+      if (opts.image) {
+        // 絵の場面：ゲーム画面から一度暗転してから、絵をフェードで出す
+        wrap.classList.add('from-clear');
+        requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.remove('from-clear')));
+        setTimeout(() => {
+          if (!alive()) return;
+          // 真っ暗になってから、裏の画面を切り替える
+          if (opts.onDark) opts.onDark();
+          window.scrollTo(0, 0);
+          wrap.classList.add('image-shown');
+        }, EPILOGUE_DARK_MS);
+      } else {
+        // 真っ暗な画面から、リザルトの背景がうっすら見えてくる
+        requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('is-revealed')));
+      }
+      // 文字（と絵）をフェードで消してから next を呼ぶ。リザルトが出きるまでは重ねたまま（透明）にしておき、そのあと外す
+      const leave = (next, keepMs = 2600) => {
+        if (!alive()) return;
+        wrap.classList.add('is-leaving');
+        setTimeout(() => {
+          if (!alive()) return;
+          next();
+          if (!alive()) return;
+          setTimeout(() => { if (!alive()) return; wrap.classList.add('hidden'); wrap.classList.remove('is-revealed', 'is-leaving', 'has-image', 'image-shown'); }, keepMs);
+        }, 1400);
+      };
+      const caret = document.createElement('span');
+      caret.className = 'epi-caret';
+      caret.innerHTML = '<span class="epi-caret-mark">▍</span>';
+      let li = 0;
+      const nextLine = () => {
+        if (!alive()) return;
+        if (li >= lines.length) {
+          // 全部の文を出し終えたら、少し間をおいてボタンをフェードで出す
+          setTimeout(() => {
+            if (!alive()) return;
+            caret.remove();
+            if (opts.finish) { opts.finish(textEl, leave); return; }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'epi-next-btn';
+            btn.textContent = 'リザルト画面へ';
+            textEl.appendChild(btn);
+            requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.add('is-shown')));
+            btn.onclick = () => {
+              if (!alive() || btn.disabled) return;
+              btn.disabled = true;
+              // 背景は暗くせず、文字だけをフェードで消す → そのままリザルトをフェードで出す
+              leave(onDone);
+            };
+          }, EPILOGUE_END_WAIT_MS);
+          return;
+        }
+        const line = typeof lines[li] === 'string' ? { text: lines[li] } : lines[li];
+        const lineEl = document.createElement('span');
+        lineEl.className = 'epi-line' + (line.muted ? ' is-muted' : '') + (line.mutedFirst ? ' is-muted-first' : '')
+          + (line.heading ? ' is-heading' : '') + (line.gap ? ' is-gap' : '');
+        textEl.appendChild(lineEl);
+        if (line.gap) { li++; setTimeout(nextLine, EPILOGUE_LINE_PAUSE_MS); return; }
+        // 「――」のように続くダッシュは、文字の間がすき間にならないよう、つながった1本の線として描く
+        // line.red に入れた言葉は赤い文字で出す（地下バンカーの文書の「政府は崩壊した」など）
+        const redAt = new Array(line.text.length).fill(false);
+        (line.red || []).forEach(w => { let p = line.text.indexOf(w); while (p >= 0) { for (let k = p; k < p + w.length; k++) redAt[k] = true; p = line.text.indexOf(w, p + w.length); } });
+        let pos = 0;
+        const chars = (line.text.match(/[―—]{2,}|[\s\S]/gu) || []).map(ch => {
+          const isRed = redAt[pos];
+          pos += ch.length;
+          const s = document.createElement('span');
+          if (ch.length >= 2 && /^[―—]+$/.test(ch)) {
+            s.className = 'epi-ch epi-dash';
+            s.style.width = `${Array.from(ch).length}em`;
+            s.setAttribute('aria-label', ch);
+          } else {
+            s.className = 'epi-ch' + (isRed ? ' is-red' : '');
+            s.textContent = ch;
+          }
+          lineEl.appendChild(s);
+          return s;
+        });
+        let ci = 0;
+        lineEl.insertBefore(caret, lineEl.firstChild);
+        const typeChar = () => {
+          if (!alive()) return;
+          if (ci < chars.length) {
+            chars[ci].classList.add('is-typed');
+            chars[ci].after(caret);
+            if (wrap.scrollHeight > wrap.clientHeight) caret.scrollIntoView({ block: 'nearest' });
+            ci++;
+            setTimeout(typeChar, EPILOGUE_CHAR_MS);
+          } else {
+            li++;
+            // 100日エンドのグレーの文（――ただ、…）の前は、少し長めに間をおく
+            const nxt = lines[li];
+            setTimeout(nextLine, nxt && nxt.mutedFirst ? EPILOGUE_MUTED_PAUSE_MS : EPILOGUE_LINE_PAUSE_MS);
+          }
+        };
+        typeChar();
+      };
+      // 背景が見えてきてから打ち始める（絵のときは、絵がフェードで出きってから）
+      setTimeout(nextLine, opts.image ? EPILOGUE_DARK_MS + 2200 : 1400);
+    }
+
+    // リザルト画面をフェードでゆっくり表示する（クリア・死亡どちらも）
+    function fadeInResultScreen() {
       const resultEl = document.getElementById('phase-result');
       resultEl.style.transition = 'none';
       resultEl.style.opacity = '0';
@@ -12306,6 +12617,27 @@
         resultEl.style.transition = 'opacity 2.5s ease';
         resultEl.style.opacity = '1';
       }));
+    }
+
+    function renderResultScreenCommon() {
+      preloadResultImageFonts();
+      document.getElementById('phase-survival').classList.add('hidden');
+      // エピローグがあるエンディングは、流し終わってからリザルトをフェードで出す
+      const epilogue = pendingEndingEpilogue;
+      pendingEndingEpilogue = null;
+      const epilogueLines = epilogue ? splitEpilogueLines(document.getElementById('result-detail-text').textContent).map(text => ({ text })) : [];
+      // 100日エンドは、リザルトのグレーの文（――ただ、ひとつだけ…）も続けて流す
+      const mutedEl = document.getElementById('result-epilogue');
+      if (epilogueLines.length && !mutedEl.classList.contains('hidden')) {
+        splitEpilogueLines(mutedEl.textContent).forEach((text, i) => epilogueLines.push({ text, muted: true, mutedFirst: i === 0 }));
+      }
+      if (epilogueLines.length) {
+        const resultEl = document.getElementById('phase-result');
+        resultEl.classList.add('hidden');
+        playEndingEpilogue(epilogueLines, () => { fadeInResultScreen(); window.scrollTo(0, 0); });
+      } else {
+        fadeInResultScreen();
+      }
 
       const badges = [];
       state.companions.forEach(cid => {
@@ -12378,6 +12710,7 @@
         '政府災害救助隊の救助ヘリに保護され、復興拠点へと無事に送り届けられた。100日間のサバイバル記録は、今後の人類復興の貴重な指針として語り継がれることだろう。';
 
       addLog('【100日目・クリア】政府救助隊と共に地上へ脱出し、見事生還を果たした！');
+      pendingEndingEpilogue = true;
       renderResultScreenCommon();
     }
 
@@ -12413,6 +12746,7 @@
         `${state.day}日目、闇の賭博師から金貨を受け取り、シェルターを去った。以来、荒野のどこかで「金貨を弾く謎の賭博師」の噂がささやかれるようになったという。`;
 
       addLog(`【${state.day}日目・特殊エンド】賭博師の金貨を受け取り、闇の賭博師と共に地下を去った。`);
+      pendingEndingEpilogue = true;
       preloadGamblerPileImage();
       renderResultScreenCommon();
     }
@@ -12468,9 +12802,10 @@
       detailLabel.className = 'text-xs font-bold text-sky-300 mb-1';
       detailLabel.textContent = '【エピローグ】';
       document.getElementById('result-detail-text').textContent =
-        `${state.day}日目、地下バンカーのメモで"救助隊"の正体を知った。政府はとうに崩壊し、彼らは生存者を回収して働かせ、実験に使う組織だった。「外は危険だ、救助を待て」という放送も、回収の日まで生存者をシェルターに留めておくためのものだった。あなたは仲間たちと共にヘリで飛び立ち、彼らの手の届かない空の向こうへ消えた。`;
+        `${state.day}日目、地下バンカーのメモで"救助隊"の正体を知った。政府はとうに崩壊し、彼らは生存者を回収して働かせ、実験に使う組織だった。「外は危険だ、救助を待て」という放送も、回収の日まで生存者をシェルターに留めておくためのものだった。あなたは${state.companions.some(id => id !== 'pilot') ? '仲間たち' : '仲間'}と共にヘリで飛び立ち、彼らの手の届かない空の向こうへ消えた。`;
 
       addLog(`【${state.day}日目・トゥルーエンド】地下バンカーで真実を知り、仲間と共にヘリで脱出した。`);
+      pendingEndingEpilogue = true;
       renderResultScreenCommon();
     }
 
@@ -12507,6 +12842,7 @@
         `${state.day}日目、${humans}人の仲間と${pets}匹のペットと共に、シェルターを地下の町へと作り変えた。やがて噂を聞きつけた生存者たちが集まり、地下コロニーはいつしか荒野で最も明るい場所と呼ばれるようになったという。`;
 
       addLog(`【${state.day}日目・特殊エンド】仲間たちと共に、地下にコロニーを築いた。`);
+      pendingEndingEpilogue = true;
       if (!colonyTownImage) colonyTownImage = loadBodyBackgroundSvgImage();
       renderResultScreenCommon();
     }
@@ -12949,6 +13285,7 @@
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
       document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
+      stopEndingEpilogue();
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
