@@ -3931,7 +3931,18 @@
           {
             label: '🧴 アルコール消毒液 / 包帯で即座に処置',
             reqAny: ['alcohol_disinfect', 'bandage', 'crafted_med_bandage', 'first_aid_kit'],
-            run: () => ({ text: '素早い消毒と止血で綺麗に治まった！', deltas: { hp: -2 } })
+            consumeOne: ['alcohol_disinfect', 'bandage', 'crafted_med_bandage', 'first_aid_kit'],
+            // 使ったアイテムは普通に使ったときと同じ効果（回復・デバフ治療）を得る。傷のダメージはなし
+            run: (usedId) => {
+              const it = getItemDef(usedId) || {};
+              const eff = it.effect || {};
+              const deltas = {};
+              if (eff.hp) deltas.hp = eff.hp;
+              if (eff.sanity) deltas.sanity = eff.sanity;
+              const cured = cureDebuffs(it.cure || []);
+              const cureMsg = cured.length > 0 ? `（${cured.join('・')}も治療！）` : '';
+              return { text: `素早い消毒と止血で綺麗に治まった！（「${it.name}」を使った）${cureMsg}`, deltas };
+            }
           },
           {
             label: '🩸 布で押さえて止血する',
@@ -10758,7 +10769,7 @@
       }
 
       grantWaterAs = ch.fillWith === 'empty_canteen' ? 'canteen_raw' : null;
-      const outcome = ch.run();
+      const outcome = ch.run(eatenId);
       grantWaterAs = null;
       if (outcome && outcome.text) outcome.text = nameCompanionsInText(outcome.text, [ch.reqCompanion, state.currentEvent.requiresCompanion]);
       // 飲食した場合：アイテムの効果と同じだけ満腹・水分も回復（ペットボトルの飲み物は空容器が残る）
@@ -11005,8 +11016,8 @@
         dailyNotes.push('飢餓ダメージ(体力-12)');
       }
       if (state.stats.water === 0) {
-        state.stats.hp = clamp(state.stats.hp - 16, 0, 100);
-        dailyNotes.push('脱水ダメージ(体力-16)');
+        state.stats.hp = clamp(state.stats.hp - 12, 0, 100);
+        dailyNotes.push('脱水ダメージ(体力-12)');
       }
       if (state.stats.sanity === 0) {
         // 正気が0のときは体力は減らず、毎日30%で「閉所ストレス障害」になる（すでにかかっていれば日数が増える）
