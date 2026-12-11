@@ -784,7 +784,7 @@
             <div id="gambler-panel-box" class="bg-gradient-to-b from-green-900/70 via-stone-950 to-black border-2 border-purple-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
               <div class="flex items-center justify-between border-b border-purple-900/60 pb-2 gap-2">
                 <span id="gambler-round-badge" class="text-xs font-black text-purple-300">闇のコインフリップ // 賭ける物資を選択</span>
-                <span id="gambler-pot-count" class="text-xs font-mono-num text-amber-400 font-bold shrink-0">賭け数: 0個</span>
+                <span id="gambler-pot-count" class="hidden text-xs font-mono-num text-amber-400 font-bold shrink-0">賭け数: 0個</span>
               </div>
 
               <!-- 3D Coin -->
@@ -2092,7 +2092,6 @@
       spare_batteries: `<rect x="7" y="7" width="10" height="12" rx="1.8" fill="#16a34a" fill-opacity="0.35" stroke="#4ade80" stroke-width="1.6"/><rect x="10" y="4.5" width="4" height="2.5" rx="0.6" fill="#86efac"/><path d="M12 10v3M10.5 11.5h3M10.5 15.5h3" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>`,
       portable_radio: `<rect x="5" y="8" width="14" height="10" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.6"/><path d="M7 8l10-3.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="13.5" r="2.2" stroke="#38bdf8" stroke-width="1.4"/><path d="M13.5 11.5h3.5M13.5 14.5h3.5" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>`,
       transceiver: `<rect x="7.5" y="8" width="9" height="11.5" rx="1.8" fill="#1e293b" stroke="#34d399" stroke-width="1.6"/><path d="M10 8V3.5" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round"/><rect x="9.5" y="10.2" width="5" height="3" rx="0.6" fill="#10b981" fill-opacity="0.45"/><path d="M13 5c1.5 0.5 2.5 1.5 3 3" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/>`,
-      cloth_rag: `<path d="M6 8c3-1.5 5 1.5 8 0s4 1 4 1v7c-2-1-4 1.5-7 0s-5 1-5 1V8z" fill="#e2e8f0" fill-opacity="0.3" stroke="#f8fafc" stroke-width="1.5" stroke-linejoin="round"/>`,
       teddy_bear: `<circle cx="7.5" cy="5.5" r="2" fill="#b45309" stroke="#fbbf24" stroke-width="1.2"/><circle cx="16.5" cy="5.5" r="2" fill="#b45309" stroke="#fbbf24" stroke-width="1.2"/><ellipse cx="12" cy="17" rx="5" ry="4.5" fill="#d97706" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1.4"/><circle cx="12" cy="9" r="4.5" fill="#b45309" stroke="#fbbf24" stroke-width="1.4"/><circle cx="10.3" cy="8.5" r=".8" fill="#1c1917"/><circle cx="13.7" cy="8.5" r=".8" fill="#1c1917"/><ellipse cx="12" cy="10.7" rx="1.5" ry="1.1" fill="#fde68a"/><ellipse cx="12" cy="17.5" rx="2.4" ry="2.2" fill="#fde68a" fill-opacity="0.5"/>`,
       cat_plush: `<path d="M5.5 10l1-5.5 4 3h3l4-3 1 5.5c.8 1.1 1.2 2.3 1.2 3.6 0 4-3.3 6.4-7.7 6.4S4.3 17.6 4.3 13.6c0-1.3.4-2.5 1.2-3.6z" fill="#e5e7eb" fill-opacity="0.35" stroke="#f9a8d4" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9.5" cy="13" r="1" fill="#1c1917"/><circle cx="14.5" cy="13" r="1" fill="#1c1917"/><path d="M11 15.6l1 .8 1-.8" stroke="#f472b6" stroke-width="1.1" stroke-linecap="round"/><path d="M7.2 8.6l1 1M16.8 8.6l-1 1" stroke="#fbcfe8" stroke-width="1" stroke-linecap="round"/>`,
       handmade_charm: `<path d="M8 7.5h8l1 11.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19z" fill="#ef4444" fill-opacity="0.45" stroke="#fca5a5" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7.5c1-1.5 2.5-2 4-2s3 .5 4 2" stroke="#fca5a5" stroke-width="1.5"/><path d="M12 5.5V2.5M10.5 3l1.5-.8 1.5.8" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/><path d="M12 11.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="#fde047"/>`,
@@ -2110,6 +2109,9 @@
       big_backpack: `<path d="M7 9a5 5 0 0 1 10 0v10.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z" fill="#65a30d" fill-opacity="0.4" stroke="#bef264" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 6.2V4.5a2.5 2.5 0 0 1 5 0v1.7" stroke="#d9f99d" stroke-width="1.4"/><rect x="9" y="13" width="6" height="4.5" rx="1" fill="#365314" stroke="#d9f99d" stroke-width="1.2"/><path d="M7 12h10" stroke="#d9f99d" stroke-width="1.2"/>`,
       bulletproof_vest: `<path d="M8 3.5l-3 2.5v13.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V6l-3-2.5c-.5 2-2 3-4 3s-3.5-1-4-3z" fill="#334155" fill-opacity="0.65" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 11h8M8 15h8" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><path d="M12 6.5V20" stroke="#64748b" stroke-width="1.1"/>`,
       leather_jacket: `<path d="M8 4.5l4 2 4-2 3.5 3.5-1.5 9-2-.8V20.5H8V16.2l-2 .8-1.5-9z" fill="#292524" fill-opacity="0.85" stroke="#a8a29e" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5l-2 4.5 2 9.5M12 6.5l2 4.5" stroke="#d6d3d1" stroke-width="1.2" stroke-linejoin="round" fill="none"/><path d="M14.5 13.5h2" stroke="#d6d3d1" stroke-width="1.2" stroke-linecap="round"/><circle cx="13" cy="15.5" r="0.7" fill="#e7e5e4"/><circle cx="13" cy="18" r="0.7" fill="#e7e5e4"/>`,
+      fashion_cardigan: `<path d="M8.5 4L12 7.5 15.5 4 19 6l1.5 11.5-3 .5-1-7.5v10h-9V10.5l-1 7.5-3-.5L5 6z" fill="#be7c8a" fill-opacity="0.55" stroke="#f9a8d4" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7.5v13" stroke="#fbcfe8" stroke-width="1.1"/><circle cx="12" cy="11" r="0.8" fill="#fdf2f8"/><circle cx="12" cy="14" r="0.8" fill="#fdf2f8"/><circle cx="12" cy="17" r="0.8" fill="#fdf2f8"/><path d="M8.2 19h7.6" stroke="#fbcfe8" stroke-width="1" stroke-dasharray="1 1"/>`,
+      band_tshirt: `<path d="M8.5 4l-4.5 3 1.8 3.5 2.2-1V20h8V9.5l2.2 1L20 7l-4.5-3c-.6 1.4-1.9 2.2-3.5 2.2S9.1 5.4 8.5 4z" fill="#1c1917" fill-opacity="0.9" stroke="#a8a29e" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.8 9.8l-2.4 3.4h1.9l-1.1 3.4 2.9-4h-1.9l1.3-2.8z" fill="#facc15"/><path d="M9.8 18h4.4" stroke="#e11d48" stroke-width="1.1" stroke-linecap="round"/>`,
+      white_blouse: `<path d="M8.5 4l-4.5 3.2 1.6 3.3 2.4-1.1V20h8V9.4l2.4 1.1L20 7.2 15.5 4z" fill="#f5f5f4" fill-opacity="0.85" stroke="#e7e5e4" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 4L12 7.5 15.5 4M12 7.5L9.8 9.2 8.5 4M12 7.5l2.2 1.7L15.5 4" fill="#ffffff" stroke="#a8a29e" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="0.7" fill="#a8a29e"/><circle cx="12" cy="14.5" r="0.7" fill="#a8a29e"/><circle cx="12" cy="17.5" r="0.7" fill="#a8a29e"/>`,
       utility_vest: `<path d="M8.5 3.5L5.5 6v14c0 .6.4 1 1 1h11c.6 0 1-.4 1-1V6l-3-2.5c-.4 2.2-1.6 3.5-3.5 3.5S8.9 5.7 8.5 3.5z" fill="#a16207" fill-opacity="0.45" stroke="#fcd34d" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7v14" stroke="#fde68a" stroke-width="1.1"/><rect x="6.8" y="10" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/><rect x="13.4" y="10" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/><rect x="6.8" y="15.2" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/><rect x="13.4" y="15.2" width="3.8" height="3.4" rx="0.6" fill="#713f12" stroke="#fde68a" stroke-width="1.1"/>`,
       reaper_scythe: `<path d="M5.6 22.6L16.6 3.4" stroke="#57534e" stroke-width="2.2" stroke-linecap="round"/><path d="M5.6 22.6L16.6 3.4" stroke="#0a0a0a" stroke-width="1.3" stroke-linecap="round"/><path d="M7.9 18.4l1.6.9M8.8 16.8l1.6.9" stroke="#991b1b" stroke-width="0.7" stroke-linecap="round"/><path d="M16.9 3.3C10.4 0.1 2.8 3 0.6 13.4C3.4 9.1 8.3 6.8 12.9 7.2C14.1 7.3 15.2 7.7 16 8.1Z" fill="#050505" stroke="#a8a29e" stroke-width="0.6" stroke-linejoin="round"/><path d="M1.6 10.6C4.4 4.9 9.6 2.8 15.2 4.2" stroke="#e7e5e4" stroke-width="0.35" fill="none" opacity="0.85"/><path d="M3.2 10.4C6 7.2 10 5.8 14.4 6.4" stroke="#dc2626" stroke-width="0.5" fill="none" opacity="0.9"/><path d="M16.6 3.4C17.6 2.4 18.8 1.8 20.2 1.6C19.2 2.6 18.2 3.6 17.4 4.6Z" fill="#0a0a0a" stroke="#78716c" stroke-width="0.45"/><circle cx="15.6" cy="5.4" r="1.15" fill="#0a0a0a" stroke="#57534e" stroke-width="0.5"/><circle cx="15.6" cy="5.4" r="0.4" fill="#ef4444"/>`,
       trader_map: `<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="#a16207" fill-opacity="0.35" stroke="#fcd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.5v13" stroke="#fcd34d" stroke-width="1"/><path d="M6 13.5c2-1 3.5 1.5 6 0s3.5-3 6-2" stroke="#fef3c7" stroke-width="1.2" stroke-dasharray="1.4 1.2" stroke-linecap="round"/><path d="M16.5 9.2l1.6 1.6M18.1 9.2l-1.6 1.6" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>`,
@@ -2186,7 +2188,6 @@
       rec_steak: 'crafted_steak',
       rec_mushroom: 'crafted_mushroom_saute',
       rec_grilled_fish: 'crafted_grilled_fish',
-      rec_med_bandage: 'crafted_med_bandage',
       rec_spear: 'crafted_spear',
       rec_barricade: 'barricade',
       rec_clean_water: 'crafted_clean_water',
@@ -2346,7 +2347,7 @@
       '🔨': 'hammer', '🚪': 'door', '🔊': 'vol_high', '🔉': 'vol_low', '🔇': 'vol_mute', '📡': 'transceiver',
       '🍳': 'pan', '🐹': 'ferret', '🥋': 'martial', '🍙': 'crafted_onigiri', '🔧': 'wrench', '🤢': 'sick',
       '🥫': 'corned_beef', '🃏': 'playing_cards', '🍫': 'chocolate', '🎲': 'dice', '🥣': 'fd_misosoup',
-      '☀': 'sun', '😮‍💨': 'sigh', '😮': 'sigh', '💨': 'wind', '🐾': 'paw', '🩸': 'blood', '🧣': 'cloth_rag',
+      '☀': 'sun', '😮‍💨': 'sigh', '😮': 'sigh', '💨': 'wind', '🐾': 'paw', '🩸': 'blood',
       '🚁': 'helicopter', '📙': 'book_scavenge', '💊': 'antibiotics', '🎧': 'music_player', '🎮': 'handheld_game', '🧊': 'rubiks_cube', '🚬': 'cigarettes', '🧦': 'dirty_rag', '⚗': 'mystery_pill',
       '🍖': 'wild_meat', '🏥': 'hospital', '🪣': 'bucket', '🍚': 'pack_rice', '🎒': 'backpack', '🧠': 'brain',
       '⚠': 'warning', '🗑': 'trash', '☕': 'canned_coffee', '🪖': 'helmet', '🔱': 'crafted_spear',
@@ -2446,7 +2447,7 @@
       { id: 'cave_water', name: '洞窟の天然水', icon: '💧', cat: '飲み物', tier: 1, cost: 999, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '洞窟の奥からくんだ澄んだ湧き水。水分+28' },
       { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '飲みやすいペットボトル水。水分+20（飲むと空のペットボトルが残る）' },
       { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5（飲むと空のペットボトルが残る）' },
-      { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6＆「食中毒」を10日分治療（飲むと空のペットボトルが残る）' },
+      { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6＆「食中毒」を治療（最大10日分）。飲むと空のペットボトルが残る' },
       { id: 'vegetable_juice', name: '濃厚野菜ジュース', icon: '🍅', cat: '飲み物', tier: 1, cost: 6, usable: true, effect: { water: 16, food: 10, hp: 4 }, desc: 'ビタミン補給に最適。水分+16 / 満腹+10 / 体力+4' },
       { id: 'canned_coffee', name: '缶コーヒー', icon: '☕', cat: '飲み物', tier: 1, cost: 5, usable: true, effect: { water: 12, sanity: 6 }, desc: 'ほろ苦い香りで心が落ち着く。水分+12 / 正気+6' },
       { id: 'green_tea', name: '緑茶ペットボトル', icon: '🍵', cat: '飲み物', tier: 1, cost: 5, usable: true, tags: ['water_source'], effect: { water: 20, sanity: 4 }, desc: '日本人の心の友。水分+20 / 正気+4' },
@@ -2484,7 +2485,7 @@
       { id: 'oatmeal', name: 'オートミール袋', icon: '🥣', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水や牛乳と合わせて温めると栄養満点の粥になる' },
       { id: 'wild_meat', name: '獣の肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, desc: '熱源で焼くか煮込むと極上の肉料理になる' },
       { id: 'edible_mushroom', name: '採れたて食用きのこ', icon: '🍄', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '熱源で炒めると香り高いきのこソテーになる' },
-      { id: 'river_fish', name: '川魚', icon: '🐟', cat: '要調理食材', tier: 1, cost: 999, usable: false, desc: '森の川で獲れた新鮮な魚。熱源で焼くと焼き魚になる' },
+      { id: 'river_fish', name: '川魚', icon: '🐟', cat: '要調理食材', tier: 1, cost: 999, tradeValue: 6, usable: false, desc: '森の川で獲れた新鮮な魚。熱源で焼くと焼き魚になる' },
 
       // --- 調理器具・熱源 (Cooking & Heat) ---
       { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, batteryMax: 3, chargeKind: 'gas', desc: '安定した火力で生食材を安全に調理できる。ガスで3回まで火を使え、ガスが切れたらクラフトでカセットガスボンベを入れると満タンに戻る' },
@@ -2494,20 +2495,23 @@
       { id: 'oil_lighter', name: 'オイルライター', icon: '🧨', cat: '調理器具・熱源', tier: 1, cost: 4, usable: false, desc: '暖を取ったり物を燃やしたりできる。調理はできない' },
 
       // --- 医療・防護 (Medical & Protection) ---
-      { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を10日分治療！' },
-      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を10日分止血する' },
-      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を10日分治療する' },
-      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を10日分治療し、放射線のダメージを和らげる' },
-      { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を10日分治療し、胃腸の調子を整える' },
-      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を10日分治療する。体力+8' },
+      { id: 'first_aid_kit', consumable: true, name: '本格救急キット', icon: '🧰', cat: '医療・防護', tier: 3, cost: 12, usable: true, cure: ['bleeding', 'infection', 'pneumonia'], effect: { hp: 35, sanity: 5 }, desc: '体力+35回復＆「出血」「感染症」「肺炎」を治療！（最大10日分）' },
+      { id: 'bandage', consumable: true, name: '滅菌包帯セット', icon: '🩹', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['bleeding'], effect: { hp: 16 }, desc: '体力+16回復＆「出血」を止血する（最大10日分）' },
+      { id: 'antibiotics', name: '抗生物質', icon: '💊', cat: '医療・防護', tier: 2, cost: 9, usable: true, cure: ['infection', 'food_poisoning', 'pneumonia'], effect: { hp: 20 }, desc: '体力+20回復＆「感染症」「食中毒」「肺炎」を治療する（最大10日分）' },
+      { id: 'iodine', consumable: true, name: '除染タブレット', icon: '☢️', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['radiation'], effect: { hp: 15 }, desc: '「放射線症」を治療し、放射線のダメージを和らげる（最大10日分）' },
+      { id: 'stomach_med', name: '総合胃腸薬', icon: '🤢', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['food_poisoning'], effect: { hp: 12 }, desc: '「食中毒」を治療し、胃腸の調子を整える（最大10日分）' },
+      { id: 'burn_ointment', name: 'やけど用軟膏', icon: '🫙', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['burn'], effect: { hp: 8 }, desc: '患部に塗って「やけど」を治療する（最大10日分）。体力+8' },
       { id: 'mystery_pill', consumable: true, name: '正体不明の薬', icon: '⚗', cat: '医療・防護', tier: 1, cost: 999, usable: true, mysteryMed: true, desc: 'ラベルの剥がれた古い薬瓶。よく効く薬なのか、毒なのか。飲んでみるまでわからない' },
-      { id: 'dirty_rag', consumable: true, name: 'ぼろ切れ', icon: '🧦', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['bleeding'], infectionChance: 0.2, effect: {}, desc: '「出血」を10日分止血できる。ただし、黒ずんだシミだらけの汚れた布だ。傷口に巻くのは少し不安が残る' },
-      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ、10日分治療する' },
+      { id: 'dirty_rag', consumable: true, name: 'ぼろ切れ', icon: '🧦', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['bleeding'], infectionChance: 0.2, effect: {}, desc: '「出血」を止血できる（最大10日分）。ただし、黒ずんだシミだらけの汚れた布だ。傷口に巻くのは少し不安が残る' },
+      { id: 'alcohol_disinfect', consumable: true, name: 'アルコール消毒液', icon: '🧴', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['infection'], effect: { hp: 10 }, desc: '傷口の「感染症」を防ぎ、治療する（最大10日分）' },
       { id: 'hazmat_suit', name: '防護服', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 15, usable: false, tags: ['rad_resist'], equipSlot: 'body', desc: '放射線嵐などで放射線を浴びるのを防ぐ。体に装備して探索すると放射線症を防ぐ' },
       { id: 'leather_jacket', name: 'ライダースジャケット', icon: '🧥', cat: '防具・バッグ', tier: 2, cost: 7, usable: false, equipSlot: 'body', injuryMult: 0, desc: '分厚い革のジャケット。体に装備すると探索で出血をしなくなる' },
       { id: 'utility_vest', name: '多機能ポケットベスト', icon: '🦺', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, equipSlot: 'body', lootBonus: 1, desc: 'ポケットがたくさんついた作業用ベスト。体に装備すると、外部探索で持ち帰る物資が1個増える' },
-      { id: 'painkiller', name: 'モルヒネ', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['fracture'], effect: { hp: 12, sanity: 5 }, desc: '強力な鎮痛剤。体力+12 / 正気+5＆「骨折」を10日分治療する' },
-      { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を10日分治療する' },
+      { id: 'fashion_cardigan', name: 'おしゃれなカーディガン', icon: '🧥', cat: '防具・バッグ', tier: 1, cost: 999, tradeValue: 3, usable: false, equipSlot: 'body', deathRateMult: 0.95, desc: 'ふんわりしたニットのカーディガン。体に装備すると、探索で命を落とす確率がほんの少しだけ下がる。クラフトでぼろ切れにできる' },
+      { id: 'band_tshirt', name: '知らないバンドのTシャツ', icon: '👕', cat: '防具・バッグ', tier: 1, cost: 999, tradeValue: 3, usable: false, equipSlot: 'body', deathRateMult: 0.95, desc: '聞いたこともないバンドのロゴが入った黒いTシャツ。体に装備すると、探索で命を落とす確率がほんの少しだけ下がる。クラフトでぼろ切れにできる' },
+      { id: 'white_blouse', name: '白いブラウス', icon: '👚', cat: '防具・バッグ', tier: 1, cost: 999, tradeValue: 3, usable: false, equipSlot: 'body', deathRateMult: 0.95, desc: '襟のついた白いブラウス。体に装備すると、探索で命を落とす確率がほんの少しだけ下がる。クラフトでぼろ切れにできる' },
+      { id: 'painkiller', name: 'モルヒネ', icon: '💉', cat: '医療・防護', tier: 1, cost: 5, usable: true, cure: ['fracture'], effect: { hp: 12, sanity: 5 }, desc: '強力な鎮痛剤。体力+12 / 正気+5＆「骨折」を治療する（最大10日分）' },
+      { id: 'sleeping_pills', name: '睡眠導入剤', icon: '😴', cat: '医療・防護', tier: 2, cost: 6, usable: true, cure: ['claustrophobia'], effect: { hp: 3, sanity: 12 }, desc: '眠れない夜に。正気+12 / 体力+3＆「閉所ストレス障害」を治療する（最大10日分）' },
       { id: 'vitamin_tabs', name: 'マルチビタミン錠', icon: '🍬', cat: '医療・防護', tier: 1, cost: 4, usable: true, effect: { hp: 10, sanity: 2 }, desc: '地下生活で不足しがちな栄養を補う。体力+10 / 正気+2' },
       { id: 'dust_mask', name: '防塵マスク', icon: '🥽', cat: '防具・バッグ', tier: 1, cost: 4, usable: false, equipSlot: 'face', desc: '砂嵐・カビ胞子・灰・煙から呼吸器を守る。顔に装備して探索すると肺炎を防ぐ' },
       { id: 'headlight', name: 'ヘッドライト', icon: '🔦', cat: '防具・バッグ', tier: 1, cost: 10, usable: false, tags: ['light'], batteryMax: 3, equipSlot: 'head', desc: '頭につけるLEDライト。3回使うとバッテリーが切れる。' },
@@ -2551,7 +2555,6 @@
       { id: 'spare_batteries', consumable: true, name: 'バッテリーパック', icon: '🔋', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['power'], desc: '電子機器の電源に使える。クラフトで懐中電灯・ヘッドライトに入れるとバッテリーが満タンに戻る' },
       { id: 'portable_radio', name: '携帯ラジオ', icon: '📻', cat: '工具', tier: 2, cost: 5, usable: false, tags: ['comms'], batteryMax: 3, desc: '外部放送の受信や無線傍受イベントに役立つ。3回使うとバッテリーが切れ、クラフトでバッテリーパックを入れると戻る' },
       { id: 'transceiver', name: '軍用トランシーバー', icon: '📡', cat: '工具', tier: 2, cost: 9, usable: false, tags: ['comms'], batteryMax: 3, desc: '外部の生存者交信や偵察無線傍受に役立つ。3回使うとバッテリーが切れ、クラフトでバッテリーパックを入れると戻る' },
-      { id: 'cloth_rag', consumable: true, name: '清潔な布・包帯用生地', icon: '🧣', cat: '生活', tier: 1, cost: 3, usable: false, desc: '止血包帯やマスクのクラフト素材' },
       { id: 'playing_cards', name: 'トランプ', icon: '🃏', cat: '娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 10 }, desc: '使用すると気分転換で正気+10' },
       { id: 'paperback_book', name: '長編文庫本', icon: '📖', cat: '娯楽', tier: 1, cost: 4, usable: true, entertainment: true, effect: { sanity: 12 }, desc: '物語に没頭して孤独を忘れる。正気+12' },
       { id: 'music_player', name: '携帯音楽プレイヤー', icon: '🎧', cat: '娯楽', tier: 2, cost: 14, usable: true, entertainment: true, batteryMax: 3, effect: { sanity: 16 }, desc: 'お気に入りの曲で心を癒やす。正気+16。3回使うとバッテリーが切れ、クラフトでバッテリーパックを入れると戻る' },
@@ -2573,12 +2576,12 @@
       { id: 'bug_spray', name: '殺虫スプレー', icon: '🪳', cat: '生活', tier: 1, cost: 3, usable: false, desc: '害虫を一掃できる。使うたびに1本消費する' },
 
       // --- クラフト専用アイテム (Crafted Outputs) ---
-      { id: 'crafted_onigiri', name: '炊きたて塩おにぎり', icon: '🍙', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 42, sanity: 10 }, desc: 'ふっくら温かいご飯。満腹+42 / 正気+10' },
-      { id: 'crafted_hot_ramen', name: '熱々サバイバルラーメン', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 38, water: 16, sanity: 12 }, desc: 'スープまで旨い！満腹+38 / 水分+16 / 正気+12' },
-      { id: 'crafted_cup_noodle', name: 'お湯を注いだカップ麺', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 30, water: 10, sanity: 6 }, desc: '湯気の立つ熱々のカップ麺。満腹+30 / 水分+10 / 正気+6' },
-      { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: 'スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
-      { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
-      { id: 'crafted_grilled_fish', name: '川魚の塩焼き', icon: '🐟', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 26, hp: 6, sanity: 6 }, desc: '皮はパリッと、身はふっくら。満腹+26 / 体力+6 / 正気+6' },
+      { id: 'crafted_onigiri', name: '炊きたて塩おにぎり', icon: '🍙', cat: '食べ物', tier: 2, cost: 999, tradeValue: 4, usable: true, effect: { food: 42, sanity: 10 }, desc: 'ふっくら温かいご飯。満腹+42 / 正気+10' },
+      { id: 'crafted_hot_ramen', name: '熱々サバイバルラーメン', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, tradeValue: 8, usable: true, effect: { food: 38, water: 16, sanity: 12 }, desc: 'スープまで旨い！満腹+38 / 水分+16 / 正気+12' },
+      { id: 'crafted_cup_noodle', name: 'お湯を注いだカップ麺', icon: '🍜', cat: '食べ物', tier: 2, cost: 999, tradeValue: 9, usable: true, effect: { food: 30, water: 10, sanity: 6 }, desc: '湯気の立つ熱々のカップ麺。満腹+30 / 水分+10 / 正気+6' },
+      { id: 'crafted_steak', name: '香ばし野性ステーキ', icon: '🥩', cat: '食べ物', tier: 2, cost: 999, tradeValue: 9, usable: true, effect: { food: 45, hp: 10, sanity: 10 }, desc: 'スタミナ抜群！満腹+45 / 体力+10 / 正気+10' },
+      { id: 'crafted_mushroom_saute', name: 'きのこバター風ソテー', icon: '🍄', cat: '食べ物', tier: 2, cost: 999, tradeValue: 6, usable: true, effect: { food: 28, hp: 6, sanity: 8 }, desc: '香り豊かな山の幸。満腹+28 / 体力+6 / 正気+8' },
+      { id: 'crafted_grilled_fish', name: '川魚の塩焼き', icon: '🐟', cat: '食べ物', tier: 2, cost: 999, tradeValue: 9, usable: true, effect: { food: 26, hp: 6, sanity: 6 }, desc: '皮はパリッと、身はふっくら。満腹+26 / 体力+6 / 正気+6' },
       { id: 'crafted_clean_water', name: '浄水された水', icon: '💧', cat: '飲み物', tier: 2, cost: 999, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '不純物や汚染物質を取り除いた安全な水。水分+20（飲むと空のペットボトルが残る）' },
       { id: 'canteen', name: '水筒', icon: '🥤', cat: '飲み物', tier: 1, cost: 12, usable: true, batteryMax: 2, chargeKind: 'water', emptyId: 'empty_canteen', tags: ['water_source'], effect: { water: 20 }, desc: '安全な水が入った水筒。2回飲める。1回につき水分+20（飲み切ると空の水筒が残る）' },
       { id: 'canteen_raw', name: '水筒（未浄化）', icon: '🥤', cat: '飲み物', tier: 1, cost: 999, usable: true, rawWater: true, batteryMax: 2, chargeKind: 'water', emptyId: 'empty_canteen', effect: { water: 20 }, desc: '汲んだままの水が入った水筒（2回分）。浄水器で浄化すると「水筒」になる。このまま飲むと水分+20（飲み切ると空の水筒が残る）' },
@@ -2590,8 +2593,8 @@
       { id: 'plague_mask', unique: true, noTrade: true, name: 'ペストマスク', icon: '🎭', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.7, preventsPneumonia: true, desc: '鳥のくちばしのような形をした古い革のマスク。頭に装備すると、探索で命を落とす確率が大きく下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
-      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時に10日分治療' },
-      { id: 'splint', consumable: true, name: '添え木', icon: '🩼', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['fracture'], effect: {}, desc: '木の棒を包帯で縛りつけた添え木。折れた骨を固定して「骨折」を10日分治療する' },
+      { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時に治療（最大10日分）' },
+      { id: 'splint', consumable: true, name: '添え木', icon: '🩼', cat: '医療・防護', tier: 1, cost: 999, usable: true, cure: ['fracture'], effect: {}, desc: '木の棒を包帯で縛りつけた添え木。折れた骨を固定して「骨折」を治療する（最大10日分）' },
       { id: 'swollen_can', name: '膨らんだ缶詰', icon: '🥫', cat: '食べ物', tier: 1, cost: 999, usable: false, noTrade: true, desc: 'パンパンに膨らんだ缶詰。中で何かが起きている。捨てるか食べるか、イベントで決める' },
       { id: 'crafted_spear', name: '自作強化スピア', icon: '🔱', cat: '武器', tier: 2, cost: 999, usable: false, tags: ['weapon'], weaponTier: 3, weaponGrade: 9, equipSlot: 'hand', desc: '棒の先に刃物を固く縛りつけた手製の槍。間合いの長さが心強い' },
 
@@ -2714,17 +2717,6 @@
         ]
       },
       {
-        id: 'rec_med_bandage',
-        name: 'アルコール強化包帯',
-        icon: '🩹',
-        resultId: 'crafted_med_bandage',
-        desc: '布と消毒液を組み合わせて「出血」「感染症」を同時に治す医療品を作成',
-        reqs: [
-          { type: 'item', id: 'cloth_rag', count: 1, consume: true, label: '清潔な布 ×1' },
-          { type: 'item', id: 'alcohol_disinfect', count: 1, consume: true, label: 'アルコール消毒液 ×1' }
-        ]
-      },
-      {
         id: 'rec_rag_bandage',
         name: '滅菌包帯セット',
         icon: '🩹',
@@ -2733,6 +2725,17 @@
         reqs: [
           { type: 'item', id: 'dirty_rag', count: 1, consume: true, label: 'ぼろ切れ ×1' },
           { type: 'item', id: 'alcohol_disinfect', count: 1, consume: true, label: 'アルコール消毒液 ×1' }
+        ]
+      },
+      {
+        id: 'rec_rag_from_cloth',
+        name: 'ぼろ切れ',
+        icon: '🧦',
+        resultId: 'dirty_rag',
+        noCraftBonus: true,
+        desc: '着なくなった布の服を裂いて、ぼろ切れを1枚作る',
+        reqs: [
+          { type: 'anyItem', ids: ['fashion_cardigan', 'band_tshirt', 'white_blouse'], count: 1, consume: true, label: '布の服（カーディガン・バンドTシャツ・ブラウス）×1' }
         ]
       },
       {
@@ -3145,10 +3148,10 @@
         name: '朽ちた民家',
         icon: '🏠',
         riskBadge: '危険度: 低',
-        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯・ぼろ切れ・ガスボンベ・バッテリーパック',
+        lootHint: 'トランプ・長編文庫本・音楽プレイヤー・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯・ぼろ切れ・布の服・ガスボンベ・バッテリーパック',
         baseRisk: 0.06,
         exploreDeath: 0.15,
-        lootPool: ['cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -3158,10 +3161,10 @@
         name: '廃スーパーマーケット',
         icon: '🏪',
         riskBadge: '危険度: 低〜中',
-        lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー・野菜ジュース・緑茶・牛乳・みかん缶・パックご飯・袋めん・パスタ・オイルライター・ぼろ切れ・ガスボンベ・バッテリーパック',
+        lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー・野菜ジュース・緑茶・牛乳・みかん缶・パックご飯・袋めん・パスタ・オイルライター・ぼろ切れ・布の服・ガスボンベ・バッテリーパック',
         baseRisk: 0.10,
         exploreDeath: 0.25,
-        lootPool: ['cigarettes', 'mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'leather_jacket', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter', 'bandage', 'antibiotics', 'stomach_med', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'leather_jacket', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter', 'bandage', 'antibiotics', 'stomach_med', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 追加した医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -3171,10 +3174,10 @@
         name: '廃病院',
         icon: '🏥',
         riskBadge: '危険度: やや高い',
-        lootHint: '救急キット・滅菌包帯・抗生物質・除染タブレット・胃腸薬・モルヒネ・睡眠導入剤・ビタミン・防塵マスク・応急処置本・浄水タブレット・清潔な布・ぼろ切れ',
+        lootHint: '救急キット・滅菌包帯・抗生物質・除染タブレット・胃腸薬・モルヒネ・睡眠導入剤・ビタミン・防塵マスク・応急処置本・浄水タブレット・ぼろ切れ',
         baseRisk: 0.16,
         exploreDeath: 0.40,
-        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask', 'burn_ointment', 'purify_tablets', 'cloth_rag', 'dirty_rag'],
+        lootPool: ['first_aid_kit', 'bandage', 'antibiotics', 'iodine', 'stomach_med', 'alcohol_disinfect', 'ors_drink', 'book_medical', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'dust_mask', 'burn_ointment', 'purify_tablets', 'dirty_rag'],
         baseDeltas: {}
       },
       {
@@ -3225,7 +3228,7 @@
         isColony: true,
         // 強襲したときだけ、散弾銃・猟銃・ハンドガン・狩猟用の弓も奪える（友好取引では出ない）
         raidLootPool: ['shotgun', 'hunting_rifle', 'handgun', 'hunting_bow'],
-        lootPool: ['cigarettes', 'corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'canned_peach', 'painkiller', 'fishing_kit', 'beef_jerky', 'alpha_rice', 'survival_knife', 'fd_misosoup', 'canned_coffee', 'mixed_nuts', 'oatmeal', 'bandage', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'canned_peach', 'painkiller', 'fishing_kit', 'beef_jerky', 'alpha_rice', 'survival_knife', 'fd_misosoup', 'canned_coffee', 'mixed_nuts', 'oatmeal', 'bandage', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 医薬品は民家・スーパーと同じく、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -4021,6 +4024,31 @@
         ]
       },
 
+      {
+        // ガスマスクの行商人の品を全部買った10〜20日後に必ず来る、兄のペストマスクの行商人（1度だけ）
+        // 弟の訃報を伝え、形見のガスマスクを渡してくれる。この場合は襲撃できない（選択肢は受け取る1択）
+        id: 'vis_plague_trader_mourn', cat: '来訪者・取引',
+        eligibleIf: () => false,  // 通常の抽選では出ない（売り切れた10〜20日後に必ず来る）
+        title: 'ペストマスク姿の行商人が扉をノックした',
+        descFn: () => {
+          state.plagueTraderDone = true;
+          return '「……あんたが、弟の得意客か。ガスマスクをかぶった行商人だ」\n鳥のくちばしのようなマスクの男が、扉の前で静かに頭を下げた。\n「弟は死んだよ。最後の荷を売り切って帰る途中、略奪者に襲われた。……弟はあんたに感謝していたぞ。おかげで店じまいができたってな」\n男は、使い込まれたガスマスクを差し出した。「あいつの形見だ。あんたが持っていてくれ」';
+        },
+        desc: 'ペストマスク姿の行商人が扉の前に立っている。',
+        choices: [
+          {
+            label: 'ガスマスクを受け取る', iconItem: 'trader_gas_mask',
+            run: () => {
+              grantItem('trader_gas_mask');
+              return {
+                text: '形見の「行商人のガスマスク」を受け取った。男は「弟の分まで、生き延びてくれ」とだけ言い残し、闇の中へ去っていった。',
+                deltas: {}
+              };
+            }
+          }
+        ]
+      },
+
       // --- 占い師の来訪：鑑定料（10pt分の取引できる物資）を払うと、伏せたタロット3枚から1枚引ける（良い札60%・悪い札40%） ---
       // 出現は行商人・賭博師と同じ別枠（1日あたり約1.67%。pickDailyEvent の isFortuneTeller）
       {
@@ -4349,8 +4377,8 @@
             run: () => ({ text: `${getCompName('engineer')}が素早くフィルターを清掃・改良してくれた！`, deltas: { sanity: 3 } })
           },
           {
-            label: '🔧 レンチ / ガムテープ / 布で清掃・補修',
-            reqAny: ['wrench', 'duct_tape', 'cloth_rag'],
+            label: '🔧 レンチ / ガムテープで清掃・補修',
+            reqAny: ['wrench', 'duct_tape'],
             run: () => ({ text: '綺麗に清掃して爽やかな空気が戻った！', deltas: { sanity: 2 } })
           },
           {
@@ -4599,7 +4627,7 @@
         choices: [
           { label: '😷 防護服で完全防御', reqAny: ['hazmat_suit'], run: () => ({ text: '万全の放射線対策で嵐を無傷で乗り切った！', deltas: { sanity: 3 } }) },
           { label: '☢️ 除染タブレットを服用して防御', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットを服用し、嵐を無傷で乗り切った。', deltas: { sanity: 3 } }) },
-          { label: '🧻 ガムテープと布で扉の隙間を密閉して待機', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '隙間風を遮断し、浴びる放射線を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
+          { label: '🧻 ガムテープで扉の隙間を密閉して待機', reqAny: ['duct_tape'], run: () => ({ text: '隙間風を遮断し、浴びる放射線を最小限に抑え込んだ！', deltas: { hp: -3 } }) },
           { label: '🧎 床に伏せて嵐が過ぎるのを待つ', run: () => { const days = inflictDebuff('radiation'); return { text: `隙間から入り込んだ微量の放射線で「放射線症（${days}日間）」になってしまった…。除染タブレットで治療しよう。`, deltas: { hp: -5, sanity: -6 } }; } }
         ]
       },
@@ -4636,7 +4664,7 @@
         desc: '扉の下の隙間から泥水が少しずつ染み込んできた！',
         choices: [
           { label: '🧴 空のペットボトルで流れ込む雨水を汲み取る', reqAny: ['empty_bottle'], consumeOne: ['empty_bottle'], fillWater: true, run: () => { grantItem('dirty_water'); return { text: '流れ込む雨水をペットボトルに汲み取り、「溜め水（未浄水）」を1本確保した。床は水浸しのままだ。', deltas: { sanity: -3 } }; } },
-          { label: '🧻 ガムテープ・エンジニア技術・応急設備修理で防水シール', reqAny: ['duct_tape', 'cloth_rag', 'engineer', 'diy_repair'], run: () => ({ text: '浸水を完全に食い止め、床をドライに保った！', deltas: { sanity: 2 } }) },
+          { label: '🧻 ガムテープ・エンジニア技術・応急設備修理で防水シール', reqAny: ['duct_tape', 'engineer', 'diy_repair'], run: () => ({ text: '浸水を完全に食い止め、床をドライに保った！', deltas: { sanity: 2 } }) },
           { label: '🪣 必死に水を掻き出して排水溝へ流す', run: () => ({ text: '重労働で体力と精神を消耗したが、浸水被害を防ぎ切った。', deltas: { hp: -6, sanity: -6 } }) }
         ]
       },
@@ -4788,7 +4816,7 @@
         desc: '換気ダクトの格子越しに、倒れたまま動かない避難者の姿が見える。',
         choices: [
           { label: '😷 防護服を着て外に出て、静かに弔う', reqTag: 'rad_resist', run: () => ({ text: '名も知らぬ避難者を土に還した。やりきれない思いが残る。', deltas: { sanity: -4 } }) },
-          { label: '🧣 布やガムテープで格子を覆って見えないようにする', reqAny: ['cloth_rag', 'duct_tape'], consumeOne: ['cloth_rag', 'duct_tape'], run: () => ({ text: '視界からは消えたが、その向こうにいることは忘れられない。', deltas: { sanity: -8 } }) },
+          { label: '🧻 ガムテープで格子を覆って見えないようにする', reqAny: ['duct_tape'], consumeOne: ['duct_tape'], run: () => ({ text: '視界からは消えたが、その向こうにいることは忘れられない。', deltas: { sanity: -8 } }) },
           { label: '👀 目を逸らして何も考えないようにする', run: () => ({ text: '換気口から風が吹くたび、あの姿が脳裏に浮かぶ…。', deltas: { sanity: -15 } }) }
         ]
       },
@@ -5100,7 +5128,6 @@
         choices: [
           { label: '🚒 消火器で一気に鎮火する', reqAny: ['fire_extinguisher'], consumeOne: ['fire_extinguisher'], run: () => ({ text: '消火剤で瞬時に火を消し止めた！被害は最小限だ。', deltas: { sanity: 2 } }) },
           { label: '🛠️ 【応急設備修理】ブレーカーを落として配線を処置する', reqSkill: 'diy_repair', run: () => { const d = inflictDebuff('burn'); return { text: `冷静に電源を遮断し、焼けた配線を取り替えた。（※熱で手を焼き、「やけど（${d}日間）」を負った！）`, deltas: { hp: -2, sanity: 1 } }; } },
-          { label: '🧣 清潔な布をかぶせて火を叩き消す', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => { const d = inflictDebuff('burn'); return { text: `火は消し止めたが、手に「やけど（${d}日間）」を負ってしまった！`, deltas: { hp: -4, sanity: -2 } }; } },
           { label: '😮‍💨 煙に巻かれながら必死に消火する', run: () => { const d = inflictDebuff('burn'); return { text: `煙を吸い込みながらなんとか消火したが、体へのダメージは大きい。（※全身に「やけど（${d}日間）」を負った！）`, deltas: { hp: -12, sanity: -8 } }; } }
         ]
       },
@@ -5111,7 +5138,6 @@
         choices: [
           { label: '🚒 消火器で消し止める', reqAny: ['fire_extinguisher'], consumeOne: ['fire_extinguisher'], run: () => ({ text: '素早い消火で燃え広がりを防いだ！', deltas: { sanity: 1 } }) },
           { label: '💧 飲料水をかけて消火する', reqTag: 'water_source', consumeOneTag: 'water_source', run: () => ({ text: '貴重な水を使ったが、火は完全に消えた。', deltas: { sanity: -1 } }) },
-          { label: '🧣 清潔な布で炎を覆って消す', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => { const d = inflictDebuff('burn'); return { text: `炎を覆って消し止めたが、手に「やけど（${d}日間）」を負ってしまった！`, deltas: { hp: -4, sanity: -2 } }; } },
           { label: '🧠 慌てて手で叩き消す', run: () => { const d = inflictDebuff('burn'); return { text: `火は消えたが、両手に「やけど（${d}日間）」を負い、棚の食料も焦げてしまった。`, deltas: { hp: -10, food: -8, sanity: -6 } }; } }
         ]
       },
@@ -5171,7 +5197,6 @@
         desc: 'キィィィ……という不快な音が一日中止まらない。',
         choices: [
           { label: '🔧 応急設備修理 / エンジニア / レンチで軸受けを調整する', reqAny: ['diy_repair', 'engineer', 'wrench'], run: () => ({ text: '軸受けを締め直し、静かな換気が戻った！', deltas: { sanity: 3 } }) },
-          { label: '🧣 布を詰めて音を和らげる', reqAny: ['cloth_rag'], run: () => ({ text: '音は小さくなったが、換気効率も少し落ちた。', deltas: { hp: -1, sanity: 1 } }) },
           { label: '🧠 耳を塞いでやり過ごす', run: () => ({ text: '異音が頭の中で鳴り止まない…。', deltas: { sanity: -6 } }) }
         ]
       },
@@ -5221,7 +5246,7 @@
         title: '機器の中で古い電池が液漏れしていた',
         desc: '白い結晶がこびりつき、刺激臭がする。素手で触るのは危険だ。',
         choices: [
-          { label: '🧼 固形石鹸 / 布で慎重に拭き取る', reqAny: ['soap', 'cloth_rag'], run: () => ({ text: '安全に清掃し、機器も無事だった。', deltas: { sanity: 1 } }) },
+          { label: '🧼 固形石鹸で慎重に拭き取る', reqAny: ['soap'], run: () => ({ text: '安全に清掃し、機器も無事だった。', deltas: { sanity: 1 } }) },
           { label: '🔋 バッテリーパックに入れ替えて機器を復活させる', reqAny: ['spare_batteries'], consumeOne: ['spare_batteries'], run: () => ({ text: '新しい電池で機器が再び動き出した！', deltas: { sanity: 3 } }) },
           { label: '🧠 素手でつまみ出す', run: () => ({ text: '指先がひりひりと痛む…。', deltas: { hp: -3, sanity: -2 } }) }
         ]
@@ -5265,15 +5290,6 @@
         choices: [
           { label: '🩹 滅菌包帯 / アルコール消毒液を1つ渡して蜂蜜をもらう', reqAny: ['bandage', 'alcohol_disinfect'], consumeOne: ['bandage', 'alcohol_disinfect'], run: () => { grantItem('honey'); grantItem('honey'); return { text: '養蜂家は深く感謝し、「蜂蜜」を2本も分けてくれた！', deltas: { sanity: 4 } }; } },
           { label: '👋 今は交換できるものがないと伝える', run: () => ({ text: '養蜂家は残念そうに去っていった。', deltas: {} }) }
-        ]
-      },
-      {
-        id: 'ev2_tailor', cat: '来訪者・取引',
-        title: '裁縫道具を抱えた仕立て屋の女性',
-        desc: '「布が足りなくて困っているの。布をくれたら、予備の裁縫セットをあげるわ」',
-        choices: [
-          { label: '🧣 清潔な布を1枚渡して裁縫セットをもらう', reqAny: ['cloth_rag'], consumeOne: ['cloth_rag'], run: () => { grantItem('sewing_kit'); return { text: '「助かったわ！」と「裁縫セット」を譲ってくれた。', deltas: { sanity: 3 } }; } },
-          { label: '🤝 世間話をして見送る', run: () => ({ text: '久しぶりの穏やかな会話を楽しんだ。', deltas: { sanity: 3 } }) }
         ]
       },
       {
@@ -5515,7 +5531,7 @@
         desc: '細かい砂塵が換気口から侵入し、部屋の空気がざらついている。',
         choices: [
           { label: '🥽 防塵マスクで呼吸器を守る', reqAny: ['dust_mask'], run: () => ({ text: 'マスクのおかげで砂塵を吸い込まずに済んだ！', deltas: { sanity: 2 } }) },
-          { label: '🧻 ガムテープ / 布で換気口を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '砂塵の侵入を食い止めた。', deltas: { sanity: 1 } }) },
+          { label: '🧻 ガムテープで換気口を目張りする', reqAny: ['duct_tape'], run: () => ({ text: '砂塵の侵入を食い止めた。', deltas: { sanity: 1 } }) },
           { label: '😮‍💨 口を手で覆って耐える', run: () => ({ text: '砂を吸い込み、喉と肺が痛む…。', deltas: { hp: -6, sanity: -3 } }) }
         ]
       },
@@ -5587,7 +5603,7 @@
           { label: '📟 ガイガーカウンターで汚染源を特定して遮断する', reqAny: ['geiger_counter'], run: () => ({ text: '汚染の入り口を特定し、的確に遮断した！', deltas: { sanity: 3 } }) },
           { label: '😷 防護服を着て線量が下がるまでやり過ごす', reqTag: 'rad_resist', run: () => ({ text: '防護服に身を包み、放射線を浴びることなく線量の上昇をやり過ごした！', deltas: { sanity: 2 } }) },
           { label: '☢️ 除染タブレットを予防的に服用する', reqAny: ['iodine'], consumeOne: ['iodine'], run: () => ({ text: '除染タブレットのおかげで放射線の影響を防げた。', deltas: { hp: 2 } }) },
-          { label: '🧻 ガムテープ / 布で隙間を目張りする', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '浴びる放射線はなんとか最小限に抑えられた。', deltas: { hp: -3 } }) },
+          { label: '🧻 ガムテープで隙間を目張りする', reqAny: ['duct_tape'], run: () => ({ text: '浴びる放射線はなんとか最小限に抑えられた。', deltas: { hp: -3 } }) },
           { label: '🧎 奥の部屋でうずくまる', run: () => { const d = inflictDebuff('radiation'); return { text: `汚染された空気を吸い込み、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -5 } }; } }
         ]
       },
@@ -5627,7 +5643,7 @@
         choices: [
           { label: '🟦 ブルーシートで入口を覆って防ぐ', reqAny: ['tarp'], run: () => ({ text: 'シートで雨水の侵入を完全に防いだ！', deltas: { sanity: 2 } }) },
           { label: '😷 防護服を着て流れ込んだ水をかき出す', reqTag: 'rad_resist', run: () => ({ text: '防護服のおかげで汚染された雨水を浴びずに、入口の水をかき出せた！', deltas: { sanity: 2 } }) },
-          { label: '🧻 ガムテープ / 布で隙間を塞ぐ', reqAny: ['duct_tape', 'cloth_rag'], run: () => ({ text: '多少染み込んだが、被害は抑えられた。', deltas: { hp: -2 } }) },
+          { label: '🧻 ガムテープで隙間を塞ぐ', reqAny: ['duct_tape'], run: () => ({ text: '多少染み込んだが、被害は抑えられた。', deltas: { hp: -2 } }) },
           { label: '🪣 流れ込んだ水を必死にかき出す', run: () => { const d = inflictDebuff('radiation'); return { text: `刺激臭で目と喉を痛めながら作業した…。汚染された雨水を浴び、「放射線症（${d}日間）」になってしまった…。`, deltas: { hp: -5, sanity: -4 } }; } }
         ]
       },
@@ -5637,7 +5653,6 @@
         desc: '吐く息が白い。蛇口をひねっても水が出ない。',
         choices: [
           { label: '🔥 熱源で配管を温めて解凍する', reqTag: 'warm_fire', run: () => ({ text: '配管が解凍され、体も温まった！', deltas: { hp: 3, sanity: 2 } }) },
-          { label: '🧣 布を体に巻き付けて耐える', reqAny: ['cloth_rag'], run: () => ({ text: '少しはマシだったが、寒さが骨に染みる。', deltas: { hp: -3 } }) },
           { label: '🛌 震えながら朝を待つ', run: () => ({ text: '凍えるような夜で、体力を大きく消耗した。', deltas: { hp: -7, food: -4, sanity: -3 } }) }
         ]
       },
@@ -5806,7 +5821,7 @@
         title: '階段を踏み外して足首を捻った！',
         desc: '足首が腫れ上がり、体重をかけると激痛が走る。',
         choices: [
-          { label: '🩹 包帯 / 布でしっかり固定する', reqAny: ['bandage', 'crafted_med_bandage', 'cloth_rag'], consumeOne: ['bandage', 'crafted_med_bandage', 'cloth_rag'], run: () => ({ text: 'しっかり固定して安静にし、腫れが引いてきた。', deltas: { hp: -2 } }) },
+          { label: '🩹 包帯でしっかり固定する', reqAny: ['bandage', 'crafted_med_bandage'], consumeOne: ['bandage', 'crafted_med_bandage'], run: () => ({ text: 'しっかり固定して安静にし、腫れが引いてきた。', deltas: { hp: -2 } }) },
           { label: '💉 モルヒネで痛みを抑える', reqAny: ['painkiller'], consumeOne: ['painkiller'], run: () => ({ text: '痛みは治まったが、しばらく無理はできない。', deltas: { hp: 2, sanity: 1 } }) },
           { label: '🩺 【セルフ医療知識】適切に冷やして固定する', reqSkill: 'first_aid_skill', run: () => ({ text: '的確な処置で回復が早まった！', deltas: { hp: -1 } }) },
           { label: '🧎 足を引きずりながら作業を続ける', run: () => { if (Math.random() < 0.5) { const d = inflictDebuff('fracture'); return { text: `無理をしたせいで、足首の骨が折れてしまった…。「骨折（${d}日間）」になった。`, deltas: { hp: -7, food: -3, sanity: -3 } }; } return { text: '無理をしたせいで痛みが悪化した…。', deltas: { hp: -7, food: -3, sanity: -3 } }; } }
@@ -6268,6 +6283,7 @@
       oldDoorDay: null,
       traderKilled: false,     // ガスマスクの行商人を襲撃して倒した（兄のペストマスクの行商人が来るようになる）
       plagueTraderDone: false, // ペストマスクの行商人がもう来た
+      traderSoldOut: false,    // ガスマスクの行商人の品を全部買った（兄のペストマスクの行商人が形見のガスマスクを届けに来る）
       plagueTraderDay: null,   // ペストマスクの行商人が来る日（行商人を倒した10〜20日後）
       nextBirthdayDay: null,  // 次の誕生日（1度目の誕生日イベントの365日後）
       birthdayCount: 0,
@@ -7362,7 +7378,7 @@
     }
 
     // 人が扉を訪ねてくるイベント（発生時にドアを叩く音を鳴らす）
-    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_pilot_knock', 'vis_plague_trader'];
+    const VISITOR_EXTRA_EVENT_IDS = ['rare_field_medic', 'rare_elite_guard', 'comp_pilot_knock', 'vis_plague_trader', 'vis_plague_trader_mourn'];
     const NON_VISIT_TRADE_EVENT_IDS = ['vis_limping_survivor', 'vis_courier', 'vis_military_patrol', 'vis_night_thief', 'ev_uniq_12', 'ev_uniq_31', 'ev2_radio_ham', 'ev2_child_drawing'];
     function isVisitorEvent(ev) {
       if (!ev) return false;
@@ -7733,6 +7749,7 @@
       state.oldDoorDay = null;
       state.traderKilled = false;
       state.plagueTraderDone = false;
+      state.traderSoldOut = false;
       state.plagueTraderDay = null;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
@@ -9934,10 +9951,12 @@
       if (isHilo) {
         gamble.deck = buildHiloDeck();
         gamble.prev = gamble.deck.pop();
-        gamble.history = [gamble.prev];
+        // 1枚目は伏せておき、賭ける物資を選んで「勝負！」を押したときにめくる
+        gamble.history = [];
+        gamble.revealed = false;
         renderHiloCards();
         document.getElementById('gambler-status-text').textContent =
-          '次のカードが「高い」か「低い」か、当たれば賭けた物資がすべて2倍！外れればすべて没収だ…（Aが最強・2が最弱、同じ数字は負け）';
+          '賭ける物資を選んで「勝負！」を押すと1枚目がめくれる。次のカードが「高い」か「低い」か、当たれば賭けた物資がすべて2倍！外れればすべて没収だ…（Aが最強・2が最弱、同じ数字は負け）';
       } else if (isWheel) {
         buildGamblerWheelSvg();
         resetGamblerWheel();
@@ -9986,8 +10005,8 @@
         ? '現在の賭け場（止まった目の倍率で返還 / 「0」なら全没収）:'
         : isHilo ? '現在の賭け場（当たれば2倍 / 外れれば全没収）:'
         : '現在の賭け場（勝てば2倍 / 負ければ全没収）:';
-      // ハイアンドローは「勝負！」「倍プッシュ」の代わりに「高い」「低い」のボタンで勝負する
-      document.getElementById('btn-gambler-flip').classList.toggle('hidden', isHilo);
+      // ハイアンドローは、1枚目をめくる前は「勝負！」、めくった後は「高い」「低い」のボタンで勝負する（倍プッシュの代わりも「高い」「低い」）
+      document.getElementById('btn-gambler-flip').classList.toggle('hidden', isHilo && gamble.revealed);
       document.getElementById('btn-gambler-double').classList.toggle('hidden', isHilo);
 
       if (!gamble.pot) {
@@ -10037,14 +10056,15 @@
         stakeSel.classList.add('hidden');
         potArea.classList.remove('hidden');
         badge.textContent = gamble.wins > 0 ? `${gameName} // ${gamble.wins}連勝中！` : `${gameName} // 勝負中`;
-        potCount.textContent = `賭け場: ${sumCounts(gamble.pot)}個`;
+        // 右上の個数は出さない（賭ける前も賭けたあとも）
+        potCount.classList.add('hidden');
         document.getElementById('gambler-pot-chips').innerHTML = Object.entries(gamble.pot).map(([id, n]) => {
           const it = getItemDef(id);
           return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border ${it ? getItemBadgeClass(it) : 'bg-white/10 border-stone-200 text-white'} text-xs font-bold">${getItemIconHtml(it, 'w-4 h-4')}<span>${it ? it.name : id} ×${n}</span></span>`;
         }).join('');
         doubleCtrls.classList.toggle('hidden', gamble.flipping || gamble.wins === 0);
       }
-      const hiloReady = isHilo && !gamble.flipping && (!gamble.pot || gamble.wins > 0);
+      const hiloReady = isHilo && gamble.revealed && !gamble.flipping;
       document.getElementById('gambler-hilo-controls').classList.toggle('hidden', !hiloReady);
       if (hiloReady) {
         const noStake = !gamble.pot && sumCounts(gamble.stake) === 0;
@@ -10098,6 +10118,10 @@
     // 1回目: 賭けた物資を賭け場へ移してコインを弾く / 2回目以降: 賭け場のままダブル・オア・ナッシング
     function executeGamblerFlip() {
       if (!gamble || gamble.flipping || state.eventResolved) return;
+      if (gamble.mode === 'hilo') {
+        revealHiloFirstCard();
+        return;
+      }
       if (gamble.mode === 'wheel') {
         executeGamblerWheelSpin();
         return;
@@ -10172,10 +10196,36 @@
       }, 1500);
     }
 
+    // ハイアンドロー：賭ける物資を選んで「勝負！」を押したら、賭けた物資を賭け場へ移して1枚目をめくる（ここから先は降りられない）
+    function revealHiloFirstCard() {
+      if (!gamble || gamble.mode !== 'hilo' || gamble.revealed || gamble.pot || gamble.flipping || state.eventResolved) return;
+      renderGamblerPanel(); // 所持数に合わせて賭け数を補正
+      if (sumCounts(gamble.stake) === 0) return;
+      Object.entries(gamble.stake).forEach(([id, n]) => consumeById(id, n));
+      gamble.pot = { ...gamble.stake };
+      gamble.stake = {};
+      refreshAllSurvivalUI();
+      gamble.flipping = true;
+      const first = gamble.prev;
+      document.getElementById('gambler-status-text').textContent = '1枚目のカードをめくる……';
+      renderGamblerPanel();
+      flipHiloNextCard(first);
+      setTimeout(() => {
+        if (!gamble) return;
+        gamble.history = [first];
+        gamble.revealed = true;
+        gamble.flipping = false;
+        renderHiloCards(true);
+        document.getElementById('gambler-status-text').textContent =
+          `1枚目は「${hiloCardName(first)}」。次のカードは「高い」か「低い」か……（Aが最強・2が最弱、同じ数字は負け）`;
+        renderGamblerPanel();
+      }, 700);
+    }
+
     // ハイアンドロー：1回目は賭けた物資を賭け場へ移して勝負 / 2回目以降は賭け場のまま次のカードに賭ける
     function executeGamblerHiLo(choice) {
       if (!gamble || gamble.mode !== 'hilo' || gamble.flipping || state.eventResolved) return;
-      if (gamble.pot && gamble.wins === 0) return;
+      if (!gamble.revealed || !gamble.pot) return;
       if (!gamble.pot) {
         renderGamblerPanel(); // 所持数に合わせて賭け数を補正
         if (sumCounts(gamble.stake) === 0) return;
@@ -10746,6 +10796,11 @@
         if (product.id in ensureShopStock()) state.shopStock[product.id]--;
         shop.bought.push(product.id);
       });
+      // 品を全部買い切ったら、行商人はもう来ない。その10〜20日後に兄のペストマスクの行商人が弟の訃報と形見のガスマスクを届けに来る
+      if (isShopSoldOut() && !state.traderKilled && !state.plagueTraderDay) {
+        state.traderSoldOut = true;
+        state.plagueTraderDay = state.day + 10 + Math.floor(Math.random() * 11);
+      }
       const changeIds = buildShopChange(paid - price);
       changeIds.forEach(id => grantItem(id));
       shop.pay = {};
@@ -11051,7 +11106,7 @@
         desc: '扉の前に小さな箱が置かれていた。添えられた紙には、クレヨンで大きく「たすけてくれて ありがとう」と書かれている。'
       },
       refugee: {
-        pool: ['cloth_rag', 'alcohol_disinfect', 'mineral_water', 'hardtack', 'flashlight', 'duct_tape'],
+        pool: ['alcohol_disinfect', 'mineral_water', 'hardtack', 'flashlight', 'duct_tape'],
         rare: 'worn_compass',
         desc: '扉の前に小さな箱と置手紙があった。「あの時は本当にありがとう。足の傷はすっかり良くなった。少しだけど受け取ってほしい」'
       },
@@ -11688,8 +11743,8 @@
         ev = COLONY_ENDING_EVENT;
         state.usedEventIds.push(ev.id);
       } else if (state.plagueTraderDay && !state.plagueTraderDone && state.day >= state.plagueTraderDay) {
-        // ガスマスクの行商人を倒した10〜20日後に、兄のペストマスクの行商人が必ず来る
-        ev = EVENTS_100.find(e => e.id === 'vis_plague_trader');
+        // ガスマスクの行商人を倒した（または品を全部買った）10〜20日後に、兄のペストマスクの行商人が必ず来る
+        ev = EVENTS_100.find(e => e.id === (state.traderSoldOut ? 'vis_plague_trader_mourn' : 'vis_plague_trader'));
         state.usedEventIds.push(ev.id);
       } else if (state.companionReturn && state.day >= state.companionReturn.day && !state.companions.includes(state.companionReturn.id)) {
         // 喧嘩で出ていった仲間が、決めた日に戻ってくる（仲間に戻すか選べる）
