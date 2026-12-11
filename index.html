@@ -2285,8 +2285,8 @@
       // --- 飲み物 (Drinks) ---
       { id: 'cave_water', name: '洞窟の天然水', icon: '💧', cat: '飲み物', tier: 1, cost: 999, usable: true, tags: ['water_source'], effect: { water: 28 }, desc: '洞窟の奥からくんだ澄んだ湧き水。水分+28' },
       { id: 'mineral_water', name: 'ミネラルウォーター', icon: '🧴', cat: '飲み物', tier: 1, cost: 4, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 20 }, desc: '飲みやすいペットボトル水。水分+20（飲むと空のペットボトルが残る）' },
-      { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5' },
-      { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6' },
+      { id: 'sports_drink', name: 'スポーツドリンク', icon: '⚡', cat: '飲み物', tier: 1, cost: 6, usable: true, returnsBottle: true, tags: ['water_source'], effect: { water: 22, hp: 5 }, desc: '電解質補給で疲労回復。水分+22 / 体力+5（飲むと空のペットボトルが残る）' },
+      { id: 'ors_drink', name: '経口補水液', icon: '🧪', cat: '飲み物', tier: 2, cost: 7, usable: true, returnsBottle: true, tags: ['water_source'], cure: ['food_poisoning'], effect: { water: 24, hp: 6 }, desc: '脱水症状と食中毒の回復に絶大な効果。水分+24 / 体力+6（飲むと空のペットボトルが残る）' },
       { id: 'vegetable_juice', name: '濃厚野菜ジュース', icon: '🍅', cat: '飲み物', tier: 1, cost: 6, usable: true, effect: { water: 16, food: 10, hp: 4 }, desc: 'ビタミン補給に最適。水分+16 / 満腹+10 / 体力+4' },
       { id: 'canned_coffee', name: '缶コーヒー', icon: '☕', cat: '飲み物', tier: 1, cost: 5, usable: true, effect: { water: 12, sanity: 6 }, desc: 'ほろ苦い香りで心が落ち着く。水分+12 / 正気+6' },
       { id: 'green_tea', name: '緑茶ペットボトル', icon: '🍵', cat: '飲み物', tier: 1, cost: 5, usable: true, tags: ['water_source'], effect: { water: 20, sanity: 4 }, desc: '日本人の心の友。水分+20 / 正気+4' },
@@ -2317,7 +2317,7 @@
       { id: 'honey', name: '蜂蜜', icon: '🍯', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 14, hp: 4, sanity: 6 }, desc: '腐らない天然の甘味。やけど・咳のイベントでも役立つ。満腹+14 / 体力+4 / 正気+6' },
 
       // --- 要調理食材 (Raw Ingredients) ---
-      { id: 'musenmai', name: '無洗米（1kg）', icon: '🌾', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '水と調理器具・熱源で炊くと「炊きたておにぎり」になる' },
+      { id: 'musenmai', name: '無洗米', icon: '🌾', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '水と調理器具・熱源で炊くと「炊きたておにぎり」になる' },
       { id: 'bagged_ramen', name: '袋めん（3食パック）', icon: '🍜', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: 'お湯と熱源で煮込むと「熱々ラーメン」になる' },
       { id: 'alpha_rice', name: 'アルファ化米', icon: '🥡', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水またはお湯を注ぐだけでふっくらご飯に復元できる' },
       { id: 'dry_pasta', name: '乾燥パスタ麺', icon: '🍝', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '水と熱源で茹でると「満腹パスタ」に調理できる' },
@@ -2377,7 +2377,7 @@
       { id: 'assault_rifle', name: '軍用ライフル', icon: '🪖', cat: '武器', tier: 3, cost: 999, usable: false, tags: ['weapon'], weaponTier: 5, weaponGrade: 10, equipSlot: 'hand', desc: '軍隊で使われている自動小銃。これ以上頼れる武器はそうない' },
 
       // --- 工具・生活・娯楽 (Tools, Utility & Entertainment) ---
-      { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '飲み物', tier: 1, cost: 999, usable: false, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
+      { id: 'empty_bottle', name: '空のペットボトル', icon: '🧴', cat: '飲み物', tier: 1, cost: 999, usable: false, noTrade: true, tags: ['container'], desc: '雨漏り・水漏れ・豪雨などの水イベントで水を汲んで「溜め水（未浄水）」として貯めておける容器' },
       { id: 'crowbar', name: '鋼鉄製バール', icon: '🛠️', cat: '工具', tier: 2, cost: 10, usable: false, tags: ['tool', 'weapon'], weaponTier: 2, weaponGrade: 7, equipSlot: 'hand', desc: '釘抜きやこじ開けに使う鋼鉄製の長いバール。ずしりと重く、振るえば立派な凶器になる' },
       { id: 'wrench', name: 'モンキーレンチ', icon: '🔧', cat: '工具', tier: 1, cost: 5, usable: false, tags: ['tool'], desc: '水道管の水漏れや換気設備の故障を即座に修理可能' },
       { id: 'duct_tape', consumable: true, name: '強力ガムテープ', icon: '🧻', cat: '工具', tier: 1, cost: 4, usable: false, tags: ['tool'], desc: '隙間風・水漏れ・クラフト工作まで何でも使える万能資材' },
@@ -2475,7 +2475,7 @@
         engineerCount: 3,
         desc: '無洗米を水とカセットコンロで炊き上げる最高効率の主食。1回で2個できる。1個あたり満腹+42 / 正気+10',
         reqs: [
-          { type: 'item', id: 'musenmai', count: 1, consume: true, label: '無洗米（1kg）×1' },
+          { type: 'item', id: 'musenmai', count: 1, consume: true, label: '無洗米×1' },
           { type: 'tag', tag: 'water_source', count: 1, consume: true, label: '飲料水系アイテム ×1' },
           { type: 'tag', tag: 'cook_fire', count: 1, consume: false, label: 'ガスが残っているカセットコンロ（ガス1回分使用）' }
         ]
