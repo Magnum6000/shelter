@@ -128,6 +128,8 @@
     .tarot-card.is-other { opacity: .4; }
     .tarot-card.is-picked { box-shadow: 0 0 22px rgba(251, 191, 36, .7); }
     @keyframes tarot-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+    /* 占い師がカードを1枚ずつ置く：上から少し回りながら降りてきて、所定の位置に収まる */
+    @keyframes tarot-deal { 0% { opacity: 0; transform: translate(0, -60px) rotate(-14deg) scale(.85); } 70% { opacity: 1; } 100% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); } }
 
     @keyframes fade-in {
       from { opacity: 0; transform: translateY(6px); }
@@ -449,6 +451,7 @@
   <audio id="audio-book" src="./audio/book.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-gamble-win" src="./audio/gamble_win.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-gamble-lose" src="./audio/gamble_lose.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-card-fan" src="./audio/card_fan.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <div class="max-w-3xl mx-auto px-3 pt-3 pb-28 sm:px-5 sm:pt-6 sm:pb-28">
     <!-- Header -->
@@ -851,21 +854,21 @@
             </div>
           </div>
 
-          <!-- 占い師：見料（10pt分の物資）を払い、伏せたタロット3枚から1枚引く（来訪者なのでノック音が鳴る） -->
+          <!-- 占い師：鑑定料（10pt分の物資）を払い、伏せたタロット3枚から1枚引く（来訪者なのでノック音が鳴る） -->
           <div id="fortune-panel" class="hidden space-y-3 pt-1 animate-fade-in">
             <div class="bg-gradient-to-b from-purple-950/60 via-stone-950 to-black border-2 border-purple-500/60 rounded-2xl p-4 space-y-3 shadow-xl">
               <div class="flex items-center justify-between border-b border-purple-900/60 pb-2 gap-2">
                 <span class="text-sm font-black text-purple-300">🔮 タロット占い</span>
-                <span id="fortune-fee-label" class="px-2 py-0.5 rounded-md bg-black border border-purple-500/60 text-xs font-black text-amber-300 font-mono-num">見料 10pt</span>
+                <span id="fortune-fee-label" class="px-2 py-0.5 rounded-md bg-black border border-purple-500/60 text-xs font-black text-amber-300 font-mono-num">鑑定料 10pt</span>
               </div>
               <div id="fortune-pay-stage" class="space-y-2.5">
-                <div class="text-sm font-bold text-stone-300">見料に出す物資を選ぶ（物資の価値＝pt。多く払った分は食料で返ってくる）</div>
+                <div class="text-sm font-bold text-stone-300">鑑定料に出す物資を選ぶ（物資の価値＝pt。多く払った分は食料で返ってくる）</div>
                 <div id="fortune-pay-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
                 <div id="fortune-pay-status" class="text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-stone-800">
                   <button id="btn-fortune-pay" type="button" onclick="payFortune()" disabled
                     class="min-h-[48px] px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-stone-800 disabled:text-stone-500 border border-purple-300 disabled:border-stone-700 text-black font-black text-sm cursor-pointer disabled:cursor-not-allowed">
-                    見料を払う
+                    鑑定料を払う
                   </button>
                   <button id="btn-fortune-leave" type="button" onclick="leaveFortune()"
                     class="min-h-[48px] px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs sm:text-sm cursor-pointer">
@@ -1715,6 +1718,8 @@
       // ギャンブル（コインフリップ・フォーチュンホイール・ハイアンドロー）の勝ち・負けが決まった瞬間の音
       playGambleWin() { this.playClip('audio-gamble-win', 'rare', 1.0); },
       playGambleLose() { this.playClip('audio-gamble-lose', 'door', 1.0); },
+      // 占い師がタロットを扇状に並べる音（約1.1秒）
+      playCardFan() { this.playClip('audio-card-fan', 'coin', 1.0); },
       playEquip() { this.playClip('audio-equip', 'equip', 1.0); },
       // 来訪者のノック：重い鉄扉を拳の側面で2回「ドン、ドン」と叩く音（音声ファイルは使わずその場で作る。反響なし）
       playKnock() {
@@ -1873,11 +1878,15 @@
     // 3. COMPLETE ITEM DATABASE
     // =========================================================================
     const CUSTOM_SVG_SHAPES = {
-      // ペストマスク：くちばしのように前へ伸びた革のマスクに、丸いガラスの2つのレンズ
-      plague_mask: `<path d="M4.5 8.5c0-3 2.6-5 6-5 2.8 0 5 1.4 5.8 3.6l5 7.4c.5.8-.1 1.7-1 1.5l-6.8-1.6c-.6 2.6-2.4 4.6-5 4.6-2.4 0-4-2.2-4-5.2z" fill="#44403c" stroke="#a8a29e" stroke-width="1.3" stroke-linejoin="round"/>`
-        + `<path d="M16.3 7.1l5 7.4" stroke="#78716c" stroke-width="1" stroke-linecap="round"/>`
-        + `<circle cx="7.6" cy="8.8" r="2" fill="#0c0a09" stroke="#fbbf24" stroke-width="1.1"/><circle cx="12" cy="9.4" r="2" fill="#0c0a09" stroke="#fbbf24" stroke-width="1.1"/>`
-        + `<path d="M5.2 15.4c1.4.6 3 .6 4.4 0" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/>`,
+      // ペストマスク：横から見た構図。つば付きの帽子、くちばしのように前へ伸びた革のマスク、真鍮の縁の丸いガラスのレンズ（横向きなので1つ）、頭の後ろへ回るベルト
+      plague_mask: `<path d="M5.2 6V3.4c0-.8.6-1.4 1.4-1.4h5c.8 0 1.4.6 1.4 1.4V6" fill="#1c1917" stroke="#78716c" stroke-width="1.1" stroke-linejoin="round"/>`
+        + `<path d="M2.6 6.2h12.6" stroke="#a8a29e" stroke-width="1.3" stroke-linecap="round"/>`
+        + `<path d="M4 7.6c0-.6.4-1 1-1h8.4c1.6 0 2.8.8 3.7 2l5.1 7.3c.4.6 0 1.3-.7 1.2l-7.1-1.4c-.7 2.8-2.6 4.6-5.2 4.6C6.1 20.3 4 17.9 4 14.8z" fill="#44403c" stroke="#a8a29e" stroke-width="1.3" stroke-linejoin="round"/>`
+        + `<path d="M14.6 10.2c2.2 1.3 4.6 3.7 6.9 6" stroke="#78716c" stroke-width="0.9" stroke-linecap="round"/>`
+        + `<path d="M15.6 11.6l.6-.9M17.3 13l.6-.9M19 14.6l.6-.9" stroke="#a8a29e" stroke-width="0.7" stroke-linecap="round"/>`
+        + `<circle cx="18.6" cy="15.6" r="0.45" fill="#0c0a09"/>`
+        + `<path d="M4.1 12.6h3.6" stroke="#292524" stroke-width="1.6"/><rect x="5.1" y="11.8" width="1.6" height="1.6" rx="0.3" fill="none" stroke="#d6a43a" stroke-width="0.7"/>`
+        + `<circle cx="10.4" cy="10.2" r="2.4" fill="#0c0a09" stroke="#fbbf24" stroke-width="1.3"/><circle cx="9.6" cy="9.4" r="0.7" fill="#fef3c7" fill-opacity="0.8"/>`,
       // 行商人のガスマスク：くすんだゴムの面体に丸い2つのレンズ、口元の吸気弁と下に突き出たフィルター缶、頭の後ろへ回るベルト
       trader_gas_mask: `<path d="M3.2 9.5l2.6-.6M20.8 9.5l-2.6-.6M3.4 14.5l2.8.4M20.6 14.5l-2.8.4" stroke="#57534e" stroke-width="1.6" stroke-linecap="round"/>`
         + `<path d="M6 7.5c1.8-2.2 3.8-3 6-3s4.2.8 6 3c.8 2.6.6 5.4-.6 7.6-1.4 2.4-3.4 3.6-5.4 3.6s-4-1.2-5.4-3.6C5.4 12.9 5.2 10.1 6 7.5z" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1.3" stroke-linejoin="round"/>`
@@ -2482,7 +2491,7 @@
       { id: 'military_helmet', name: '軍用ヘルメット', icon: '🪖', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, desc: 'これをかぶれば守れる命もある' },
       // ガスマスクの行商人を倒すと手に入る。頭に装備していないと、ガスが充満した「地下バンカー」には入れない（トゥルーエンドへの鍵）
       { id: 'trader_gas_mask', unique: true, noTrade: true, name: '行商人のガスマスク', icon: '😷', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, preventsPneumonia: true, desc: '行商人がかぶっていた使い込まれたガスマスク。頭に装備すると、探索で命を落とす確率が下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
-      { id: 'plague_mask', unique: true, noTrade: true, name: 'ペストマスク', icon: '🎭', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.8, preventsPneumonia: true, desc: '鳥のくちばしのような形をした古い革のマスク。頭に装備すると、探索で命を落とす確率が下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
+      { id: 'plague_mask', unique: true, noTrade: true, name: 'ペストマスク', icon: '🎭', cat: '防具・バッグ', tier: 3, cost: 999, usable: false, equipSlot: 'head', deathRateMult: 0.7, preventsPneumonia: true, desc: '鳥のくちばしのような形をした古い革のマスク。頭に装備すると、探索で命を落とす確率が大きく下がる。砂嵐・カビ胞子・灰・煙から呼吸器を守り、探索で肺炎を防ぐ' },
       { id: 'military_ration', name: '軍用糧食（レーション）', icon: '🍱', cat: '食べ物', tier: 3, cost: 999, usable: true, shopPrice: 20, effect: { food: 100, water: 100 }, desc: '軍の救援物資に入っている完全栄養食。満腹・水分が最大まで回復する' },
       { id: 'fresh_greens', name: '水耕栽培の葉物野菜', icon: '🥬', cat: '食べ物', tier: 2, cost: 999, usable: true, effect: { food: 14, water: 6, hp: 5, sanity: 4 }, desc: 'シェルターで育てた新鮮な野菜。満腹+14 / 水分+6 / 体力+5 / 正気+4' },
       { id: 'crafted_med_bandage', consumable: true, name: 'アルコール強化包帯', icon: '🩹', cat: '医療・防護', tier: 2, cost: 999, usable: true, cure: ['bleeding', 'infection'], effect: { hp: 28 }, desc: '体力+28回復＆「出血」「感染症」を同時治療' },
@@ -3043,7 +3052,7 @@
         lootHint: 'トランプ・長編文庫本・音楽プレイヤー・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯・ぼろ切れ・ガスボンベ・バッテリーパック',
         baseRisk: 0.06,
         exploreDeath: 0.15,
-        lootPool: ['shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -3056,7 +3065,7 @@
         lootHint: '缶詰・桃缶・レトルト・飲料水・お菓子・空のペットボトル・ペットフード・蜂蜜・石鹸・殺虫スプレー・野菜ジュース・緑茶・牛乳・みかん缶・パックご飯・袋めん・パスタ・オイルライター・ぼろ切れ・ガスボンベ・バッテリーパック',
         baseRisk: 0.10,
         exploreDeath: 0.25,
-        lootPool: ['mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'leather_jacket', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter', 'bandage', 'antibiotics', 'stomach_med', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['cigarettes', 'mackerel_can', 'yakitori_can', 'canned_peach', 'canned_fruit', 'retort_curry', 'mineral_water', 'chocolate', 'cup_noodle', 'empty_bottle', 'dog_food_can', 'cat_food_can', 'honey', 'soap', 'leather_jacket', 'burn_ointment', 'bug_spray', 'vegetable_juice', 'green_tea', 'milk_pack', 'mandarin_can', 'pack_rice', 'bagged_ramen', 'dry_pasta', 'oil_lighter', 'bandage', 'antibiotics', 'stomach_med', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 追加した医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -3120,7 +3129,7 @@
         isColony: true,
         // 強襲したときだけ、散弾銃・猟銃・ハンドガン・狩猟用の弓も奪える（友好取引では出ない）
         raidLootPool: ['shotgun', 'hunting_rifle', 'handgun', 'hunting_bow'],
-        lootPool: ['corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'canned_peach', 'painkiller', 'fishing_kit', 'beef_jerky', 'alpha_rice', 'survival_knife', 'fd_misosoup', 'canned_coffee', 'mixed_nuts', 'oatmeal', 'bandage', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['cigarettes', 'corned_beef', 'sports_drink', 'hand_axe', 'crossbow', 'antibiotics', 'musenmai', 'canned_peach', 'painkiller', 'fishing_kit', 'beef_jerky', 'alpha_rice', 'survival_knife', 'fd_misosoup', 'canned_coffee', 'mixed_nuts', 'oatmeal', 'bandage', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 医薬品は民家・スーパーと同じく、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -3916,14 +3925,14 @@
         ]
       },
 
-      // --- 占い師の来訪：見料（10pt分の取引できる物資）を払うと、伏せたタロット3枚から1枚引ける（良い札60%・悪い札40%） ---
+      // --- 占い師の来訪：鑑定料（10pt分の取引できる物資）を払うと、伏せたタロット3枚から1枚引ける（良い札60%・悪い札40%） ---
       // 出現は行商人・賭博師と同じ別枠（1日あたり約1.67%。pickDailyEvent の isFortuneTeller）
       {
         id: 'vis_fortune_teller', cat: '来訪者・取引', isFortuneTeller: true,
         title: '占い師が扉をノックした',
-        desc: '「……あなたの行く末が、少しだけ見えるわ。見料は物資で10pt分。カードを1枚、引いてごらんなさい」\nフードを深くかぶった老婆が、扉の隙間から古びたタロットカードの束を差し出している。',
+        desc: '「……あなたの行く末が、少しだけ見えるわ。鑑定料は物資で10pt分。カードを1枚、引いてごらんなさい」\nフードを深くかぶった老婆が、扉の隙間から古びたタロットカードの束を差し出している。',
         choices: [
-          { label: '🔮 占ってもらう（見料：10pt分の物資）', openFortune: true },
+          { label: '🔮 占ってもらう（鑑定料：10pt分の物資）', openFortune: true },
           { label: '🚪 断って扉を閉める', run: () => ({ text: '占いは断った。扉の向こうで老婆が「運命からは逃げられないよ……」とつぶやき、足音が遠ざかっていった。', deltas: {} }) }
         ]
       },
@@ -8741,13 +8750,13 @@
                   <span class="text-sm font-black text-white">${loc.name}</span>
                   <span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300">${loc.riskBadge}</span>
                 </div>
-                <div class="text-xs text-stone-400 mt-0.5">${canEnter ? '有毒ガスが充満している。ガスマスクをつけて中へ入る。' : loc.lootHint}</div>
+                <div class="text-xs text-stone-400 mt-0.5">${canEnter ? `有毒ガスが充満している。${(getEquippedItem('head') || {}).id === 'plague_mask' ? 'ペストマスク' : 'ガスマスク'}をつけて中へ入る。` : loc.lootHint}</div>
               </div>
             </div>
           </button>
         `;
           }
-          const locked = loc.requiresLight && !hasEquippedTag('light');
+          const locked = !canAgentEnterDarkLocation(loc, state.expAgentId);
           return `
           <button onclick="selectExplorationLocation('${loc.id}')" ${locked ? 'disabled' : ''}
             class="w-full min-h-[56px] text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${locked ? 'bg-stone-950/60 border-stone-900 cursor-not-allowed opacity-60' : 'bg-stone-800/95 hover:bg-stone-700 border-stone-600 hover:border-amber-400 cursor-pointer'}">
@@ -8759,7 +8768,7 @@
                   <span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300">${loc.riskBadge}</span>
                 </div>
                 <div class="text-xs text-stone-400 mt-0.5">狙える物資: ${getTopLootHint(loc)}</div>
-                ${locked ? `<div class="text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${['head', 'hand'].some(s => isBatteryEmpty(getEquippedInv(s))) ? '装備中のライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' : '明かり（懐中電灯・ヘッドライトなど）の装備が必要'}</div>` : ''}
+                ${locked ? `<div class="text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${state.expAgentId !== 'player' ? 'あなた自身かエンジニアしか入れない' : ['head', 'hand'].some(s => isBatteryEmpty(getEquippedInv(s))) ? '装備中のライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' : '明かり（懐中電灯・ヘッドライトなど）の装備が必要'}</div>` : ''}
               </div>
             </div>
             <span class="text-amber-400 text-xs font-bold shrink-0">${locked ? '' : '出発 ➔'}</span>
@@ -8848,9 +8857,17 @@
       renderExplorationStep();
     }
 
+    // 暗い場所（洞窟）に入れるか：あなた自身は明かりの装備が必要、エンジニアは自前のライトがあるので明かりなしで入れる。ほかの仲間・ペットは入れない
+    function canAgentEnterDarkLocation(loc, agentId) {
+      if (!loc || !loc.requiresLight) return true;
+      if (agentId === 'engineer') return true;
+      if (agentId === 'player') return hasEquippedTag('light');
+      return false;
+    }
+
     function selectExplorationLocation(locId) {
       const loc = EXPLORATION_LOCATIONS.find(l => l.id === locId);
-      if (loc && loc.requiresLight && !hasEquippedTag('light')) return;
+      if (loc && !canAgentEnterDarkLocation(loc, state.expAgentId)) return;
       if (loc && loc.isBunker) {
         if (canEnterBunker()) startBunkerEvent();
         return;
@@ -9275,8 +9292,8 @@
         }
       }
 
-      // 暗い場所（洞窟）の探索では、装備中のライトのバッテリーを1回分使う
-      if (loc.requiresLight) {
+      // 暗い場所（洞窟）の探索では、装備中のライトのバッテリーを1回分使う（エンジニアは自前のライトなので使わない）
+      if (loc.requiresLight && agentId !== 'engineer') {
         const lightInv = findUsableLightInv(true);
         if (lightInv) { injuryNote += drainLightBattery(lightInv); currentUsedItems.push(getItemDef(lightInv.id)); }
       }
@@ -10573,8 +10590,8 @@
     // =========================================================================
     // 16b. FORTUNE TELLER (占い師のタロット)
     // =========================================================================
-    // 見料は10pt分の物資（行商人と同じく取引できる物資だけ。装備中の物・空き容器は出せない。多く払った分は食料で返す）
-    // 見料を払うと伏せたカードが3枚並び、1枚選ぶ。選んだあと、残りの2枚も表にして見せる
+    // 鑑定料は10pt分の物資（行商人と同じく取引できる物資だけ。装備中の物・空き容器は出せない。多く払った分は食料で返す）
+    // 鑑定料を払うと伏せたカードが3枚並び、1枚選ぶ。選んだあと、残りの2枚も表にして見せる
     const FORTUNE_FEE = 10;
     // タロットの裏面の真ん中の紋章：トランプ（ハイアンドロー）の裏面と同じ、月と星の丸い紋章
     const TAROT_BACK_EMBLEM_SVG = `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" style="display:block">
@@ -10679,7 +10696,7 @@
       const enough = paid >= FORTUNE_FEE;
       const listEl = document.getElementById('fortune-pay-list');
       if (order.length === 0) {
-        listEl.innerHTML = '<div class="text-xs text-stone-500 text-center py-4 border border-dashed border-stone-800 rounded-xl">見料に出せる物資を持っていない…</div>';
+        listEl.innerHTML = '<div class="text-xs text-stone-500 text-center py-4 border border-dashed border-stone-800 rounded-xl">鑑定料に出せる物資を持っていない…</div>';
       } else {
         listEl.innerHTML = order.map(key => {
           const it = getItemDef(shopPayKeyItemId(key));
@@ -10711,12 +10728,12 @@
       const statusEl = document.getElementById('fortune-pay-status');
       if (!enough) {
         statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-black/60 border border-stone-800 text-stone-300';
-        statusEl.textContent = `見料 ${paid}pt ／ ${FORTUNE_FEE}pt（あと${FORTUNE_FEE - paid}pt）`;
+        statusEl.textContent = `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（あと${FORTUNE_FEE - paid}pt）`;
       } else {
         statusEl.className = 'text-sm font-black text-center py-2 rounded-lg bg-purple-950/60 border border-purple-500/60 text-purple-200';
         statusEl.textContent = paid > FORTUNE_FEE
-          ? `見料 ${paid}pt ／ ${FORTUNE_FEE}pt（おつり${paid - FORTUNE_FEE}pt分を食料で受け取る）`
-          : `見料 ${paid}pt ／ ${FORTUNE_FEE}pt（ぴったり）`;
+          ? `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（おつり${paid - FORTUNE_FEE}pt分を食料で受け取る）`
+          : `鑑定料 ${paid}pt ／ ${FORTUNE_FEE}pt（ぴったり）`;
       }
       document.getElementById('btn-fortune-pay').disabled = !enough;
     }
@@ -10737,12 +10754,17 @@
       </div>`;
     }
 
-    function renderFortuneCards() {
+    // カードを配る演出：扇状に並べる音（約1.1秒）に合わせて、左から1枚ずつゆっくり置いていく（配り終わるまでは選べない）
+    const TAROT_DEAL_STAGGER_MS = 300;   // 1枚ごとの間隔
+    const TAROT_DEAL_DURATION_MS = 500;  // 1枚が置かれるまでの時間（3枚目が置き終わるのが約1.1秒後）
+
+    function renderFortuneCards(deal = false) {
       const el = document.getElementById('fortune-cards');
       el.innerHTML = fortune.cards.map((c, i) => {
         const shown = fortune.picked !== null;
         const cls = !shown ? 'is-back' : (i === fortune.picked ? 'is-picked' : 'is-other');
-        return `<div class="tarot-card ${cls}" data-idx="${i}" ${shown ? '' : `onclick="pickFortuneCard(${i})"`}>${tarotCardHtml(shown && i !== fortune.picked ? c : null)}</div>`;
+        const dealStyle = deal ? `style="animation: tarot-deal ${TAROT_DEAL_DURATION_MS}ms cubic-bezier(.2,.8,.3,1) ${i * TAROT_DEAL_STAGGER_MS}ms backwards"` : '';
+        return `<div class="tarot-card ${cls}" data-idx="${i}" ${dealStyle} ${shown ? '' : `onclick="pickFortuneCard(${i})"`}>${tarotCardHtml(shown && i !== fortune.picked ? c : null)}</div>`;
       }).join('');
     }
 
@@ -10750,7 +10772,7 @@
       if (!fortune || fortune.cards || state.eventResolved) return;
       const paid = getFortunePaidTotal();
       if (paid < FORTUNE_FEE) return;
-      // 見料を渡す（装備中でない物から。武器は選んだ1本）
+      // 鑑定料を渡す（装備中でない物から。武器は選んだ1本）
       const equippedUids = Object.values(ensureEquipmentState()).filter(Boolean);
       Object.entries(fortune.pay).forEach(([key, n]) => {
         if (key.startsWith('u:')) {
@@ -10768,21 +10790,30 @@
       fortune.change.forEach(id => grantItem(id));
       fortune.pay = {};
       fortune.cards = [drawTarotCard(), drawTarotCard(), drawTarotCard()];
-      AudioCtrl.playCoin();
+      // 扇状に並べる音に合わせて、カードを1枚ずつ配る。配り終わってから選べるようにする
+      AudioCtrl.playCardFan();
+      fortune.dealing = true;
       document.getElementById('fortune-pay-stage').classList.add('hidden');
       document.getElementById('fortune-card-stage').classList.remove('hidden');
-      document.getElementById('fortune-card-text').textContent = '「さあ、心の赴くままに1枚お選びなさい……」';
-      renderFortuneCards();
+      document.getElementById('fortune-card-text').textContent = '老婆が、伏せたカードを1枚ずつ並べていく……';
+      renderFortuneCards(true);
       refreshAllSurvivalUI();
+      const f = fortune;
+      setTimeout(() => {
+        if (fortune !== f) return;
+        f.dealing = false;
+        document.getElementById('fortune-card-text').textContent = '「さあ、心の赴くままに1枚お選びなさい……」';
+      }, TAROT_DEAL_STAGGER_MS * 2 + TAROT_DEAL_DURATION_MS);
     }
 
     function pickFortuneCard(idx) {
-      if (!fortune || !fortune.cards || fortune.picked !== null || state.eventResolved) return;
+      if (!fortune || !fortune.cards || fortune.dealing || fortune.picked !== null || state.eventResolved) return;
       fortune.picked = idx;
       const card = fortune.cards[idx];
       const el = document.querySelector(`#fortune-cards [data-idx="${idx}"]`);
       // 選ばなかった2枚は触れないようにする
-      document.querySelectorAll('#fortune-cards .tarot-card').forEach(c => { c.classList.remove('is-back'); c.removeAttribute('onclick'); });
+      // （配るときの animation が残っていると、めくる animation が効かないので消しておく）
+      document.querySelectorAll('#fortune-cards .tarot-card').forEach(c => { c.classList.remove('is-back'); c.removeAttribute('onclick'); c.style.animation = ''; });
       el.classList.add('is-flipping');
       playCardFlipSound();
       setTimeout(() => { el.innerHTML = tarotCardHtml(card); }, 230);
@@ -10797,8 +10828,8 @@
         if (card.good) AudioCtrl.playGambleWin(); else AudioCtrl.playGambleLose();
         document.getElementById('fortune-card-text').innerHTML = `あなたが引いたのは <span class="${card.good ? 'text-amber-300' : 'text-red-400'} font-black">「${card.num} ${card.name}」</span>`;
         const out = card.apply();
-        const change = fortune.change && fortune.change.length ? `（見料のおつり：${describeItemCounts(countIds(fortune.change))}）` : '';
-        finalizeEventOutcome({ text: `見料を払い、タロットを1枚引いた。${out.text}${change}`, deltas: out.deltas });
+        const change = fortune.change && fortune.change.length ? `（鑑定料のおつり：${describeItemCounts(countIds(fortune.change))}）` : '';
+        finalizeEventOutcome({ text: `鑑定料を払い、タロットを1枚引いた。${out.text}${change}`, deltas: out.deltas });
       }, 700);
     }
 
@@ -11158,16 +11189,22 @@
       return result;
     }
 
-    // 防塵マスクを使う選択肢は、行商人のガスマスクでも選べる。防塵マスクがなくガスマスクだけのときは「ガスマスクをつけて〜」の表記にする
+    // 防塵マスクを使う選択肢は、行商人のガスマスク・ペストマスクでも選べる。防塵マスクがないときは「ガスマスクをつけて〜」「ペストマスクをつけて〜」の表記にする
+    const DUST_MASK_SUBSTITUTES = [
+      { id: 'trader_gas_mask', word: 'ガスマスク' },
+      { id: 'plague_mask', word: 'ペストマスク' }
+    ];
     function expandGasMaskChoices(choices) {
       return choices.map(ch => {
-        // ガスマスクを持っていないときは何も変えない（条件未達の表示でガスマスクの存在を明かさない）
-        if (!Array.isArray(ch.reqAny) || !ch.reqAny.includes('dust_mask') || !hasItem('trader_gas_mask')) return ch;
-        const out = { ...ch, reqAny: [...ch.reqAny, 'trader_gas_mask'] };
+        // 代わりのマスクを持っていないときは何も変えない（条件未達の表示でマスクの存在を明かさない）
+        const held = DUST_MASK_SUBSTITUTES.filter(m => hasItem(m.id));
+        if (!Array.isArray(ch.reqAny) || !ch.reqAny.includes('dust_mask') || held.length === 0) return ch;
+        const out = { ...ch, reqAny: [...ch.reqAny, ...held.map(m => m.id)] };
         if (!hasUsableItem('dust_mask')) {
-          // 😷 の絵文字は防護服のアイコンになってしまうので、絵文字は外して行商人のガスマスクのアイコンを出す
-          out.label = ch.label.replace(/^🥽\s*/, '').replace(/防塵マスク/g, 'ガスマスク');
-          out.iconItem = 'trader_gas_mask';
+          // 😷 の絵文字は防護服のアイコンになってしまうので、絵文字は外してマスクのアイコンを出す（両方持っていればガスマスク）
+          const m = held[0];
+          out.label = ch.label.replace(/^🥽\s*/, '').replace(/防塵マスク/g, m.word);
+          out.iconItem = m.id;
         }
         return out;
       });
@@ -11800,7 +11837,7 @@
         return;
       }
 
-      // 占い師：「占ってもらう」を選ぶと見料の支払い画面を開く
+      // 占い師：「占ってもらう」を選ぶと鑑定料の支払い画面を開く
       if (ch.openFortune) {
         startFortuneEvent();
         return;
