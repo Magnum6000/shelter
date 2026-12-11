@@ -536,7 +536,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping shrink-0"></div>
         <h1 class="text-lg sm:text-2xl font-black tracking-widest text-amber-500 font-retro truncate">
-          <span class="header-logo">SHELTER NO.7</span> <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">地下シェルターでの極限サバイバル</span>
+          <span class="header-logo">SHELTER NO.7</span> <span class="hidden sm:inline text-xs font-normal text-stone-400 ml-1">地下シェルターサバイバル</span>
         </h1>
       </div>
 
@@ -581,7 +581,7 @@
           SHELTER<span class="block sm:inline sm:ml-[0.3em] text-3xl sm:text-6xl">NO.7</span>
         </h1>
         <p class="text-sm sm:text-base text-stone-400 tracking-wider font-medium">
-          地下シェルターでの極限サバイバル
+          地下シェルターサバイバル
         </p>
       </div>
       <button onclick="startFromTitle()"
@@ -12471,7 +12471,7 @@
     function preloadResultImageFonts() {
       if (!document.fonts || !document.fonts.load) return;
       ['800 84px "Inter"', '700 84px "Noto Sans JP"', '900 44px "Noto Sans JP"', '500 22px "Noto Sans JP"']
-        .forEach(f => document.fonts.load(f, '0123456789日間生存還達成！SHELTER NO.7地下シェルターでの極限サバイバル').catch(() => {}));
+        .forEach(f => document.fonts.load(f, '0123456789日間生存還達成！SHELTER NO.7地下シェルターサバイバル').catch(() => {}));
     }
 
     // エンディングのエピローグ：選択肢でエンディングへ進んだら、リザルトの前に背景の上で1文字ずつ流す
@@ -12932,7 +12932,7 @@
       else recordText = `${days}日間生存`;
 
       const lines = [
-        '【SHELTER NO.7 - 地下シェルターでの極限サバイバル】',
+        '【SHELTER NO.7 - 地下シェルターサバイバル】',
         `記録: ${recordText}`,
         getSurvivalRank(days, isRescue)
       ];
@@ -13161,7 +13161,7 @@
       ctx.font = '500 22px "Noto Sans JP", sans-serif';
       if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
       ctx.fillStyle = isGambler ? '#fef3c7' : isColony ? '#ecfdf5' : '#a8a29e';
-      ctx.fillText('地下シェルターでの極限サバイバル', 64 + logoW + 20, 96);
+      ctx.fillText('地下シェルターサバイバル', 64 + logoW + 20, 96);
       ctx.restore();
 
 
