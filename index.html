@@ -5657,6 +5657,57 @@
         ]
       },
 
+      // --- 幻覚（正気30以下のときだけ） ---
+      // 見覚えのない缶詰：食べると中身は土（正気-8・体力-3、50%で食中毒）／放っておく（正気-4）
+      {
+        id: 'ev_hallu_cans', cat: '精神・孤独',
+        eligibleIf: () => state.stats.sanity <= 30,
+        title: '棚に見覚えのない缶詰が並んでいる',
+        desc: '昨日まで空だったはずの棚に、ラベルのない缶詰がぎっしりと並んでいる。\n……こんなに持っていただろうか？',
+        choices: [
+          {
+            label: '🥫 缶詰を開けて食べる',
+            run: () => {
+              const poisoned = Math.random() < 0.5;
+              const d = poisoned ? inflictDebuff('food_poisoning') : 0;
+              return {
+                text: `缶を開けると、中に詰まっていたのは湿った土だった。気づけば口の中が泥だらけになっている……。${poisoned ? `「食中毒（${d}日間）」になってしまった。` : ''}`,
+                deltas: { hp: -3, sanity: -8 }
+              };
+            }
+          },
+          { label: '🙈 触らずに放っておく', run: () => ({ text: '目を背けて眠った。翌朝、棚には何も残っていなかった。……最初から、何もなかったのかもしれない。', deltas: { sanity: -4 } }) }
+        ]
+      },
+      // 仲間が怪物に見える（人間の仲間がいるときだけ）：武器を向けると仲間が出ていき、二度と戻らない／目を閉じて耐える（正気-15）
+      {
+        id: 'ev_hallu_companion', cat: '精神・孤独',
+        eligibleIf: () => state.stats.sanity <= 30 && getHumanCompanions().length >= 1,
+        title: '仲間の顔が、怪物に見える',
+        desc: '仲間の顔が、怪物に見える。',
+        descFn: () => {
+          const humans = getHumanCompanions();
+          hallucinationCompanion = humans[Math.floor(Math.random() * humans.length)];
+          return `ふと顔を上げると、${getCompName(hallucinationCompanion)}の顔がぐにゃりと歪み、裂けた口と濁った目の怪物に変わっていた。\n怪物は、いつもの声で「どうした？」と話しかけてくる。`;
+        },
+        choicesFn: () => [
+          {
+            label: '🔪 武器を向けて追い払う',
+            reqTag: 'weapon',
+            noBreak: true,
+            run: () => {
+              const name = getCompName(hallucinationCompanion);
+              // 二度と戻ってこない（喧嘩で戻らないと決まった仲間と同じ扱い）
+              state.companions = state.companions.filter(x => x !== hallucinationCompanion);
+              if (state.companionNames) delete state.companionNames[hallucinationCompanion];
+              state.quarrelGoneIds = [...(state.quarrelGoneIds || []), hallucinationCompanion];
+              return { text: `「やめろ、俺だよ！」……我に返ったときには、${name}は青ざめた顔で荷物をまとめ、黙って出ていってしまった。`, deltas: {} };
+            }
+          },
+          { label: '😣 目を閉じて耐える', run: () => ({ text: `震えながら目を閉じて、何度も深呼吸をした。目を開けると、いつもの${getCompName(hallucinationCompanion)}が心配そうにこちらをのぞき込んでいた。`, deltas: { sanity: -15 } }) }
+        ]
+      },
+
       // --- 精神・孤独 ---
       {
         id: 'ev2_san_echo', cat: '精神・孤独',
@@ -7013,6 +7064,8 @@
       '残り少ない水を、どちらかが勝手に飲んだと責め合っている。'
     ];
     let quarrelPair = null;
+    // 幻覚で怪物に見えた仲間（ev_hallu_companion）
+    let hallucinationCompanion = null;
 
     function unlockNextLocation() {
       const nextId = UNLOCKABLE_LOCATION_ORDER.find(id => !state.unlockedLocations.includes(id));
@@ -12413,15 +12466,17 @@
       }
 
       if (state.stats.food === 0) {
-        state.stats.hp = clamp(state.stats.hp - 12, 0, 100);
-        dailyNotes.push('飢餓ダメージ(体力-12)');
+        state.stats.hp = clamp(state.stats.hp - 10, 0, 100);
+        dailyNotes.push('飢餓ダメージ(体力-10)');
       }
       if (state.stats.water === 0) {
-        state.stats.hp = clamp(state.stats.hp - 12, 0, 100);
-        dailyNotes.push('脱水ダメージ(体力-12)');
+        state.stats.hp = clamp(state.stats.hp - 10, 0, 100);
+        dailyNotes.push('脱水ダメージ(体力-10)');
       }
       if (state.stats.sanity === 0) {
-        // 正気が0のときは体力は減らず、毎日30%で「閉所ストレス障害」になる（すでにかかっていれば日数が増える）
+        // 正気が0のときは体力-3。さらに毎日30%で「閉所ストレス障害」になる（すでにかかっていれば日数が増える）
+        state.stats.hp = clamp(state.stats.hp - 3, 0, 100);
+        dailyNotes.push('精神崩壊ダメージ(体力-3)');
         if (Math.random() < 0.3) {
           const d = inflictDebuff('claustrophobia');
           dailyNotes.push(`正気が尽きて「閉所ストレス障害」を発症（残り${d}日）`);
