@@ -415,6 +415,21 @@
         linear-gradient(to top, #991b1b 0%, #7f1d1d 15%, #4c0b0b 38%, #2a0606 62%, #120202 85%, #070101 100%) !important;
       background-attachment: fixed !important;
     }
+    /* 鏡のバッドエンド：ガラスの内側のような、冷たく青白い銀色（中央に鏡面の光がうっすら差す） */
+    body.mirror-page {
+      background-color: #05080d !important;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0px, rgba(0, 0, 0, 0.3) 1px, transparent 1px, transparent 3px),
+        radial-gradient(ellipse 120% 90% at 50% 50%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.75) 100%),
+        linear-gradient(115deg, rgba(226, 232, 240, 0) 30%, rgba(226, 232, 240, 0.12) 45%, rgba(226, 232, 240, 0) 60%),
+        radial-gradient(ellipse 70% 35% at 50% 100%, rgba(148, 163, 184, 0.55) 0%, rgba(100, 116, 139, 0.3) 40%, rgba(71, 85, 105, 0) 80%),
+        linear-gradient(to top, #64748b 0%, #475569 15%, #1e293b 38%, #0f172a 62%, #070b14 85%, #020308 100%) !important;
+      background-attachment: fixed !important;
+    }
+    /* 鏡のバッドエンド：リザルト画面をまるごと左右反転する（一番下の「新たな物資編成で再挑戦する」ボタンまで） */
+    body.mirror-page #phase-result {
+      transform: scaleX(-1);
+    }
     /* ENDING4 真実リザルト：灰色の雲を抜けた先の、雲の上の青空（上は濃い青、下に灰色の雲海） */
     body.truth-page {
       background-color: #1d4ed8 !important;
@@ -515,7 +530,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.12</div>
+  <div id="game-version">v1.0.13</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -4170,33 +4185,29 @@
 
       // --- 鏡の中の自分（正気30以下のときだけ）：話を聞く（50%で物資3つ / 50%で正気-15）・割る（正気+15、50%で出血）・目をそらす（正気-3） ---
       {
-        id: 'ev_mirror_self', cat: 'シェルター日常',
-        eligibleIf: () => state.stats.sanity <= 30,
-        title: '鏡の中の自分が、話しかけてくる',
+        id: 'ev_mirror_self', cat: 'シェルター日常', oncePerRun: true,
+        // 片目の人形のイベントが続いている間（捨てた人形が戻ってくるのを待っている間）は来ない
+        eligibleIf: () => state.stats.sanity <= 30 && !state.dollReturnDay,
+        title: '鏡の中の自分が話しかけてくる',
         desc: 'ひび割れた鏡をのぞき込むと、映った自分がにやりと笑った。\n「なあ……いいことを教えてやろうか」鏡の中の自分が、こちらの声で話しかけてくる。',
         choices: [
           {
             label: '👂 鏡の中の自分の話を聞く',
             run: () => {
-              if (Math.random() < 0.5) {
-                const ids = pickRandomDraftableIds(['飲み物', '食べ物', '医療・防護', '工具'], 3);
-                ids.forEach(id => grantItem(id));
-                return { text: `鏡の中の自分は、シェルターの床下にある「隠し場所」を教えてくれた。半信半疑で床板をはがすと、本当に物資が隠されていた……。（${describeItemCounts(countIds(ids))}）`, deltas: {} };
-              }
-              return { text: '「お前なんて、もうとっくに死んでいるんだよ」鏡の中の自分は、夜通しささやき続けた。耳をふさいでも、声は頭の中から消えなかった……。', deltas: { sanity: -15 } };
+              // 話を聞いてしまうと、7日後から鏡の中の自分が勝手に動き出す（鏡のバッドエンドへの入り口）
+              if (!state.mirrorStarted) { state.mirrorStarted = true; state.mirrorStage = 0; state.mirrorReturnDay = state.day + MIRROR_RETURN_DELAYS[0]; }
+              // 必ず物資の隠し場所を教えてくれる（続きで話を聞くたびに、もらえる数が増えていく）
+              const got = grantMirrorReward(MIRROR_FIRST_REWARD);
+              return { text: `鏡の中の自分は、シェルターの床下にある「隠し場所」を教えてくれた。半信半疑で床板をはがすと、本当に物資が隠されていた……。（${got}）\n「また来るよ。次は、もっといいことを教えてやる」`, deltas: {} };
             }
           },
           {
-            label: '👊 鏡を叩き割る',
-            run: () => {
-              if (Math.random() < 0.5) {
-                const d = inflictDebuff('bleeding');
-                return { text: `拳で鏡を叩き割った。声はぴたりと止み、胸がすっとした。だが、飛び散った破片で手を切り、「出血（${d}日間）」してしまった。`, deltas: { sanity: 15 } };
-              }
-              return { text: '拳で鏡を叩き割った。声はぴたりと止み、胸の奥のもやが晴れていく。割れた鏡には、もう何も映っていない。', deltas: { sanity: 15 } };
-            }
+            // 鈍器を持っているときだけ叩き割れる（正気を取り戻す）
+            label: '🔨 鉄パイプ / 金属バット / 木刀 / バールで鏡を叩き割る', armed: true,
+            reqAny: ['iron_pipe', 'metal_bat', 'wooden_sword', 'crowbar'],
+            run: () => ({ text: '鏡めがけて、力いっぱい振り下ろした。声はぴたりと止み、胸の奥のもやが晴れていく。\n割れた鏡には、もう何も映っていない。', deltas: { sanity: 10 } })
           },
-          { label: '🙈 目をそらす', run: () => ({ text: '鏡から目をそらし、布をかけた。……布の向こうで、まだ誰かが笑っている気がする。', deltas: { sanity: -3 } }) }
+          { label: '🙈 目をそらす', run: () => ({ text: '鏡から目をそらし、布をかけた。……布の向こうで、まだ誰かが笑っている気がする。', deltas: { sanity: -10 } }) }
         ]
       },
 
@@ -5819,6 +5830,8 @@
       },
       {
         id: 'ev2_san_doll', cat: '精神・孤独', oncePerRun: true,
+        // 鏡の中の自分のイベントが続いている間は来ない
+        eligibleIf: () => !state.mirrorReturnDay,
         title: '換気口から古びた人形が落ちてきた',
         desc: '片目の取れた人形が、床からこちらを見上げている。誰が、なぜ……？',
         choices: dollChoices()
@@ -6404,6 +6417,9 @@
       foundBooks: [],          // 一度でも手に入れた学習書（もう探索では見つからない）
       dollThrows: 0,           // 片目の人形を投げ捨てた回数（4回目の翌日にバッドエンド）
       dollReturnDay: null,     // 投げ捨てた人形が戻ってくる日
+      mirrorStarted: false,    // 鏡の中の自分の話を聞いた（1ランに1回だけ始まる）
+      mirrorStage: 0,          // 鏡に布をかけて見なかったことにした回数（3回目の翌日にバッドエンド）
+      mirrorReturnDay: null,   // 鏡の中の自分が次に動き出す日
       dollEyeFound: false,     // 人形の目を拾った（1ランに1回だけ）
       plagueTraderDay: null,   // ペストマスクの行商人が来る日（行商人を倒した10〜20日後）
       nextBirthdayDay: null,  // 次の誕生日（1度目の誕生日イベントの365日後）
@@ -7158,6 +7174,85 @@
       ];
       const scene = scenes[Math.min(n, scenes.length) - 1] || scenes[0];
       return { id: 'ev2_doll_return', cat: '精神・孤独', title: scene.title, desc: scene.desc, choices: dollChoices() };
+    }
+
+    // 鏡の中の自分（ダブルオアナッシング）：1回目で話を聞くと、7日後 → 5日後 → 3日後に続きが来る
+    // 続きでは毎回、話を聞く（もらえる物資が 3個 → 4個 → 5個 と増え、次へ進む）か、見なかったことにする（正気-10でそこで終わる）を選ぶ
+    // 2回目で話を聞くと1/3の確率で、3回目で話を聞くと半分の確率で、次がいきなり最後（鏡に触れる1択のバッドエンド）になる
+    // 鈍器で叩き割っても終わる
+    const MIRROR_RETURN_DELAYS = [7, 5, 3, 1];
+    const MIRROR_FINAL_STAGE = 3;
+    const MIRROR_FIRST_REWARD = 2; // 1回目で話を聞いたときの物資の数（続きでは1個ずつ増える）
+    const MIRROR_LISTEN_TEXTS = [
+      '「ほらな、俺の言うとおりにすれば、うまくいくだろう？」\n鏡の中の自分が教えた通風口の奥には、本当に物資が押し込まれていた。',
+      '「いい子だ。お前は、俺の言うことだけ聞いていればいい」\n言われるまま天井板を外すと、ほこりをかぶった物資の包みが落ちてきた。鏡の中の自分が、声を立てずに笑っている。',
+      '「あと少しだ。あと少しで、ぜんぶお前のものになる」\nガラスの向こうから伸びた指が、床の一点をさした。そこを掘り返すと、両手に抱えきれないほどの物資が埋まっていた。'
+    ];
+    const MIRROR_BAD_END_CAUSE = '鏡に触れた瞬間、指先から氷のような冷たさが全身へ広がった。\n気がつくと、あなたは鏡の内側に立っていた。\nそこは、左右だけが入れ替わった、見慣れたはずのシェルターだった。時計の針は逆さに回り、壁の文字はすべて裏返っている。\n叩いても、叫んでも、声は向こう側へ届かない。\n鏡の向こうでは、「あなた」が、あなたの顔で、あなたの知らない笑い方をしていた。\n今日もどこかで、誰かが鏡をのぞき込んでいる。そこに映っているのが、本当にその人自身なのかは、誰にもわからない。';
+    // 鏡の中の自分の「隠し場所」から出てくる物資（持ち込みできる飲み物・食べ物から）
+    function grantMirrorReward(count) {
+      const ids = pickRandomDraftableIds(['飲み物', '食べ物'], count);
+      ids.forEach(id => grantItem(id));
+      return describeItemCounts(countIds(ids));
+    }
+    function mirrorChoices() {
+      const n = state.mirrorStage || 0;
+      const reward = MIRROR_FIRST_REWARD + 1 + n;
+      const choices = [
+        {
+          label: '🔨 鉄パイプ / 金属バット / 木刀 / バールで鏡を叩き割る', armed: true,
+          reqAny: ['iron_pipe', 'metal_bat', 'wooden_sword', 'crowbar'],
+          run: () => {
+            state.mirrorReturnDay = null;
+            return { text: '鏡めがけて、力いっぱい振り下ろした。\n砕けて飛び散った破片の一枚一枚に映った自分が、いっせいにこちらをにらみ――そして、ふっと消えた。\n床に散らばった破片には、もう、いつもの自分の顔しか映っていない。', deltas: { sanity: 10 } };
+          }
+        }
+      ];
+      // 話を聞く：物資が増えていくが、次へ進む（3回目で聞くと、半分の確率で次がいきなり最後になる）
+      choices.push({
+        label: '👂 鏡の中の自分の話を、もう一度聞く',
+        run: () => {
+          const got = grantMirrorReward(reward);
+          state.mirrorStage = n + 1;
+          // いきなり最後（鏡に触れる1択）になる確率：2回目で聞くと1/3、3回目で聞くと1/2（最後が3回目・4回目・5回目に来るのが、それぞれ1/3ずつ）
+          if (n === 0 && Math.random() < 1 / 3) state.mirrorStage = MIRROR_FINAL_STAGE;
+          if (n === 1 && Math.random() < 0.5) state.mirrorStage = MIRROR_FINAL_STAGE;
+          state.mirrorReturnDay = state.day + MIRROR_RETURN_DELAYS[n + 1];
+          return { text: `${MIRROR_LISTEN_TEXTS[n]}（${got}）`, deltas: {} };
+        }
+      });
+      // 見なかったことにする：ここで手を引く（正気-10）
+      choices.push({
+        label: '🙈 布をかけて、見なかったことにする',
+        run: () => {
+          state.mirrorReturnDay = null;
+          return { text: '鏡に布をかけ、二度とのぞかないと心に決めた。\n「……つまらないやつだな」布の向こうで、誰かが舌打ちをした気がした。\nそれきり、鏡の中の自分が動くことはなかった。', deltas: { sanity: -10 } };
+        }
+      });
+      // 「話を聞く」はいつもいちばん上に出す
+      const listenIdx = choices.length - 2;
+      return [choices[listenIdx], ...choices.slice(0, listenIdx), choices[listenIdx + 1]];
+    }
+    // 鏡の中の自分が動き出すイベント（話を聞くたびに、こちら側へ近づいてくる）
+    function buildMirrorReturnEvent() {
+      const n = state.mirrorStage || 0;
+      if (n >= MIRROR_FINAL_STAGE) {
+        return {
+          id: 'ev2_mirror_badend', cat: '精神・孤独', richDesc: true,
+          title: 'こちら側',
+          desc: `朝、目を覚ますと、鏡にかけておいた布が床に落ちていた。\n映っているはずの自分が、にっこりと笑って、ガラスの向こうから手を差し出している。\n「約束通り、とっておきをくれてやる」\n「ほら、今度はお前が${OUTCOME_RED_OPEN}こちら側${OUTCOME_RED_CLOSE}に入る番だ」\n体が、勝手に鏡へ近づいていく。`,
+          choices: [
+            { label: '……鏡に触れる', riskChoice: true, isMirrorBadEnd: true }
+          ]
+        };
+      }
+      const scenes = [
+        { title: '鏡の中の自分が遅れて動く', desc: '鏡の前を通りかかると、映った自分が、ひと呼吸遅れて振り向いた。\n見間違いだと思いたかった。だが鏡の中の自分は、こちらが歩き去ったあとも、じっとその場に立ち尽くしていた。\n「なあ、もっといいことを教えてやろうか。物資の隠し場所なら、まだほかにもあるんだぜ」' },
+        { title: '鏡の中の自分が先に動いた', desc: '顔を洗って顔を上げると、鏡の中の自分は、もうとっくにこちらを見ていた。\nそして、ゆっくりと口を動かした。声は聞こえない。だが、唇の形ではっきりとわかった。\n「か・わ・れ」\n次の瞬間には、いつもの声に戻っていた。「冗談だよ。それより、今度はもっとたくさんやる。聞くだろ？」' },
+        { title: '鏡の内側からノックの音がする', desc: '夜中、コン、コン、という小さな音で目を覚ました。音は、布をかけた鏡の内側から聞こえてくる。\n布をめくると、鏡の中の自分が、鏡に両手を押し当ててこちらを見ていた。\nその指が少しずつ鏡の外へ出てきているように見える……。\n「今度はとっておきをくれてやるよ」' }
+      ];
+      const scene = scenes[n];
+      return { id: 'ev2_mirror_return', cat: '精神・孤独', title: scene.title, desc: scene.desc, choices: mirrorChoices() };
     }
 
     // 出ていった仲間が戻ってきたイベント（迎え入れるか、断るか）
@@ -7954,6 +8049,10 @@
       state.dollReturnDay = null;
       state.dollEyeFound = false;
       state.dollBadEnd = false;
+      state.mirrorStarted = false;
+      state.mirrorStage = 0;
+      state.mirrorReturnDay = null;
+      state.mirrorBadEnd = false;
       state.plagueTraderDay = null;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
@@ -7973,7 +8072,7 @@
       document.getElementById('phase-title').classList.add('hidden');
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page', 'mirror-page');
       stopEndingEpilogue();
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
@@ -12080,6 +12179,11 @@
         ev = buildDollReturnEvent();
         state.dollReturnDay = null;
         state.usedEventIds.push(ev.id);
+      } else if (state.mirrorReturnDay && state.day >= state.mirrorReturnDay) {
+        // 鏡の中の自分が動き出す（7日後 → 5日後 → 3日後 → 見なかったことにし続けると翌日にバッドエンド）
+        ev = buildMirrorReturnEvent();
+        state.mirrorReturnDay = null;
+        state.usedEventIds.push(ev.id);
       } else if (state.companionReturn && state.day >= state.companionReturn.day && !state.companions.includes(state.companionReturn.id)) {
         // 喧嘩で出ていった仲間が、決めた日に戻ってくる（仲間に戻すか選べる）
         ev = buildCompanionReturnEvent(state.companionReturn);
@@ -12423,6 +12527,12 @@
         // ほかのエンディングと同じく、門を開ける音でリザルトへ
         AudioCtrl.playGate();
         triggerColonyEnding();
+        return;
+      }
+
+      if (ch.isMirrorBadEnd) {
+        // 鏡の中の自分に手を引かれ、入れ替わってしまう
+        triggerDeath(MIRROR_BAD_END_CAUSE, { mirrorEnd: true });
         return;
       }
 
@@ -12848,6 +12958,7 @@
 
     function getSurvivalRank(days, isRescue) {
       if (state.dollBadEnd) return '称号: 呪われし者';
+      if (state.mirrorBadEnd) return '称号: 鏡の住人';
       if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
       if (state.resultType === 'colony') return '称号: 地下コロニーの長';
       if (state.resultType === 'true') return '称号: 真実を知る者';
@@ -12855,6 +12966,8 @@
         // 100日の脱出エンドだけ、持ち込み方で称号が変わる（手ぶら・ランダム編成のまま）
         if ((state.initialLoadoutSummary || []).length === 0) return '称号: 手ぶらの生還者';
         if (state.randomDraftStart) return '称号: おまかせサバイバー';
+        // 満腹・水分・正気がすべて0のまま100日を迎えた
+        if (state.stats.food === 0 && state.stats.water === 0 && state.stats.sanity === 0) return '称号: 満身創痍の生還者';
         return '称号: 100日生還の英雄';
       }
       if (days >= 400) return '称号: 地下世界の神話';
@@ -13279,26 +13392,29 @@
       const card = document.getElementById('result-card-box');
       card.className = 'bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page', 'mirror-page');
       if (opts.dollEnd) { document.body.classList.add('doll-page'); pendingEndingEpilogue = { red: ['両目のそろった'], slow: ['赤黒い血の筋を垂らした本物の目がはまっていた。'] }; }
       state.dollBadEnd = !!opts.dollEnd;
+      if (opts.mirrorEnd) { document.body.classList.add('mirror-page'); pendingEndingEpilogue = { red: ['「あなた」'], slow: ['そこに映っているのが、本当にその人自身なのかは、誰にもわからない。'] }; }
+      state.mirrorBadEnd = !!opts.mirrorEnd;
+      const badEnd = opts.dollEnd || opts.mirrorEnd;
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
-      badge.textContent = opts.dollEnd ? 'BADEND 呪いの人形' : 'SIGNAL LOST';
+      badge.textContent = opts.dollEnd ? 'BADEND 呪いの人形' : opts.mirrorEnd ? 'BADEND 鏡の向こう側' : 'SIGNAL LOST';
 
       // エンドレス時の見出しは称号（生存日数）ごとに変える
       const endlessHeading = survivedDays >= 400 ? 'その生き様は神話となった'
         : survivedDays >= 300 ? '伝説の果てに静かに眠りについた'
         : survivedDays >= 200 ? '終わりなき地下生活の果てに眠りについた'
         : '救助を拒み、なおも地下で戦い抜いた末に眠りについた';
-      document.getElementById('result-heading').textContent = state.endlessMode && !opts.dollEnd
+      document.getElementById('result-heading').textContent = state.endlessMode && !badEnd
         ? endlessHeading
-        : opts.dollEnd ? 'あなたは振り返ってしまった' : 'あなたは地下シェルターで力尽きた';
+        : opts.dollEnd ? 'あなたは振り返ってしまった' : opts.mirrorEnd ? 'あなたは鏡に触れてしまった' : 'あなたは地下シェルターで力尽きた';
       document.getElementById('result-epilogue').classList.add('hidden');
-      document.getElementById('result-submessage').textContent = state.endlessMode && !opts.dollEnd
+      document.getElementById('result-submessage').textContent = state.endlessMode && !badEnd
         ? '救助を見送り、自らの意志で地下に残り続けたあなたの記録は永遠に刻まれる。'
-        : opts.dollEnd ? 'あの人形は、今もどこかで新しい持ち主を待っている。' : '過酷な地下生活の記録はここで途絶えた。次はどの物資を選び、どう生き延びるか——。';
+        : opts.dollEnd ? 'あの人形は、今もどこかで新しい持ち主を待っている。' : opts.mirrorEnd ? '鏡の内側から叩く音に、気づく者は誰もいない。' : '過酷な地下生活の記録はここで途絶えた。次はどの物資を選び、どう生き延びるか——。';
 
       document.getElementById('result-days-display').innerHTML = `${survivedDays} <span class="text-lg text-stone-300">日間生存</span>`;
       document.getElementById('result-rank-text').textContent = getSurvivalRank(survivedDays, false);
@@ -13354,6 +13470,7 @@
 
       let recordText;
       if (state.dollBadEnd) recordText = `${state.day}日目に不気味な人形に呪われてしまった……`;
+      if (state.mirrorBadEnd) recordText = `${state.day}日目に鏡の中の自分と入れ替わってしまった……`;
       else if (isTrueEnd) recordText = `${state.day}日目に"救助隊"の真実を知り、仲間と共にヘリで脱出した`;
       else if (isGambler) recordText = `${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……`;
       else if (isColony) recordText = `${state.day}日目に仲間とペットを全員そろえ、地下にコロニーを築いた！`;
@@ -13722,9 +13839,20 @@
         ctx.fillText(line, 88, y);
         y += 26;
       });
+      // 鏡のバッドエンドは、保存する画像も左右反転する
+      let outCanvas = canvas;
+      if (state.mirrorBadEnd) {
+        outCanvas = document.createElement('canvas');
+        outCanvas.width = canvas.width;
+        outCanvas.height = canvas.height;
+        const mctx = outCanvas.getContext('2d');
+        mctx.translate(canvas.width, 0);
+        mctx.scale(-1, 1);
+        mctx.drawImage(canvas, 0, 0);
+      }
       const link = document.createElement('a');
       link.download = `SHELTER_NO7_Day${days}_Result.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.href = outCanvas.toDataURL('image/png');
       link.click();
       showToast('🖼️ 結果画像を保存しました！X投稿時に添付できます');
     }
@@ -13739,7 +13867,7 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page', 'mirror-page');
       stopEndingEpilogue();
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
