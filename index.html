@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.3</div>
+  <div id="game-version">v1.0.4</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -7068,6 +7068,14 @@
           run: () => {
             state.dollReturnDay = null;
             return { text: '人形を火の中へ押し込んだ。焼けていく布の奥から、子どもの泣き声のような音がいつまでも響いていた。\n燃え尽きたあとも、その声が耳の奥にこびりついて離れない。', deltas: { sanity: -30 } };
+          }
+        },
+        {
+          // 熱源がなくても、刃物があれば切り刻んで呪いを解ける（燃やすのと同じく正気-30）
+          label: '🔪 包丁 / ナイフ / 手斧 / 鎌で切り刻む', reqAny: ['kitchen_knife', 'survival_knife', 'hand_axe', 'reaper_scythe'],
+          run: () => {
+            state.dollReturnDay = null;
+            return { text: '震える手で刃を振り下ろした。何度も、何度も。裂けた布の奥から、黒ずんだ綿があふれ出していく。\n最後に残った頭だけが、刃が落ちるその瞬間まで、じっとこちらを見上げていた。\nあの目つきが、まぶたの裏に焼きついて離れない。', deltas: { sanity: -30 } };
           }
         },
         {
