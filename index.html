@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.7</div>
+  <div id="game-version">v1.0.8</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -8974,6 +8974,8 @@
       // 食べ物・飲み物を作るクラフトで材料の食べ物・飲み物が尽きても、強行探索の警告は出さない
       const resultDef = getItemDef(rec.resultId);
       if (isEdibleFood(resultDef) || isDrinkable(resultDef)) state.provisionHad = getProvisionState();
+      // 武器を作ったときは、その日のイベントの武器の選択肢にも出す
+      if (resultDef && resultDef.weaponTier) refreshEventWeaponChoices();
       refreshAllSurvivalUI();
       // 武器を作ったときは、すぐ装備するかポップアップで聞く
       if (resultDef && resultDef.equipSlot === 'hand') openCraftEquipPrompt(firstCreatedUid);
@@ -11730,13 +11732,14 @@
         // 「コンパウンドボウ / 猟銃で〜」のように使える武器が決まっている選択肢
         const listed = ch.armed && Array.isArray(ch.reqAny) ? ch.reqAny.filter(id => (getItemDef(id) || {}).weaponTier) : [];
         if (!needsWeapon && listed.length === 0) { result.push(ch); return; }
+        // 武器を使う選択肢は、もとの選択肢を覚えておく（あとから武器が増えたときに作り直すため）
         const held = state.inventory.filter(inv => {
           const it = getItemDef(inv.id);
           return it && it.weaponTier && (listed.length === 0 || listed.includes(inv.id));
         });
-        if (held.length === 0) { result.push(ch); return; }
+        if (held.length === 0) { result.push({ ...ch, weaponSrc: ch }); return; }
         // 武器以外（戦闘術のスキルなど）でも選べる選択肢は、元の選択肢も残す
-        if (listed.length > 0 && ch.reqAny.some(t => !listed.includes(t) && (hasSkill(t) || state.companions.includes(t)))) result.push(ch);
+        if (listed.length > 0 && ch.reqAny.some(t => !listed.includes(t) && (hasSkill(t) || state.companions.includes(t)))) result.push({ ...ch, weaponSrc: ch });
         const body = ch.label.replace(/^[^\p{L}\p{N}（(【]+/u, '');
         // 同じ武器で威力も同じものは1つの選択肢にまとめる。どれかを手に装備しているときは、装備していない方を使う
         const handUid = ensureEquipmentState().hand;
@@ -11758,10 +11761,26 @@
           else label = `${name}で${body}`;
           const { reqTag, reqEquippedWeapon, labelFn, iconFn, ...rest } = ch;
           // 手に装備しているときだけ出す選択肢（大猪など）は、武器ごとに分けたあとも素手のときは出さない
-          result.push({ ...rest, label, iconItem: inv.id, reqAny: [inv.id], armed: true, useWeaponUid: inv.uid, onlyWhenArmed: !!reqEquippedWeapon });
+          result.push({ ...rest, label, iconItem: inv.id, reqAny: [inv.id], armed: true, useWeaponUid: inv.uid, onlyWhenArmed: !!reqEquippedWeapon, weaponSrc: ch });
         });
       });
       return result;
+    }
+
+    // その日のイベントの途中で武器が増えたとき（クラフトなど）、武器を使う選択肢を今の持ち物で作り直す
+    function refreshEventWeaponChoices() {
+      const ev = state.currentEvent;
+      if (!ev || state.eventResolved || !Array.isArray(ev.choices) || !ev.choices.some(c => c.weaponSrc)) return;
+      const out = [];
+      let lastSrc = null;
+      ev.choices.forEach(c => {
+        if (!c.weaponSrc) { out.push(c); lastSrc = null; return; }
+        if (c.weaponSrc === lastSrc) return;
+        lastSrc = c.weaponSrc;
+        const rebuilt = expandWeaponChoices([c.weaponSrc]);
+        out.push(...nameCompanionsInEvent({ requiresCompanion: ev.requiresCompanion, choices: rebuilt }).choices);
+      });
+      ev.choices = out;
     }
 
     // 武器を選んだ選択肢のあと、手の装備を元に戻す（元の武器が壊れていたら素手）
