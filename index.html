@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.4</div>
+  <div id="game-version">v1.0.5</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -13210,6 +13210,8 @@
         .replace(/^[ 　]+|[ 　]+$/gm, '');
     }
 
+    // Xのシェア文の最後に載せる、ゲームのページ（itch.io）
+    const SHARE_GAME_URL = 'https://magnum6000.itch.io/shelter-no7';
     function buildSharePostText() {
       const isRescue = state.resultType === 'rescue';
       const isGambler = state.resultType === 'gambler';
@@ -13218,19 +13220,25 @@
       const days = isRescue ? 100 : (isGambler || isColony || isTrueEnd) ? state.day : Math.max(0, state.day - 1);
 
       let recordText;
-      if (isTrueEnd) recordText = `${state.day}日目に"救助隊"の真実を知り、仲間と共にヘリで脱出した`;
+      if (state.dollBadEnd) recordText = `${state.day}日目に不気味な人形に呪われてしまった……`;
+      else if (isTrueEnd) recordText = `${state.day}日目に"救助隊"の真実を知り、仲間と共にヘリで脱出した`;
       else if (isGambler) recordText = `${state.day}日目に賭博師の銅貨・銀貨・金貨を揃え、闇の賭博師と共に地下を去った……`;
       else if (isColony) recordText = `${state.day}日目に仲間とペットを全員そろえ、地下にコロニーを築いた！`;
       else if (isRescue) recordText = '100日間の地下生活を生き抜き、救助隊と合流して地上へ生還！！';
       else if (state.endlessMode) recordText = `救助隊の救助を拒みエンドレスモードに入り${days}日間生存達成`;
       else recordText = `${days}日間生存`;
 
+      // タイトル・記録と称号・URL・ハッシュタグの間は1行ずつ空ける（空いた行は空文字）
       const lines = [
         '【SHELTER NO.7 - 地下シェルターサバイバル】',
+        '',
         `記録: ${recordText}`,
-        getSurvivalRank(days, isRescue)
+        getSurvivalRank(days, isRescue),
+        '',
+        SHARE_GAME_URL,
+        '',
+        '#SHELTER7'
       ];
-      lines.push('#SHELTER7');
       return stripEmojiText(lines.join('\n'));
     }
     function shareOnX() {
