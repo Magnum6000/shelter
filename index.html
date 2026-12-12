@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.2</div>
+  <div id="game-version">v1.0.3</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -3171,9 +3171,10 @@
         lootHint: 'トランプ・長編文庫本・音楽プレイヤー・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯・ぼろ切れ・布の服・ガスボンベ・バッテリーパック',
         baseRisk: 0.06,
         exploreDeath: 0.15,
-        lootPool: ['doll_eye', 'fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['gold_ring', 'doll_eye', 'fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
-        lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
+        // 金の指輪・人形の目は、武器と同じ1/10の出やすさ（人形の目は1ランに1回だけ）
+        lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3, gold_ring: 0.1, doll_eye: 0.1 },
         baseDeltas: {}
       },
       {
@@ -9110,7 +9111,7 @@
             <button onclick="resolveMilitaryEncounter('assault')"
               class="w-full min-h-[54px] text-left p-3.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-600/80 transition cursor-pointer">
               <div class="text-sm font-black text-red-300">⚔️ 巡回兵を襲う</div>
-              <div class="text-xs text-stone-300 mt-0.5">巡回兵に戦闘を仕掛ける。生き残れば「軍用ライフル」を必ず奪取できる。</div>
+              <div class="text-xs text-stone-300 mt-0.5">巡回兵に戦闘を仕掛ける。生き残れば40%で「軍用ライフル」を奪取できる。</div>
               ${getRaidOddsHtml(1 - getAssaultDeathRate('loc_military', state.expAgentId), state.expAgentId === 'player')}
             </button>
           ` : `
@@ -9706,8 +9707,6 @@
         for (let i = 0; i < lootCount; i++) {
           grantItem(pickLootFromLocation(loc, mode, agentId));
         }
-        // 朽ちた民家では、まれに行商人への支払いに使える金の指輪が見つかる
-        if (loc.id === 'loc_house' && Math.random() < 0.05) grantItem('gold_ring');
 
       }
 
@@ -9741,19 +9740,23 @@
         extraDiscoveryNote += `\n施設の奥で、分厚い防爆扉に閉ざされた【${bunker.icon} ${bunker.name}】への入口を見つけた。扉の隙間から、黄色いガスが漏れ出している……。`;
       }
 
+      // 巡回兵を襲って生き残ったら、40%で軍用ライフルを奪える
+      const gotRifle = mode === 'assault' && Math.random() < 0.4;
       const actionTitle = fishingTitle ? fishingTitle : mode === 'raid'
         ? `${agentName}は${loc.name}を武装強襲し、倉庫の備蓄物資をごっそり奪取して帰還した！`
         : mode === 'trade'
           ? `${agentName}は${loc.name}の住民と友好的な物々交換を行い、豊富な物資を持ち帰った！`
           : mode === 'assault'
-            ? `${agentName}は${loc.name}で巡回兵を襲撃して打ち倒し、軍用ライフルと物資を奪って帰還した！`
+            ? (gotRifle
+              ? `${agentName}は${loc.name}で巡回兵を襲撃して打ち倒し、軍用ライフルと物資を奪って帰還した！`
+              : `${agentName}は${loc.name}で巡回兵を襲撃して打ち倒し、物資を奪って帰還した！（軍用ライフルは激しい銃撃戦で壊れてしまい、持ち帰れなかった）`)
             : `${agentName}は「${loc.name}」の探索を成功させ、物資を持ち帰った！`;
 
       // 装備が壊れるのはプレイヤー自身が持って出た場合のみ（仲間は装備しない）
       // 武器が壊れるのはコロニー・軍事施設の強襲だけ。通常の探索と友好取引では壊れない
       if (isPlayer && (mode === 'raid' || mode === 'assault')) rollEquipmentBreak();
-      // 巡回兵を襲って生き残れば軍用ライフルを必ず奪取（奪った直後に壊れないよう破損判定の後に付与）
-      if (mode === 'assault') {
+      // 巡回兵を襲って生き残れば40%で軍用ライフルを奪取（奪った直後に壊れないよう破損判定の後に付与）
+      if (gotRifle) {
         grantItem('assault_rifle');
       }
       // 自分でコロニーに出向いて友好取引をした場合のみ：20%で合流者が「ついて行ってもいいか？」と声をかけてくる
