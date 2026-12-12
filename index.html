@@ -530,7 +530,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.13</div>
+  <div id="game-version">v1.0.14</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -2545,13 +2545,13 @@
       { id: 'cup_noodle', name: 'カップ麺', icon: '🍜', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 15, water: -4 }, desc: 'そのままかじると満腹+15 / 水分-4。クラフトでお湯調理すると効果倍増！' },
       { id: 'retort_curry', name: 'レトルトカレー', icon: '🍛', cat: '食べ物', tier: 2, cost: 8, usable: true, effect: { food: 26, sanity: 4 }, desc: '温めなくても美味しい濃厚カレー。満腹+26 / 正気+4' },
       { id: 'mackerel_can', name: 'サバ味噌煮缶', icon: '🐟', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['cat_food', 'dog_food', 'crow_food'], effect: { food: 24, hp: 4 }, desc: 'DHA豊富。犬や猫の餌付けにも使える。満腹+24 / 体力+4' },
-      { id: 'yakitori_can', name: '焼き鳥缶（タレ）', icon: '🍢', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['dog_food', 'cat_food', 'crow_food'], effect: { food: 22, sanity: 4 }, desc: '香ばしいタレ味。犬や猫も大好物。満腹+22 / 正気+4' },
+      { id: 'yakitori_can', name: '焼き鳥缶', icon: '🍢', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['dog_food', 'cat_food', 'crow_food'], effect: { food: 22, sanity: 4 }, desc: '香ばしいタレ味。犬や猫も大好物。満腹+22 / 正気+4' },
       { id: 'corned_beef', name: 'コンビーフ缶', icon: '🥫', cat: '食べ物', tier: 2, cost: 8, usable: true, tags: ['dog_food'], effect: { food: 28 }, desc: '高タンパク保存食。犬の餌付けにも有効。満腹+28' },
       { id: 'chocolate', name: '板チョコレート', icon: '🍫', cat: '食べ物', tier: 1, cost: 4, usable: true, effect: { food: 14, sanity: 8 }, desc: '糖分でストレス軽減。満腹+14 / 正気+8' },
       { id: 'calorie_bar', name: '高栄養カロリーバー', icon: '🧱', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 22 }, desc: '効率的な栄養補給。満腹+22' },
       { id: 'fd_misosoup', name: 'フリーズドライ味噌汁', icon: '🥣', cat: '食べ物', tier: 1, cost: 4, usable: true, effect: { food: 10, sanity: 4 }, desc: 'そのままでも満腹+10 / 正気+4' },
-      { id: 'yokan', name: '煉り羊羹（長期保存）', icon: '🟫', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 18, sanity: 6 }, desc: '登山家御用達の行動食。満腹+18 / 正気+6' },
-      { id: 'mixed_nuts', name: 'ミックスナッツ大袋', icon: '🥜', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 22, hp: 3 }, desc: '良質な脂質とミネラル。満腹+22 / 体力+3' },
+      { id: 'yokan', name: '煉り羊羹', icon: '🟫', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 18, sanity: 6 }, desc: '登山家御用達の行動食。満腹+18 / 正気+6' },
+      { id: 'mixed_nuts', name: 'ミックスナッツ大袋', icon: '🥜', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['crow_food'], effect: { food: 22, hp: 3 }, desc: '良質な脂質とミネラル。満腹+22 / 体力+3' },
       { id: 'pack_rice', name: 'レトルトパックご飯', icon: '🍚', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 22 }, desc: 'そのままでも食べられる白米パック。満腹+22' },
       { id: 'beef_jerky', name: 'ビーフジャーキー', icon: '🥩', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['dog_food', 'crow_food'], effect: { food: 20, water: -3 }, desc: '野良犬の餌付けに最適！満腹+20 / 水分-3' },
       { id: 'dog_food_can', name: 'ドッグフード缶', icon: '🐕', cat: '食べ物', tier: 1, cost: 4, usable: true, tags: ['dog_food', 'crow_food'], effect: { food: 12, sanity: -6 }, desc: '犬の餌付けアイテム。緊急時は人間も食べられる。満腹+12 / 正気-6' },
@@ -2564,9 +2564,9 @@
       { id: 'alpha_rice', name: 'アルファ化米', icon: '🥡', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水またはお湯を注ぐだけでふっくらご飯に復元できる' },
       { id: 'dry_pasta', name: '乾燥パスタ麺', icon: '🍝', cat: '要調理食材', tier: 1, cost: 5, usable: false, desc: '水と熱源で茹でると「満腹パスタ」に調理できる' },
       { id: 'oatmeal', name: 'オートミール袋', icon: '🥣', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '水や牛乳と合わせて温めると栄養満点の粥になる' },
-      { id: 'wild_meat', name: '獣の肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, desc: '熱源で焼くか煮込むと極上の肉料理になる' },
+      { id: 'wild_meat', name: '獣の肉', icon: '🍖', cat: '要調理食材', tier: 2, cost: 6, usable: false, tags: ['dog_food', 'cat_food', 'crow_food'], desc: '熱源で焼くか煮込むと極上の肉料理になる' },
       { id: 'edible_mushroom', name: '採れたて食用きのこ', icon: '🍄', cat: '要調理食材', tier: 1, cost: 4, usable: false, desc: '熱源で炒めると香り高いきのこソテーになる' },
-      { id: 'river_fish', name: '川魚', icon: '🐟', cat: '要調理食材', tier: 1, cost: 999, tradeValue: 6, usable: false, desc: '森の川で獲れた新鮮な魚。熱源で焼くと焼き魚になる' },
+      { id: 'river_fish', name: '川魚', icon: '🐟', cat: '要調理食材', tier: 1, cost: 999, tradeValue: 6, usable: false, tags: ['cat_food'], desc: '森の川で獲れた新鮮な魚。熱源で焼くと焼き魚になる' },
 
       // --- 調理器具・熱源 (Cooking & Heat) ---
       { id: 'cassette_stove', name: 'カセットコンロ', icon: '🔥', cat: '調理器具・熱源', tier: 2, cost: 9, usable: false, noBreak: true, batteryMax: 3, chargeKind: 'gas', desc: '安定した火力で生食材を安全に調理できる。ガスで3回まで火を使え、ガスが切れたらクラフトでカセットガスボンベを入れると満タンに戻る' },
@@ -3428,7 +3428,7 @@
         desc: 'シェルターの監視カメラに、物資バッグを背負った大型犬が映っている。尻尾を振ってこちらを見つめている！',
         choices: [
           {
-            label: '🐕 ドッグフード / ジャーキー / サバ缶 / 焼き鳥缶 / コンビーフを1つ与えて迎え入れる',
+            label: '🐕 ドッグフード / ジャーキー / サバ缶 / 焼き鳥缶 / コンビーフ / 獣の肉を1つ与えて迎え入れる',
             reqTag: 'dog_food',
             consumeOneTag: 'dog_food',
             feedItem: true,
@@ -3546,7 +3546,7 @@
         desc: '人懐っこい黒猫がニャーと鳴きながら扉の隙間を覗き込んでいる。ネズミ対策にもなりそうだ。',
         choices: [
           {
-            label: '🐈 キャットフード缶 / サバ缶 / 焼き鳥缶 / 牛乳を1つ与えて迎え入れる',
+            label: '🐈 キャットフード缶 / サバ缶 / 焼き鳥缶 / 牛乳 / 獣の肉 / 川魚を1つ与えて迎え入れる',
             reqTag: 'cat_food',
             consumeOneTag: 'cat_food',
             feedItem: true,
@@ -3904,7 +3904,7 @@
         desc: '黒いカラスが首をかしげて、こちらをじっと見ている。くちばしには、どこかで拾ったらしい光る小石をくわえている。',
         choices: [
           {
-            label: '🐦 ジャーキー / サバ缶 / 焼き鳥缶 / ドッグフードを1つ与えてペットにする',
+            label: '🐦 ジャーキー / サバ缶 / 焼き鳥缶 / ドッグフード / 獣の肉 / ミックスナッツを1つ与えてペットにする',
             reqTag: 'crow_food',
             consumeOneTag: 'crow_food',
             feedItem: true,
@@ -8053,6 +8053,7 @@
       state.mirrorStage = 0;
       state.mirrorReturnDay = null;
       state.mirrorBadEnd = false;
+      state.traderDeath = null;
       state.plagueTraderDay = null;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
@@ -12610,7 +12611,8 @@
           finalizeEventOutcome({ text: `致命傷を負い、意識が遠のいた——しかし${getReviveLine()}、一命をとりとめた。` + (ch.traderRaid ? OUTCOME_LINE_BREAK + 'そこには行商人の姿はもうなかった。' + OUTCOME_RED_OPEN + 'もう二度と来ることはないだろう……' + OUTCOME_RED_CLOSE : ''), deltas: ch.traderRaid ? { sanity: -10 } : {} });
           return;
         }
-        triggerDeath(ch.deathMsg || '危険な選択の代償として、致命傷を負い力尽きた。');
+        // 行商人を襲って返り討ち・ペストマスクの行商人に仇を討たれたときは、専用の称号にする
+        triggerDeath(ch.deathMsg || '危険な選択の代償として、致命傷を負い力尽きた。', { traderDeath: ch.traderRaid ? 'trader' : ch.plagueRaid ? 'plague' : null });
         return;
       }
 
@@ -12959,6 +12961,9 @@
     function getSurvivalRank(days, isRescue) {
       if (state.dollBadEnd) return '称号: 呪われし者';
       if (state.mirrorBadEnd) return '称号: 鏡の住人';
+      // 行商人がらみで命を落とした（ガスマスクの行商人に返り討ち／ペストマスクの行商人に仇を討たれた）
+      if (state.resultType === 'death' && state.traderDeath === 'trader') return '称号: 強欲の代償';
+      if (state.resultType === 'death' && state.traderDeath === 'plague') return '称号: 強欲の末路';
       if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
       if (state.resultType === 'colony') return '称号: 地下コロニーの長';
       if (state.resultType === 'true') return '称号: 真実を知る者';
@@ -12970,6 +12975,8 @@
         if (state.stats.food === 0 && state.stats.water === 0 && state.stats.sanity === 0) return '称号: 満身創痍の生還者';
         return '称号: 100日生還の英雄';
       }
+      // 1日目のうちに力尽きた（0日間生存）
+      if (days === 0) return '称号: 一日天下';
       if (days >= 400) return '称号: 地下世界の神話';
       if (days >= 300) return '称号: 地下世界の伝説';
       if (days >= 200) return '称号: エンドレスの覇者';
@@ -13397,6 +13404,7 @@
       state.dollBadEnd = !!opts.dollEnd;
       if (opts.mirrorEnd) { document.body.classList.add('mirror-page'); pendingEndingEpilogue = { red: ['「あなた」'], slow: ['そこに映っているのが、本当にその人自身なのかは、誰にもわからない。'] }; }
       state.mirrorBadEnd = !!opts.mirrorEnd;
+      state.traderDeath = opts.traderDeath || null;
       const badEnd = opts.dollEnd || opts.mirrorEnd;
 
       const badge = document.getElementById('result-badge');
