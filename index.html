@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.8</div>
+  <div id="game-version">v1.0.9</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -8932,8 +8932,11 @@
         if (r.type === 'anyItem') consumeById(chosenId, r.count);
       });
       // ペットボトル入りの水を材料に使ったときは、飲んだときと同じく空のペットボトルが手元に残る
-      const bottleCount = invBeforeConsume
+      // ただし、できあがる物もペットボトル入り（溜め水を浄水するなど）なら、その分のボトルは中身ごと残るので空きボトルは出さない
+      const usedBottles = invBeforeConsume
         .filter(inv => !state.inventory.includes(inv) && (getItemDef(inv.id) || {}).returnsBottle).length;
+      const keptBottles = (getItemDef(rec.resultId) || {}).returnsBottle ? (rec.craftCount || 1) : 0;
+      const bottleCount = Math.max(0, usedBottles - keptBottles);
       for (let i = 0; i < bottleCount; i++) {
         state.inventory.push({ uid: Math.random().toString(36).slice(2), id: 'empty_bottle', isNew: true });
       }
