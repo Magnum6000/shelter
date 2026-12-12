@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.9</div>
+  <div id="game-version">v1.0.10</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -13293,6 +13293,19 @@
         .replace(/^[ 　]+|[ 　]+$/gm, '');
     }
 
+    // シェア文の「持ち込み:」の行。持ち込んだ物をポイントの高い順に3つまで並べ、残りは個数で「他〇点」とする
+    // （同じポイントなら準備画面で上にある順。同じ物を複数持ち込んでも名前は1回だけ出す）
+    function buildShareLoadoutLine() {
+      const ids = (state.initialLoadoutSummary || []).filter(id => getItemDef(id));
+      if (ids.length === 0) return '持ち込み: なし（手ぶら）';
+      const order = id => ITEMS_DB.findIndex(i => i.id === id);
+      const top = [...new Set(ids)]
+        .sort((a, b) => (getItemDef(b).cost - getItemDef(a).cost) || (order(a) - order(b)))
+        .slice(0, 3);
+      const rest = ids.length - top.length;
+      return `持ち込み: ${top.map(id => getItemDef(id).name).join('・')}${rest > 0 ? ` 他${rest}点` : ''}`;
+    }
+
     // Xのシェア文の最後に載せる、ゲームのページ（itch.io）
     const SHARE_GAME_URL = 'https://magnum6000.itch.io/shelter-no7';
     function buildSharePostText() {
@@ -13317,6 +13330,7 @@
         '',
         `記録: ${recordText}`,
         getSurvivalRank(days, isRescue),
+        buildShareLoadoutLine(),
         '',
         SHARE_GAME_URL,
         '',
