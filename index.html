@@ -530,7 +530,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.14</div>
+  <div id="game-version">v1.0.15</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -2539,7 +2539,7 @@
       { id: 'canned_fruit', name: 'ミックスフルーツ缶', icon: '🍍', cat: '食べ物', tier: 2, cost: 7, usable: true, effect: { food: 16, water: 20, hp: 3 }, desc: '果汁たっぷりで食事と水分補給を両立！満腹+16 / 水分+20 / 体力+3' },
       { id: 'mandarin_can', name: 'みかんの缶詰', icon: '🍊', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 14, water: 16, sanity: 4 }, desc: '爽やかな甘酸っぱさ。満腹+14 / 水分+16 / 正気+4' },
       // 森林で採れる果物・木の実（持ち込み不可。回復量は少なめ）
-      { id: 'wild_nuts', name: '木の実', icon: '🌰', cat: '食べ物', tier: 1, cost: 999, usable: true, effect: { food: 6, hp: 1 }, desc: '森で拾ったどんぐりや栗。腹の足しにはなる。満腹+6 / 体力+1' },
+      { id: 'wild_nuts', name: '木の実', icon: '🌰', cat: '食べ物', tier: 1, cost: 999, usable: true, tags: ['crow_food'], effect: { food: 6, hp: 1 }, desc: '森で拾ったどんぐりや栗。腹の足しにはなる。満腹+6 / 体力+1' },
       { id: 'mikan', name: 'みかん', icon: '🍊', cat: '食べ物', tier: 1, cost: 999, usable: true, effect: { food: 8, water: 8, sanity: 2 }, desc: '森の中で実っていた小ぶりなみかん。満腹+8 / 水分+8 / 正気+2' },
       { id: 'hardtack', name: '乾パン缶', icon: '🍘', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 24, water: -4 }, desc: '長期保存の定番。満腹+24 / 水分-4' },
       { id: 'cup_noodle', name: 'カップ麺', icon: '🍜', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 15, water: -4 }, desc: 'そのままかじると満腹+15 / 水分-4。クラフトでお湯調理すると効果倍増！' },
@@ -2551,7 +2551,7 @@
       { id: 'calorie_bar', name: '高栄養カロリーバー', icon: '🧱', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 22 }, desc: '効率的な栄養補給。満腹+22' },
       { id: 'fd_misosoup', name: 'フリーズドライ味噌汁', icon: '🥣', cat: '食べ物', tier: 1, cost: 4, usable: true, effect: { food: 10, sanity: 4 }, desc: 'そのままでも満腹+10 / 正気+4' },
       { id: 'yokan', name: '煉り羊羹', icon: '🟫', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 18, sanity: 6 }, desc: '登山家御用達の行動食。満腹+18 / 正気+6' },
-      { id: 'mixed_nuts', name: 'ミックスナッツ大袋', icon: '🥜', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['crow_food'], effect: { food: 22, hp: 3 }, desc: '良質な脂質とミネラル。満腹+22 / 体力+3' },
+      { id: 'mixed_nuts', name: 'ミックスナッツ大袋', icon: '🥜', cat: '食べ物', tier: 1, cost: 6, usable: true, effect: { food: 22, hp: 3 }, desc: '良質な脂質とミネラル。満腹+22 / 体力+3' },
       { id: 'pack_rice', name: 'レトルトパックご飯', icon: '🍚', cat: '食べ物', tier: 1, cost: 5, usable: true, effect: { food: 22 }, desc: 'そのままでも食べられる白米パック。満腹+22' },
       { id: 'beef_jerky', name: 'ビーフジャーキー', icon: '🥩', cat: '食べ物', tier: 1, cost: 6, usable: true, tags: ['dog_food', 'crow_food'], effect: { food: 20, water: -3 }, desc: '野良犬の餌付けに最適！満腹+20 / 水分-3' },
       { id: 'dog_food_can', name: 'ドッグフード缶', icon: '🐕', cat: '食べ物', tier: 1, cost: 4, usable: true, tags: ['dog_food', 'crow_food'], effect: { food: 12, sanity: -6 }, desc: '犬の餌付けアイテム。緊急時は人間も食べられる。満腹+12 / 正気-6' },
@@ -3904,7 +3904,7 @@
         desc: '黒いカラスが首をかしげて、こちらをじっと見ている。くちばしには、どこかで拾ったらしい光る小石をくわえている。',
         choices: [
           {
-            label: '🐦 ジャーキー / サバ缶 / 焼き鳥缶 / ドッグフード / 獣の肉 / ミックスナッツを1つ与えてペットにする',
+            label: '🐦 ジャーキー / サバ缶 / 焼き鳥缶 / ドッグフード / 獣の肉 / 木の実を1つ与えてペットにする',
             reqTag: 'crow_food',
             consumeOneTag: 'crow_food',
             feedItem: true,
