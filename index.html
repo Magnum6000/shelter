@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.11</div>
+  <div id="game-version">v1.0.12</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -540,6 +540,11 @@
   <audio id="audio-gamble-win" src="./audio/gamble_win.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-gamble-lose" src="./audio/gamble_lose.mp3" preload="auto" crossorigin="anonymous"></audio>
   <audio id="audio-card-fan" src="./audio/card_fan.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-purify" src="./audio/purify.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-cook" src="./audio/cook.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-recharge" src="./audio/recharge.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-tear" src="./audio/tear.mp3" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-craft" src="./audio/craft.mp3" preload="auto" crossorigin="anonymous"></audio>
 
   <!-- エンディングのエピローグ（リザルトの前に、背景の上で1文字ずつ流す） -->
   <div id="ending-epilogue" class="hidden" aria-live="polite"><div id="ending-epilogue-text"></div></div>
@@ -1863,6 +1868,16 @@
       playGambleLose() { this.playClip('audio-gamble-lose', 'door', 1.0); },
       // 占い師がタロットを扇状に並べる音（約1.1秒）
       playCardFan() { this.playClip('audio-card-fan', 'coin', 1.0); },
+      // 水を浄化したときの水滴の音
+      playPurify() { this.playClip('audio-purify', 'drink', 1.0); },
+      // コンロで料理をしたときの焼ける音
+      playCook() { this.playClip('audio-cook', 'eat', 1.0); },
+      // 電池・ガスを交換して満タンにしたときの音
+      playRecharge() { this.playClip('audio-recharge', 'equip', 1.0); },
+      // 服を裂いてぼろ切れを作ったときの音
+      playTear() { this.playClip('audio-tear', 'click', 1.0); },
+      // 専用の音がないクラフトの音
+      playCraft() { this.playClip('audio-craft', 'equip', 1.0); },
       playEquip() { this.playClip('audio-equip', 'equip', 1.0); },
       // 来訪者のノック：重い鉄扉を拳の側面で2回「ドン、ドン」と叩く音（音声ファイルは使わずその場で作る。反響なし）
       playKnock() {
@@ -8884,6 +8899,7 @@
         consumeById(fuelId, 1);
         const it = getItemDef(target.id);
         target.charge = it.batteryMax;
+        AudioCtrl.playRecharge();
         if (it.chargeKind === 'gas') {
           addLog(`【${state.day}日目・クラフト】「${it.name}」に「${getItemDef(fuelId).name}」を入れ、ガスが満タンになった。`);
           showToast(`🔥 ${it.name}のガスが満タンになりました！`);
@@ -8905,6 +8921,7 @@
         target.id = 'canteen';
         currentBrokenItems = [];
         if (purifier) useDurableItem(purifier.uid); else consumeById('purify_tablets', 1);
+        AudioCtrl.playPurify();
         const brokenNames = currentBrokenItems.map(it => `「${it.name}」`).join('');
         currentBrokenItems = [];
         const brokenNote = brokenNames ? `（${brokenNames}が壊れてしまった）` : '';
@@ -8987,6 +9004,13 @@
       if (isEdibleFood(resultDef) || isDrinkable(resultDef)) state.provisionHad = getProvisionState();
       // 武器を作ったときは、その日のイベントの武器の選択肢にも出す
       if (resultDef && resultDef.weaponTier) refreshEventWeaponChoices();
+      // クラフトの音：水を扱うときは水滴、コンロ料理とレトルトご飯は焼ける音、ガンケースは鍵を開ける音、
+      // 服を裂くときは布が破ける音、それ以外はふつうのクラフト音
+      if (rec.id === 'rec_clean_water' || rec.id === 'rec_hydroponic') AudioCtrl.playPurify();
+      else if (rec.id === 'rec_alpha_rice' || rec.reqs.some(r => r.type === 'tag' && r.tag === 'cook_fire')) AudioCtrl.playCook();
+      else if (rec.id === 'rec_open_gun_case') AudioCtrl.playUnlock();
+      else if (rec.id === 'rec_rag_from_cloth') AudioCtrl.playTear();
+      else AudioCtrl.playCraft();
       refreshAllSurvivalUI();
       // 武器を作ったときは、すぐ装備するかポップアップで聞く
       if (resultDef && resultDef.equipSlot === 'hand') openCraftEquipPrompt(firstCreatedUid);
