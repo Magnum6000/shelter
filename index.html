@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.6</div>
+  <div id="game-version">v1.0.7</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -626,7 +626,7 @@
         </div>
 
         <p class="text-xs text-stone-400 leading-relaxed">
-          物資を組み合わせて100日間生き延びよう。同じアイテムも予算内なら複数持ち込み可能です。
+          物資を組み合わせて<span class="text-sm font-black text-emerald-400">100日間</span>生き延びよう。同じアイテムも予算内なら複数持ち込み可能です。
         </p>
 
         <!-- Budget Meter -->
@@ -1295,6 +1295,18 @@
       <div id="craft-choice-title" class="text-sm font-black text-amber-200"></div>
       <div id="craft-choice-list" class="space-y-2"></div>
       <button onclick="closeCraftChoice()" class="w-full min-h-[44px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 font-black text-sm cursor-pointer">やめる</button>
+    </div>
+  </div>
+  <!-- クラフトした武器を装備するか聞くポップアップ -->
+  <div id="craft-equip-modal" onclick="if (event.target === this) closeCraftEquipPrompt(false)" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
+    <div class="max-w-sm w-full rounded-2xl border border-amber-500/70 bg-stone-900 p-4 space-y-3 text-center">
+      <div id="craft-equip-icon" class="flex justify-center"></div>
+      <div id="craft-equip-title" class="text-sm font-black text-amber-200"></div>
+      <p id="craft-equip-text" class="text-xs text-stone-300 leading-relaxed whitespace-pre-line"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeCraftEquipPrompt(true)" class="min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-sm cursor-pointer">装備する</button>
+        <button type="button" onclick="closeCraftEquipPrompt(false)" class="min-h-[44px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 font-black text-sm cursor-pointer">装備しない</button>
+      </div>
     </div>
   </div>
   <!-- 結果画面から読む日記 -->
@@ -8945,9 +8957,12 @@
       const hasEngineer = state.companions.includes('engineer') && !rec.noCraftBonus;
       const baseCount = rec.craftCount || 1;
       const createdCount = hasEngineer ? (rec.engineerCount || baseCount * 2) : baseCount;
+      let firstCreatedUid = null;
       for (let i = 0; i < createdCount; i++) {
+        const newUid = Math.random().toString(36).slice(2);
+        if (!firstCreatedUid) firstCreatedUid = newUid;
         state.inventory.push({
-          uid: Math.random().toString(36).slice(2),
+          uid: newUid,
           id: rec.resultId,
           isNew: true
         });
@@ -8960,6 +8975,31 @@
       const resultDef = getItemDef(rec.resultId);
       if (isEdibleFood(resultDef) || isDrinkable(resultDef)) state.provisionHad = getProvisionState();
       refreshAllSurvivalUI();
+      // 武器を作ったときは、すぐ装備するかポップアップで聞く
+      if (resultDef && resultDef.equipSlot === 'hand') openCraftEquipPrompt(firstCreatedUid);
+    }
+
+    // クラフトした武器を装備するか聞くポップアップ（いま手に持っている武器と威力を並べて見せる）
+    let craftEquipUid = null;
+    function openCraftEquipPrompt(uid) {
+      const inv = state.inventory.find(i => i.uid === uid);
+      const it = inv ? getItemDef(inv.id) : null;
+      if (!it) return;
+      craftEquipUid = uid;
+      const cur = getEquippedInv('hand');
+      const curIt = cur ? getItemDef(cur.id) : null;
+      const gradeText = v => (v == null ? '' : `（威力 ${v}）`);
+      document.getElementById('craft-equip-title').textContent = `「${it.name}」を装備しますか？`;
+      document.getElementById('craft-equip-icon').innerHTML = getItemIconHtml(it, 'w-12 h-12');
+      document.getElementById('craft-equip-text').textContent =
+        `作った武器: ${it.name}${gradeText(getInvWeaponGrade(inv))}\nいまの武器: ${curIt ? curIt.name + gradeText(getInvWeaponGrade(cur)) : '素手'}`;
+      document.getElementById('craft-equip-modal').classList.remove('hidden');
+    }
+    function closeCraftEquipPrompt(equip) {
+      document.getElementById('craft-equip-modal').classList.add('hidden');
+      const uid = craftEquipUid;
+      craftEquipUid = null;
+      if (equip && uid) equipItem(uid);
     }
 
     // =========================================================================
