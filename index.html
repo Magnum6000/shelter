@@ -530,7 +530,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.15</div>
+  <div id="game-version">v1.0.16</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -6267,9 +6267,13 @@
       showStarveExplorePopup();
     }
 
-    function showStarveExplorePopup() {
-      state.radPopupDay = state.day;
-      AudioCtrl.playAlarm();
+    // opts.reopen：アイテム画面から戻ってきて出し直すとき（警告音は鳴らさない）
+    function showStarveExplorePopup(opts = {}) {
+      if (!opts.reopen) {
+        state.radPopupDay = state.day;
+        AudioCtrl.playAlarm();
+      }
+      hideStarveReturnButton();
       const now = getProvisionState();
       const lack = !now.food && !now.drink ? '食べられる物も飲める物も' : !now.food ? '食べられる物が' : '飲める物が';
       let el = document.getElementById('starve-explore-popup');
@@ -6290,6 +6294,7 @@
             ${isPlayerFractured()
               ? '<button type="button" disabled style="min-height:48px;border-radius:12px;background:#1c1917;border:1px solid #44403c;color:#f87171;font-weight:900;font-size:14px;cursor:not-allowed;">🦴 骨折していて探索に出られない</button>'
               : '<button type="button" onclick="startRadExplore()" style="min-height:48px;border-radius:12px;background:#7f1d1d;border:2px solid #ef4444;color:#fff;font-weight:900;font-size:14px;cursor:pointer;">☢️ 探索に出る</button>'}
+            <button type="button" onclick="viewItemsFromStarvePopup()" style="min-height:44px;border-radius:12px;background:#1c1917;border:1px solid #57534e;color:#e7e5e4;font-weight:700;font-size:14px;cursor:pointer;">🎒 アイテムを見る</button>
             <button type="button" onclick="hideStarveExplorePopup()" style="min-height:48px;border-radius:12px;background:#292524;border:1px solid #57534e;color:#e7e5e4;font-weight:700;font-size:14px;cursor:pointer;">🛡️ 探索しない</button>
           </div>
         </div>`;
@@ -6298,6 +6303,34 @@
     function hideStarveExplorePopup() {
       const el = document.getElementById('starve-explore-popup');
       if (el) el.style.display = 'none';
+      hideStarveReturnButton();
+    }
+    // 強行探索のポップアップから、いったんアイテム画面を見に行く（画面の下の「強行探索の確認に戻る」でポップアップを出し直せる）
+    function viewItemsFromStarvePopup() {
+      hideStarveExplorePopup();
+      switchTab('bag');
+      let btn = document.getElementById('starve-return-btn');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'starve-return-btn';
+        btn.type = 'button';
+        btn.textContent = '☢️ 強行探索の確認に戻る';
+        btn.setAttribute('onclick', 'returnToStarvePopup()');
+        btn.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:8999;min-height:48px;padding:0 22px;border-radius:14px;background:#7f1d1d;border:2px solid #ef4444;color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.6);white-space:nowrap;';
+        document.body.appendChild(btn);
+      }
+      btn.style.display = 'block';
+    }
+    function hideStarveReturnButton() {
+      const btn = document.getElementById('starve-return-btn');
+      if (btn) btn.style.display = 'none';
+    }
+    // アイテム画面から、強行探索のポップアップに戻る（その間に食べ物・飲み物が手に入っていたら、もう出さない）
+    function returnToStarvePopup() {
+      hideStarveReturnButton();
+      const now = getProvisionState();
+      if (state.phase !== 'survival' || (now.food && now.drink)) return;
+      showStarveExplorePopup({ reopen: true });
     }
 
     // 強行探索：今のイベントの状態を覚えておき、「イベント」タブでプレイヤー本人が行き先を選ぶ（仲間は送れない）
@@ -8030,6 +8063,7 @@
       state.starveExploreActive = false;
       // 強行探索の途中でリセットしても、元のイベントに戻るボタンや戻り先が残らないようにする
       radExploreReturn = null;
+      hideStarveExplorePopup();
       document.getElementById('rad-return-wrap').classList.add('hidden');
       state.radPopupDay = 0;
       state.radPopupPendingDay = 0;
