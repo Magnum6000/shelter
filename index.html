@@ -404,6 +404,17 @@
         linear-gradient(to top, #fb923c 0%, #f9a8a0 18%, #e88bb0 34%, #a78bce 52%, #5b4b9a 70%, #27265e 86%, #0f1538 100%) !important;
       background-attachment: fixed !important;
     }
+    /* 人形のバッドエンド：ゲーム画面・100日エンドの背景のグラデーションを、血のような禍々しい赤にしたもの（下から赤黒い光がにじむ） */
+    body.doll-page {
+      background-color: #140303 !important;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0px, rgba(0, 0, 0, 0.3) 1px, transparent 1px, transparent 3px),
+        radial-gradient(ellipse 120% 90% at 50% 50%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.75) 100%),
+        radial-gradient(ellipse 70% 35% at 50% 100%, rgba(220, 38, 38, 0.7) 0%, rgba(153, 27, 27, 0.45) 40%, rgba(127, 29, 29, 0) 80%),
+        radial-gradient(circle at 50% 0%, rgba(127, 29, 29, 0.35) 0%, rgba(127, 29, 29, 0) 60%),
+        linear-gradient(to top, #991b1b 0%, #7f1d1d 15%, #4c0b0b 38%, #2a0606 62%, #120202 85%, #070101 100%) !important;
+      background-attachment: fixed !important;
+    }
     /* ENDING4 真実リザルト：灰色の雲を抜けた先の、雲の上の青空（上は濃い青、下に灰色の雲海） */
     body.truth-page {
       background-color: #1d4ed8 !important;
@@ -504,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.1</div>
+  <div id="game-version">v1.0.2</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -1295,8 +1306,8 @@
   <div id="charm-revive-modal"class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80" style="backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);">
     <div class="max-w-md w-full rounded-2xl border-2 border-amber-300 bg-stone-900 p-5 sm:p-6 text-center space-y-4" style="box-shadow: 0 0 24px rgba(253,224,71,0.55), 0 0 60px rgba(251,191,36,0.3);">
       <div id="charm-revive-icon" class="flex justify-center animate-pulse" style="filter: drop-shadow(0 0 12px rgba(253,224,71,0.9));"></div>
-      <div class="text-lg sm:text-xl font-black text-amber-200">手作りのお守りが光りだした</div>
-      <p class="text-sm text-stone-200 leading-relaxed whitespace-pre-line text-left">意識が遠のいていく。
+      <div id="charm-revive-title" class="text-lg sm:text-xl font-black text-amber-200">手作りのお守りが光りだした</div>
+      <p id="charm-revive-text" class="text-sm text-stone-200 leading-relaxed whitespace-pre-line text-left">意識が遠のいていく。
 もう、ここまでか——そう思った瞬間、胸ポケットの奥がふわりと温かくなった。
 
 あの日、扉の向こうで笑ってくれた子どもがくれた、手作りのお守り。
@@ -2123,6 +2134,10 @@
       candy: `<circle cx="12" cy="12" r="4.5" fill="#ec4899" fill-opacity="0.55" stroke="#f9a8d4" stroke-width="1.6"/><path d="M7.5 12L3.5 9v6zM16.5 12l4-3v6z" fill="#f472b6" fill-opacity="0.45" stroke="#f9a8d4" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1-1 3-1 4 .5" stroke="#fdf2f8" stroke-width="1.1" stroke-linecap="round"/>`,      gambler_silver_coin: `<circle cx="12" cy="12" r="8.5" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="1 1.3"/><path d="M9.6 9.2h4.8v4H9.6z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round"/><path d="M8 13.4h8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>`,
       maneki_neko: `<path d="M6.6 12.4C5.5 15 5.3 19 6 22.6h12c.7-3.6.5-7.6-.6-10.2z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7" stroke-linejoin="round"/><ellipse cx="12" cy="10.3" rx="5.1" ry="3.7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/><path d="M8.3 6.8V3.1c0-1.2.8-1.8 1.9-1.4l1.8.8 1.8-.8c1.1-.4 1.9.2 1.9 1.4v3.7z" fill="#5b3417" stroke="#2e1a0b" stroke-width="0.5" stroke-linejoin="round"/><path d="M8.3 5.1Q12 6.7 15.7 5.1" stroke="#dc2626" stroke-width="1"/><path d="M5.2 4.6c.6 1.3 3.6 1.7 6.8 1.7s6.2-.4 6.8-1.7c.3.9-.3 1.9-1.5 2.2-1.4.4-3.3.5-5.3.5s-3.9-.1-5.3-.5C5.5 6.5 4.9 5.5 5.2 4.6z" fill="#6b3e1c" stroke="#2e1a0b" stroke-width="0.5" stroke-linejoin="round"/><circle cx="10" cy="9.8" r="1.15" fill="#facc15" stroke="#1c1917" stroke-width="0.4"/><circle cx="14" cy="9.8" r="1.15" fill="#facc15" stroke="#1c1917" stroke-width="0.4"/><ellipse cx="10" cy="9.6" rx="0.75" ry="0.85" fill="#1c1917"/><ellipse cx="14" cy="9.6" rx="0.75" ry="0.85" fill="#1c1917"/><path d="M11.5 11.2h1l-.5.5z" fill="#f9a8d4"/><path d="M11.4 12.2l.6-.4.6.4" stroke="#dc2626" stroke-width="0.35" stroke-linecap="round"/><path d="M8.6 10.9l-2-.3M8.6 11.5l-2 .2M15.4 10.9l2-.3M15.4 11.5l2 .2" stroke="#64748b" stroke-width="0.25" stroke-linecap="round"/><path d="M7.5 13.1q4.5 1.5 9 0" stroke="#dc2626" stroke-width="1.1" stroke-linecap="round"/><path d="M8.7 13.8q3.3 3.2 6.6 0q-3.3 1-6.6 0z" fill="#15803d" stroke="#166534" stroke-width="0.3"/><circle cx="12" cy="14.8" r="0.75" fill="#facc15" stroke="#a16207" stroke-width="0.3"/><path d="M3.4 5.4c0-1.1.8-1.7 1.7-1.7s1.7.6 1.7 1.7v6.4c.6 1 1.3 1.9 2 2.6-1.6.6-3.4.4-4.4-.6-.7-.6-1-1.4-1-2.3z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7" stroke-linejoin="round"/><path d="M4.3 4.6v.9M5.1 4.4v1M5.9 4.6v.9" stroke="#dc2626" stroke-width="0.4" stroke-linecap="round"/><ellipse cx="12.9" cy="19.2" rx="2.6" ry="3.3" fill="#eab308" stroke="#a16207" stroke-width="0.6"/><path d="M11.8 17.3h2.2M12.9 16.8v1.6M11.9 19.2h2M12.1 20.4l1.6.8M13.7 20.4l-1.6.8" stroke="#1c1917" stroke-width="0.45" stroke-linecap="round"/><ellipse cx="15.9" cy="18" rx="1.3" ry="1.1" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>`,
       code_memo: `<path d="M5.5 3.5h10l3 3v14h-13z" fill="#fef3c7" fill-opacity="0.9" stroke="#fde68a" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.5 3.5v3h3" fill="#fde68a" stroke="#d97706" stroke-width="1" stroke-linejoin="round"/><path d="M7.8 8.2h6" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/><path d="M7.8 11h8.4M7.8 13.6h8.4M7.8 16.2h7" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/><path d="M7.8 18.8h5" stroke="#a8a29e" stroke-width="0.9" stroke-linecap="round"/>`,
+      // リリーちゃん人形：片目に人形の目をはめてもらった、座った姿の気味の悪い人形（目をはめてもらったので、両目とも青いガラス玉）
+      lily_doll: `<ellipse cx="12" cy="21.6" rx="9" ry="1.4" fill="#000" fill-opacity="0.35"/><path d="M10.4 18.6L5.6 20.9M13.6 18.6l4.8 2.3" stroke="#d6d3d1" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="4.9" cy="21.1" rx="1.3" ry="1.5" fill="#44403c" stroke="#a8a29e" stroke-width=".6"/><ellipse cx="19.1" cy="21.1" rx="1.3" ry="1.5" fill="#44403c" stroke="#a8a29e" stroke-width=".6"/><path d="M9 11.4h6l3.4 7.4c-1.6 1-3.8 1.4-6.4 1.4s-4.8-.4-6.4-1.4z" fill="#7f1d1d" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round"/><path d="M7.4 17.6c3 .9 6.2.9 9.2 0" stroke="#450a0a" stroke-width=".6" stroke-dasharray="1 .8"/><path d="M9.3 12.4L7.6 17.2M14.7 12.4l1.7 4.8" stroke="#d6d3d1" stroke-width="1.4" stroke-linecap="round"/><path d="M6.6 8.6c0-3.4 2.4-5.6 5.4-5.6s5.4 2.2 5.4 5.6v4.3l-1.5-1V8.4H8.1v3.5l-1.5 1z" fill="#3f2a1d"/><circle cx="12" cy="8" r="3.9" fill="#e7e5e4" stroke="#a8a29e" stroke-width=".8"/><path d="M8.1 7.4c.6-2.3 2-3.4 3.9-3.4s3.3 1.1 3.9 3.4c-1.4-.7-2.4-1.6-3-2.6-.8 1.2-2.6 2.2-4.8 2.6z" fill="#3f2a1d"/><circle cx="10.5" cy="8.4" r="1.05" fill="#60a5fa" stroke="#1e3a8a" stroke-width=".5"/><circle cx="10.5" cy="8.4" r=".42" fill="#0c0a09"/><circle cx="13.5" cy="8.4" r="1.05" fill="#60a5fa" stroke="#1e3a8a" stroke-width=".5"/><circle cx="13.5" cy="8.4" r=".42" fill="#0c0a09"/><path d="M10.4 10.2c1 .7 2.2.7 3.2 0" stroke="#7f1d1d" stroke-width=".6" stroke-linecap="round"/><path d="M10.9 10v.7M12 10.35v.7M13.1 10v.7" stroke="#7f1d1d" stroke-width=".4"/><path d="M9.1 6.5l.8.9-.3.9" stroke="#78716c" stroke-width=".45" stroke-linecap="round"/>`,
+      // 民家で拾える人形の目（片目の取れた人形にはめると、戻ってくる人形の呪いが解ける）
+      doll_eye: `<circle cx="12" cy="12" r="8.6" fill="#f5f5f4" stroke="#a8a29e" stroke-width="1.6"/><circle cx="12" cy="12" r="4.4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1"/><circle cx="12" cy="12" r="2" fill="#0c0a09"/><circle cx="10.3" cy="10.1" r="1.1" fill="#fff" fill-opacity="0.9"/>`,
       old_key: `<circle cx="7.2" cy="7.2" r="4.4" fill="#78350f" stroke="#d97706" stroke-width="1.6"/><circle cx="7.2" cy="7.2" r="1.8" fill="#1c1917" stroke="#92400e" stroke-width="0.6"/><path d="M10.3 10.3l9.4 9.4" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/><path d="M15.6 15.6l-2.2 2.2M18.2 18.2l-2 2M17 17l-1.2 1.2" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/><path d="M11.4 11.4l8 8" stroke="#fcd34d" stroke-width="0.5" stroke-linecap="round" opacity="0.6"/><circle cx="5" cy="4.8" r="0.7" fill="#a16207"/><circle cx="14" cy="13" r="0.6" fill="#7c2d12"/>`,
       crow: `<path d="M7.5 15.5L2.5 19l1 1.4 5.6-2.6z" fill="#0f172a" stroke="#475569" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="11.2" cy="15" rx="6.2" ry="4.2" transform="rotate(-14 11.2 15)" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><path d="M7.6 14q4-2.6 8.4-.6-3.4 3.8-8.8 3z" fill="#0f172a" stroke="#64748b" stroke-width="0.6" stroke-linejoin="round"/><circle cx="16.4" cy="9.6" r="3.1" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><path d="M19.1 8.7l3.6 1.3-3.5 1.1z" fill="#334155" stroke="#94a3b8" stroke-width="0.6" stroke-linejoin="round"/><circle cx="17.2" cy="9" r="0.65" fill="#e2e8f0"/><path d="M10.5 18.8v2.6M13.2 18.4v2.9M9.6 21.4h1.8M12.3 21.3h1.8" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>`,
       helicopter: `<path d="M3 5.2h15" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><path d="M10.5 5.2v2.6" stroke="#94a3b8" stroke-width="1.3"/><path d="M12.5 11.2h7.2l1.6-2.6" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.2" cy="8.4" r="1.9" fill="none" stroke="#cbd5e1" stroke-width="0.9"/><path d="M4.5 12.2c0-2.7 2.4-4.6 5.6-4.6h1.6c2 0 3.3 1.6 3.3 3.6s-1.5 3.6-3.6 3.6H7.2c-1.6 0-2.7-1.1-2.7-2.6z" fill="#4d7c0f" stroke="#a3e635" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.3 11.4c.3-1.6 1.7-2.7 3.4-2.7v2.7z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="0.7" stroke-linejoin="round"/><path d="M7.5 14.8l-.6 2.4M12.2 14.8l.6 2.4M4.6 17.2h10.2" stroke="#cbd5e1" stroke-width="1.1" stroke-linecap="round"/>`,
@@ -2628,6 +2643,8 @@
       { id: 'pearl_necklace', name: '真珠のネックレス', icon: '📿', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 70, desc: 'カラスが拾ってきた真珠のネックレス。ガスマスクの行商人への支払いに出すと70pt分になる' },
       { id: 'diamond_ring', name: 'ダイヤの指輪', icon: '💍', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 200, desc: 'カラスが拾ってきた大粒のダイヤの指輪。ガスマスクの行商人への支払いに出すと200pt分になる' },
       { id: 'code_memo', unique: true, name: '暗証番号のメモ', icon: '📝', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: '前の住人の日記に挟まっていたメモ。4桁の数字が走り書きされている。何の番号だろう……' },
+      { id: 'doll_eye', unique: true, noTrade: true, name: '人形の目', icon: '👁️', cat: '生活', tier: 3, cost: 999, usable: false, desc: '民家の子ども部屋に転がっていた、ガラス玉の目。どこかの人形から取れてしまったものらしい。手のひらに乗せていると、ガラス玉の奥から、じっとこちらを見つめ返されている気がする' },
+      { id: 'lily_doll', unique: true, noTrade: true, name: 'リリーちゃん人形', icon: '🪆', cat: '生活', tier: 3, cost: 999, usable: false, desc: '片目にガラス玉の目をはめてあげた人形。背中の名札には、つたない字で「リリー」と書かれている。そばにいると、ときどき視線を感じて気が滅入る（毎日 正気-2）。けれど一度だけ、死の淵からあなたを連れ戻してくれる' },
       { id: 'old_key', unique: true, name: '古びた鍵', icon: '🗝️', cat: '生活', tier: 3, cost: 999, usable: false, noTrade: true, desc: 'カラスが拾ってきた、錆びついた鍵。' },
       { id: 'gold_ring', name: '古びた金の指輪', icon: '💍', cat: '生活', tier: 3, cost: 999, usable: false, tradeValue: 100, desc: '空き家の奥で見つけた金の指輪。ガスマスクの行商人への支払いに出すと100pt分になる' },
       // おつり用：行商人がおつりの端数分として渡す飴（1pt）
@@ -3154,7 +3171,7 @@
         lootHint: 'トランプ・長編文庫本・音楽プレイヤー・フルーツ缶・裁縫セット・石鹸・ミネラルウォーター・水筒・羊羹・乾パン・キャンディー・カセットコンロ・ショルダーバッグ・木刀・金属バット・携帯ラジオ・LED懐中電灯・ぼろ切れ・布の服・ガスボンベ・バッテリーパック',
         baseRisk: 0.06,
         exploreDeath: 0.15,
-        lootPool: ['fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
+        lootPool: ['doll_eye', 'fashion_cardigan', 'band_tshirt', 'white_blouse', 'cigarettes', 'handheld_game', 'rubiks_cube', 'shotgun', 'hunting_rifle', 'kitchen_knife', 'slingshot', 'playing_cards', 'paperback_book', 'music_player', 'canned_fruit', 'sketchbook', 'sewing_kit', 'soap', 'mineral_water', 'canteen', 'yokan', 'hardtack', 'candy', 'cassette_stove', 'shoulder_bag', 'leather_jacket', 'wooden_sword', 'metal_bat', 'portable_radio', 'flashlight', 'bandage', 'antibiotics', 'stomach_med', 'burn_ointment', 'alcohol_disinfect', 'painkiller', 'sleeping_pills', 'vitamin_tabs', 'purify_tablets', 'dirty_rag', 'gas_canister', 'spare_batteries'],
         // 医薬品（除染タブレット・本格救急キット以外）は、ふつうの物資の1/3の出やすさ
         lootWeights: { bandage: 1 / 3, antibiotics: 1 / 3, stomach_med: 1 / 3, burn_ointment: 1 / 3, alcohol_disinfect: 1 / 3, painkiller: 1 / 3, sleeping_pills: 1 / 3, vitamin_tabs: 1 / 3 },
         baseDeltas: {}
@@ -3215,7 +3232,7 @@
         exploreDeath: 0.60,
         isHighRad: true,
         isMilitary: true,
-        lootPool: ['shotgun', 'hunting_rifle', 'handgun', 'gun_case', 'military_helmet', 'night_vision', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment', 'calorie_bar'],
+        lootPool: ['shotgun', 'hunting_rifle', 'handgun', 'gun_case', 'military_helmet', 'night_vision', 'hazmat_suit', 'transceiver', 'first_aid_kit', 'book_combat', 'geiger_counter', 'dust_mask', 'burn_ointment', 'calorie_bar', 'hardtack', 'mackerel_can', 'retort_curry'],
         // ガンケースは1回の抽選で約4%出る（ほかの物資の重み1に対して0.43）
         lootWeights: { gun_case: 0.43 },
         baseDeltas: {}
@@ -4591,7 +4608,7 @@
         desc: '「希望を捨てるな。100日耐え抜けば必ず救助隊が来る」と書かれている。',
         choices: [
           { label: '📝 メモを読み返して決意を新たにする', run: () => ({ text: '先人の言葉に勇気づけられた。', deltas: { sanity: 4 } }) },
-          { label: '🔍 裏側に書かれた備蓄のヒントも読む', run: () => { grantItem('hardtack'); return { text: '隙間に挟まっていた乾パン缶を見つけた！', deltas: { sanity: 3 } }; } }
+          { label: '🔍 裏側に書かれた備蓄のヒントも読む', run: () => { grantItem('hardtack'); return { text: 'メモに書かれていた場所の床板をはがすと、乾パン缶が隠されていた！', deltas: { sanity: 3 } }; } }
         ]
       },
       {
@@ -5752,14 +5769,10 @@
         choices: []
       },
       {
-        id: 'ev2_san_doll', cat: '精神・孤独',
+        id: 'ev2_san_doll', cat: '精神・孤独', oncePerRun: true,
         title: '換気口から古びた人形が落ちてきた',
         desc: '片目の取れた人形が、床からこちらを見上げている。誰が、なぜ……？',
-        choices: [
-          { label: '🔥 熱源で燃やして処分する', reqTag: 'warm_fire', run: () => ({ text: '燃え尽きるまで見届けたが、あの目が忘れられない。', deltas: { sanity: -4 } }) },
-          { label: '🗑️ 袋に入れて遠くへ捨てる', run: () => ({ text: '捨てたはずなのに、どこかから見られている気がする。', deltas: { sanity: -7 } }) },
-          { label: '👀 じっと見つめ返してしまう', run: () => ({ text: '人形の口元が笑った気がした…。', deltas: { sanity: -13 } }) }
-        ]
+        choices: dollChoices()
       },
       {
         id: 'ev2_san_lullaby', cat: '精神・孤独',
@@ -6338,6 +6351,10 @@
       traderKilled: false,     // ガスマスクの行商人を襲撃して倒した（兄のペストマスクの行商人が来るようになる）
       plagueTraderDone: false, // ペストマスクの行商人がもう来た
       traderSoldOut: false,    // ガスマスクの行商人の品を全部買った（兄のペストマスクの行商人が形見のガスマスクを届けに来る）
+      foundBooks: [],          // 一度でも手に入れた学習書（もう探索では見つからない）
+      dollThrows: 0,           // 片目の人形を投げ捨てた回数（4回目の翌日にバッドエンド）
+      dollReturnDay: null,     // 投げ捨てた人形が戻ってくる日
+      dollEyeFound: false,     // 人形の目を拾った（1ランに1回だけ）
       plagueTraderDay: null,   // ペストマスクの行商人が来る日（行商人を倒した10〜20日後）
       nextBirthdayDay: null,  // 次の誕生日（1度目の誕生日イベントの365日後）
       birthdayCount: 0,
@@ -6389,9 +6406,9 @@
         totalFood: baseFood + extraFood,
         totalWater: baseWater + extraWater,
         // 地下生活のストレスによる毎日の正気度低下
-        totalSanity: 2,
+        totalSanity: 2 + (hasItem('lily_doll') ? 2 : 0),
         // 表示用: 毎朝の仲間・ペットによる回復（1人・1匹につき+1）を差し引いた正気の増減
-        netSanity: getCompanionMorningSanity() - 2
+        netSanity: getCompanionMorningSanity() - 2 - (hasItem('lily_doll') ? 2 : 0)
       };
     }
 
@@ -6856,6 +6873,8 @@
         id: it.id,
         isNew: !refilledCanteen
       });
+      if (it.cat === '学習書') markBookFound(it.id);
+      if (it.id === 'doll_eye') state.dollEyeFound = true;
       currentAcquiredItems.push(it);
     }
 
@@ -7022,6 +7041,65 @@
         state.quarrelGoneIds = [...(state.quarrelGoneIds || []), compId];
       }
       return fullName;
+    }
+
+    // 片目の人形：目をはめる・燃やすと呪いが解ける。投げ捨てると、7日後 → 5日後 → 3日後に戻ってきて、4回目は翌日にバッドエンド
+    const DOLL_RETURN_DELAYS = [7, 5, 3, 1];
+    const DOLL_THROW_TEXTS = [
+      '人形を袋に詰め、シェルターから遠く離れた瓦礫の山に捨ててきた。これでもう大丈夫だ。',
+      '今度は袋の口を何重にも縛り、濁った川へ投げ込んだ。水面に沈んでいく袋を、最後まで見届けた。',
+      '人形を木箱に押し込み、釘を打ちつけ、重い瓦礫の下に埋めた。帰り道、背後で布の擦れる音がした気がした。',
+      '震える手で人形をつかみ、何も考えずに外へ投げ捨てた。扉を閉め、鍵をかける。それでも、背中の視線が消えない。'
+    ];
+    const DOLL_BAD_END_CAUSE = '何度捨てても、片目の人形は戻ってきた。最後に振り返ったとき、すぐ目の前にあったのは、人形の欠けた片目の奥に広がる真っ暗な闇だった。\nその日を境に、シェルターの記録は途絶えている。\n床には、両目のそろった人形がひとつ、静かに座っていた。取れていたはずの片目には、ガラス玉ではない、赤黒い血の筋を垂らした本物の目がはまっていた。';
+    function dollChoices() {
+      return [
+        {
+          label: '👁️ 取れた片目に人形の目をはめてあげる', reqAny: ['doll_eye'], consumeOne: ['doll_eye'],
+          run: () => {
+            state.dollReturnDay = null;
+            grantItem('lily_doll');
+            return { text: '欠けていた片目の穴に、ガラス玉の目をそっとはめこんだ。人形の顔が、どこか安らいだように見えた。\n背中には、色あせた名札が縫いつけられていた。つたない字で「リリー」と書かれている。\nもう捨てる気にはなれなかった。リリーちゃん人形を、そっと棚の上に座らせた。', deltas: {} };
+          }
+        },
+        {
+          label: '🔥 熱源で燃やして処分する', reqTag: 'warm_fire',
+          run: () => {
+            state.dollReturnDay = null;
+            return { text: '人形を火の中へ押し込んだ。焼けていく布の奥から、子どもの泣き声のような音がいつまでも響いていた。\n燃え尽きたあとも、その声が耳の奥にこびりついて離れない。', deltas: { sanity: -30 } };
+          }
+        },
+        {
+          label: '🗑️ 袋に入れて遠くへ投げ捨てる',
+          run: () => {
+            const n = Math.min(state.dollThrows || 0, DOLL_RETURN_DELAYS.length - 1);
+            state.dollThrows = n + 1;
+            state.dollReturnDay = state.day + DOLL_RETURN_DELAYS[n];
+            return { text: DOLL_THROW_TEXTS[n], deltas: {} };
+          }
+        }
+      ];
+    }
+    // 投げ捨てた人形が戻ってきたときのイベント（戻ってくるたびに近づいてくる。4回投げ捨てたら翌日にバッドエンド）
+    function buildDollReturnEvent() {
+      const n = state.dollThrows || 0;
+      if (n >= DOLL_RETURN_DELAYS.length) {
+        return {
+          id: 'ev2_doll_badend', cat: '精神・孤独',
+          title: 'うしろ',
+          desc: '人形を捨てた翌日。シェルターの中は、耳が痛くなるほど静かだった。\n昨日、確かに捨ててきた。もう戻ってこない。そう自分に言い聞かせながら、日誌をつけていると――\nすぐ後ろで、布の擦れる音がした。\n首筋に、小さくて冷たい指が触れる。\n「……ねえ。どうして、すてるの？」',
+          choices: [
+            { label: '……振り返る', riskChoice: true, isDollBadEnd: true }
+          ]
+        };
+      }
+      const scenes = [
+        { title: '捨てたはずの人形が戻ってきた', desc: '朝、目を覚ますと、枕元にあの片目の人形が座っていた。\n遠くの瓦礫の山に捨ててきたはずなのに、服には泥ひとつ付いていない。' },
+        { title: '人形が、また戻ってきた', desc: '食料棚を開けると、缶詰の隙間からあの人形がこちらを覗いていた。濡れた髪から、ぽたぽたと川の水が垂れている。\n取れた片目の穴の奥が、前よりも暗く、深くなっている気がする。' },
+        { title: '人形が、すぐそばにいる', desc: '夜中、耳元で布の擦れる音がして飛び起きた。\n人形は、ベッドの上、あなたの顔のすぐ横に寝かされていた。小さな口元が、はっきりと笑っている。\n捨てるたびに、戻ってくるのが早くなっている。' }
+      ];
+      const scene = scenes[Math.min(n, scenes.length) - 1] || scenes[0];
+      return { id: 'ev2_doll_return', cat: '精神・孤独', title: scene.title, desc: scene.desc, choices: dollChoices() };
     }
 
     // 出ていった仲間が戻ってきたイベント（迎え入れるか、断るか）
@@ -7806,6 +7884,11 @@
       state.traderKilled = false;
       state.plagueTraderDone = false;
       state.traderSoldOut = false;
+      state.foundBooks = state.selectedDraftIds.filter(id => (getItemDef(id) || {}).cat === '学習書');
+      state.dollThrows = 0;
+      state.dollReturnDay = null;
+      state.dollEyeFound = false;
+      state.dollBadEnd = false;
       state.plagueTraderDay = null;
       state.nextBirthdayDay = null;
       state.birthdayCount = 0;
@@ -7825,7 +7908,7 @@
       document.getElementById('phase-title').classList.add('hidden');
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page');
       stopEndingEpilogue();
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('phase-survival').classList.remove('hidden');
@@ -8950,7 +9033,8 @@
           </button>
         `;
           }
-          const locked = !canAgentEnterDarkLocation(loc, state.expAgentId);
+          const libraryDone = isLibraryExhausted(loc);
+          const locked = libraryDone || !canAgentEnterDarkLocation(loc, state.expAgentId);
           return `
           <button onclick="selectExplorationLocation('${loc.id}')" ${locked ? 'disabled' : ''}
             class="w-full min-h-[56px] text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${locked ? 'bg-stone-950/60 border-stone-900 cursor-not-allowed opacity-60' : 'bg-stone-800/95 hover:bg-stone-700 border-stone-600 hover:border-amber-400 cursor-pointer'}">
@@ -8962,7 +9046,8 @@
                   <span class="px-2 py-0.5 rounded bg-black/60 border border-stone-700 text-[10px] font-bold text-amber-300">${loc.riskBadge}</span>
                 </div>
                 <div class="text-xs text-stone-400 mt-0.5">狙える物資: ${getTopLootHint(loc)}</div>
-                ${locked ? `<div class="text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${state.expAgentId !== 'player' ? 'あなた自身かエンジニアしか入れない' : ['head', 'hand'].some(s => isBatteryEmpty(getEquippedInv(s))) ? '装備中のライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' : '明かり（懐中電灯・ヘッドライトなど）の装備が必要'}</div>` : ''}
+                ${loc.id === 'loc_library' && !libraryDone ? `<div class="text-[11px] text-amber-300/90 mt-0.5">📚 一度手に入れた学習書は、もう見つからない（残り${getRemainingLibraryBooks().length}冊）</div>` : ''}
+                ${locked ? `<div class="text-[11px] text-red-400/90 mt-0.5">🔒 条件未達: ${libraryDone ? 'もう読める学習書は残っていない（すべて読んだ・手に入れた）' : state.expAgentId !== 'player' ? 'あなた自身かエンジニアしか入れない' : ['head', 'hand'].some(s => isBatteryEmpty(getEquippedInv(s))) ? '装備中のライトのバッテリーが切れている（クラフトでバッテリーパックを入れる）' : '明かり（懐中電灯・ヘッドライトなど）の装備が必要'}</div>` : ''}
               </div>
             </div>
             <span class="text-amber-400 text-xs font-bold shrink-0">${locked ? '' : '出発 ➔'}</span>
@@ -9051,6 +9136,23 @@
       renderExplorationStep();
     }
 
+    // 学習書は一度読んだ・手に入れたら、もう探索では見つからない。図書館の学習書を全部見つけたら図書館は探索できない
+    const LIBRARY_BOOK_IDS = ['book_botany', 'book_diy', 'book_medical', 'book_combat', 'book_scavenge', 'book_cooking'];
+    function markBookFound(id) {
+      if (!state.foundBooks) state.foundBooks = [];
+      if (!state.foundBooks.includes(id)) state.foundBooks.push(id);
+    }
+    function isBookFound(id) {
+      const it = getItemDef(id) || {};
+      return (state.foundBooks || []).includes(id) || state.inventory.some(inv => inv.id === id) || (!!it.grantsSkill && hasSkill(it.grantsSkill));
+    }
+    function getRemainingLibraryBooks() {
+      return LIBRARY_BOOK_IDS.filter(id => !isBookFound(id));
+    }
+    function isLibraryExhausted(loc) {
+      return !!loc && loc.id === 'loc_library' && getRemainingLibraryBooks().length === 0;
+    }
+
     // 暗い場所（洞窟）に入れるか：あなた自身は明かりの装備が必要、エンジニアは自前のライトがあるので明かりなしで入れる。ほかの仲間・ペットは入れない
     function canAgentEnterDarkLocation(loc, agentId) {
       if (!loc || !loc.requiresLight) return true;
@@ -9062,6 +9164,7 @@
     function selectExplorationLocation(locId) {
       const loc = EXPLORATION_LOCATIONS.find(l => l.id === locId);
       if (loc && !canAgentEnterDarkLocation(loc, state.expAgentId)) return;
+      if (isLibraryExhausted(loc)) return;
       if (loc && loc.isBunker) {
         // 押した瞬間にBGMを止める（真実のエピローグ・シェルターへ帰るで最初から流し直す）
         if (canEnterBunker()) { AudioCtrl.stopBgm(); startBunkerEvent(); }
@@ -9217,7 +9320,7 @@
     // 探索画面の「狙える物資」：拾える物のうち pt（行商人での価値）が高い順に5種類まで出し、語尾に「など」をつける
     // 釣りや強襲などの補足（「／」の後ろ）はそのまま残す
     function getTopLootHint(loc) {
-      const pool = [...new Set(loc.lootPool || [])].map(id => getItemDef(id)).filter(Boolean);
+      const pool = [...new Set(loc.lootPool || [])].map(id => getItemDef(id)).filter(Boolean).filter(it => !(it.cat === '学習書' && isBookFound(it.id)));
       const top = pool
         .map((it, i) => ({ it, i, pt: getShopValue(it) }))
         .sort((a, b) => b.pt - a.pt || a.i - b.i)
@@ -9247,12 +9350,13 @@
 
     function pickLootFromLocation(loc, mode, agentId = null) {
       // 強襲のときだけ出る物資（コロニーの散弾銃・猟銃）は強襲のときだけ候補に足す
-      const pool = mode === 'raid' && loc.raidLootPool ? loc.lootPool.concat(loc.raidLootPool) : loc.lootPool;
+      const pool = (mode === 'raid' && loc.raidLootPool ? loc.lootPool.concat(loc.raidLootPool) : loc.lootPool).filter(id => !((getItemDef(id) || {}).cat === '学習書' && isBookFound(id))).filter(id => !(id === 'doll_eye' && (state.dollEyeFound || hasItem('doll_eye'))));
       const weights = loc.lootWeights || {};
       // 武器（強襲で奪うものも含む）は、通常の物資の1/10しか出ない
+      // 防具・バッグ（服も含む）は、通常の物資の1/3しか出ない
       const specialty = (agentId && COMPANION_SPECIALTY_LOOT[agentId]) || [];
       // lootWeights で個別に指定したものはその値を優先する（森林の木の棒など）
-      const baseWeightOf = id => (weights[id] !== undefined ? weights[id] : ((getItemDef(id) || {}).weaponTier ? 0.1 : 1));
+      const baseWeightOf = id => (weights[id] !== undefined ? weights[id] : ((getItemDef(id) || {}).weaponTier ? 0.1 : (getItemDef(id) || {}).cat === '防具・バッグ' ? 1 / 3 : 1));
       // 仲間が行くと、職種に合った物資が出やすい
       const weightOf = id => baseWeightOf(id) * (specialty.includes(id) ? COMPANION_SPECIALTY_WEIGHT : 1);
       const total = pool.reduce((sum, id) => sum + weightOf(id), 0);
@@ -9505,7 +9609,7 @@
       if (diedInCombat) {
         if (isPlayer) {
           if (tryCharmRevive()) {
-            finalizeEventOutcome({ text: `${loc.name}で致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめてシェルターへ戻った。`, deltas: {} });
+            finalizeEventOutcome({ text: `${loc.name}で致命傷を負い、意識が遠のいた——しかし${getReviveLine()}、一命をとりとめてシェルターへ戻った。`, deltas: {} });
             return;
           }
           triggerDeath(`【${loc.name}】で${dangerResult.deathText}`);
@@ -10550,7 +10654,7 @@
     // =========================================================================
     // 毎回8品すべて並べる。売り切れた品は「在庫切れ」。全部売り切れると行商人はもう来ない
     const SHOP_PRODUCTS = ['military_ration', 'panacea', 'maneki_neko', 'trick_coin', 'trader_map', 'night_vision', 'big_backpack', 'bulletproof_vest', 'reaper_scythe'];
-    const SHOP_INITIAL_STOCK = { military_ration: 3, panacea: 3, reaper_scythe: 1, maneki_neko: 1, trick_coin: 1, trader_map: 2, night_vision: 1, big_backpack: 1, bulletproof_vest: 1 };
+    const SHOP_INITIAL_STOCK = { military_ration: 2, panacea: 2, reaper_scythe: 1, maneki_neko: 1, trick_coin: 1, trader_map: 2, night_vision: 1, big_backpack: 1, bulletproof_vest: 1 };
     // おつりに使う食べ物（キャンディー以外）：ペットフードを除く 4〜8pt の食べ物
     const SHOP_CHANGE_FOOD_MIN = 4;
     const SHOP_CHANGE_FOOD_MAX = 8;
@@ -11357,19 +11461,51 @@
     }
 
     // 手作りのお守り：持っていれば一度だけ死の淵から復活（体力50、満腹・水分・正気は29以下なら30に）
+    // 死にかけたとき：リリーちゃん人形（なければ手作りのお守り）が一度だけ身代わりになって復活させる。両方あるときはリリーちゃん人形を先に使う
+    let lastReviveBy = 'charm';
+    function getReviveLine() {
+      return lastReviveBy === 'lily' ? 'リリーちゃん人形の小さな手に引き戻され' : '手作りのお守りの光に包まれ';
+    }
     function tryCharmRevive() {
-      if (!hasItem('handmade_charm')) return false;
-      consumeById('handmade_charm', 1);
+      if (hasItem('lily_doll')) lastReviveBy = 'lily';
+      else if (hasItem('handmade_charm')) lastReviveBy = 'charm';
+      else return false;
+      consumeById(lastReviveBy === 'lily' ? 'lily_doll' : 'handmade_charm', 1);
       state.stats.hp = 50;
       ['food', 'water', 'sanity'].forEach(k => { if (state.stats[k] <= 29) state.stats[k] = 30; });
-      addLog(`【${state.day}日目・奇跡】死の淵で手作りのお守りが光りだし、一命をとりとめた。（体力50で復活）`);
+      addLog(lastReviveBy === 'lily' ? `【${state.day}日目・奇跡】死の淵でリリーちゃん人形が身代わりになり、一命をとりとめた。（体力50で復活）` : `【${state.day}日目・奇跡】死の淵で手作りのお守りが光りだし、一命をとりとめた。（体力50で復活）`);
       refreshAllSurvivalUI();
       showCharmReviveModal();
       return true;
     }
 
+    // 復活のポップアップの文：お守りの文は HTML に書いてあるものをそのまま使い、リリーちゃん人形のときだけ差し替える
+    const CHARM_REVIVE_TITLE = '手作りのお守りが光りだした';
+    let CHARM_REVIVE_TEXT = null;
+    const LILY_REVIVE_TITLE = 'リリーちゃん人形が、そばにいた';
+    const LILY_REVIVE_TEXT = `意識が遠のいていく。
+冷たい床に倒れたまま、もう指一本動かせない——。
+
+そのとき、すぐそばで、布の擦れる音がした。
+何度も聞いた、あの音。けれど今は、少しも怖くなかった。
+
+片目にガラス玉をはめてもらった、あの人形。
+リリーちゃんが、小さな手で、そっとあなたの頬に触れていた。
+
+「……ずっと、だれかに、みつけてほしかったの」
+「めを、かえしてくれて、ありがとう」
+
+ガラス玉の目から、ひと粒のしずくがこぼれ落ちた。
+……気がつくと、まだ息をしていた。
+
+棚の上には、もう誰も座っていなかった。
+「こんどは、わたしが、まもってあげる」——そんな声が、聞こえた気がした。`;
     function showCharmReviveModal() {
-      document.getElementById('charm-revive-icon').innerHTML = getItemIconHtml('handmade_charm', 'w-16 h-16');
+      if (CHARM_REVIVE_TEXT === null) CHARM_REVIVE_TEXT = document.getElementById('charm-revive-text').textContent;
+      const lily = lastReviveBy === 'lily';
+      document.getElementById('charm-revive-icon').innerHTML = getItemIconHtml(lily ? 'lily_doll' : 'handmade_charm', 'w-16 h-16');
+      document.getElementById('charm-revive-title').textContent = lily ? LILY_REVIVE_TITLE : CHARM_REVIVE_TITLE;
+      document.getElementById('charm-revive-text').textContent = lily ? LILY_REVIVE_TEXT : CHARM_REVIVE_TEXT;
       const modal = document.getElementById('charm-revive-modal');
       modal.classList.remove('hidden');
       AudioCtrl.playCharm();
@@ -11813,6 +11949,11 @@
         // ガスマスクの行商人を倒した（または品を全部買った）10〜20日後に、兄のペストマスクの行商人が必ず来る
         ev = EVENTS_100.find(e => e.id === (state.traderSoldOut ? 'vis_plague_trader_mourn' : 'vis_plague_trader'));
         state.usedEventIds.push(ev.id);
+      } else if (state.dollReturnDay && state.day >= state.dollReturnDay) {
+        // 投げ捨てた片目の人形が戻ってくる（7日後 → 5日後 → 3日後 → 4回目は翌日にバッドエンド）
+        ev = buildDollReturnEvent();
+        state.dollReturnDay = null;
+        state.usedEventIds.push(ev.id);
       } else if (state.companionReturn && state.day >= state.companionReturn.day && !state.companions.includes(state.companionReturn.id)) {
         // 喧嘩で出ていった仲間が、決めた日に戻ってくる（仲間に戻すか選べる）
         ev = buildCompanionReturnEvent(state.companionReturn);
@@ -12159,6 +12300,12 @@
         return;
       }
 
+      if (ch.isDollBadEnd) {
+        // 何度捨てても戻ってくる人形：振り返った瞬間にバッドエンド
+        triggerDeath(DOLL_BAD_END_CAUSE, { dollEnd: true });
+        return;
+      }
+
       if (ch.isTrueEnding) {
         // 地下バンカーからヘリで脱出：ヘリの音でリザルトへ
         AudioCtrl.playHeli();
@@ -12224,7 +12371,7 @@
         if (tryCharmRevive()) {
           // 行商人は立ち去った：在庫を0にして、このランではもう来ないようにする
           if (ch.traderRaid) { const stock = ensureShopStock(); SHOP_PRODUCTS.forEach(id => { stock[id] = 0; }); }
-          finalizeEventOutcome({ text: '致命傷を負い、意識が遠のいた——しかし手作りのお守りの光に包まれ、一命をとりとめた。' + (ch.traderRaid ? OUTCOME_LINE_BREAK + 'そこには行商人の姿はもうなかった。' + OUTCOME_RED_OPEN + 'もう二度と来ることはないだろう……' + OUTCOME_RED_CLOSE : ''), deltas: ch.traderRaid ? { sanity: -10 } : {} });
+          finalizeEventOutcome({ text: `致命傷を負い、意識が遠のいた——しかし${getReviveLine()}、一命をとりとめた。` + (ch.traderRaid ? OUTCOME_LINE_BREAK + 'そこには行商人の姿はもうなかった。' + OUTCOME_RED_OPEN + 'もう二度と来ることはないだろう……' + OUTCOME_RED_CLOSE : ''), deltas: ch.traderRaid ? { sanity: -10 } : {} });
           return;
         }
         triggerDeath(ch.deathMsg || '危険な選択の代償として、致命傷を負い力尽きた。');
@@ -12478,6 +12625,7 @@
       if (drain.humans > 0) {
         dailyNotes.push(`人間仲間${drain.humans}人分の追加消費(満腹-${drain.extraFood}/水分-${drain.extraWater})`);
       }
+      if (hasItem('lily_doll')) dailyNotes.push('リリーちゃん人形の視線(正気-2)');
 
       if (state.stats.food === 0) {
         state.stats.hp = clamp(state.stats.hp - 10, 0, 100);
@@ -12573,6 +12721,7 @@
     }
 
     function getSurvivalRank(days, isRescue) {
+      if (state.dollBadEnd) return '称号: 呪われし者';
       if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
       if (state.resultType === 'colony') return '称号: 地下コロニーの長';
       if (state.resultType === 'true') return '称号: 真実を知る者';
@@ -12600,6 +12749,8 @@
 
     // エンディングのエピローグ：選択肢でエンディングへ進んだら、リザルトの前に背景の上で1文字ずつ流す
     // （各エンディングの trigger 関数で pendingEndingEpilogue を true にする。文はリザルトの【エピローグ】と同じ。死亡のときは流さない）
+    // { red: [言葉...] } を入れると、その言葉を赤い文字で流す（人形のバッドエンドの「両目のそろった」）
+    // slow: [言葉...] を入れると、その言葉は半分の速さで打ち込む（人形のバッドエンドの「赤黒い血の筋を…」）
     let pendingEndingEpilogue = null;
     const EPILOGUE_CHAR_MS = 75;      // 1文字ずつ打ち込む間隔
     const EPILOGUE_LINE_PAUSE_MS = 700; // 行と行の間の間
@@ -12703,9 +12854,14 @@
         // line.red に入れた言葉は赤い文字で出す（地下バンカーの文書の「政府は崩壊した」など）
         const redAt = new Array(line.text.length).fill(false);
         (line.red || []).forEach(w => { let p = line.text.indexOf(w); while (p >= 0) { for (let k = p; k < p + w.length; k++) redAt[k] = true; p = line.text.indexOf(w, p + w.length); } });
+        // line.slow に入れた言葉は、半分の速さで1文字ずつ出す
+        const slowAt = new Array(line.text.length).fill(false);
+        (line.slow || []).forEach(w => { const p = line.text.indexOf(w); if (p >= 0) for (let k = p; k < p + w.length; k++) slowAt[k] = true; });
         let pos = 0;
+        const slowChars = [];
         const chars = (line.text.match(/[―—]{2,}|[\s\S]/gu) || []).map(ch => {
           const isRed = redAt[pos];
+          slowChars.push(slowAt[pos]);
           pos += ch.length;
           const s = document.createElement('span');
           if (ch.length >= 2 && /^[―—]+$/.test(ch)) {
@@ -12728,7 +12884,7 @@
             chars[ci].after(caret);
             if (wrap.scrollHeight > wrap.clientHeight) caret.scrollIntoView({ block: 'nearest' });
             ci++;
-            setTimeout(typeChar, EPILOGUE_CHAR_MS);
+            setTimeout(typeChar, slowChars[ci - 1] ? EPILOGUE_CHAR_MS * 2 : EPILOGUE_CHAR_MS);
           } else {
             li++;
             // 100日エンドのグレーの文（――ただ、…）の前は、少し長めに間をおく
@@ -12760,7 +12916,7 @@
       // エピローグがあるエンディングは、流し終わってからリザルトをフェードで出す
       const epilogue = pendingEndingEpilogue;
       pendingEndingEpilogue = null;
-      const epilogueLines = epilogue ? splitEpilogueLines(document.getElementById('result-detail-text').textContent).map(text => ({ text })) : [];
+      const epilogueLines = epilogue ? splitEpilogueLines(document.getElementById('result-detail-text').textContent).map(text => ({ text, red: epilogue.red, slow: epilogue.slow })) : [];
       // 100日エンドは、リザルトのグレーの文（――ただ、ひとつだけ…）も続けて流す
       const mutedEl = document.getElementById('result-epilogue');
       if (epilogueLines.length && !mutedEl.classList.contains('hidden')) {
@@ -12982,7 +13138,8 @@
       renderResultScreenCommon();
     }
 
-    function triggerDeath(causeText) {
+    // opts.dollEnd：人形のバッドエンド（リザルトの前に文字の演出を流し、背景を禍々しい赤にする）
+    function triggerDeath(causeText, opts = {}) {
       state.phase = 'result';
       state.resultType = 'death';
       state.deathCause = causeText;
@@ -12991,24 +13148,26 @@
       const card = document.getElementById('result-card-box');
       card.className = 'bg-stone-900 border-2 border-red-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-4';
       document.getElementById('result-rescue-bg').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page');
+      if (opts.dollEnd) { document.body.classList.add('doll-page'); pendingEndingEpilogue = { red: ['両目のそろった'], slow: ['赤黒い血の筋を垂らした本物の目がはまっていた。'] }; }
+      state.dollBadEnd = !!opts.dollEnd;
 
       const badge = document.getElementById('result-badge');
       badge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-950 border border-red-700 text-red-400 text-xs font-black tracking-widest uppercase';
-      badge.textContent = 'SIGNAL LOST';
+      badge.textContent = opts.dollEnd ? 'BADEND 呪いの人形' : 'SIGNAL LOST';
 
       // エンドレス時の見出しは称号（生存日数）ごとに変える
       const endlessHeading = survivedDays >= 400 ? 'その生き様は神話となった'
         : survivedDays >= 300 ? '伝説の果てに静かに眠りについた'
         : survivedDays >= 200 ? '終わりなき地下生活の果てに眠りについた'
         : '救助を拒み、なおも地下で戦い抜いた末に眠りについた';
-      document.getElementById('result-heading').textContent = state.endlessMode
+      document.getElementById('result-heading').textContent = state.endlessMode && !opts.dollEnd
         ? endlessHeading
-        : 'あなたは地下シェルターで力尽きた';
+        : opts.dollEnd ? 'あなたは振り返ってしまった' : 'あなたは地下シェルターで力尽きた';
       document.getElementById('result-epilogue').classList.add('hidden');
-      document.getElementById('result-submessage').textContent = state.endlessMode
+      document.getElementById('result-submessage').textContent = state.endlessMode && !opts.dollEnd
         ? '救助を見送り、自らの意志で地下に残り続けたあなたの記録は永遠に刻まれる。'
-        : '過酷な地下生活の記録はここで途絶えた。次はどの物資を選び、どう生き延びるか——。';
+        : opts.dollEnd ? 'あの人形は、今もどこかで新しい持ち主を待っている。' : '過酷な地下生活の記録はここで途絶えた。次はどの物資を選び、どう生き延びるか——。';
 
       document.getElementById('result-days-display').innerHTML = `${survivedDays} <span class="text-lg text-stone-300">日間生存</span>`;
       document.getElementById('result-rank-text').textContent = getSurvivalRank(survivedDays, false);
@@ -13419,7 +13578,7 @@
       document.getElementById('phase-draft').classList.add('hidden');
       document.getElementById('phase-survival').classList.add('hidden');
       document.getElementById('phase-result').classList.add('hidden');
-      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page');
+      document.body.classList.remove('rescue-page', 'gambler-page', 'colony-page', 'truth-page', 'doll-page');
       stopEndingEpilogue();
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('phase-title').classList.remove('hidden');
