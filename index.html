@@ -515,7 +515,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-black">
-  <div id="game-version">v1.0.10</div>
+  <div id="game-version">v1.0.11</div>
   <!-- External Audio Elements -->
   <audio id="audio-bgm" src="./audio/bgm.mp3" loop preload="none" crossorigin="anonymous"></audio>
   <audio id="audio-door" src="./audio/door.mp3" preload="none" crossorigin="anonymous"></audio>
@@ -6361,6 +6361,7 @@
       craftFilter: 'all',
       selectedDraftIds: [],
       initialLoadoutSummary: [],
+      randomDraftStart: false,
       day: 1,
       endlessMode: false,
       resultType: 'death',
@@ -7801,7 +7802,10 @@
       updateDraftUI();
       renderDraftGrid();
       showToast('🎲 ランダムに編成しました！');
+      // ランダム編成のまま始めたかを見分けるため、できた中身を覚えておく
+      lastRandomDraft = [...state.selectedDraftIds];
     }
+    let lastRandomDraft = null;
 
     // 前回のランで持ち込んだ装備をこのブラウザに保存し、次に開いたときの準備画面で選択した状態にする
     const LAST_LOADOUT_KEY = 'shelter_last_loadout_v1';
@@ -7893,6 +7897,10 @@
       state.stats = { hp: 100, food: 100, water: 100, sanity: 100 };
       shownStats = null; // 前のゲームの値との増減は出さない
       state.initialLoadoutSummary = [...state.selectedDraftIds];
+      // ランダム編成の中身を変えずに始めたときだけ「ランダム編成」とする（称号「おまかせサバイバー」用）
+      state.randomDraftStart = !!lastRandomDraft && state.selectedDraftIds.length > 0
+        && [...lastRandomDraft].sort().join(',') === [...state.selectedDraftIds].sort().join(',');
+      lastRandomDraft = null;
       saveLastLoadout(state.initialLoadoutSummary);  // 次に開いたときの準備画面用
       state.inventory = state.selectedDraftIds.map(id => ({
         uid: Math.random().toString(36).slice(2),
@@ -12819,7 +12827,12 @@
       if (state.resultType === 'gambler') return '称号: 伝説の賭博師';
       if (state.resultType === 'colony') return '称号: 地下コロニーの長';
       if (state.resultType === 'true') return '称号: 真実を知る者';
-      if (isRescue) return '称号: 100日生還の英雄';
+      if (isRescue) {
+        // 100日の脱出エンドだけ、持ち込み方で称号が変わる（手ぶら・ランダム編成のまま）
+        if ((state.initialLoadoutSummary || []).length === 0) return '称号: 手ぶらの生還者';
+        if (state.randomDraftStart) return '称号: おまかせサバイバー';
+        return '称号: 100日生還の英雄';
+      }
       if (days >= 400) return '称号: 地下世界の神話';
       if (days >= 300) return '称号: 地下世界の伝説';
       if (days >= 200) return '称号: エンドレスの覇者';
